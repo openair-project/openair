@@ -322,9 +322,9 @@ smoothTrend <- function(
       aesthetics = c("colour", "fill")
     ) +
     ggplot2::scale_shape_manual(
-      values = recycle_to_length(
+      values = rep(
         extra.args$shape,
-        dplyr::n_distinct(levels(newdata$variable))
+        length.out = dplyr::n_distinct(levels(newdata$variable))
       ),
       breaks = levels(newdata$variable),
       labels = lapply(name.pol %||% levels(newdata$variable), \(x) {
@@ -333,9 +333,9 @@ smoothTrend <- function(
       drop = FALSE
     ) +
     ggplot2::scale_size_manual(
-      values = recycle_to_length(
+      values = rep(
         extra.args$size,
-        dplyr::n_distinct(levels(newdata$variable))
+        length.out = dplyr::n_distinct(levels(newdata$variable))
       ),
       breaks = levels(newdata$variable),
       labels = lapply(name.pol %||% levels(newdata$variable), \(x) {
@@ -344,9 +344,9 @@ smoothTrend <- function(
       drop = FALSE
     ) +
     ggplot2::scale_linewidth_manual(
-      values = recycle_to_length(
+      values = rep(
         extra.args$linewidth,
-        dplyr::n_distinct(levels(newdata$variable))
+        length.out = dplyr::n_distinct(levels(newdata$variable))
       ),
       breaks = levels(newdata$variable),
       labels = lapply(name.pol %||% levels(newdata$variable), \(x) {
@@ -355,9 +355,9 @@ smoothTrend <- function(
       drop = FALSE
     ) +
     ggplot2::scale_linetype_manual(
-      values = recycle_to_length(
+      values = rep(
         extra.args$linetype,
-        dplyr::n_distinct(levels(newdata$variable))
+        length.out = dplyr::n_distinct(levels(newdata$variable))
       ),
       breaks = levels(newdata$variable),
       labels = lapply(name.pol %||% levels(newdata$variable), \(x) {

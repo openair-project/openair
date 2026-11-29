@@ -568,9 +568,9 @@ variationPlot <- function(
   poll_labels <- name.pol %||% levels(mydata$group)
 
   # linetypes
-  ltys <- recycle_to_length(extra.args$linetype, nlevels(mydata$group))
-  lwds <- recycle_to_length(extra.args$linewidth, nlevels(mydata$group))
-  shps <- recycle_to_length(extra.args$shape, nlevels(mydata$group))
+  ltys <- rep(extra.args$linetype, length.out = nlevels(mydata$group))
+  lwds <- rep(extra.args$linewidth, length.out = nlevels(mydata$group))
+  shps <- rep(extra.args$shape, length.out = nlevels(mydata$group))
 
   # drop missing values if x is a factor; allows for 'free' x-axis
   if (!is.numeric(mydata$x) && !is.ordered(mydata$x)) {

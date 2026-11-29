@@ -373,15 +373,15 @@ timePlot <- function(
     n_groups <- npol
   }
 
-  extra.args$linetype <- recycle_to_length(extra.args$linetype %||% 1, n_groups)
-  extra.args$linewidth <- recycle_to_length(
+  extra.args$linetype <- rep(extra.args$linetype %||% 1, length.out = n_groups)
+  extra.args$linewidth <- rep(
     extra.args$linewidth %||% 0.5,
-    n_groups
+    length.out = n_groups
   )
 
   use_shape <- !all(is.na(extra.args$shape))
   if (use_shape) {
-    extra.args$shape <- recycle_to_length(extra.args$shape, n_groups)
+    extra.args$shape <- rep(extra.args$shape, length.out = n_groups)
   }
 
   # stack vertically

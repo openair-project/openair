@@ -66,7 +66,7 @@ check_numeric <- function(mydata, vars, call = rlang::caller_env()) {
       cli::cli_abort(
         c(
           "x" = "{.field {var}} must be numeric, not {.cls {class(x)}}.",
-          "i" = "Values such as {.val {head(unique(as.character(x[failed])), 3)}} could not be converted to numbers."
+          "i" = "Values such as {.val {utils::head(unique(as.character(x[failed])), 3)}} could not be converted to numbers."
         ),
         call = call
       )
@@ -144,20 +144,7 @@ check_type <- function(type, max = 2L, call = rlang::caller_env()) {
 #' @param fn One of `cli::cli_warn` or `cli::cli_abort`
 #' @noRd
 check_duplicate_rows <- function(mydata, type = NULL, fn = cli::cli_warn) {
-  if (is.null(type)) {
-    flag <- length(mydata$date) != length(unique(mydata$date))
-  } else {
-    flag <-
-      split(mydata, mydata[type], drop = TRUE) |>
-      purrr::map_vec(function(x) {
-        dates <- x$date
-        unique_dates <- unique(x$date)
-        length(dates) != length(unique_dates)
-      }) |>
-      any()
-  }
-
-  if (flag) {
+  if (anyDuplicated(mydata[c("date", type)]) > 0) {
     fn(
       c(
         "!" = "Duplicate dates detected in {.code mydata$date}.",
@@ -180,7 +167,10 @@ check_key_header <- function(key.title, extra.args) {
     cli::cli_warn(
       "{.arg key.header} and {.arg key.footer} are deprecated. Please use {.arg key.title} to set a single legend name."
     )
-    key.title <- paste(extra.args$key.header, extra.args$key.footer, sep = "\n")
+    key.title <- paste(
+      c(extra.args$key.header, extra.args$key.footer),
+      collapse = "\n"
+    )
   }
   key.title
 }
@@ -197,7 +187,11 @@ uses_key_header <- function(extra.args) {
 
 #' Handle the deprecated `key` argument, and validate `key.position`
 #' @noRd
-check_key_position <- function(key.position, key) {
+check_key_position <- function(
+  key.position,
+  key,
+  call = rlang::caller_env()
+) {
   if (!is.null(key)) {
     cli::cli_warn(
       'The {.arg key} argument is deprecated. Please use {.code key.position = "none"} to remove a legend.'
@@ -209,7 +203,8 @@ check_key_position <- function(key.position, key) {
   }
   key.position <- rlang::arg_match(
     key.position,
-    c("top", "bottom", "left", "right", "none")
+    c("top", "bottom", "left", "right", "none"),
+    error_call = call
   )
 
   key.position
@@ -441,10 +436,10 @@ find_time_interval <- function(dates, return_seconds = FALSE) {
 
 #' Strictly coerce a single user-supplied date to a date-time
 #'
-#' Accepts a single `Date`, `POSIXct` or character date. Character dates are
+#' Accepts a single `Date`, `POSIXt` or character date. Character dates are
 #' parsed strictly in time zone `tz`, using the first of `formats` that matches
-#' the whole string; `Date`s become midnight in `tz`; `POSIXct`s are returned
-#' as-is. Anything else, or a string matching none of `formats`, is an error.
+#' the whole string; `Date`s become midnight in `tz`; `POSIXt`s are returned as
+#' `POSIXct`, keeping their own time zone. Anything else, or a string matching none of `formats`, is an error.
 #'
 #' When `end_of_period = TRUE`, a date with no time is extended to the last
 #' second of the smallest period it specifies (the whole day for a `Date` or
@@ -473,7 +468,7 @@ as_strict_datetime <- function(
   period <- NULL
 
   if (inherits(x, "POSIXt")) {
-    out <- x
+    out <- as.POSIXct(x)
   } else if (inherits(x, "Date")) {
     out <- lubridate::make_datetime(
       lubridate::year(x),
@@ -526,7 +521,7 @@ as_strict_datetime <- function(
 format_resolution <- function(fmt) {
   fmt <- gsub("%%", "", fmt, fixed = TRUE)
   has <- function(codes) grepl(paste0("%O?[", codes, "]"), fmt)
-  if (has("HIMSTRpkl")) {
+  if (has("HIMSTRXcpkl")) {
     NULL
   } else if (has("dejDFx")) {
     lubridate::days(1)
@@ -541,7 +536,8 @@ format_resolution <- function(fmt) {
 
 #' Flexibly map a function over a data frame, split by `type`
 #'
-#' The `type` columns are always re-appended if the output is a data frame.
+#' If `fun` returns a data frame, the `type` columns are re-appended to it.
+#' Other outputs are returned as-is.
 #'
 #' @param mydata A `data.frame` to split.
 #' @param type Column or columns to split by; note that this function does not
@@ -564,7 +560,7 @@ map_type <- function(
   .row_bind = TRUE,
   .progress = FALSE
 ) {
-  if ((all(type == "default") || is.null(type)) && !.include_default) {
+  if ((is.null(type) || all(type == "default")) && !.include_default) {
     return(fun(mydata))
   }
 
@@ -573,7 +569,10 @@ map_type <- function(
       .x = split(mydata, mydata[type], drop = TRUE),
       .f = function(df) {
         out <- fun(df)
-        out[type] <- df[1, type, drop = TRUE]
+        if (is.data.frame(out)) {
+          # one copy of this group's `type` values per row, even if zero rows
+          out[type] <- df[rep(1L, nrow(out)), type, drop = FALSE]
+        }
         return(out)
       },
       .progress = .progress
@@ -600,17 +599,10 @@ map_type <- function(
 #' @noRd
 fill_ts_gaps <- function(myts, pollutant) {
   n_missing <- sum(is.na(myts))
-  val_str <- sprintf(
-    "%d missing monthly value%s found in '%s'.",
-    n_missing,
-    if (n_missing == 1) "" else "s",
-    pollutant
-  )
-  gap_str <- sprintf(
-    "%s filled using a linear model fitted per calendar month before deseasonalising.",
-    if (n_missing == 1) "Gap" else "Gaps"
-  )
-  cli::cli_inform(c("!" = val_str, "i" = gap_str))
+  cli::cli_inform(c(
+    "!" = "{n_missing} missing monthly value{?s} found in {.field {pollutant}}.",
+    "i" = "{cli::qty(n_missing)}{?Gap/Gaps} filled using a linear model fitted per calendar month before deseasonalising."
+  ))
   overall_mean <- mean(myts, na.rm = TRUE)
   filled <- dplyr::tibble(
     value = as.numeric(myts),
@@ -693,23 +685,4 @@ pad_string <- function(y, n = NULL) {
   y <- as.character(y)
   n <- n %||% max(nchar(y))
   paste0(strrep("0", pmax(n - nchar(y), 0)), y)
-}
-
-#' Recycle `x` to length `n`
-#'
-#' If `expect1 = TRUE`, `x` must be length 1 or `n`; otherwise `x` is repeated
-#' and truncated as needed.
-#' @noRd
-recycle_to_length <- function(x, n, expect1 = FALSE) {
-  if (length(x) == n) {
-    return(x)
-  }
-
-  if (length(x) != 1 && expect1) {
-    cli::cli_abort(
-      "Length mismatch: argument must be length {.val {1}} or the same length as {.arg h}/{.arg v}."
-    )
-  }
-
-  rep_len(x, n)
 }

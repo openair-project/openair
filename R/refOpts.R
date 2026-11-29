@@ -197,14 +197,14 @@ layer_ref <- function(
 
   # recycle aesthetics if needed
   n_needed <- ifelse(ref$method == "band", n / 2, n)
-  alpha <- recycle_to_length(ref$alpha %||% 1, n_needed)
-  colour <- recycle_to_length(ref$colour %||% ref$col %||% "black", n_needed)
-  linetype <- recycle_to_length(ref$linetype %||% ref$lty %||% 1, n_needed)
-  linewidth <- recycle_to_length(ref$linewidth %||% ref$lwd %||% 0.6, n_needed)
-  label_size <- recycle_to_length(ref$label_size %||% 10, n_needed)
-  label_colour <- recycle_to_length(
+  alpha <- rep(ref$alpha %||% 1, length.out = n_needed)
+  colour <- rep(ref$colour %||% ref$col %||% "black", length.out = n_needed)
+  linetype <- rep(ref$linetype %||% ref$lty %||% 1, length.out = n_needed)
+  linewidth <- rep(ref$linewidth %||% ref$lwd %||% 0.6, length.out = n_needed)
+  label_size <- rep(ref$label_size %||% 10, length.out = n_needed)
+  label_colour <- rep(
     ref$label_colour %||% ref$colour %||% ref$col %||% "black",
-    n_needed
+    length.out = n_needed
   )
 
   label <- ref$label
