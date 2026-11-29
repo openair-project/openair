@@ -50,6 +50,9 @@ polarDiff <- function(
   plot = TRUE,
   ...
 ) {
+  # only one `type` is supported, as each level is plotted as a facet
+  check_type(type, max = 1)
+
   # extra args setup
   extra.args <- capture_dots(...)
 
@@ -75,6 +78,8 @@ polarDiff <- function(
       ) |>
       check_numeric(vars = vars, call = call) |>
       dplyr::mutate(period = period)
+    # cutData() labels "default" with each dataset's date range; use one label
+    # so before and after are compared together
     if (type == "default") {
       data$default <- "default"
     }
@@ -88,11 +93,11 @@ polarDiff <- function(
 
   # map over type levels - subtract 'before' surface from 'after' surface
   polar_data <-
-    purrr::map(
-      .x = unique(c(before[[type]], after[[type]])),
-      .f = function(i) {
-        theData <- all_data[all_data[[type]] == i, ]
-
+    map_type(
+      all_data,
+      type = type,
+      .include_default = TRUE,
+      fun = function(theData) {
         polar_plt <- polarPlot(
           theData,
           pollutant = pollutant,
@@ -116,12 +121,8 @@ polarDiff <- function(
             wd = 180 * atan2(.data$u, .data$v) / pi,
             wd = ifelse(.data$wd < 0, .data$wd + 360, .data$wd)
           )
-
-        out[[type]] <- theData[[type]][1]
-        out
       }
-    ) |>
-    purrr::list_rbind()
+    )
 
   # resolve limits: user-supplied or symmetric pretty range
   resolved_limits <- if (is.null(limits)) {

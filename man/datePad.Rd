@@ -24,11 +24,13 @@ or POSIXt).}
 \item{interval}{\code{NULL} or character string describing target interval (e.g.
 "1 min", "1 hour"). If \code{NULL}, the native interval is used.}
 
-\item{start.date}{Optional start date/time. If \code{NULL}, the group's minimum
-date is used.}
+\item{start.date}{Optional start date/time. Can be a \code{Date}, a \code{POSIXct}, or a
+string in the format yyyy-mm-dd, yyyy/mm/dd or dd/mm/yyyy, optionally
+followed by HH:MM or HH:MM:SS. If \code{NULL}, the group's minimum date is
+used.}
 
-\item{end.date}{Optional end date/time. If \code{NULL}, the group's maximum date
-is used.}
+\item{end.date}{Optional end date/time, in any of the forms accepted by
+\code{start.date}. If \code{NULL}, the group's maximum date is used.}
 
 \item{fill}{Logical; when \code{TRUE} performs block-based filling described
 above. When \code{FALSE} just completes the sequence leaving \code{NA} values.}

@@ -237,3 +237,26 @@ test_that("invalid avg.time unit raises an error", {
     regexp = "not recognised"
   )
 })
+
+# --- start.date / end.date parsing -------------------------------------------
+
+test_that("start.date and end.date accept the same formats as selectByDate()", {
+  d <- selectByDate(dat1, start = "2003-01-02", end = "2003-01-03")
+  ref <- timeAverage(d, "day", start.date = "2003-01-01", progress = FALSE)
+  expect_equal(min(ref$date), as.POSIXct("2003-01-01", tz = "GMT"))
+  for (s in c("1/1/2003", "2003/01/01", "2003-01-01 00:00")) {
+    expect_equal(
+      timeAverage(d, "day", start.date = s, progress = FALSE),
+      ref
+    )
+  }
+  expect_equal(
+    max(timeAverage(d, "day", end.date = "5/1/2003", progress = FALSE)$date),
+    as.POSIXct("2003-01-05", tz = "GMT")
+  )
+})
+
+test_that("unparseable start.date/end.date give an informative error", {
+  expect_error(timeAverage(dat1, start.date = "foo"), "start.date")
+  expect_error(timeAverage(dat1, end.date = "12/31/2003"), "end.date")
+})

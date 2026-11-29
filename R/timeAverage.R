@@ -108,21 +108,22 @@
 #' @param percentile The percentile level used when `statistic = "percentile"`.
 #'   The default is 95%.
 #'
-#' @param start.date A string giving a start date to use. This is sometimes
-#'   useful if a time series starts between obvious intervals. Input in the format
-#'   yyyy-mm-dd HH:MM. Note
-#'   that this option does not truncate a time series if it already starts
-#'   earlier than `start.date`; see [selectByDate()] for that functionality.
+#' @param start.date A start date to use. This is sometimes useful if a time
+#'   series starts between obvious intervals. Can be a `Date`, a `POSIXct`, or a
+#'   string in the format yyyy-mm-dd, yyyy/mm/dd or dd/mm/yyyy, optionally
+#'   followed by HH:MM or HH:MM:SS. Note that this option does not truncate a
+#'   time series if it already starts earlier than `start.date`; see
+#'   [selectByDate()] for that functionality.
 #'
-#' @param end.date A string giving an end date to use. This is sometimes useful
+#' @param end.date An end date to use. This is sometimes useful
 #'   to make sure a time series extends to a known end point and is useful when
 #'   `data.thresh > 0` but the input time series does not extend up to the final
 #'   full interval. For example, if a time series ends sometime in October but
 #'   annual means are required with a data capture of >75 % then it is necessary
-#'   to extend the time series up until the end of the year. Input in the format
-#'   yyyy-mm-dd HH:MM. Note that this option does not truncate a time series if
-#'   it already ends later than `end.date`; see [selectByDate()] for that
-#'   functionality.
+#'   to extend the time series up until the end of the year. Accepts the same
+#'   inputs as `start.date`. Note that this option does not truncate a time
+#'   series if it already ends later than `end.date`; see [selectByDate()] for
+#'   that functionality.
 #'
 #' @param interval The [timeAverage()] function tries to determine the interval
 #'   of the original time series (e.g. hourly) by calculating the most common
@@ -240,6 +241,14 @@ timeAverage <- function(
 
   # time zone of data (replace missing w/ GMT)
   TZ <- attr(mydata$date, "tzone") %||% "GMT"
+
+  # read start/end dates strictly, in the time zone of the data
+  if (!is.null(start.date) && !all(is.na(start.date))) {
+    start.date <- as_strict_datetime(start.date, formats = date_formats, tz = TZ)
+  }
+  if (!is.null(end.date) && !all(is.na(end.date))) {
+    end.date <- as_strict_datetime(end.date, formats = date_formats, tz = TZ)
+  }
 
   # get an appropriate function for the statistic
   # FUN <- get_statistic_function(statistic = statistic, percentile = percentile)
@@ -455,7 +464,7 @@ validate_timeaverage_inputs <- function(data.thresh, percentile, statistic) {
 #' @noRd
 bind_start_and_end_dates <- function(mydata, type, start.date, end.date, TZ) {
   if (!is.na(start.date)) {
-    firstLine <- data.frame(date = as.POSIXct(start.date, tz = TZ))
+    firstLine <- data.frame(date = lubridate::with_tz(start.date, TZ))
     mydata <- map_type(
       mydata,
       type = type,
@@ -471,7 +480,7 @@ bind_start_and_end_dates <- function(mydata, type, start.date, end.date, TZ) {
   }
 
   if (!is.na(end.date)) {
-    lastLine <- data.frame(date = as.POSIXct(end.date, tz = TZ))
+    lastLine <- data.frame(date = lubridate::with_tz(end.date, TZ))
     mydata <- map_type(
       mydata,
       type = type,

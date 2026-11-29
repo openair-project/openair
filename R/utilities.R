@@ -34,6 +34,25 @@ date_types <- c(
   "daylight"
 )
 
+#' Formats used to read character dates supplied by users, for functions
+#' without their own `format` argument (see `as_strict_datetime()`)
+#'
+#' Accepts yyyy-mm-dd, yyyy/mm/dd and dd/mm/yyyy dates, optionally followed by
+#' HH:MM or HH:MM:SS. Keep in sync with the default `format` of
+#' [splitByDate()].
+#' @noRd
+date_formats <- c(
+  "%Y-%m-%d %H:%M:%S",
+  "%Y-%m-%d %H:%M",
+  "%Y-%m-%d",
+  "%Y/%m/%d %H:%M:%S",
+  "%Y/%m/%d %H:%M",
+  "%Y/%m/%d",
+  "%d/%m/%Y %H:%M:%S",
+  "%d/%m/%Y %H:%M",
+  "%d/%m/%Y"
+)
+
 # ---- 2. Checking inputs -----------------------------------------------------
 
 #' Check variables are present and numeric

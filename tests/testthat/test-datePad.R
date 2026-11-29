@@ -150,3 +150,24 @@ test_that("datePad preserves POSIXct timezone", {
 
   expect_equal(attr(result$date, "tzone"), attr(mydata$date, "tzone"))
 })
+
+# --- start.date / end.date parsing -------------------------------------------
+
+test_that("start.date accepts dd/mm/yyyy without misreading it", {
+  dat <- make_gappy()
+  out <- datePad(dat, start.date = "31/12/2002")
+  expect_equal(min(out$date), as.POSIXct("2002-12-31", tz = "GMT"))
+  expect_equal(out, datePad(dat, start.date = "2002-12-31"))
+})
+
+test_that("start.date/end.date work with Date columns", {
+  dd <- data.frame(date = as.Date("2020-01-05") + 0:1, x = 1:2)
+  out <- datePad(dd, start.date = "1/1/2020", end.date = "2020-01-08")
+  expect_s3_class(out$date, "Date")
+  expect_equal(out$date, as.Date("2020-01-01") + 0:7)
+})
+
+test_that("unparseable start.date/end.date give an informative error", {
+  expect_error(datePad(make_gappy(), start.date = "foo"), "start.date")
+  expect_error(datePad(make_gappy(), end.date = "12/31/2003"), "end.date")
+})

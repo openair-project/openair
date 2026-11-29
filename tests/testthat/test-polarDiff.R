@@ -73,3 +73,10 @@ test_that("compass.points and angle.scale are passed to the final plot", {
   expect_true("NE" %in% unlist(lapply(built$data, \(d) d$label)))
   expect_equal(p$plot$coordinates$r_axis_inside, 45)
 })
+
+test_that("polarDiff errors clearly with more than one type", {
+  expect_error(
+    polarDiff(before, after, type = c("season", "weekend"), plot = FALSE),
+    "at most 1"
+  )
+})

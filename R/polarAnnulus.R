@@ -309,8 +309,8 @@ polarAnnulus <-
     prepare.grid <- function(mydata) {
       # for padding to beginning of first year, end of last year
       if (date.pad) {
-        min.year <- as.numeric(format(min(mydata$date, na.rm = TRUE), "%Y"))
-        max.year <- as.numeric(format(max(mydata$date, na.rm = TRUE), "%Y"))
+        min.year <- get_first_year(mydata$date)
+        max.year <- get_last_year(mydata$date)
 
         all.dates <- data.frame(
           date = seq(

@@ -243,14 +243,12 @@ conditionalEval <- function(
         dplyr::select(-"n")
     }
 
-    other_results <- mydata |>
-      dplyr::group_by(dplyr::across(dplyr::all_of(type))) |>
-      dplyr::group_nest() |>
-      dplyr::mutate(
-        res = purrr::map(.data$data, compute_other),
-        .keep = "unused"
-      ) |>
-      tidyr::unnest("res")
+    other_results <- map_type(
+      mydata,
+      type = type,
+      fun = compute_other,
+      .include_default = TRUE
+    )
 
     stat_levels <- levels(other_results[[statistic]])
     cols <- openColours(col.var, length(stat_levels))
@@ -352,19 +350,17 @@ conditionalEval <- function(
     )
     combs$var_mod <- var.mod[match(combs$var_obs, var.obs)]
 
-    results <- mydata |>
-      dplyr::group_by(dplyr::across(dplyr::all_of(type))) |>
-      dplyr::group_nest() |>
-      dplyr::mutate(
-        res = purrr::map(.data$data, \(df) {
-          purrr::pmap(combs, \(var_obs, stat, var_mod) {
-            compute_stat(df, stat, var_obs, var_mod)
-          }) |>
-            dplyr::bind_rows()
-        }),
-        .keep = "unused"
-      ) |>
-      tidyr::unnest("res")
+    results <- map_type(
+      mydata,
+      type = type,
+      fun = \(df) {
+        purrr::pmap(combs, \(var_obs, stat, var_mod) {
+          compute_stat(df, stat, var_obs, var_mod)
+        }) |>
+          dplyr::bind_rows()
+      },
+      .include_default = TRUE
+    )
 
     # Replace infinite values with NA
     results <- dplyr::mutate(

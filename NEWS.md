@@ -26,6 +26,12 @@
 
 ## Bug Fixes
 
+- `timeAverage()` and `datePad()` (and so `aqStats()` and `calcPercentile()`) now read character `start.date` and `end.date` strictly, accepting yyyy-mm-dd, yyyy/mm/dd and dd/mm/yyyy dates, optionally followed by HH:MM or HH:MM:SS, consistent with `selectByDate()`. Previously, dd/mm/yyyy dates were silently misread; e.g., `"1/1/1998"` was read as 19 January in the year 1, causing `datePad()` to pad the data back to that date and `timeAverage()` to fail with an unclear error. Dates that can't be read now give an informative error.
+
+- `polarDiff()` now gives a clear error if more than one `type` is given, which it doesn't support. Previously, it failed with an unclear error.
+
+- `polarCluster()` now checks `key.position` before clustering, so invalid values give a clear error.
+
 - `splitByDate()` now returns `mydata` unchanged apart from the new column. Previously, it re-sorted rows, removed rows with missing dates, ungrouped data, and altered other columns (e.g., setting infinite values and negative wind speeds to `NA`). It also now works when `dates` are `Date`s and `mydata$date` is `POSIXct` (or vice versa), and when a split date is at or beyond the end of the data. `POSIXct` `dates` in a different time zone to `mydata` now keep the same instant, rather than the same clock time. Unsorted `dates` now raise an error rather than being silently reordered.
 
 - `polarAnnulus()` and `scatterPlot()` now treat colour values outside of their colour scales as the maximum or minimum part of the scale, rather than treating them as missing. This is in line with similar functions like `polarPlot()`.

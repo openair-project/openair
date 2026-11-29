@@ -189,6 +189,12 @@ polarCluster <-
 
     extra.args <- capture_dots(...)
 
+    # validate legend position early, before any clustering is done
+    key.position <- check_key_position(
+      extra.args$key.position %||% "right",
+      extra.args[["key"]]
+    )
+
     # if considering differences
     if (is.data.frame(after)) {
       results.grid <- polarDiff(
@@ -304,8 +310,6 @@ polarCluster <-
       }
     }
 
-    key.position <- extra.args$key.position %||% "right"
-
     # plot clusters
     thePlot <-
       results.grid |>
@@ -338,7 +342,7 @@ polarCluster <-
       theme_openair(
         theme = theme,
         coord = "radial",
-        key.position %||% "right",
+        key.position,
         extra.args = extra.args,
         panel.ontop = TRUE
       ) +

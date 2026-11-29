@@ -21,11 +21,13 @@
 #' @param interval `NULL` or character string describing target interval (e.g.
 #'   "1 min", "1 hour"). If `NULL`, the native interval is used.
 #'
-#' @param start.date Optional start date/time. If `NULL`, the group's minimum
-#'   date is used.
+#' @param start.date Optional start date/time. Can be a `Date`, a `POSIXct`, or a
+#'   string in the format yyyy-mm-dd, yyyy/mm/dd or dd/mm/yyyy, optionally
+#'   followed by HH:MM or HH:MM:SS. If `NULL`, the group's minimum date is
+#'   used.
 #'
-#' @param end.date Optional end date/time. If `NULL`, the group's maximum date
-#'   is used.
+#' @param end.date Optional end date/time, in any of the forms accepted by
+#'   `start.date`. If `NULL`, the group's maximum date is used.
 #'
 #' @param fill Logical; when `TRUE` performs block-based filling described
 #'   above. When `FALSE` just completes the sequence leaving `NA` values.
@@ -82,21 +84,30 @@ datePad <- function(
   # 3. Handle Timezones/Dates
   tz_str <- attr(mydata$date, "tzone") %||% "GMT" # Helper if NULL
 
-  align_date <- function(input, ref, tz) {
+  # read start/end dates strictly, in the time zone of the data, and match
+  # the class of `mydata$date`
+  call <- rlang::current_env()
+  align_date <- function(input, ref, tz, arg) {
     if (is.null(input)) {
       return(NULL)
     }
-    if (inherits(ref, "POSIXt")) {
-      return(as.POSIXct(input, tz = tz))
-    }
+    out <- as_strict_datetime(
+      input,
+      formats = date_formats,
+      tz = tz,
+      arg = arg,
+      call = call
+    )
     if (inherits(ref, "Date")) {
-      return(as.Date(input))
+      out <- as.Date(out, tz = lubridate::tz(out))
+    } else {
+      out <- lubridate::with_tz(out, tz)
     }
-    input
+    out
   }
 
-  start.date <- align_date(start.date, mydata$date, tz_str)
-  end.date <- align_date(end.date, mydata$date, tz_str)
+  start.date <- align_date(start.date, mydata$date, tz_str, "start.date")
+  end.date <- align_date(end.date, mydata$date, tz_str, "end.date")
 
   # -----------------------------------------------------------------------
   # Core Logic Helper

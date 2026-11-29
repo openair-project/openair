@@ -87,3 +87,10 @@ test_that("plot.data = TRUE returns the polar grid data, not the labelled input"
   expect_true("u" %in% names(pc_pd$data))
   expect_false("date" %in% names(pc_pd$data))
 })
+
+test_that("an invalid key.position errors before clustering", {
+  expect_error(
+    polarCluster(dat, pollutant = "nox", key.position = "rigth", plot = FALSE),
+    "key.position"
+  )
+})

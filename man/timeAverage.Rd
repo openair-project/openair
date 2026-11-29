@@ -88,21 +88,22 @@ but the grouping variables (character or factor) will be dropped.}
 \item{percentile}{The percentile level used when \code{statistic = "percentile"}.
 The default is 95\%.}
 
-\item{start.date}{A string giving a start date to use. This is sometimes
-useful if a time series starts between obvious intervals. Input in the format
-yyyy-mm-dd HH:MM. Note
-that this option does not truncate a time series if it already starts
-earlier than \code{start.date}; see \code{\link[=selectByDate]{selectByDate()}} for that functionality.}
+\item{start.date}{A start date to use. This is sometimes useful if a time
+series starts between obvious intervals. Can be a \code{Date}, a \code{POSIXct}, or a
+string in the format yyyy-mm-dd, yyyy/mm/dd or dd/mm/yyyy, optionally
+followed by HH:MM or HH:MM:SS. Note that this option does not truncate a
+time series if it already starts earlier than \code{start.date}; see
+\code{\link[=selectByDate]{selectByDate()}} for that functionality.}
 
-\item{end.date}{A string giving an end date to use. This is sometimes useful
+\item{end.date}{An end date to use. This is sometimes useful
 to make sure a time series extends to a known end point and is useful when
 \code{data.thresh > 0} but the input time series does not extend up to the final
 full interval. For example, if a time series ends sometime in October but
 annual means are required with a data capture of >75 \% then it is necessary
-to extend the time series up until the end of the year. Input in the format
-yyyy-mm-dd HH:MM. Note that this option does not truncate a time series if
-it already ends later than \code{end.date}; see \code{\link[=selectByDate]{selectByDate()}} for that
-functionality.}
+to extend the time series up until the end of the year. Accepts the same
+inputs as \code{start.date}. Note that this option does not truncate a time
+series if it already ends later than \code{end.date}; see \code{\link[=selectByDate]{selectByDate()}} for
+that functionality.}
 
 \item{interval}{The \code{\link[=timeAverage]{timeAverage()}} function tries to determine the interval
 of the original time series (e.g. hourly) by calculating the most common
