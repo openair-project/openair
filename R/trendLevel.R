@@ -320,7 +320,9 @@ trendLevel <- function(
 
       if (statistic == "percentile") {
         if (percentile < 0 || percentile > 100) {
-          cli::cli_abort("{.arg percentile} must be between {.val {0}} and {.val {100}}.")
+          cli::cli_abort(
+            "{.arg percentile} must be between {.val {0}} and {.val {100}}."
+          )
         }
         probs <- percentile / 100
         stat.fun <- function(x, ...) {

@@ -565,3 +565,101 @@ round_safely <- function(x, n = 10, n_min = 0) {
   }
   x
 }
+
+#' Strictly coerce a single user-supplied date to a date-time
+#'
+#' Accepts a single `Date`, `POSIXct` or character date. Character dates are
+#' parsed strictly in time zone `tz`, using the first of `formats` that matches
+#' the whole string; `Date`s become midnight in `tz`; `POSIXct`s are returned
+#' as-is. Anything else, or a string matching none of `formats`, is an error.
+#'
+#' When `end_of_period = TRUE`, a date with no time is extended to the last
+#' second of the smallest period it specifies (the whole day for a `Date` or
+#' "%Y-%m-%d", the whole month for "%Y-%m", etc.), e.g., for an inclusive end
+#' date.
+#' @noRd
+as_strict_datetime <- function(
+  x,
+  formats,
+  tz,
+  end_of_period = FALSE,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  # capture the argument name before `x` is modified below
+  force(arg)
+
+  if (length(x) != 1L || is.na(x)) {
+    cli::cli_abort(
+      "{.arg {arg}} must be a single date, not {.obj_type_friendly {x}}.",
+      call = call
+    )
+  }
+
+  # the period to extend by if `end_of_period = TRUE`; NULL if there's a time
+  period <- NULL
+
+  if (inherits(x, "POSIXt")) {
+    out <- x
+  } else if (inherits(x, "Date")) {
+    out <- lubridate::make_datetime(
+      lubridate::year(x),
+      lubridate::month(x),
+      lubridate::day(x),
+      tz = tz
+    )
+    period <- lubridate::days(1)
+  } else if (is.character(x)) {
+    # strict parsing; the first format matching the whole string is used
+    x <- trimws(x)
+    out <- as.POSIXct(NA)
+    for (fmt in formats) {
+      out <- lubridate::parse_date_time(
+        x,
+        orders = fmt,
+        exact = TRUE,
+        tz = tz,
+        quiet = TRUE
+      )
+      if (!is.na(out)) {
+        period <- format_resolution(fmt)
+        break
+      }
+    }
+  } else {
+    out <- as.POSIXct(NA)
+  }
+
+  if (is.na(out)) {
+    cli::cli_abort(
+      c(
+        "x" = "Could not parse {.arg {arg}} date {.val {format(x)}}.",
+        "i" = "Use a {.cls Date}, a {.cls POSIXct}, or a string in one of these formats: {.val {formats}}."
+      ),
+      call = call
+    )
+  }
+
+  if (end_of_period && !is.null(period)) {
+    out <- out + period - lubridate::seconds(1)
+  }
+
+  out
+}
+
+#' The smallest period specified by a strptime format (e.g., a day for
+#' "%Y-%m-%d", a month for "%Y-%m"), or `NULL` if it includes a time of day
+#' @noRd
+format_resolution <- function(fmt) {
+  fmt <- gsub("%%", "", fmt, fixed = TRUE)
+  has <- function(codes) grepl(paste0("%O?[", codes, "]"), fmt)
+  if (has("HIMSTRpkl")) {
+    NULL
+  } else if (has("dejDFx")) {
+    lubridate::days(1)
+  } else if (has("mbBh")) {
+    lubridate::period(1, "month")
+  } else {
+    lubridate::years(1)
+  }
+}

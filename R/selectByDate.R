@@ -128,12 +128,17 @@ selectByDate <- function(
   data_tz <- lubridate::tz(mydata$date)
 
   if (!is.null(start)) {
-    start_date <- parse_sbd_date(start, format, tz = data_tz, is_end = FALSE)
+    start_date <- as_strict_datetime(start, format, tz = data_tz)
     mydata <- dplyr::filter(mydata, date >= start_date)
   }
 
   if (!is.null(end)) {
-    end_date <- parse_sbd_date(end, format, tz = data_tz, is_end = TRUE)
+    end_date <- as_strict_datetime(
+      end,
+      format,
+      tz = data_tz,
+      end_of_period = TRUE
+    )
     mydata <- dplyr::filter(mydata, date <= end_date)
   }
 
@@ -226,93 +231,6 @@ selectByDate <- function(
   }
 
   return(mydata)
-}
-
-#' Parse a `start` or `end` date for `selectByDate()`
-#'
-#' Accepts a single `Date`, `POSIXct` or character date. Character dates are
-#' parsed strictly, using the first of `format` that matches the whole string.
-#' When `is_end = TRUE`, a date with no time is extended to the end of the
-#' smallest period it specifies (the whole day for a `Date` or "%Y-%m-%d", the
-#' whole month for "%Y-%m", etc.).
-#' @noRd
-parse_sbd_date <- function(x, format, tz, is_end, call = rlang::caller_env()) {
-  arg <- if (is_end) "end" else "start"
-
-  if (length(x) != 1L || is.na(x)) {
-    cli::cli_abort(
-      "{.arg {arg}} must be a single date, not {.obj_type_friendly {x}}.",
-      call = call
-    )
-  }
-
-  # the period to extend `end` by, if it has no time
-  period <- NULL
-
-  if (inherits(x, "POSIXt")) {
-    out <- x
-  } else if (inherits(x, "Date")) {
-    out <- lubridate::make_datetime(
-      lubridate::year(x),
-      lubridate::month(x),
-      lubridate::day(x),
-      tz = tz
-    )
-    period <- lubridate::days(1)
-  } else if (is.character(x)) {
-    # strict parsing; the first format matching the whole string is used
-    x <- trimws(x)
-    out <- as.POSIXct(NA)
-    for (fmt in format) {
-      out <- lubridate::parse_date_time(
-        x,
-        orders = fmt,
-        exact = TRUE,
-        tz = tz,
-        quiet = TRUE
-      )
-      if (!is.na(out)) {
-        period <- sbd_format_period(fmt)
-        break
-      }
-    }
-  } else {
-    out <- as.POSIXct(NA)
-  }
-
-  if (is.na(out)) {
-    cli::cli_abort(
-      c(
-        "x" = "Could not parse {.arg {arg}} date {.val {format(x)}}.",
-        "i" = "Use a {.cls Date}, a {.cls POSIXct}, or a string in one of these {.arg format}s: {.val {format}}."
-      ),
-      call = call
-    )
-  }
-
-  # an `end` with no time includes the whole of the period it specifies
-  if (is_end && !is.null(period)) {
-    out <- out + period - lubridate::seconds(1)
-  }
-
-  out
-}
-
-#' The smallest period specified by a strptime format, or `NULL` if the format
-#' includes a time of day
-#' @noRd
-sbd_format_period <- function(fmt) {
-  fmt <- gsub("%%", "", fmt, fixed = TRUE)
-  has <- function(codes) grepl(paste0("%O?[", codes, "]"), fmt)
-  if (has("HIMSTRpkl")) {
-    NULL
-  } else if (has("dejDFx")) {
-    lubridate::days(1)
-  } else if (has("mbBh")) {
-    lubridate::period(1, "month")
-  } else {
-    lubridate::years(1)
-  }
 }
 
 #' Check numeric `selectByDate()` selectors are within their valid range

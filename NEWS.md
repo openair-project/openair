@@ -2,6 +2,8 @@
 
 ## Breaking Changes
 
+- `splitByDate()` now generates `labels` from `dates` by default. With one date, these are like `"before 2003-01-01"` and `"after 2003-01-01"`. With several dates, they are like `"<= 2003-01-01"`, `"2003-01-01 to 2004-01-01"` and `"> 2004-01-01"` (or `"<"` and `">="` with `right = FALSE`). Previously, `labels` defaulted to `c("before", "after")`; pass these explicitly to keep the old labels.
+
 - `rollingQuantile()` now names its count of valid values `n_<pollutant>` (e.g., `n_o3`), consistent with `rollingMean()`. Previously it was named `counts`.
 
 - `selectByDate()` no longer guesses the format of character `start` and `end` dates. By default, it accepts yyyy-mm-dd and dd/mm/yyyy dates, optionally followed by HH:MM or HH:MM:SS. Other formats, including the m/d/yyyy dates previously accepted, can be used with the new `format` argument (e.g., `format = "%m/%d/%Y"`).
@@ -12,6 +14,10 @@
 
 - `selectByDate()` gains a `format` argument, consistent with `splitByDate()`, to control how character `start` and `end` dates are read. Dates are parsed strictly, so `start` and `end` no longer risk being misread. A character `end` includes the whole of the period its format specifies, so, e.g., `selectByDate(mydata, start = "2003-06", end = "2003-08", format = "%Y-%m")` selects June to August 2003.
 
+- `splitByDate()` gains a `right` argument to control which partition a time exactly equal to one of `dates` belongs to. The default, `right = TRUE`, keeps the existing behaviour (the split time is the last time in the earlier partition); `right = FALSE` makes it the first time in the later partition, consistent with `start` in `selectByDate()`.
+
+- `splitByDate()` now reads character `dates` in the same way as `selectByDate()`. By default, it accepts yyyy-mm-dd, yyyy/mm/dd and dd/mm/yyyy dates, optionally followed by HH:MM or HH:MM:SS, and reports dates it can't read with an informative error.
+
 - `rollingQuantile()` gains a `new.name` argument to name the new quantile columns, consistent with `rollingMean()`. It takes one name per value of `probs`, e.g., `new.name = c("o3_low", "o3_high")`.
 
 - openair objects gain `grid::grid.draw()`, `as.data.frame()` and `tibble::as_tibble()` methods. This means openair objects can be saved directly with `ggplot2::ggsave()` (e.g., `ggsave("plot.png", polarPlot(mydata))`), and their data extracted as a data frame or tibble. Where an object contains several data frames (e.g., from `timeVariation()`), use `subset` to choose one.
@@ -19,6 +25,8 @@
 - `variationPlot()` and `timeVariation()` gain a `windflow` argument, consistent with `timePlot()`, `scatterPlot()`, `trendLevel()` and `calendarPlot()`. Arrows show the vector-averaged wind speed and direction for each point on the plot, e.g., for each hour of the day. When `group` is used, the wind is averaged separately for each group. The averaged `ws` and `wd` are also returned in the `data` element of the output.
 
 ## Bug Fixes
+
+- `splitByDate()` now returns `mydata` unchanged apart from the new column. Previously, it re-sorted rows, removed rows with missing dates, ungrouped data, and altered other columns (e.g., setting infinite values and negative wind speeds to `NA`). It also now works when `dates` are `Date`s and `mydata$date` is `POSIXct` (or vice versa), and when a split date is at or beyond the end of the data. `POSIXct` `dates` in a different time zone to `mydata` now keep the same instant, rather than the same clock time. Unsorted `dates` now raise an error rather than being silently reordered.
 
 - `polarAnnulus()` and `scatterPlot()` now treat colour values outside of their colour scales as the maximum or minimum part of the scale, rather than treating them as missing. This is in line with similar functions like `polarPlot()`.
 

@@ -282,3 +282,8 @@ test_that("hour errors for Date-class data", {
   expect_error(selectByDate(dat, hour = 5), "hour")
   expect_equal(nrow(selectByDate(dat, start = "3/1/2003")), 8)
 })
+
+test_that("parse errors name the offending argument", {
+  expect_error(selectByDate(mydata, start = "foo"), "`start`")
+  expect_error(selectByDate(mydata, end = " foo "), "`end`")
+})

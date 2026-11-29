@@ -377,7 +377,12 @@ test_that("wd is vector-averaged when used with group", {
 test_that("difference with wd gives a clear error", {
   split <- splitByDate(dat1, dates = "15/1/2003", labels = c("a", "b"))
   expect_error(
-    variationPlot(dat1, pollutant = c("wd", "nox"), difference = TRUE, plot = FALSE),
+    variationPlot(
+      dat1,
+      pollutant = c("wd", "nox"),
+      difference = TRUE,
+      plot = FALSE
+    ),
     "difference"
   )
   expect_error(
@@ -391,7 +396,12 @@ test_that("difference with wd gives a clear error", {
     "difference"
   )
   expect_error(
-    timeVariation(dat1, pollutant = c("wd", "nox"), difference = TRUE, plot = FALSE),
+    timeVariation(
+      dat1,
+      pollutant = c("wd", "nox"),
+      difference = TRUE,
+      plot = FALSE
+    ),
     "difference"
   )
 })

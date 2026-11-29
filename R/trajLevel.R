@@ -244,7 +244,9 @@ trajLevel <- function(
 
   # check that SQTBA is not being used with a type
   if (statistic == "sqtba" && type != "default") {
-    cli::cli_abort("{.arg type} not available when {.arg statistic} is {.val sqtba}.")
+    cli::cli_abort(
+      "{.arg type} not available when {.arg statistic} is {.val sqtba}."
+    )
   }
 
   # variables needed in trajectory plots

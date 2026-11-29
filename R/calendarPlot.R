@@ -264,7 +264,9 @@ calendarPlot <-
 
     # check w.shift
     if (w.shift < 0 || w.shift > 6) {
-      cli::cli_abort("{.arg w.shift} should be between {.val {0}} and {.val {6}}.")
+      cli::cli_abort(
+        "{.arg w.shift} should be between {.val {0}} and {.val {6}}."
+      )
     }
 
     # extra args
