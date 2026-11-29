@@ -35,7 +35,8 @@ trajCluster(
 - method:
 
   Method used to calculate the distance matrix for the back
-  trajectories. There are two methods available: “Euclid” and “Angle”.
+  trajectories. There are two methods available: `"Euclid"` and
+  `"Angle"`.
 
 - n.cluster:
 
@@ -74,7 +75,7 @@ trajCluster(
 
 - split.after:
 
-  For `type` other than “default” e.g. “season”, the trajectories can
+  When `type` is used (e.g., `type = "season"`), the trajectories can
   either be calculated for each level of `type` independently or
   extracted after the cluster calculations have been applied to the
   whole data set.

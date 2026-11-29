@@ -79,7 +79,7 @@ windRose(
 
 - angle:
 
-  Default angle of “spokes” is 30. Other potentially useful angles are
+  Default angle of "spokes" is 30. Other potentially useful angles are
   45 and 10. Note that the width of the wind speed interval may need
   adjusting using `width`.
 
@@ -280,11 +280,11 @@ windRose(
 - statistic:
 
   The `statistic` to be applied to each data bin in the plot. Options
-  currently include “prop.count”, “prop.mean” and “abs.count”. The
-  default “prop.count” sizes bins according to the proportion of the
-  frequency of measurements. Similarly, “prop.mean” sizes bins according
-  to their relative contribution to the mean. “abs.count” provides the
-  absolute count of measurements in each bin.
+  currently include `"prop.count"`, `"prop.mean"` and `"abs.count"`. The
+  default `"prop.count"` sizes bins according to the proportion of the
+  frequency of measurements. Similarly, `"prop.mean"` sizes bins
+  according to their relative contribution to the mean. `"abs.count"`
+  provides the absolute count of measurements in each bin.
 
 - pollutant:
 

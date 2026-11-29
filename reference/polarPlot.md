@@ -1,9 +1,9 @@
-# Function for plotting bivariate polar plots with smoothing.
+# Function for plotting bivariate polar plots with smoothing
 
 Function for plotting pollutant concentration in polar coordinates
 showing concentration by wind speed (or another numeric variable) and
 direction. Mean concentrations are calculated for wind speed-direction
-‘bins’ (e.g. 0-1, 1-2 m/s,... and 0-10, 10-20 degrees etc.). To aid
+"bins" (e.g. 0-1, 1-2 m/s,... and 0-10, 10-20 degrees etc.). To aid
 interpretation, `gam` smoothing is carried out using `mgcv`.
 
 ## Usage
@@ -70,8 +70,8 @@ polarPlot(
   where two species would be expected to have similar concentrations.
   This saves the user stacking the data and it is possible to work with
   columns of data directly. A typical use would be
-  `pollutant = c("obs", "mod")` to compare two columns “obs” (the
-  observations) and “mod” (modelled values). When pair-wise statistics
+  `pollutant = c("obs", "mod")` to compare two columns `"obs"` (the
+  observations) and `"mod"` (modelled values). When pair-wise statistics
   such as Pearson correlation and regression techniques are to be
   plotted, `pollutant` takes two elements too. For example,
   `pollutant = c("bc", "pm25")` where `"bc"` is a function of `"pm25"`.
@@ -79,7 +79,7 @@ polarPlot(
 - x:
 
   Name of variable to plot against wind direction in polar coordinates,
-  the default is wind speed, “ws”.
+  the default is wind speed, `"ws"`.
 
 - wd:
 
@@ -129,10 +129,10 @@ polarPlot(
   `polarFreq` will be better. Setting `statistic = "weighted.mean"` can
   be useful because it provides an indication of the concentration \*
   frequency of occurrence and will highlight the wind speed/direction
-  conditions that dominate the overall mean.Can be:
+  conditions that dominate the overall mean. Can be:
 
-  - “mean” (default), “median”, “max” (maximum), “frequency”. “stdev”
-    (standard deviation), “weighted.mean”.
+  - `"mean"` (default), `"median"`, `"max"` (maximum), `"frequency"`.
+    `"stdev"` (standard deviation), `"weighted.mean"`.
 
   - `statistic = "nwr"` Implements the Non-parametric Wind Regression
     approach of Henry et al. (2009) that uses kernel smoothers. The
@@ -243,7 +243,7 @@ polarPlot(
 
   If `statistic = "percentile"` then `percentile` is used, expressed
   from 0 to 100. Note that the percentile value is calculated in the
-  wind speed, wind direction ‘bins’. For this reason it can also be
+  wind speed, wind direction "bins". For this reason it can also be
   useful to set `min.bin` to ensure there are a sufficient number of
   points available to estimate a percentile. See `quantile` for more
   details of how percentiles are calculated.
@@ -254,7 +254,7 @@ polarPlot(
   `percentile = c(90, 100)` will plot the CPF for concentrations between
   the 90 and 100th percentiles. Percentile intervals can be useful for
   identifying specific sources. In addition, `percentile` can also be of
-  length 3. The third value is the ‘trim’ value to be applied. When
+  length 3. The third value is the "trim" value to be applied. When
   calculating percentile intervals many can cover very low values where
   there is no useful information. The trim value ensures that values
   greater than or equal to the trim \* mean value are considered

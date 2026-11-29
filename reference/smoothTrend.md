@@ -293,7 +293,7 @@ smoothTrend(
   is chosen by default, but the user can set `date.format` to override
   this. For format types see
   [`strptime()`](https://rdrr.io/r/base/strptime.html). For example, to
-  format the date like "Jan-2012" set `date.format = "\%b-\%Y"`.
+  format the date like "Jan-2012" set `date.format = "%b-%Y"`.
 
 - auto.text:
 

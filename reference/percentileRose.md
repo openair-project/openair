@@ -171,7 +171,7 @@ percentileRose(
 
 - angle:
 
-  Default angle of “spokes” is when `smooth = FALSE`.
+  Default angle of "spokes" is when `smooth = FALSE`.
 
 - mean:
 

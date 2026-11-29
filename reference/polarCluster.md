@@ -44,7 +44,7 @@ polarCluster(
 - x:
 
   Name of variable to plot against wind direction in polar coordinates,
-  the default is wind speed, “ws”.
+  the default is wind speed, `"ws"`.
 
 - wd:
 
@@ -247,8 +247,8 @@ plots correspond to. Nevertheless, the appropriateness of different
 clusters is best determined by post-processing the data. The Carslaw and
 Beevers (2012) paper discusses these issues in more detail.
 
-Note that unlike most other `openair` functions only a single `type`
-“default” is allowed.
+Note that, unlike most other `openair` functions, `polarCluster()` does
+not support `type`.
 
 ## References
 

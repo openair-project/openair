@@ -1,6 +1,6 @@
 # Function to plot wind speed/direction frequencies and other statistics
 
-`polarFreq` primarily plots wind speed-direction frequencies in ‘bins’.
+`polarFreq` primarily plots wind speed-direction frequencies in "bins".
 Each bin is colour-coded depending on the frequency of measurements.
 Bins can also be used to show the concentration of pollutants using a
 range of commonly used statistics.
@@ -377,7 +377,7 @@ direction frequencies. In this respect it is similar to
 [`windRose()`](https://openair-project.github.io/openair/reference/windRose.md),
 but considers wind direction intervals of 10 degrees and a
 user-specified wind speed interval. The frequency of wind
-speeds/directions formed by these ‘bins’ is represented on a colour
+speeds/directions formed by these "bins" is represented on a colour
 scale.
 
 The `polarFreq` function is more flexible than either

@@ -97,16 +97,16 @@ TheilSen(
 
 - avg.time:
 
-  Can be “month” (the default), “season” or “year”. Determines the time
-  over which data should be averaged. Note that for “year”, six or more
-  years are required. For “season” the data are split up into spring:
-  March, April, May etc. Note that December is considered as belonging
-  to winter of the following year.
+  Can be `"month"` (the default), `"season"` or `"year"`. Determines the
+  time over which data should be averaged. Note that for `"year"`, six
+  or more years are required. For `"season"` the data are split up into
+  spring: March, April, May etc. Note that December is considered as
+  belonging to winter of the following year.
 
 - statistic:
 
-  Statistic used for calculating monthly values. Default is “mean”, but
-  can also be “percentile”. See
+  Statistic used for calculating monthly values. Default is `"mean"`,
+  but can also be `"percentile"`. See
   [`timeAverage()`](https://openair-project.github.io/openair/reference/timeAverage.md)
   for more details.
 
@@ -127,7 +127,8 @@ TheilSen(
 - alpha:
 
   For the confidence interval calculations of the slope. The default is
-  0.05. To show 99\\ trend, choose alpha = 0.01 etc.
+  0.05. To show 99% confidence intervals for the value of the trend,
+  choose alpha = 0.01 etc.
 
 - dec.place:
 
@@ -176,7 +177,7 @@ TheilSen(
 
 - slope.text:
 
-  The text shown for the slope (default is ‘units/year’).
+  The text shown for the slope (default is "units/year").
 
 - cols:
 
@@ -273,7 +274,7 @@ TheilSen(
   is chosen by default, but the user can set `date.format` to override
   this. For format types see
   [`strptime()`](https://rdrr.io/r/base/strptime.html). For example, to
-  format the date like "Jan-2012" set `date.format = "\%b-\%Y"`.
+  format the date like "Jan-2012" set `date.format = "%b-%Y"`.
 
 - plot:
 
@@ -411,8 +412,8 @@ regression analysis, i, ii, iii. Proceedings of the Koninklijke
 Nederlandse Akademie Wetenschappen, Series A - Mathematical Sciences 53,
 386-392, 521-525, 1397-1412.
 
-... see also several of the Air Quality Expert Group (AQEG) reports for
-the use of similar tests applied to UK/European air quality data.
+See also several of the Air Quality Expert Group (AQEG) reports for the
+use of similar tests applied to UK/European air quality data.
 
 ## See also
 

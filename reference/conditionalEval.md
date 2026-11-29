@@ -97,11 +97,12 @@ conditionalEval(
 
 - statistic:
 
-  Statistic(s) to be plotted. Can be “MB”, “NMB”, “r”, “COE”, “MGE”,
-  “NMGE”, “RMSE” and “FAC2”. `statistic` can also be a variable name in
-  the data frame or a date-based type (e.g. “season”), in which case the
-  plot shows the proportions of that variable across the prediction
-  intervals. A special case is “cluster”.
+  Statistic(s) to be plotted. Can be `"MB"`, `"NMB"`, `"r"`, `"COE"`,
+  `"MGE"`, `"NMGE"`, `"RMSE"` and `"FAC2"`. `statistic` can also be a
+  variable name in the data frame or a date-based type (e.g.
+  `"season"`), in which case the plot shows the proportions of that
+  variable across the prediction intervals. A special case is
+  `"cluster"`.
 
 - cols:
 
@@ -225,15 +226,15 @@ Second, `conditionalEval` can simultaneously plot the model performance
 of other observed/predicted variable **pairs** according to different
 model evaluation statistics. These statistics derive from the
 [`modStats()`](https://openair-project.github.io/openair/reference/modStats.md)
-function and include “MB”, “NMB”, “r”, “COE”, “MGE”, “NMGE”, “RMSE” and
-“FAC2”. More than one statistic can be supplied e.g.
+function and include `"MB"`, `"NMB"`, `"r"`, `"COE"`, `"MGE"`, `"NMGE"`,
+`"RMSE"` and `"FAC2"`. More than one statistic can be supplied e.g.
 `statistic = c("NMB", "COE")`. Bootstrap samples are taken from the
 corresponding values of other variables to be plotted and their
-statistics with 95\\ intervals calculated. In this case, the model
-*performance* of other variables is shown across the same intervals of
-`mod`, rather than just the values of single variables. In this second
-case the model would need to provide observed/predicted pairs of other
-variables.
+statistics with 95% confidence intervals calculated. In this case, the
+model *performance* of other variables is shown across the same
+intervals of `mod`, rather than just the values of single variables. In
+this second case the model would need to provide observed/predicted
+pairs of other variables.
 
 For example, a model may provide predictions of NOx and wind speed (for
 which there are also observations available). The `conditionalEval`

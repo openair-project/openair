@@ -75,9 +75,9 @@ scatterPlot(
 
 - method:
 
-  Methods include “scatter” (conventional scatter plot), “hexbin”
-  (hexagonal binning using the `hexbin` package). “level” for a binned
-  or smooth surface plot and “density” (2D kernel density estimates).
+  Methods include `"scatter"` (conventional scatter plot), `"hexbin"`
+  (hexagonal binning using the `hexbin` package). `"level"` for a binned
+  or smooth surface plot and `"density"` (2D kernel density estimates).
 
 - group:
 
@@ -278,8 +278,8 @@ scatterPlot(
 
 - plot.type:
 
-  Type of plot: “p” (points, default), “l” (lines) or “b” (both points
-  and lines).
+  Type of plot: `"p"` (points, default), `"l"` (lines) or `"b"` (both
+  points and lines).
 
 - key.title:
 

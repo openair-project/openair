@@ -60,8 +60,8 @@ polarAnnulus(
   where two species would be expected to have similar concentrations.
   This saves the user stacking the data and it is possible to work with
   columns of data directly. A typical use would be
-  `pollutant = c("obs", "mod")` to compare two columns “obs” (the
-  observations) and “mod” (modelled values).
+  `pollutant = c("obs", "mod")` to compare two columns `"obs"` (the
+  observations) and `"mod"` (modelled values).
 
 - wd:
 
@@ -71,7 +71,8 @@ polarAnnulus(
 
 - resolution:
 
-  Two plot resolutions can be set: “normal” and “fine” (the default).
+  Two plot resolutions can be set: `"normal"` and `"fine"` (the
+  default).
 
 - local.tz:
 
@@ -82,7 +83,7 @@ polarAnnulus(
   is at 8 am every day. When the clocks go forward in spring, the
   emissions are effectively released into the atmosphere typically 1
   hour earlier during the summertime i.e. when DST applies. When
-  plotting diurnal profiles, this has the effect of “smearing-out” the
+  plotting diurnal profiles, this has the effect of "smearing-out" the
   concentrations. Sometimes, a useful approach is to express time as
   local time. This correction tends to produce better-defined diurnal
   profiles of concentration (or other variables) and allows a better
@@ -93,10 +94,10 @@ polarAnnulus(
 
 - period:
 
-  This determines the temporal period to consider. Options are “hour”
-  (the default, to plot diurnal variations), “season” to plot variation
-  throughout the year, “weekday” to plot day of the week variation and
-  “trend” to plot the trend by wind direction.
+  This determines the temporal period to consider. Options are `"hour"`
+  (the default, to plot diurnal variations), `"season"` to plot
+  variation throughout the year, `"weekday"` to plot day of the week
+  variation and `"trend"` to plot the trend by wind direction.
 
 - type:
 
@@ -132,24 +133,24 @@ polarAnnulus(
 - statistic:
 
   The statistic that should be applied to each wind speed/direction bin.
-  Can be “mean” (default), “median”, “max” (maximum), “frequency”.
-  “stdev” (standard deviation), “weighted.mean” or “cpf” (Conditional
-  Probability Function). Because of the smoothing involved, the colour
-  scale for some of these statistics is only to provide an indication of
-  overall pattern and should not be interpreted in concentration units
-  e.g. for `statistic = "weighted.mean"` where the bin mean is
-  multiplied by the bin frequency and divided by the total frequency. In
-  many cases using `polarFreq` will be better. Setting
-  `statistic = "weighted.mean"` can be useful because it provides an
-  indication of the concentration \* frequency of occurrence and will
-  highlight the wind speed/direction conditions that dominate the
-  overall mean.
+  Can be `"mean"` (default), `"median"`, `"max"` (maximum),
+  `"frequency"`. `"stdev"` (standard deviation), `"weighted.mean"` or
+  `"cpf"` (Conditional Probability Function). Because of the smoothing
+  involved, the colour scale for some of these statistics is only to
+  provide an indication of overall pattern and should not be interpreted
+  in concentration units e.g. for `statistic = "weighted.mean"` where
+  the bin mean is multiplied by the bin frequency and divided by the
+  total frequency. In many cases using `polarFreq` will be better.
+  Setting `statistic = "weighted.mean"` can be useful because it
+  provides an indication of the concentration \* frequency of occurrence
+  and will highlight the wind speed/direction conditions that dominate
+  the overall mean.
 
 - percentile:
 
   If `statistic = "percentile"` or `statistic = "cpf"` then `percentile`
   is used, expressed from 0 to 100. Note that the percentile value is
-  calculated in the wind speed, wind direction ‘bins’. For this reason
+  calculated in the wind speed, wind direction "bins". For this reason
   it can also be useful to set `min.bin` to ensure there are a
   sufficient number of points available to estimate a percentile. See
   `quantile` for more details of how percentiles are calculated.

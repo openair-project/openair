@@ -119,10 +119,10 @@ variationPlot(
 
   If two pollutants are chosen then setting `difference = TRUE` will
   also plot the difference in means between the two variables as
-  `pollutant[2] - pollutant[1]`. Bootstrap 95\\ difference in means are
-  also calculated. A horizontal dashed line is shown at y = 0. The
-  difference can also be calculated if there is a column that identifies
-  two groups, e.g., having used
+  `pollutant[2] - pollutant[1]`. Bootstrap 95% confidence intervals of
+  the difference in means are also calculated. A horizontal dashed line
+  is shown at y = 0. The difference can also be calculated if there is a
+  column that identifies two groups, e.g., having used
   [`splitByDate()`](https://openair-project.github.io/openair/reference/splitByDate.md).
   In this case it is possible to call the function with the option
   `group = "split.by"` and `difference = TRUE`.
@@ -347,13 +347,14 @@ confidence intervals (particularly when there are relatively few data).
 Users can supply their own `ylim`, e.g. `ylim = c(0, 200)`.
 
 The `difference` option calculates the difference in means between two
-pollutants, along with bootstrap estimates of the 95\\ in the
-difference. This works in two ways: either two pollutants are supplied
-in separate columns (e.g. `pollutant = c("no2", "o3")`), or there are
-two unique values of `group`. The difference is calculated as the second
-pollutant minus the first and is labelled accordingly. This feature is
-particularly useful for model evaluation and identifying where models
-diverge from observations across time scales.
+pollutants, along with bootstrap estimates of the 95% confidence
+intervals in the difference. This works in two ways: either two
+pollutants are supplied in separate columns (e.g.
+`pollutant = c("no2", "o3")`), or there are two unique values of
+`group`. The difference is calculated as the second pollutant minus the
+first and is labelled accordingly. This feature is particularly useful
+for model evaluation and identifying where models diverge from
+observations across time scales.
 
 Depending on the choice of statistic, a subheading is added. Users can
 control the text in the subheading through the use of `sub` e.g.

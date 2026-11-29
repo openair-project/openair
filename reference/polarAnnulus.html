@@ -122,7 +122,7 @@ main use of using two or more pollutants is for model evaluation where two
 species would be expected to have similar concentrations. This saves the
 user stacking the data and it is possible to work with columns of data
 directly. A typical use would be <code>pollutant = c("obs", "mod")</code> to compare
-two columns “obs” (the observations) and “mod” (modelled
+two columns <code>"obs"</code> (the observations) and <code>"mod"</code> (modelled
 values).</p></dd>
 
 
@@ -133,8 +133,8 @@ direction, 0 to 360 where 0/360 are North and 180 is South. Defaults to
 
 
 <dt id="arg-resolution">resolution<a class="anchor" aria-label="anchor" href="#arg-resolution"></a></dt>
-<dd><p>Two plot resolutions can be set: “normal” and
-“fine” (the default).</p></dd>
+<dd><p>Two plot resolutions can be set: <code>"normal"</code> and
+<code>"fine"</code> (the default).</p></dd>
 
 
 <dt id="arg-local-tz">local.tz<a class="anchor" aria-label="anchor" href="#arg-local-tz"></a></dt>
@@ -145,7 +145,7 @@ activity tends to occur at local time e.g. rush hour is at 8 am every day.
 When the clocks go forward in spring, the emissions are effectively
 released into the atmosphere typically 1 hour earlier during the summertime
 i.e. when DST applies. When plotting diurnal profiles, this has the effect
-of “smearing-out” the concentrations. Sometimes, a useful approach
+of "smearing-out" the concentrations. Sometimes, a useful approach
 is to express time as local time. This correction tends to produce
 better-defined diurnal profiles of concentration (or other variables) and
 allows a better comparison to be made with emissions/activity data. If set
@@ -155,9 +155,9 @@ to <code>FALSE</code> then GMT is used. Examples of usage include <code>local.tz
 
 <dt id="arg-period">period<a class="anchor" aria-label="anchor" href="#arg-period"></a></dt>
 <dd><p>This determines the temporal period to consider. Options are
-“hour” (the default, to plot diurnal variations), “season” to
-plot variation throughout the year, “weekday” to plot day of the
-week variation and “trend” to plot the trend by wind direction.</p></dd>
+<code>"hour"</code> (the default, to plot diurnal variations), <code>"season"</code> to
+plot variation throughout the year, <code>"weekday"</code> to plot day of the
+week variation and <code>"trend"</code> to plot the trend by wind direction.</p></dd>
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
@@ -182,9 +182,9 @@ given, the first is used for the columns and the second for the rows.</p></dd>
 
 <dt id="arg-statistic">statistic<a class="anchor" aria-label="anchor" href="#arg-statistic"></a></dt>
 <dd><p>The statistic that should be applied to each wind
-speed/direction bin. Can be “mean” (default), “median”,
-“max” (maximum), “frequency”. “stdev” (standard
-deviation), “weighted.mean” or “cpf” (Conditional Probability
+speed/direction bin. Can be <code>"mean"</code> (default), <code>"median"</code>,
+<code>"max"</code> (maximum), <code>"frequency"</code>. <code>"stdev"</code> (standard
+deviation), <code>"weighted.mean"</code> or <code>"cpf"</code> (Conditional Probability
 Function). Because of the smoothing involved, the colour scale for some of
 these statistics is only to provide an indication of overall pattern and
 should not be interpreted in concentration units e.g. for <code>statistic = "weighted.mean"</code> where the bin mean is multiplied by the bin frequency and
@@ -198,7 +198,7 @@ overall mean.</p></dd>
 <dt id="arg-percentile">percentile<a class="anchor" aria-label="anchor" href="#arg-percentile"></a></dt>
 <dd><p>If <code>statistic = "percentile"</code> or <code>statistic = "cpf"</code> then
 <code>percentile</code> is used, expressed from 0 to 100. Note that the percentile
-value is calculated in the wind speed, wind direction ‘bins’. For
+value is calculated in the wind speed, wind direction "bins". For
 this reason it can also be useful to set <code>min.bin</code> to ensure there are a
 sufficient number of points available to estimate a percentile. See
 <code>quantile</code> for more details of how percentiles are calculated.</p></dd>

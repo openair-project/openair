@@ -24,47 +24,28 @@ Archive. See <https://londonair.org.uk> for site details.
 
 ## Details
 
-- date:
+- `date`: Observation date/time stamp in year-month-day
+  hour:minute:second format (POSIXct).
 
-  Observation date/time stamp in year-month-day hour:minute:second
-  format (POSIXct).
+- `ws`: Wind speed, in m/s, as numeric vector.
 
-- ws:
+- `wd`: Wind direction, in degrees from North, as a numeric vector.
 
-  Wind speed, in m/s, as numeric vector.
+- `nox`: Oxides of nitrogen concentration, in ppb, as a numeric vector.
 
-- wd:
+- `no2`: Nitrogen dioxide concentration, in ppb, as a numeric vector.
 
-  Wind direction, in degrees from North, as a numeric vector.
+- `o3`: Ozone concentration, in ppb, as a numeric vector.
 
-- nox:
+- `pm10`: Particulate PM10 fraction measurement, in ug/m3 (raw TEOM), as
+  a numeric vector.
 
-  Oxides of nitrogen concentration, in ppb, as a numeric vector.
+- `so2`: Sulfur dioxide concentration, in ppb, as a numeric vector.
 
-- no2:
+- `co`: Carbon monoxide concentration, in ppm, as a numeric vector.
 
-  Nitrogen dioxide concentration, in ppb, as a numeric vector.
-
-- o3:
-
-  Ozone concentration, in ppb, as a numeric vector.
-
-- pm10:
-
-  Particulate PM10 fraction measurement, in ug/m3 (raw TEOM), as a
-  numeric vector.
-
-- so2:
-
-  Sulfur dioxide concentration, in ppb, as a numeric vector.
-
-- co:
-
-  Carbon monoxide concentration, in ppm, as a numeric vector.
-
-- pm25:
-
-  Particulate PM2.5 fraction measurement, in ug/m3, as a numeric vector.
+- `pm25`: Particulate PM2.5 fraction measurement, in ug/m3, as a numeric
+  vector.
 
 ## Note
 

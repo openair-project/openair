@@ -148,16 +148,16 @@ given, the first is used for the columns and the second for the rows.</p></dd>
 
 
 <dt id="arg-avg-time">avg.time<a class="anchor" aria-label="anchor" href="#arg-avg-time"></a></dt>
-<dd><p>Can be “month” (the default), “season” or
-“year”. Determines the time over which data should be averaged. Note
-that for “year”, six or more years are required. For “season”
+<dd><p>Can be <code>"month"</code> (the default), <code>"season"</code> or
+<code>"year"</code>. Determines the time over which data should be averaged. Note
+that for <code>"year"</code>, six or more years are required. For <code>"season"</code>
 the data are split up into spring: March, April, May etc. Note that
 December is considered as belonging to winter of the following year.</p></dd>
 
 
 <dt id="arg-statistic">statistic<a class="anchor" aria-label="anchor" href="#arg-statistic"></a></dt>
 <dd><p>Statistic used for calculating monthly values. Default is
-“mean”, but can also be “percentile”. See <code><a href="timeAverage.html">timeAverage()</a></code> for
+<code>"mean"</code>, but can also be <code>"percentile"</code>. See <code><a href="timeAverage.html">timeAverage()</a></code> for
 more details.</p></dd>
 
 
@@ -175,7 +175,7 @@ be present for the average to be calculated, else it is recorded as <code>NA</co
 
 <dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
 <dd><p>For the confidence interval calculations of the slope. The
-default is 0.05. To show 99\<!-- % confidence intervals for the value of the -->
+default is 0.05. To show 99% confidence intervals for the value of the
 trend, choose alpha = 0.01 etc.</p></dd>
 
 
@@ -222,7 +222,7 @@ line colour for the main trend line and confidence intervals respectively.</p></
 
 <dt id="arg-slope-text">slope.text<a class="anchor" aria-label="anchor" href="#arg-slope-text"></a></dt>
 <dd><p>The text shown for the slope (default is
-‘units/year’).</p></dd>
+"units/year").</p></dd>
 
 
 <dt id="arg-cols">cols<a class="anchor" aria-label="anchor" href="#arg-cols"></a></dt>
@@ -304,7 +304,7 @@ character string giving the distance between breaks like <code>"2 weeks"</code>,
 <dd><p>This option controls the date format on the x-axis. A
 sensible format is chosen by default, but the user can set <code>date.format</code> to
 override this. For format types see <code><a href="https://rdrr.io/r/base/strptime.html" class="external-link">strptime()</a></code>. For example, to format
-the date like "Jan-2012" set <code>date.format = "\%b-\%Y"</code>.</p></dd>
+the date like "Jan-2012" set <code>date.format = "%b-%Y"</code>.</p></dd>
 
 
 <dt id="arg-plot">plot<a class="anchor" aria-label="anchor" href="#arg-plot"></a></dt>
@@ -405,7 +405,7 @@ Journal of the American Statistical Association 63(324).</p>
 analysis, i, ii, iii. Proceedings of the Koninklijke Nederlandse Akademie
 Wetenschappen, Series A - Mathematical Sciences 53, 386-392, 521-525,
 1397-1412.</p>
-<p>... see also several of the Air Quality Expert Group (AQEG) reports for
+<p>See also several of the Air Quality Expert Group (AQEG) reports for
 the use of similar tests applied to UK/European air quality data.</p>
     </div>
     <div class="section level2">

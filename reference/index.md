@@ -53,7 +53,7 @@ pollutant concentrations.
   : Function to plot wind speed/direction frequencies and other
   statistics
 - [`polarPlot()`](https://openair-project.github.io/openair/reference/polarPlot.md)
-  : Function for plotting bivariate polar plots with smoothing.
+  : Function for plotting bivariate polar plots with smoothing
 - [`pollutionRose()`](https://openair-project.github.io/openair/reference/pollutionRose.md)
   : Pollution rose variation of the traditional wind rose plot
 - [`windRose()`](https://openair-project.github.io/openair/reference/windRose.md)
@@ -84,7 +84,7 @@ Examine how pollutant concentrations change with time.
   : Calculate nonparametric smooth trends
 - [`timePlot()`](https://openair-project.github.io/openair/reference/timePlot.md)
   : Plot time series, perhaps for multiple pollutants, grouped or in
-  separate panels.
+  separate panels
 - [`timeProp()`](https://openair-project.github.io/openair/reference/timeProp.md)
   : Time series plot with categories shown as a stacked bar chart
 - [`timeVariation()`](https://openair-project.github.io/openair/reference/timeVariation.md)
@@ -199,7 +199,7 @@ Tools for manipulating and summarising air quality data.
 - [`datePad()`](https://openair-project.github.io/openair/reference/datePad.md)
   : Pad a time-series dataframe and optionally fill values by block
 - [`runRegression()`](https://openair-project.github.io/openair/reference/runRegression.md)
-  : Rolling regression for pollutant source characterisation.
+  : Rolling regression for pollutant source characterisation
 - [`selectByDate()`](https://openair-project.github.io/openair/reference/selectByDate.md)
   : Subset a data frame based on date
 - [`selectRunning()`](https://openair-project.github.io/openair/reference/selectRunning.md)

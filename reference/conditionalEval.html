@@ -156,12 +156,12 @@ levels.</p></dd>
 
 
 <dt id="arg-statistic">statistic<a class="anchor" aria-label="anchor" href="#arg-statistic"></a></dt>
-<dd><p>Statistic(s) to be plotted. Can be “MB”,
-“NMB”, “r”, “COE”, “MGE”, “NMGE”,
-“RMSE” and “FAC2”. <code>statistic</code> can also be a variable
-name in the data frame or a date-based type (e.g. “season”), in
+<dd><p>Statistic(s) to be plotted. Can be <code>"MB"</code>,
+<code>"NMB"</code>, <code>"r"</code>, <code>"COE"</code>, <code>"MGE"</code>, <code>"NMGE"</code>,
+<code>"RMSE"</code> and <code>"FAC2"</code>. <code>statistic</code> can also be a variable
+name in the data frame or a date-based type (e.g. <code>"season"</code>), in
 which case the plot shows the proportions of that variable across the
-prediction intervals. A special case is “cluster”.</p></dd>
+prediction intervals. A special case is <code>"cluster"</code>.</p></dd>
 
 
 <dt id="arg-cols">cols<a class="anchor" aria-label="anchor" href="#arg-cols"></a></dt>
@@ -258,10 +258,10 @@ speed into four quantiles and plot the proportions of each.</p>
 <p>Second, <code>conditionalEval</code> can simultaneously plot the model performance
 of other observed/predicted variable <strong>pairs</strong> according to different
 model evaluation statistics. These statistics derive from the
-<code><a href="modStats.html">modStats()</a></code> function and include “MB”, “NMB”,
-“r”, “COE”, “MGE”, “NMGE”, “RMSE” and
-“FAC2”. More than one statistic can be supplied e.g. <code>statistic = c("NMB", "COE")</code>. Bootstrap samples are taken from the corresponding values
-of other variables to be plotted and their statistics with 95\<!-- % confidence -->
+<code><a href="modStats.html">modStats()</a></code> function and include <code>"MB"</code>, <code>"NMB"</code>,
+<code>"r"</code>, <code>"COE"</code>, <code>"MGE"</code>, <code>"NMGE"</code>, <code>"RMSE"</code> and
+<code>"FAC2"</code>. More than one statistic can be supplied e.g. <code>statistic = c("NMB", "COE")</code>. Bootstrap samples are taken from the corresponding values
+of other variables to be plotted and their statistics with 95% confidence
 intervals calculated. In this case, the model <em>performance</em> of other
 variables is shown across the same intervals of <code>mod</code>, rather than just
 the values of single variables. In this second case the model would need to

@@ -1,4 +1,4 @@
-# Plot time series, perhaps for multiple pollutants, grouped or in separate panels.
+# Plot time series, perhaps for multiple pollutants, grouped or in separate panels
 
 The `timePlot()` is the basic time series plotting function in
 `openair`. Its purpose is to make it quick and easy to plot time series
@@ -368,7 +368,7 @@ timePlot(
   is chosen by default, but the user can set `date.format` to override
   this. For format types see
   [`strptime()`](https://rdrr.io/r/base/strptime.html). For example, to
-  format the date like "Jan-2012" set `date.format = "\%b-\%Y"`.
+  format the date like "Jan-2012" set `date.format = "%b-%Y"`.
 
 - auto.text:
 
