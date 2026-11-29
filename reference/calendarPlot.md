@@ -108,7 +108,7 @@ calendarPlot(
 
   The percentile level in percent used when `statistic = "percentile"`
   and when aggregating the data with `avg.time`. More than one
-  percentile level is allowed for `type = "default"` e.g.
+  percentile level is allowed for `type = NULL` e.g.
   `percentile = c(50, 95)`. Not used if `avg.time = "default"`.
 
 - annotate:

@@ -10,7 +10,7 @@ clustering is used to group similar variables.
 corPlot(
   mydata,
   pollutants = NULL,
-  type = "default",
+  type = NULL,
   cluster = TRUE,
   method = "pearson",
   use = "pairwise.complete.obs",
@@ -50,10 +50,11 @@ corPlot(
 - type:
 
   Character string(s) defining how data should be split/conditioned
-  before plotting. `"default"` produces a single panel using the entire
-  dataset. Any other options will split the plot into different panels -
-  a roughly square grid of panels if one `type` is given, or a 2D matrix
-  of panels if two `types` are given. `type` is always passed to
+  before plotting. `NULL` (the default) produces a single panel using
+  the entire dataset. Any other options will split the plot into
+  different panels - a roughly square grid of panels if one `type` is
+  given, or a 2D matrix of panels if two `types` are given. `type` is
+  always passed to
   [`cutData()`](https://openair-project.github.io/openair/reference/cutData.md),
   and can therefore be any of:
 
@@ -111,8 +112,8 @@ corPlot(
 - dendrogram:
 
   Should a dendrogram be plotted? When `TRUE` a dendrogram is shown on
-  the plot. Note that this will only work for `type = "default"`.
-  Defaults to `FALSE`.
+  the plot. Note that this will only work for `type = NULL`. Defaults to
+  `FALSE`.
 
 - triangle:
 
@@ -344,8 +345,8 @@ correlation matrices to group variables that are most similar to one
 another (if `cluster = TRUE`).
 
 If clustering is chosen it is also possible to add a dendrogram using
-the option `dendrogram = TRUE`. Note that dendrogramscan only be plotted
-for `type = "default"` i.e. when there is only a single panel. The
+the option `dendrogram = TRUE`. Note that dendrograms can only be
+plotted when `type = NULL`, i.e., when there is only a single panel. The
 dendrogram can also be recovered from the plot object itself and plotted
 more clearly; see examples below.
 

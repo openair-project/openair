@@ -14,12 +14,12 @@ scatterPlot(
   y = "no2",
   z = NA,
   method = "scatter",
-  group = NA,
+  group = NULL,
   avg.time = "default",
   data.thresh = 0,
   statistic = "mean",
   percentile = NA,
-  type = "default",
+  type = NULL,
   smooth = FALSE,
   spline = FALSE,
   linear = FALSE,
@@ -86,7 +86,8 @@ scatterPlot(
   panel using different symbols/colours etc. If set to a variable that
   is a character or factor, those categories or factor levels will be
   used directly. If set to a numeric variable, it will split that
-  variable in to quantiles.
+  variable in to quantiles. If `NULL` (the default), the data are not
+  grouped.
 
 - avg.time:
 
@@ -161,10 +162,11 @@ scatterPlot(
 - type:
 
   Character string(s) defining how data should be split/conditioned
-  before plotting. `"default"` produces a single panel using the entire
-  dataset. Any other options will split the plot into different panels -
-  a roughly square grid of panels if one `type` is given, or a 2D matrix
-  of panels if two `types` are given. `type` is always passed to
+  before plotting. `NULL` (the default) produces a single panel using
+  the entire dataset. Any other options will split the plot into
+  different panels - a roughly square grid of panels if one `type` is
+  given, or a 2D matrix of panels if two `types` are given. `type` is
+  always passed to
   [`cutData()`](https://openair-project.github.io/openair/reference/cutData.md),
   and can therefore be any of:
 

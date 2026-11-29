@@ -12,7 +12,7 @@ modStats(
   mod = "mod",
   obs = "obs",
   statistic = c("n", "FAC2", "MB", "MGE", "NMB", "NMGE", "RMSE", "r", "COE", "IOA"),
-  type = "default",
+  type = NULL,
   rank.name = NULL,
   ...
 )
@@ -41,9 +41,9 @@ modStats(
 
 - type:
 
-  `type` determines how the data are split, i.e., conditioned. The
-  default will produce statistics using the entire data. `type` can be
-  one of the built-in types as detailed in
+  `type` determines how the data are split, i.e., conditioned. `NULL`
+  (the default) will produce statistics using the entire data. `type`
+  can be one of the built-in types as detailed in
   [`cutData()`](https://openair-project.github.io/openair/reference/cutData.md),
   e.g., `"season"`, `"year"`, `"weekday"` and so on. For example,
   `type = "season"` will produce four sets of statistics — one for each
@@ -182,10 +182,10 @@ David Carslaw
 ## values are given by NOx and the predicted values by NO2.
 
 modStats(mydata, mod = "no2", obs = "nox")
-#> # A tibble: 1 × 12
-#>   default      n  FAC2    MB   MGE    NMB  NMGE  RMSE     r     P    COE   IOA
-#>   <fct>    <int> <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl> <dbl> <dbl>  <dbl> <dbl>
-#> 1 all data 63095 0.170 -130.  130. -0.725 0.726  167. 0.787     0 -0.337 0.331
+#> # A tibble: 1 × 11
+#>       n  FAC2    MB   MGE    NMB  NMGE  RMSE     r     P    COE   IOA
+#>   <int> <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl> <dbl> <dbl>  <dbl> <dbl>
+#> 1 63095 0.170 -130.  130. -0.725 0.726  167. 0.787     0 -0.337 0.331
 
 ## evaluation stats by season
 

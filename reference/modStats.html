@@ -71,7 +71,7 @@ conditioning.</p>
 <span>  mod <span class="op">=</span> <span class="st">"mod"</span>,</span>
 <span>  obs <span class="op">=</span> <span class="st">"obs"</span>,</span>
 <span>  statistic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"n"</span>, <span class="st">"FAC2"</span>, <span class="st">"MB"</span>, <span class="st">"MGE"</span>, <span class="st">"NMB"</span>, <span class="st">"NMGE"</span>, <span class="st">"RMSE"</span>, <span class="st">"r"</span>, <span class="st">"COE"</span>, <span class="st">"IOA"</span><span class="op">)</span>,</span>
-<span>  type <span class="op">=</span> <span class="st">"default"</span>,</span>
+<span>  type <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  rank.name <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -101,8 +101,9 @@ the default value.</p></dd>
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
-<dd><p><code>type</code> determines how the data are split, i.e., conditioned. The
-default will produce statistics using the entire data. <code>type</code> can be one of
+<dd><p><code>type</code> determines how the data are split, i.e., conditioned.
+<code>NULL</code> (the default) will produce statistics using the entire data. <code>type</code>
+can be one of
 the built-in types as detailed in <code><a href="cutData.html">cutData()</a></code>, e.g., <code>"season"</code>, <code>"year"</code>,
 <code>"weekday"</code> and so on. For example, <code>type = "season"</code> will produce four
 sets of statistics — one for each season.</p>
@@ -215,10 +216,10 @@ performance. International Journal of Climatology.</p>
 <span class="r-in"><span><span class="co">## values are given by NOx and the predicted values by NO2.</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">modStats</span><span class="op">(</span><span class="va">mydata</span>, mod <span class="op">=</span> <span class="st">"no2"</span>, obs <span class="op">=</span> <span class="st">"nox"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 12</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   default      n  FAC2    MB   MGE    NMB  NMGE  RMSE     r     P    COE   IOA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> all data <span style="text-decoration: underline;">63</span>095 0.170 -<span style="color: #BB0000;">130.</span>  130. -<span style="color: #BB0000;">0.725</span> 0.726  167. 0.787     0 -<span style="color: #BB0000;">0.337</span> 0.331</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 11</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       n  FAC2    MB   MGE    NMB  NMGE  RMSE     r     P    COE   IOA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> <span style="text-decoration: underline;">63</span>095 0.170 -<span style="color: #BB0000;">130.</span>  130. -<span style="color: #BB0000;">0.725</span> 0.726  167. 0.787     0 -<span style="color: #BB0000;">0.337</span> 0.331</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## evaluation stats by season</span></span></span>
 <span class="r-in"><span></span></span>

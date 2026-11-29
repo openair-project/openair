@@ -19,7 +19,7 @@ timePlot(
   statistic = "mean",
   percentile = NA,
   date.pad = FALSE,
-  type = "default",
+  type = NULL,
   cols = "brewer1",
   theme = "default",
   log = FALSE,
@@ -162,7 +162,7 @@ timePlot(
 
   The percentile level in percent used when `statistic = "percentile"`
   and when aggregating the data with `avg.time`. More than one
-  percentile level is allowed for `type = "default"` e.g.
+  percentile level is allowed for `type = NULL` e.g.
   `percentile = c(50, 95)`. Not used if `avg.time = "default"`.
 
 - date.pad:
@@ -177,10 +177,11 @@ timePlot(
 - type:
 
   Character string(s) defining how data should be split/conditioned
-  before plotting. `"default"` produces a single panel using the entire
-  dataset. Any other options will split the plot into different panels -
-  a roughly square grid of panels if one `type` is given, or a 2D matrix
-  of panels if two `types` are given. `type` is always passed to
+  before plotting. `NULL` (the default) produces a single panel using
+  the entire dataset. Any other options will split the plot into
+  different panels - a roughly square grid of panels if one `type` is
+  given, or a 2D matrix of panels if two `types` are given. `type` is
+  always passed to
   [`cutData()`](https://openair-project.github.io/openair/reference/cutData.md),
   and can therefore be any of:
 

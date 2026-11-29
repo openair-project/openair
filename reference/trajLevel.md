@@ -13,7 +13,7 @@ trajLevel(
   lon = "lon",
   lat = "lat",
   pollutant = "height",
-  type = "default",
+  type = NULL,
   smooth = FALSE,
   statistic = "frequency",
   percentile = 90,
@@ -70,10 +70,11 @@ trajLevel(
 - type:
 
   Character string(s) defining how data should be split/conditioned
-  before plotting. `"default"` produces a single panel using the entire
-  dataset. Any other options will split the plot into different panels -
-  a roughly square grid of panels if one `type` is given, or a 2D matrix
-  of panels if two `types` are given. `type` is always passed to
+  before plotting. `NULL` (the default) produces a single panel using
+  the entire dataset. Any other options will split the plot into
+  different panels - a roughly square grid of panels if one `type` is
+  given, or a 2D matrix of panels if two `types` are given. `type` is
+  always passed to
   [`cutData()`](https://openair-project.github.io/openair/reference/cutData.md),
   and can therefore be any of:
 

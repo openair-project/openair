@@ -19,7 +19,7 @@ timeProp(
   pollutant = "nox",
   proportion = "wd",
   avg.time = "day",
-  type = "default",
+  type = NULL,
   cols = "Set1",
   theme = "default",
   normalise = FALSE,
@@ -60,7 +60,8 @@ timeProp(
   into 4 quantiles (by default) by
   [`cutData()`](https://openair-project.github.io/openair/reference/cutData.md).
   If `proportion` is a factor or character variable then the categories
-  are used directly.
+  are used directly. If `NULL`, the bars are not split, and show the
+  mean of `pollutant` in a single colour.
 
 - avg.time:
 
@@ -79,10 +80,11 @@ timeProp(
 - type:
 
   Character string(s) defining how data should be split/conditioned
-  before plotting. `"default"` produces a single panel using the entire
-  dataset. Any other options will split the plot into different panels -
-  a roughly square grid of panels if one `type` is given, or a 2D matrix
-  of panels if two `types` are given. `type` is always passed to
+  before plotting. `NULL` (the default) produces a single panel using
+  the entire dataset. Any other options will split the plot into
+  different panels - a roughly square grid of panels if one `type` is
+  given, or a 2D matrix of panels if two `types` are given. `type` is
+  always passed to
   [`cutData()`](https://openair-project.github.io/openair/reference/cutData.md),
   and can therefore be any of:
 

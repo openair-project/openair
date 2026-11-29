@@ -16,7 +16,7 @@ calcPercentile(
   pollutant = "o3",
   avg.time = "month",
   percentile = 50,
-  type = "default",
+  type = NULL,
   data.thresh = 0,
   start.date = NA,
   end.date = NA,

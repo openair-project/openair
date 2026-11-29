@@ -9,7 +9,7 @@ through the option `type`.
 ``` r
 cutData(
   x,
-  type = "default",
+  type = NULL,
   names = NULL,
   suffix = NULL,
   hemisphere = "northern",
@@ -44,6 +44,8 @@ cutData(
   column name is supplied `cutData()` will split the data into four
   quantiles. Factors levels will be used to split the data without any
   adjustment.
+
+  If `NULL` (the default), the data are returned unchanged.
 
 - names:
 

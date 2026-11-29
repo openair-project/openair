@@ -22,7 +22,7 @@ timeVariation(
   normalise = FALSE,
   xlab = NULL,
   name.pol = NULL,
-  type = "default",
+  type = NULL,
   group = NULL,
   difference = FALSE,
   statistic = "mean",
@@ -102,8 +102,8 @@ timeVariation(
 - type:
 
   `type` determines how the data are split i.e. conditioned, and then
-  plotted. The default is will produce a single plot using the entire
-  data. Type can be one of the built-in types as detailed in
+  plotted. `NULL` (the default) will produce a single plot using the
+  entire data. Type can be one of the built-in types as detailed in
   [`cutData()`](https://openair-project.github.io/openair/reference/cutData.md),
   e.g., `"season"`, `"year"`, `"weekday"` and so on. For example,
   `type = "season"` will produce four plots — one for each season.
@@ -126,6 +126,8 @@ timeVariation(
   frame had a column `site` setting `group = "site"` will plot all sites
   together in each panel. Passed to
   [`cutData()`](https://openair-project.github.io/openair/reference/cutData.md).
+  If `NULL` (the default), each `pollutant` is shown in a different
+  colour.
 
 - difference:
 

@@ -14,7 +14,7 @@ polarPlot(
   pollutant = "nox",
   x = "ws",
   wd = "wd",
-  type = "default",
+  type = NULL,
   statistic = "mean",
   limits = NULL,
   breaks = NULL,
@@ -90,10 +90,11 @@ polarPlot(
 - type:
 
   Character string(s) defining how data should be split/conditioned
-  before plotting. `"default"` produces a single panel using the entire
-  dataset. Any other options will split the plot into different panels -
-  a roughly square grid of panels if one `type` is given, or a 2D matrix
-  of panels if two `types` are given. `type` is always passed to
+  before plotting. `NULL` (the default) produces a single panel using
+  the entire dataset. Any other options will split the plot into
+  different panels - a roughly square grid of panels if one `type` is
+  given, or a 2D matrix of panels if two `types` are given. `type` is
+  always passed to
   [`cutData()`](https://openair-project.github.io/openair/reference/cutData.md),
   and can therefore be any of:
 
@@ -236,7 +237,7 @@ polarPlot(
   the predicted values. The uncertainties are calculated using the GAM
   and weighting is done by the frequency of measurements in each wind
   speed-direction bin. Note that if uncertainties are calculated then
-  the type is set to "default".
+  the `type` is set to `NULL`.
 
 - percentile:
 

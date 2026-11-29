@@ -80,7 +80,7 @@ together in as compact a way as possible.</p>
 <span>  statistic <span class="op">=</span> <span class="st">"mean"</span>,</span>
 <span>  percentile <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  date.pad <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  type <span class="op">=</span> <span class="st">"default"</span>,</span>
+<span>  type <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  cols <span class="op">=</span> <span class="st">"brewer1"</span>,</span>
 <span>  theme <span class="op">=</span> <span class="st">"default"</span>,</span>
 <span>  log <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -210,7 +210,7 @@ using the <code>"percentile"</code> option — see below. Not used if <code>avg.
 
 <dt id="arg-percentile">percentile<a class="anchor" aria-label="anchor" href="#arg-percentile"></a></dt>
 <dd><p>The percentile level in percent used when <code>statistic = "percentile"</code> and when aggregating the data with <code>avg.time</code>. More than one
-percentile level is allowed for <code>type = "default"</code> e.g. <code>percentile = c(50, 95)</code>. Not used if <code>avg.time = "default"</code>.</p></dd>
+percentile level is allowed for <code>type = NULL</code> e.g. <code>percentile = c(50, 95)</code>. Not used if <code>avg.time = "default"</code>.</p></dd>
 
 
 <dt id="arg-date-pad">date.pad<a class="anchor" aria-label="anchor" href="#arg-date-pad"></a></dt>
@@ -224,11 +224,11 @@ other than <code>default</code>.</p></dd>
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
 <dd><p>Character string(s) defining how data should be split/conditioned
-before plotting. <code>"default"</code> produces a single panel using the entire
-dataset. Any other options will split the plot into different panels - a
-roughly square grid of panels if one <code>type</code> is given, or a 2D matrix of
-panels if two <code>types</code> are given. <code>type</code> is always passed to <code><a href="cutData.html">cutData()</a></code>,
-and can therefore be any of:</p><ul><li><p>A built-in type defined in <code><a href="cutData.html">cutData()</a></code> (e.g., <code>"season"</code>, <code>"year"</code>,
+before plotting. <code>NULL</code> (the default) produces a single panel using the
+entire dataset. Any other options will split the plot into different
+panels - a roughly square grid of panels if one <code>type</code> is given, or a 2D
+matrix of panels if two <code>types</code> are given. <code>type</code> is always passed to
+<code><a href="cutData.html">cutData()</a></code>, and can therefore be any of:</p><ul><li><p>A built-in type defined in <code><a href="cutData.html">cutData()</a></code> (e.g., <code>"season"</code>, <code>"year"</code>,
 <code>"weekday"</code>, etc.). For example, <code>type = "season"</code> will split the plot into
 four panels, one for each season.</p></li>
 <li><p>The name of a numeric column in <code>mydata</code>, which will be split into

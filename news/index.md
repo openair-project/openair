@@ -4,6 +4,43 @@
 
 ### Breaking Changes
 
+- “Don’t split the data” is now `NULL` rather than `"default"`:
+
+  - `type` now defaults to `NULL`, as does `group` in
+    [`distPlot()`](https://openair-project.github.io/openair/reference/distPlot.md),
+    [`variationPlot()`](https://openair-project.github.io/openair/reference/variationPlot.md)
+    (and so
+    [`timeVariation()`](https://openair-project.github.io/openair/reference/timeVariation.md))
+    and
+    [`scatterPlot()`](https://openair-project.github.io/openair/reference/scatterPlot.md).
+    [`timeProp()`](https://openair-project.github.io/openair/reference/timeProp.md)
+    also accepts `proportion = NULL` to show unsplit bars in a single
+    colour.
+  - `"default"` (and `NA` for
+    [`scatterPlot()`](https://openair-project.github.io/openair/reference/scatterPlot.md)’s
+    `group`) is still accepted and works exactly as before, but `NULL`
+    is preferred.
+  - When the data aren’t split, returned data no longer include a
+    placeholder `default` column (or, for
+    [`variationPlot()`](https://openair-project.github.io/openair/reference/variationPlot.md),
+    [`timeVariation()`](https://openair-project.github.io/openair/reference/timeVariation.md)
+    and
+    [`distPlot()`](https://openair-project.github.io/openair/reference/distPlot.md),
+    a `type` column) labelling the whole dataset, e.g., in
+    [`aqStats()`](https://openair-project.github.io/openair/reference/aqStats.md),
+    [`modStats()`](https://openair-project.github.io/openair/reference/modStats.md)
+    and the `data` of plotting functions.
+    [`cutData()`](https://openair-project.github.io/openair/reference/cutData.md)
+    with no `type` returns the data unchanged;
+    `cutData(type = "default")` still adds the column.
+  - Why? `NULL` is the conventional way to say “nothing” in R (e.g.,
+    `ggplot2::facet_wrap(NULL)` and `dplyr`’s `.by = NULL`), whereas
+    `"default"` looked like a setting and was easy to confuse with a
+    column name. Internally, `"default"` was treated as a real
+    conditioning variable, which is why the placeholder column appeared
+    in outputs; handling “no split” as `NULL` removes it and simplifies
+    the code.
+
 - [`selectByDate()`](https://openair-project.github.io/openair/reference/selectByDate.md)
   no longer guesses the format of character `start` and `end` dates. It
   accepts yyyy-mm-dd and dd/mm/yyyy, optionally with HH:MM or HH:MM:SS;
