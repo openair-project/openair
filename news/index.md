@@ -4,6 +4,14 @@
 
 ### Breaking Changes
 
+- [`splitByDate()`](https://openair-project.github.io/openair/reference/splitByDate.md)
+  now generates `labels` from `dates` by default. With one date, these
+  are like `"before 2003-01-01"` and `"after 2003-01-01"`. With several
+  dates, they are like `"<= 2003-01-01"`, `"2003-01-01 to 2004-01-01"`
+  and `"> 2004-01-01"` (or `"<"` and `">="` with `right = FALSE`).
+  Previously, `labels` defaulted to `c("before", "after")`; pass these
+  explicitly to keep the old labels.
+
 - [`rollingQuantile()`](https://openair-project.github.io/openair/reference/rollingQuantile.md)
   now names its count of valid values `n_<pollutant>` (e.g., `n_o3`),
   consistent with
@@ -47,6 +55,21 @@
   `selectByDate(mydata, start = "2003-06", end = "2003-08", format = "%Y-%m")`
   selects June to August 2003.
 
+- [`splitByDate()`](https://openair-project.github.io/openair/reference/splitByDate.md)
+  gains a `right` argument to control which partition a time exactly
+  equal to one of `dates` belongs to. The default, `right = TRUE`, keeps
+  the existing behaviour (the split time is the last time in the earlier
+  partition); `right = FALSE` makes it the first time in the later
+  partition, consistent with `start` in
+  [`selectByDate()`](https://openair-project.github.io/openair/reference/selectByDate.md).
+
+- [`splitByDate()`](https://openair-project.github.io/openair/reference/splitByDate.md)
+  now reads character `dates` in the same way as
+  [`selectByDate()`](https://openair-project.github.io/openair/reference/selectByDate.md).
+  By default, it accepts yyyy-mm-dd, yyyy/mm/dd and dd/mm/yyyy dates,
+  optionally followed by HH:MM or HH:MM:SS, and reports dates it can’t
+  read with an informative error.
+
 - [`rollingQuantile()`](https://openair-project.github.io/openair/reference/rollingQuantile.md)
   gains a `new.name` argument to name the new quantile columns,
   consistent with
@@ -81,6 +104,17 @@
   `ws` and `wd` are also returned in the `data` element of the output.
 
 ### Bug Fixes
+
+- [`splitByDate()`](https://openair-project.github.io/openair/reference/splitByDate.md)
+  now returns `mydata` unchanged apart from the new column. Previously,
+  it re-sorted rows, removed rows with missing dates, ungrouped data,
+  and altered other columns (e.g., setting infinite values and negative
+  wind speeds to `NA`). It also now works when `dates` are `Date`s and
+  `mydata$date` is `POSIXct` (or vice versa), and when a split date is
+  at or beyond the end of the data. `POSIXct` `dates` in a different
+  time zone to `mydata` now keep the same instant, rather than the same
+  clock time. Unsorted `dates` now raise an error rather than being
+  silently reordered.
 
 - [`polarAnnulus()`](https://openair-project.github.io/openair/reference/polarAnnulus.md)
   and
