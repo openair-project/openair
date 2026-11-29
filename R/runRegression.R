@@ -1,4 +1,4 @@
-#' Rolling regression for pollutant source characterisation.
+#' Rolling regression for pollutant source characterisation
 #'
 #' This function calculates rolling regressions for input data with a set window
 #' width. The principal use of the function is to identify "dilution lines"

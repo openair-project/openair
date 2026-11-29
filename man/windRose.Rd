@@ -60,7 +60,7 @@ direction values with which the first can be compared. See
 \item{ws.int}{The Wind speed interval. Default is 2 m/s but for low met masts
 with low mean wind speeds a value of 1 or 0.5 m/s may be better.}
 
-\item{angle}{Default angle of \dQuote{spokes} is 30. Other potentially useful
+\item{angle}{Default angle of "spokes" is 30. Other potentially useful
 angles are 45 and 10. Note that the width of the wind speed interval may
 need adjusting using \code{width}.}
 
@@ -196,11 +196,11 @@ will be left and right inclusive. Passed to the \code{include.lowest} argument
 of \code{\link[=cut]{cut()}}.}
 
 \item{statistic}{The \code{statistic} to be applied to each data bin in the plot.
-Options currently include \dQuote{prop.count}, \dQuote{prop.mean} and
-\dQuote{abs.count}. The default \dQuote{prop.count} sizes bins according to
+Options currently include \code{"prop.count"}, \code{"prop.mean"} and
+\code{"abs.count"}. The default \code{"prop.count"} sizes bins according to
 the proportion of the frequency of measurements.  Similarly,
-\dQuote{prop.mean} sizes bins according to their relative contribution to
-the mean. \dQuote{abs.count} provides the absolute count of measurements in
+\code{"prop.mean"} sizes bins according to their relative contribution to
+the mean. \code{"abs.count"} provides the absolute count of measurements in
 each bin.}
 
 \item{pollutant}{Alternative data series to be sampled instead of wind speed.

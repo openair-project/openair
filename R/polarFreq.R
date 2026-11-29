@@ -1,7 +1,7 @@
 #' Function to plot wind speed/direction frequencies and other statistics
 #'
 #' `polarFreq` primarily plots wind speed-direction frequencies in
-#' \sQuote{bins}. Each bin is colour-coded depending on the frequency of
+#' "bins". Each bin is colour-coded depending on the frequency of
 #' measurements. Bins can also be used to show the concentration of pollutants
 #' using a range of commonly used statistics.
 #'
@@ -9,7 +9,7 @@
 #' frequencies. In this respect it is similar to [windRose()], but considers
 #' wind direction intervals of 10 degrees and a user-specified wind speed
 #' interval. The frequency of wind speeds/directions formed by these
-#' \sQuote{bins} is represented on a colour scale.
+#' "bins" is represented on a colour scale.
 #'
 #' The `polarFreq` function is more flexible than either [windRose()] or
 #' [polarPlot()]. It can, for example, also consider pollutant concentrations

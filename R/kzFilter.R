@@ -80,7 +80,7 @@
 #' @param comp.names Character vector of names for the component columns. Must
 #'   have length `length(m) + 1`. Defaults to `c("sub_day", "diurnal", "synoptic",
 #'   "intermediate", "seasonal", "trend")` to match the default `m` values. If
-#'   the length does not match, numbered names (`comp_1`, `comp_2`, \ldots) are
+#'   the length does not match, numbered names (`comp_1`, `comp_2`, ...) are
 #'   used with a warning.
 #'
 #' @param to_narrow Logical. If `TRUE`, return the data in tidy (long) format

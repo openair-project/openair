@@ -125,7 +125,7 @@ anything other than the default \code{\link[ggplot2:theme_grey]{ggplot2::theme_g
 openair theme will not be fully applied; instead, only minimal adjustments
 (such as legend positioning) will be made.}
 
-\item{angle}{Default angle of \dQuote{spokes} is when \code{smooth = FALSE}.}
+\item{angle}{Default angle of "spokes" is when \code{smooth = FALSE}.}
 
 \item{mean}{Show the mean by wind direction as a line?}
 

@@ -49,9 +49,9 @@
 #'   coloured according to a continuous colour scale, whereas for `method =
 #'   "level"` the surface is coloured.
 #'
-#' @param method Methods include \dQuote{scatter} (conventional scatter plot),
-#'   \dQuote{hexbin} (hexagonal binning using the `hexbin` package).
-#'   \dQuote{level} for a binned or smooth surface plot and \dQuote{density} (2D
+#' @param method Methods include `"scatter"` (conventional scatter plot),
+#'   `"hexbin"` (hexagonal binning using the `hexbin` package).
+#'   `"level"` for a binned or smooth surface plot and `"density"` (2D
 #'   kernel density estimates).
 #'
 #' @param group The grouping variable to use, if any. Setting this to a variable
@@ -82,8 +82,8 @@
 #'   to a 1:1 relationship and also show the points that are within a factor of
 #'   two (FAC2).
 #'
-#' @param plot.type Type of plot: \dQuote{p} (points, default), \dQuote{l}
-#'   (lines) or \dQuote{b} (both points and lines).
+#' @param plot.type Type of plot: `"p"` (points, default), `"l"`
+#'   (lines) or `"b"` (both points and lines).
 #'
 #' @param log.x,log.y Should the x-axis/y-axis appear on a log scale? The
 #'   default is `FALSE`. If `TRUE` a well-formatted log10 scale is used. This

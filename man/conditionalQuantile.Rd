@@ -195,7 +195,7 @@ The function requires a data frame consisting of a column of observations and
 a column of predictions. The observations are split up into \code{bins} according
 to values of the predictions. The median prediction line together with the
 25/75th and 10/90th quantile values are plotted together with a line showing
-a \dQuote{perfect} model. Also shown is a histogram of predicted values
+a "perfect" model. Also shown is a histogram of predicted values
 (shaded grey) and a histogram of observed values (shown as a blue outline).
 
 Far more insight can be gained into model performance through conditioning

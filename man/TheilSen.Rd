@@ -68,14 +68,14 @@ possible pollutant source is active or not).
 Most \code{openair} plotting functions can take two \code{type} arguments. If two are
 given, the first is used for the columns and the second for the rows.}
 
-\item{avg.time}{Can be \dQuote{month} (the default), \dQuote{season} or
-\dQuote{year}. Determines the time over which data should be averaged. Note
-that for \dQuote{year}, six or more years are required. For \dQuote{season}
+\item{avg.time}{Can be \code{"month"} (the default), \code{"season"} or
+\code{"year"}. Determines the time over which data should be averaged. Note
+that for \code{"year"}, six or more years are required. For \code{"season"}
 the data are split up into spring: March, April, May etc. Note that
 December is considered as belonging to winter of the following year.}
 
 \item{statistic}{Statistic used for calculating monthly values. Default is
-\dQuote{mean}, but can also be \dQuote{percentile}. See \code{\link[=timeAverage]{timeAverage()}} for
+\code{"mean"}, but can also be \code{"percentile"}. See \code{\link[=timeAverage]{timeAverage()}} for
 more details.}
 
 \item{percentile}{Single percentile value to use if \code{statistic = "percentile"} is chosen.}
@@ -87,7 +87,7 @@ available. Conversely, a value of 100 will mean that all data will need to
 be present for the average to be calculated, else it is recorded as \code{NA}.}
 
 \item{alpha}{For the confidence interval calculations of the slope. The
-default is 0.05. To show 99\\% confidence intervals for the value of the
+default is 0.05. To show 99\% confidence intervals for the value of the
 trend, choose alpha = 0.01 etc.}
 
 \item{dec.place}{The number of decimal places to display the trend estimate
@@ -116,7 +116,7 @@ line colour for the main trend line and confidence intervals respectively.}
 \item{text.col}{Colour name for the slope/uncertainty numeric estimates}
 
 \item{slope.text}{The text shown for the slope (default is
-\sQuote{units/year}).}
+"units/year").}
 
 \item{cols}{Predefined colour scheme, currently only enabled for
 \code{"greyscale"}.}
@@ -189,7 +189,7 @@ character string giving the distance between breaks like \code{"2 weeks"}, or
 \item{date.format}{This option controls the date format on the x-axis. A
 sensible format is chosen by default, but the user can set \code{date.format} to
 override this. For format types see \code{\link[=strptime]{strptime()}}. For example, to format
-the date like "Jan-2012" set \code{date.format = "\\\%b-\\\%Y"}.}
+the date like "Jan-2012" set \code{date.format = "\%b-\%Y"}.}
 
 \item{plot}{When \code{openair} plots are created they are automatically printed
 to the active graphics device. \code{plot = FALSE} deactivates this behaviour.
@@ -321,7 +321,7 @@ analysis, i, ii, iii. Proceedings of the Koninklijke Nederlandse Akademie
 Wetenschappen, Series A - Mathematical Sciences 53, 386-392, 521-525,
 1397-1412.
 
-\dots{} see also several of the Air Quality Expert Group (AQEG) reports for
+See also several of the Air Quality Expert Group (AQEG) reports for
 the use of similar tests applied to UK/European air quality data.
 }
 \seealso{

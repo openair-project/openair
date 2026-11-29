@@ -93,7 +93,7 @@ together in each panel. Passed to \code{\link[=cutData]{cutData()}}. If \code{NU
 each \code{pollutant} is shown in a different colour.}
 
 \item{difference}{If two pollutants are chosen then setting \code{difference = TRUE} will also plot the difference in means between the two variables as
-\code{pollutant[2] - pollutant[1]}. Bootstrap 95\\% confidence intervals of the
+\code{pollutant[2] - pollutant[1]}. Bootstrap 95\% confidence intervals of the
 difference in means are also calculated. A horizontal dashed line is shown
 at y = 0. The difference can also be calculated if there is a column that
 identifies two groups, e.g., having used \code{\link[=splitByDate]{splitByDate()}}. In this case it

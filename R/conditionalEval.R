@@ -29,11 +29,11 @@
 #' Second, `conditionalEval` can simultaneously plot the model performance
 #' of other observed/predicted variable **pairs** according to different
 #' model evaluation statistics. These statistics derive from the
-#' [modStats()] function and include \dQuote{MB}, \dQuote{NMB},
-#' \dQuote{r}, \dQuote{COE}, \dQuote{MGE}, \dQuote{NMGE}, \dQuote{RMSE} and
-#' \dQuote{FAC2}. More than one statistic can be supplied e.g. `statistic =
+#' [modStats()] function and include `"MB"`, `"NMB"`,
+#' `"r"`, `"COE"`, `"MGE"`, `"NMGE"`, `"RMSE"` and
+#' `"FAC2"`. More than one statistic can be supplied e.g. `statistic =
 #' c("NMB", "COE")`. Bootstrap samples are taken from the corresponding values
-#' of other variables to be plotted and their statistics with 95\% confidence
+#' of other variables to be plotted and their statistics with 95% confidence
 #' intervals calculated. In this case, the model *performance* of other
 #' variables is shown across the same intervals of `mod`, rather than just
 #' the values of single variables. In this second case the model would need to
@@ -71,12 +71,12 @@
 #'   calculated. Can be more than length one e.g. `var.mod = c("nox.mod",
 #'   "ws.mod")`.
 #'
-#' @param statistic Statistic(s) to be plotted. Can be \dQuote{MB},
-#'   \dQuote{NMB}, \dQuote{r}, \dQuote{COE}, \dQuote{MGE}, \dQuote{NMGE},
-#'   \dQuote{RMSE} and \dQuote{FAC2}. `statistic` can also be a variable
-#'   name in the data frame or a date-based type (e.g. \dQuote{season}), in
+#' @param statistic Statistic(s) to be plotted. Can be `"MB"`,
+#'   `"NMB"`, `"r"`, `"COE"`, `"MGE"`, `"NMGE"`,
+#'   `"RMSE"` and `"FAC2"`. `statistic` can also be a variable
+#'   name in the data frame or a date-based type (e.g. `"season"`), in
 #'   which case the plot shows the proportions of that variable across the
-#'   prediction intervals. A special case is \dQuote{cluster}.
+#'   prediction intervals. A special case is `"cluster"`.
 #'
 #' @param col.var Colours for the additional variables. See `openColours`
 #'   for more details.

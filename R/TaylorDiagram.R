@@ -79,7 +79,7 @@
 #'   deviation of the observations? The statistics can be normalised (and
 #'   non-dimensionalised) by dividing both the RMS difference and the standard
 #'   deviation of the `mod` values by the standard deviation of the observations
-#'   (`obs`). In this case the \dQuote{observed} point is plotted on the x-axis
+#'   (`obs`). In this case the "observed" point is plotted on the x-axis
 #'   at unit distance from the origin. This makes it possible to plot statistics
 #'   for different species (maybe with different units) on the same plot. The
 #'   normalisation is done by each `group`/`type` combination.

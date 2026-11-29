@@ -1,5 +1,5 @@
 #' Plot time series, perhaps for multiple pollutants, grouped or in separate
-#' panels.
+#' panels
 #'
 #' The [timePlot()] is the basic time series plotting function in `openair`. Its
 #' purpose is to make it quick and easy to plot time series for pollutants and

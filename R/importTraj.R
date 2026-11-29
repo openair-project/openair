@@ -39,57 +39,63 @@
 #'
 #' The files consist of the following information:
 #'
-#' \describe{ \item{date}{This is the arrival point time and is repeated the
-#' number of times equal to the length of the back trajectory --- typically 96
-#' hours (except early on in the file). The format is `POSIXct`. It is this
-#' field that should be used to link with air quality data. See example below.}
-#' \item{receptor}{Receptor number, currently only 1.} \item{year}{The year}
-#' \item{month}{Month 1-12} \item{day}{Day of the month 1-31} \item{hour}{Hour
-#' of the day 0-23 GMT} \item{hour.inc}{Number of hours back in time e.g. 0 to
-#' -96.} \item{lat}{Latitude in decimal format.}  \item{lon}{Longitude in
-#' decimal format.}  \item{height}{Height of trajectory (m).}
-#' \item{pressure}{Pressure of trajectory (kPa).}  }
-#' @param site Site code of the network site to import e.g. "london". Only one
-#'   site can be imported at a time. The following sites are typically available
-#'   from 2000-2012, although some UK ozone sites go back to 1988 (code,
-#'   location, lat, lon, year):
-#' \tabular{llrrl}{
-#' abudhabi   \tab Abu Dhabi                    \tab  24.43000 \tab  54.408000 \tab 2012-2013\cr
-#' ah         \tab Aston Hill                   \tab  52.50385 \tab  -3.041780 \tab 1988-2013\cr
-#' auch       \tab Auchencorth Moss             \tab  55.79283 \tab  -3.242568 \tab 2006-2013\cr
-#' berlin     \tab Berlin, Germany              \tab  52.52000 \tab  13.400000 \tab 2000-2013\cr
-#' birm       \tab Birmigham Centre             \tab  52.47972 \tab  -1.908078 \tab 1990-2013\cr
-#' boston     \tab Boston, USA                  \tab  42.32900 \tab -71.083000 \tab 2008-2013\cr
-#' bot        \tab Bottesford                   \tab  52.93028 \tab  -0.814722 \tab 1990-2013\cr
-#' bukit      \tab Bukit Kototabang, Indonesia  \tab  -0.19805 \tab 100.318000 \tab 1996-2013\cr
-#' chittagong \tab Chittagong, Bangladesh       \tab  22.37000 \tab  91.800000 \tab 2010-2013\cr
-#' dhaka      \tab Dhaka, Bangladesh            \tab  23.70000 \tab  90.375000 \tab 2010-2013\cr
-#' ed         \tab Edinburgh                    \tab  55.95197 \tab  -3.195775 \tab 1990-2013\cr
-#' elche      \tab Elche, Spain                 \tab  38.27000 \tab  -0.690000 \tab 2004-2013\cr
-#' esk        \tab Eskdalemuir                  \tab  55.31530 \tab  -3.206110 \tab 1998-2013\cr
-#' gibraltar  \tab Gibraltar                    \tab  36.13400 \tab  -5.347000 \tab 2005-2010\cr
-#' glaz       \tab Glazebury                    \tab  53.46008 \tab  -2.472056 \tab 1998-2013\cr
-#' groningen  \tab Groningen                    \tab  53.40000 \tab   6.350000 \tab 2007-2013\cr
-#' har        \tab Harwell                      \tab  51.57108 \tab  -1.325283 \tab 1988-2013\cr
-#' hk         \tab Hong Kong                    \tab  22.29000 \tab 114.170000 \tab 1998-2013\cr
-#' hm         \tab High Muffles                 \tab  54.33500 \tab  -0.808600 \tab 1988-2013\cr
-#' kuwait     \tab Kuwait City                  \tab  29.36700 \tab  47.967000 \tab 2008-2013\cr
-#' lb         \tab Ladybower                    \tab  53.40337 \tab  -1.752006 \tab 1988-2013\cr
-#' london     \tab Central London               \tab  51.50000 \tab  -0.100000 \tab 1990-2013\cr
-#' lh         \tab Lullington Heath             \tab  50.79370 \tab   0.181250 \tab 1988-2013\cr
-#' ln         \tab Lough Navar                  \tab  54.43951 \tab  -7.900328 \tab 1988-2013\cr
-#' mh         \tab Mace Head                    \tab  53.33000 \tab  -9.900000 \tab 1988-2013\cr
-#' ny-alesund \tab Ny-Alesund, Norway           \tab  78.91763 \tab  11.894653 \tab 2009-2013\cr
-#' oslo       \tab Oslo                         \tab  59.90000 \tab  10.750000 \tab 2010-2013\cr
-#' paris      \tab Paris, France                \tab  48.86200 \tab   2.339000 \tab 2000-2013\cr
-#' roch       \tab Rochester Stoke              \tab  51.45617 \tab   0.634889 \tab 1988-2013\cr
-#' rotterdam  \tab Rotterdam                    \tab  51.91660 \tab   4.475000 \tab 2010-2013\cr
-#' saopaulo   \tab Sao Paulo                    \tab -23.55000 \tab -46.640000 \tab 2000-2013\cr
-#' sib        \tab Sibton                       \tab  52.29440 \tab   1.463970 \tab 1988-2013\cr
-#' sv         \tab Strath Vaich                 \tab  57.73446 \tab  -4.776583 \tab 1988-2013\cr
-#' wuhan      \tab Wuhan, China                 \tab  30.58300 \tab 114.280000 \tab 2008-2013\cr
-#' yw         \tab Yarner Wood                  \tab  50.59760 \tab  -3.716510 \tab 1988-2013
-#' }
+#' - `date`: This is the arrival point time and is repeated the number of
+#'   times equal to the length of the back trajectory --- typically 96 hours
+#'   (except early on in the file). The format is `POSIXct`. It is this field
+#'   that should be used to link with air quality data. See example below.
+#' - `receptor`: Receptor number, currently only 1.
+#' - `year`: The year.
+#' - `month`: Month 1-12.
+#' - `day`: Day of the month 1-31.
+#' - `hour`: Hour of the day 0-23 GMT.
+#' - `hour.inc`: Number of hours back in time e.g. 0 to -96.
+#' - `lat`: Latitude in decimal format.
+#' - `lon`: Longitude in decimal format.
+#' - `height`: Height of trajectory (m).
+#' - `pressure`: Pressure of trajectory (kPa).
+#'
+#' @param site Site code of the network site to import e.g. `"london"`. Only
+#'   one site can be imported at a time. The following sites are typically
+#'   available from 2000-2012, although some UK ozone sites go back to 1988:
+#'
+#'   | Code         | Location                    | Latitude  | Longitude  | Years     |
+#'   |--------------|-----------------------------|----------:|-----------:|-----------|
+#'   | `abudhabi`   | Abu Dhabi                   | 24.43000  | 54.408000  | 2012-2013 |
+#'   | `ah`         | Aston Hill                  | 52.50385  | -3.041780  | 1988-2013 |
+#'   | `auch`       | Auchencorth Moss            | 55.79283  | -3.242568  | 2006-2013 |
+#'   | `berlin`     | Berlin, Germany             | 52.52000  | 13.400000  | 2000-2013 |
+#'   | `birm`       | Birmigham Centre            | 52.47972  | -1.908078  | 1990-2013 |
+#'   | `boston`     | Boston, USA                 | 42.32900  | -71.083000 | 2008-2013 |
+#'   | `bot`        | Bottesford                  | 52.93028  | -0.814722  | 1990-2013 |
+#'   | `bukit`      | Bukit Kototabang, Indonesia | -0.19805  | 100.318000 | 1996-2013 |
+#'   | `chittagong` | Chittagong, Bangladesh      | 22.37000  | 91.800000  | 2010-2013 |
+#'   | `dhaka`      | Dhaka, Bangladesh           | 23.70000  | 90.375000  | 2010-2013 |
+#'   | `ed`         | Edinburgh                   | 55.95197  | -3.195775  | 1990-2013 |
+#'   | `elche`      | Elche, Spain                | 38.27000  | -0.690000  | 2004-2013 |
+#'   | `esk`        | Eskdalemuir                 | 55.31530  | -3.206110  | 1998-2013 |
+#'   | `gibraltar`  | Gibraltar                   | 36.13400  | -5.347000  | 2005-2010 |
+#'   | `glaz`       | Glazebury                   | 53.46008  | -2.472056  | 1998-2013 |
+#'   | `groningen`  | Groningen                   | 53.40000  | 6.350000   | 2007-2013 |
+#'   | `har`        | Harwell                     | 51.57108  | -1.325283  | 1988-2013 |
+#'   | `hk`         | Hong Kong                   | 22.29000  | 114.170000 | 1998-2013 |
+#'   | `hm`         | High Muffles                | 54.33500  | -0.808600  | 1988-2013 |
+#'   | `kuwait`     | Kuwait City                 | 29.36700  | 47.967000  | 2008-2013 |
+#'   | `lb`         | Ladybower                   | 53.40337  | -1.752006  | 1988-2013 |
+#'   | `london`     | Central London              | 51.50000  | -0.100000  | 1990-2013 |
+#'   | `lh`         | Lullington Heath            | 50.79370  | 0.181250   | 1988-2013 |
+#'   | `ln`         | Lough Navar                 | 54.43951  | -7.900328  | 1988-2013 |
+#'   | `mh`         | Mace Head                   | 53.33000  | -9.900000  | 1988-2013 |
+#'   | `ny-alesund` | Ny-Alesund, Norway          | 78.91763  | 11.894653  | 2009-2013 |
+#'   | `oslo`       | Oslo                        | 59.90000  | 10.750000  | 2010-2013 |
+#'   | `paris`      | Paris, France               | 48.86200  | 2.339000   | 2000-2013 |
+#'   | `roch`       | Rochester Stoke             | 51.45617  | 0.634889   | 1988-2013 |
+#'   | `rotterdam`  | Rotterdam                   | 51.91660  | 4.475000   | 2010-2013 |
+#'   | `saopaulo`   | Sao Paulo                   | -23.55000 | -46.640000 | 2000-2013 |
+#'   | `sib`        | Sibton                      | 52.29440  | 1.463970   | 1988-2013 |
+#'   | `sv`         | Strath Vaich                | 57.73446  | -4.776583  | 1988-2013 |
+#'   | `wuhan`      | Wuhan, China                | 30.58300  | 114.280000 | 2008-2013 |
+#'   | `yw`         | Yarner Wood                 | 50.59760  | -3.716510  | 1988-2013 |
+#'
 #' @param progress Show a progress bar when many receptors/years are being
 #'   imported? Defaults to `TRUE`.
 #' @param year Year or years to import. To import a sequence of years from

@@ -47,14 +47,14 @@
 #'   function `stl` is used (seasonal trend decomposition using loess). Note
 #'   that if `TRUE` missing data are first imputed using a linear regression by month because `stl` cannot handle missing data. In this case the plot shows where the missing data have been imputed as a grey filled circle.
 #'
-#' @param avg.time Can be \dQuote{month} (the default), \dQuote{season} or
-#'   \dQuote{year}. Determines the time over which data should be averaged. Note
-#'   that for \dQuote{year}, six or more years are required. For \dQuote{season}
+#' @param avg.time Can be `"month"` (the default), `"season"` or
+#'   `"year"`. Determines the time over which data should be averaged. Note
+#'   that for `"year"`, six or more years are required. For `"season"`
 #'   the data are split up into spring: March, April, May etc. Note that
 #'   December is considered as belonging to winter of the following year.
 #'
 #' @param statistic Statistic used for calculating monthly values. Default is
-#'   \dQuote{mean}, but can also be \dQuote{percentile}. See [timeAverage()] for
+#'   `"mean"`, but can also be `"percentile"`. See [timeAverage()] for
 #'   more details.
 #'
 #' @param percentile Single percentile value to use if `statistic =
@@ -67,7 +67,7 @@
 #'   be present for the average to be calculated, else it is recorded as `NA`.
 #'
 #' @param alpha For the confidence interval calculations of the slope. The
-#'   default is 0.05. To show 99\% confidence intervals for the value of the
+#'   default is 0.05. To show 99% confidence intervals for the value of the
 #'   trend, choose alpha = 0.01 etc.
 #'
 #' @param dec.place The number of decimal places to display the trend estimate
@@ -86,7 +86,7 @@
 #' @param text.col Colour name for the slope/uncertainty numeric estimates
 #'
 #' @param slope.text The text shown for the slope (default is
-#'   \sQuote{units/year}).
+#'   "units/year").
 #'
 #' @param cols Predefined colour scheme, currently only enabled for
 #'   `"greyscale"`.
@@ -148,7 +148,7 @@
 #' Wetenschappen, Series A - Mathematical Sciences 53, 386-392, 521-525,
 #' 1397-1412.
 #'
-#' \dots{} see also several of the Air Quality Expert Group (AQEG) reports for
+#' See also several of the Air Quality Expert Group (AQEG) reports for
 #' the use of similar tests applied to UK/European air quality data.
 #' @examples
 #' # trend plot for nox

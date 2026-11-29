@@ -42,11 +42,11 @@
 #'   species would be expected to have similar concentrations. This saves the
 #'   user stacking the data and it is possible to work with columns of data
 #'   directly. A typical use would be `pollutant = c("obs", "mod")` to compare
-#'   two columns \dQuote{obs} (the observations) and \dQuote{mod} (modelled
+#'   two columns `"obs"` (the observations) and `"mod"` (modelled
 #'   values).
 #'
-#' @param resolution Two plot resolutions can be set: \dQuote{normal} and
-#'   \dQuote{fine} (the default).
+#' @param resolution Two plot resolutions can be set: `"normal"` and
+#'   `"fine"` (the default).
 #'
 #' @param local.tz Should the results be calculated in local time that includes
 #'   a treatment of daylight savings time (DST)? The default is not to consider
@@ -55,7 +55,7 @@
 #'   When the clocks go forward in spring, the emissions are effectively
 #'   released into the atmosphere typically 1 hour earlier during the summertime
 #'   i.e. when DST applies. When plotting diurnal profiles, this has the effect
-#'   of \dQuote{smearing-out} the concentrations. Sometimes, a useful approach
+#'   of "smearing-out" the concentrations. Sometimes, a useful approach
 #'   is to express time as local time. This correction tends to produce
 #'   better-defined diurnal profiles of concentration (or other variables) and
 #'   allows a better comparison to be made with emissions/activity data. If set
@@ -64,16 +64,16 @@
 #'   `import` for more details.
 #'
 #' @param period This determines the temporal period to consider. Options are
-#'   \dQuote{hour} (the default, to plot diurnal variations), \dQuote{season} to
-#'   plot variation throughout the year, \dQuote{weekday} to plot day of the
-#'   week variation and \dQuote{trend} to plot the trend by wind direction.
+#'   `"hour"` (the default, to plot diurnal variations), `"season"` to
+#'   plot variation throughout the year, `"weekday"` to plot day of the
+#'   week variation and `"trend"` to plot the trend by wind direction.
 #'
 #' @param col.na Colour to be used to show missing data.
 #'
 #' @param statistic The statistic that should be applied to each wind
-#'   speed/direction bin. Can be \dQuote{mean} (default), \dQuote{median},
-#'   \dQuote{max} (maximum), \dQuote{frequency}. \dQuote{stdev} (standard
-#'   deviation), \dQuote{weighted.mean} or \dQuote{cpf} (Conditional Probability
+#'   speed/direction bin. Can be `"mean"` (default), `"median"`,
+#'   `"max"` (maximum), `"frequency"`. `"stdev"` (standard
+#'   deviation), `"weighted.mean"` or `"cpf"` (Conditional Probability
 #'   Function). Because of the smoothing involved, the colour scale for some of
 #'   these statistics is only to provide an indication of overall pattern and
 #'   should not be interpreted in concentration units e.g. for `statistic =
@@ -86,7 +86,7 @@
 #'
 #' @param percentile If `statistic = "percentile"` or `statistic = "cpf"` then
 #'   `percentile` is used, expressed from 0 to 100. Note that the percentile
-#'   value is calculated in the wind speed, wind direction \sQuote{bins}. For
+#'   value is calculated in the wind speed, wind direction "bins". For
 #'   this reason it can also be useful to set `min.bin` to ensure there are a
 #'   sufficient number of points available to estimate a percentile. See
 #'   `quantile` for more details of how percentiles are calculated.

@@ -1,8 +1,8 @@
-#' Function for plotting bivariate polar plots with smoothing.
+#' Function for plotting bivariate polar plots with smoothing
 #'
 #' Function for plotting pollutant concentration in polar coordinates showing
 #' concentration by wind speed (or another numeric variable) and direction. Mean
-#' concentrations are calculated for wind speed-direction \sQuote{bins} (e.g.
+#' concentrations are calculated for wind speed-direction "bins" (e.g.
 #' 0-1, 1-2 m/s,...  and 0-10, 10-20 degrees etc.).  To aid interpretation,
 #' `gam` smoothing is carried out using `mgcv`.
 #'
@@ -73,14 +73,14 @@
 #'   species would be expected to have similar concentrations. This saves the
 #'   user stacking the data and it is possible to work with columns of data
 #'   directly. A typical use would be `pollutant = c("obs", "mod")` to compare
-#'   two columns \dQuote{obs} (the observations) and \dQuote{mod} (modelled
+#'   two columns `"obs"` (the observations) and `"mod"` (modelled
 #'   values). When pair-wise statistics such as Pearson correlation and
 #'   regression techniques are to be plotted, `pollutant` takes two elements
 #'   too. For example, `pollutant = c("bc", "pm25")` where `"bc"` is a function
 #'   of `"pm25"`.
 #'
 #' @param x Name of variable to plot against wind direction in polar
-#'   coordinates, the default is wind speed, \dQuote{ws}.
+#'   coordinates, the default is wind speed, `"ws"`.
 #'
 #' @param statistic The statistic that should be applied to each wind
 #'   speed/direction bin. Because of the smoothing involved, the colour scale
@@ -91,55 +91,55 @@
 #'   `polarFreq` will be better. Setting `statistic = "weighted.mean"` can be
 #'   useful because it provides an indication of the concentration * frequency
 #'   of occurrence and will highlight the wind speed/direction conditions that
-#'   dominate the overall mean.Can be:
+#'   dominate the overall mean. Can be:
 #'
-#'   \itemize{ \item  \dQuote{mean} (default), \dQuote{median}, \dQuote{max}
-#'   (maximum), \dQuote{frequency}. \dQuote{stdev} (standard deviation),
-#'   \dQuote{weighted.mean}.
+#'   - `"mean"` (default), `"median"`, `"max"`
+#'     (maximum), `"frequency"`. `"stdev"` (standard deviation),
+#'     `"weighted.mean"`.
 #'
-#'   \item `statistic = "nwr"` Implements the Non-parametric Wind
-#'   Regression approach of Henry et al. (2009) that uses kernel smoothers. The
-#'   `openair` implementation is not identical because Gaussian kernels are
-#'   used for both wind direction and speed. The smoothing is controlled by
-#'   `ws_spread` and `wd_spread`.
+#'   - `statistic = "nwr"` Implements the Non-parametric Wind
+#'     Regression approach of Henry et al. (2009) that uses kernel smoothers. The
+#'     `openair` implementation is not identical because Gaussian kernels are
+#'     used for both wind direction and speed. The smoothing is controlled by
+#'     `ws_spread` and `wd_spread`.
 #'
-#'   \item `statistic = "cpf"` the conditional probability function (CPF)
-#'   is plotted and a single (usually high) percentile level is supplied. The
-#'   CPF is defined as CPF = my/ny, where my is the number of samples in the y
-#'   bin (by default a wind direction, wind speed interval) with mixing ratios
-#'   greater than the *overall* percentile concentration, and ny is the
-#'   total number of samples in the same wind sector (see Ashbaugh et al.,
-#'   1985). Note that percentile intervals can also be considered; see
-#'   `percentile` for details.
+#'   - `statistic = "cpf"` the conditional probability function (CPF)
+#'     is plotted and a single (usually high) percentile level is supplied. The
+#'     CPF is defined as CPF = my/ny, where my is the number of samples in the y
+#'     bin (by default a wind direction, wind speed interval) with mixing ratios
+#'     greater than the *overall* percentile concentration, and ny is the
+#'     total number of samples in the same wind sector (see Ashbaugh et al.,
+#'     1985). Note that percentile intervals can also be considered; see
+#'     `percentile` for details.
 #'
-#'   \item When `statistic = "r"` or `statistic = "Pearson"`, the
-#'   Pearson correlation coefficient is calculated for *two* pollutants.
-#'   The calculation involves a weighted Pearson correlation coefficient, which
-#'   is weighted by Gaussian kernels for wind direction an the radial variable
-#'   (by default wind speed). More weight is assigned to values close to a wind
-#'   speed-direction interval. Kernel weighting is used to ensure that all data
-#'   are used rather than relying on the potentially small number of values in a
-#'   wind speed-direction interval.
+#'   - When `statistic = "r"` or `statistic = "Pearson"`, the
+#'     Pearson correlation coefficient is calculated for *two* pollutants.
+#'     The calculation involves a weighted Pearson correlation coefficient, which
+#'     is weighted by Gaussian kernels for wind direction an the radial variable
+#'     (by default wind speed). More weight is assigned to values close to a wind
+#'     speed-direction interval. Kernel weighting is used to ensure that all data
+#'     are used rather than relying on the potentially small number of values in a
+#'     wind speed-direction interval.
 #'
-#'   \item When `statistic = "Spearman"`, the Spearman correlation
-#'   coefficient is calculated for *two* pollutants. The calculation
-#'   involves a weighted Spearman correlation coefficient, which is weighted by
-#'   Gaussian kernels for wind direction an the radial variable (by default wind
-#'   speed). More weight is assigned to values close to a wind speed-direction
-#'   interval. Kernel weighting is used to ensure that all data are used rather
-#'   than relying on the potentially small number of values in a wind
-#'   speed-direction interval.
+#'   - When `statistic = "Spearman"`, the Spearman correlation
+#'     coefficient is calculated for *two* pollutants. The calculation
+#'     involves a weighted Spearman correlation coefficient, which is weighted by
+#'     Gaussian kernels for wind direction an the radial variable (by default wind
+#'     speed). More weight is assigned to values close to a wind speed-direction
+#'     interval. Kernel weighting is used to ensure that all data are used rather
+#'     than relying on the potentially small number of values in a wind
+#'     speed-direction interval.
 #'
-#'   \item `"robust_slope"` is another option for pair-wise statistics and
-#'   `"quantile.slope"`, which uses quantile regression to estimate the
-#'   slope for a particular quantile level (see also `tau` for setting the
-#'   quantile level).
+#'   - `"robust_slope"` is another option for pair-wise statistics and
+#'     `"quantile.slope"`, which uses quantile regression to estimate the
+#'     slope for a particular quantile level (see also `tau` for setting the
+#'     quantile level).
 #'
-#'   \item `"york_slope"` is another option for pair-wise statistics which
-#'   uses the *York regression method* to estimate the slope. In this
-#'   method the uncertainties in `x` and `y` are used in the
-#'   determination of the slope. The uncertainties are provided by
-#'   `x_error` and `y_error` --- see below.}
+#'   - `"york_slope"` is another option for pair-wise statistics which
+#'     uses the *York regression method* to estimate the slope. In this
+#'     method the uncertainties in `x` and `y` are used in the
+#'     determination of the slope. The uncertainties are provided by
+#'     `x_error` and `y_error` --- see below.
 #'
 #' @param exclude.missing Setting this option to `TRUE` (the default) removes
 #'   points from the plot that are too far from the original data. The smoothing
@@ -161,7 +161,7 @@
 #'
 #' @param percentile If `statistic = "percentile"` then `percentile` is used,
 #'   expressed from 0 to 100. Note that the percentile value is calculated in
-#'   the wind speed, wind direction \sQuote{bins}. For this reason it can also
+#'   the wind speed, wind direction "bins". For this reason it can also
 #'   be useful to set `min.bin` to ensure there are a sufficient number of
 #'   points available to estimate a percentile. See `quantile` for more details
 #'   of how percentiles are calculated.
@@ -172,7 +172,7 @@
 #'   100)` will plot the CPF for concentrations between the 90 and 100th
 #'   percentiles. Percentile intervals can be useful for identifying specific
 #'   sources. In addition, `percentile` can also be of length 3. The third value
-#'   is the \sQuote{trim} value to be applied. When calculating percentile
+#'   is the "trim" value to be applied. When calculating percentile
 #'   intervals many can cover very low values where there is no useful
 #'   information. The trim value ensures that values greater than or equal to
 #'   the trim * mean value are considered *before* the percentile intervals are

@@ -23,8 +23,8 @@ trajCluster(
 \code{\link[=importTraj]{importTraj()}}.}
 
 \item{method}{Method used to calculate the distance matrix for the back
-trajectories. There are two methods available: \dQuote{Euclid} and
-\dQuote{Angle}.}
+trajectories. There are two methods available: \code{"Euclid"} and
+\code{"Angle"}.}
 
 \item{n.cluster}{Number of clusters to calculate.}
 
@@ -50,8 +50,8 @@ possible pollutant source is active or not).
 Most \code{openair} plotting functions can take two \code{type} arguments. If two are
 given, the first is used for the columns and the second for the rows.}
 
-\item{split.after}{For \code{type} other than \dQuote{default} e.g.
-\dQuote{season}, the trajectories can either be calculated for each level
+\item{split.after}{When \code{type} is used (e.g., \code{type = "season"}), the
+trajectories can either be calculated for each level
 of \code{type} independently or extracted after the cluster calculations have
 been applied to the whole data set.}
 

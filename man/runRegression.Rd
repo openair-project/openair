@@ -2,7 +2,7 @@
 % Please edit documentation in R/runRegression.R
 \name{runRegression}
 \alias{runRegression}
-\title{Rolling regression for pollutant source characterisation.}
+\title{Rolling regression for pollutant source characterisation}
 \usage{
 runRegression(mydata, x = "nox", y = "pm10", run.len = 3, date.pad = TRUE)
 }

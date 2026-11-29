@@ -50,15 +50,15 @@
 #' best determined by post-processing the data. The Carslaw and Beevers (2012)
 #' paper discusses these issues in more detail.
 #'
-#' Note that unlike most other `openair` functions only a single `type`
-#' \dQuote{default} is allowed.
+#' Note that, unlike most other `openair` functions, `polarCluster()` does
+#' not support `type`.
 #'
 #' @inheritParams polarPlot
 #' @param pollutant Mandatory. A pollutant name corresponding to a variable in a
 #'   data frame should be supplied e.g. `pollutant = "nox"`. Only one pollutant
 #'   can be chosen.
 #' @param x Name of variable to plot against wind direction in polar
-#'   coordinates, the default is wind speed, \dQuote{ws}.
+#'   coordinates, the default is wind speed, `"ws"`.
 #' @param n.clusters Number of clusters to use. If `n.clusters` is more than
 #'   length 1, then a faceted plot will be output showing the clusters
 #'   identified for each one of `n.clusters`.

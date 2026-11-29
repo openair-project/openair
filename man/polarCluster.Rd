@@ -33,7 +33,7 @@ data frame should be supplied e.g. \code{pollutant = "nox"}. Only one pollutant
 can be chosen.}
 
 \item{x}{Name of variable to plot against wind direction in polar
-coordinates, the default is wind speed, \dQuote{ws}.}
+coordinates, the default is wind speed, \code{"ws"}.}
 
 \item{wd}{The name of the column in \code{mydata} representing the decimal wind
 direction, 0 to 360 where 0/360 are North and 180 is South. Defaults to
@@ -186,8 +186,8 @@ correspond to. Nevertheless, the appropriateness of different clusters is
 best determined by post-processing the data. The Carslaw and Beevers (2012)
 paper discusses these issues in more detail.
 
-Note that unlike most other \code{openair} functions only a single \code{type}
-\dQuote{default} is allowed.
+Note that, unlike most other \code{openair} functions, \code{polarCluster()} does
+not support \code{type}.
 }
 \examples{
 \dontrun{

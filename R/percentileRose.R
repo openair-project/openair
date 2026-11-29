@@ -51,7 +51,7 @@
 #'   percentile concentration, and ny is the total number of samples in the same
 #'   wind sector (see Ashbaugh et al., 1985).
 #'
-#' @param angle Default angle of \dQuote{spokes} is when `smooth = FALSE`.
+#' @param angle Default angle of "spokes" is when `smooth = FALSE`.
 #'
 #' @param mean Show the mean by wind direction as a line?
 #'

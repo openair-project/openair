@@ -58,9 +58,9 @@ factor. For example, \code{x} can be one of the \code{openair} built in types su
 \code{method = "level"}. Note that for \code{method = "scatter"} points will be
 coloured according to a continuous colour scale, whereas for \code{method = "level"} the surface is coloured.}
 
-\item{method}{Methods include \dQuote{scatter} (conventional scatter plot),
-\dQuote{hexbin} (hexagonal binning using the \code{hexbin} package).
-\dQuote{level} for a binned or smooth surface plot and \dQuote{density} (2D
+\item{method}{Methods include \code{"scatter"} (conventional scatter plot),
+\code{"hexbin"} (hexagonal binning using the \code{hexbin} package).
+\code{"level"} for a binned or smooth surface plot and \code{"density"} (2D
 kernel density estimates).}
 
 \item{group}{The grouping variable to use, if any. Setting this to a variable
@@ -207,8 +207,8 @@ anything other than the default \code{\link[ggplot2:theme_grey]{ggplot2::theme_g
 openair theme will not be fully applied; instead, only minimal adjustments
 (such as legend positioning) will be made.}
 
-\item{plot.type}{Type of plot: \dQuote{p} (points, default), \dQuote{l}
-(lines) or \dQuote{b} (both points and lines).}
+\item{plot.type}{Type of plot: \code{"p"} (points, default), \code{"l"}
+(lines) or \code{"b"} (both points and lines).}
 
 \item{key.title}{Used to set the title of the legend. The legend title is
 passed to \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.}

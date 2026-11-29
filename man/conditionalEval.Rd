@@ -61,12 +61,12 @@ given, the first is used for the columns and the second for the rows.}
 \item{bins}{Number of bins to be used in calculating the different quantile
 levels.}
 
-\item{statistic}{Statistic(s) to be plotted. Can be \dQuote{MB},
-\dQuote{NMB}, \dQuote{r}, \dQuote{COE}, \dQuote{MGE}, \dQuote{NMGE},
-\dQuote{RMSE} and \dQuote{FAC2}. \code{statistic} can also be a variable
-name in the data frame or a date-based type (e.g. \dQuote{season}), in
+\item{statistic}{Statistic(s) to be plotted. Can be \code{"MB"},
+\code{"NMB"}, \code{"r"}, \code{"COE"}, \code{"MGE"}, \code{"NMGE"},
+\code{"RMSE"} and \code{"FAC2"}. \code{statistic} can also be a variable
+name in the data frame or a date-based type (e.g. \code{"season"}), in
 which case the plot shows the proportions of that variable across the
-prediction intervals. A special case is \dQuote{cluster}.}
+prediction intervals. A special case is \code{"cluster"}.}
 
 \item{cols}{Colours to use for plotting. Can be a pre-set palette (e.g.,
 \code{"turbo"}, \code{"viridis"}, \code{"tol"}, \code{"Dark2"}, etc.) or a user-defined vector
@@ -165,10 +165,10 @@ speed into four quantiles and plot the proportions of each.
 Second, \code{conditionalEval} can simultaneously plot the model performance
 of other observed/predicted variable \strong{pairs} according to different
 model evaluation statistics. These statistics derive from the
-\code{\link[=modStats]{modStats()}} function and include \dQuote{MB}, \dQuote{NMB},
-\dQuote{r}, \dQuote{COE}, \dQuote{MGE}, \dQuote{NMGE}, \dQuote{RMSE} and
-\dQuote{FAC2}. More than one statistic can be supplied e.g. \code{statistic = c("NMB", "COE")}. Bootstrap samples are taken from the corresponding values
-of other variables to be plotted and their statistics with 95\\% confidence
+\code{\link[=modStats]{modStats()}} function and include \code{"MB"}, \code{"NMB"},
+\code{"r"}, \code{"COE"}, \code{"MGE"}, \code{"NMGE"}, \code{"RMSE"} and
+\code{"FAC2"}. More than one statistic can be supplied e.g. \code{statistic = c("NMB", "COE")}. Bootstrap samples are taken from the corresponding values
+of other variables to be plotted and their statistics with 95\% confidence
 intervals calculated. In this case, the model \emph{performance} of other
 variables is shown across the same intervals of \code{mod}, rather than just
 the values of single variables. In this second case the model would need to

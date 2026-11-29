@@ -211,7 +211,7 @@ character string giving the distance between breaks like \code{"2 weeks"}, or
 \item{date.format}{This option controls the date format on the x-axis. A
 sensible format is chosen by default, but the user can set \code{date.format} to
 override this. For format types see \code{\link[=strptime]{strptime()}}. For example, to format
-the date like "Jan-2012" set \code{date.format = "\\\%b-\\\%Y"}.}
+the date like "Jan-2012" set \code{date.format = "\%b-\%Y"}.}
 
 \item{auto.text}{Either \code{TRUE} (default) or \code{FALSE}. If \code{TRUE} titles and
 axis labels will automatically try and format pollutant names and units

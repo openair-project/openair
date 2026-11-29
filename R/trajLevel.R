@@ -20,7 +20,7 @@
 #' air masses of the highest concentration trajectories compared with the
 #' trajectories on average. The comparison is made by comparing the percentage
 #' change in gridded frequencies. For example, such a plot could show that the
-#' top 10\% of concentrations of PM10 tend to originate from air-mass origins to
+#' top 10% of concentrations of PM10 tend to originate from air-mass origins to
 #' the east.
 #'
 #' If `statistic = "pscf"` then the Potential Source Contribution Function is
@@ -64,7 +64,7 @@
 #'   set of trajectories to understand the differences in frequencies of the
 #'   origin of air masses. The comparison is made by comparing the percentage
 #'   change in gridded frequencies. For example, such a plot could show that the
-#'   top 10\% of concentrations of PM10 tend to originate from air-mass origins
+#'   top 10% of concentrations of PM10 tend to originate from air-mass origins
 #'   to the east.
 #'
 #'   - `"pscf"` for a Potential Source Contribution Function map. This statistic
@@ -476,7 +476,7 @@ trajLevel <- function(
         mydata,
         N = length(date),
         date = utils::head(date, 1),
-        count = length(which(.data[[pollutant]] > Q90)) / N,
+        count = length(which(.data[[pollutant]] > Q90)) / .data$N,
         .by = dplyr::all_of(vars)
       )
 

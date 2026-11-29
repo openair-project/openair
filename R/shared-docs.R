@@ -85,7 +85,7 @@
 #' @param date.format This option controls the date format on the x-axis. A
 #'   sensible format is chosen by default, but the user can set `date.format` to
 #'   override this. For format types see [strptime()]. For example, to format
-#'   the date like "Jan-2012" set `date.format = "\%b-\%Y"`.
+#'   the date like "Jan-2012" set `date.format = "%b-%Y"`.
 #'
 #' @param breaks `breaks` bins a continuous axis into discrete bins. It can
 #'   either take a single number (e.g., `breaks = 5`) to split the scale into

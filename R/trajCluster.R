@@ -21,11 +21,11 @@
 #' @param traj An openair trajectory data frame resulting from the use of
 #'   [importTraj()].
 #' @param method Method used to calculate the distance matrix for the back
-#'   trajectories. There are two methods available: \dQuote{Euclid} and
-#'   \dQuote{Angle}.
+#'   trajectories. There are two methods available: `"Euclid"` and
+#'   `"Angle"`.
 #' @param n.cluster Number of clusters to calculate.
-#' @param split.after For `type` other than \dQuote{default} e.g.
-#'   \dQuote{season}, the trajectories can either be calculated for each level
+#' @param split.after When `type` is used (e.g., `type = "season"`), the
+#'   trajectories can either be calculated for each level
 #'   of `type` independently or extracted after the cluster calculations have
 #'   been applied to the whole data set.
 #' @param by.type The percentage of the total number of trajectories is given

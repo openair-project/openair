@@ -89,7 +89,7 @@ concentration is greater than \code{percentile} are compared with the the full
 set of trajectories to understand the differences in frequencies of the
 origin of air masses. The comparison is made by comparing the percentage
 change in gridded frequencies. For example, such a plot could show that the
-top 10\\% of concentrations of PM10 tend to originate from air-mass origins
+top 10\% of concentrations of PM10 tend to originate from air-mass origins
 to the east.
 \item \code{"pscf"} for a Potential Source Contribution Function map. This statistic
 method interacts with \code{percentile}.
@@ -319,7 +319,7 @@ trajectories to understand the differences in frequencies of the origin of
 air masses of the highest concentration trajectories compared with the
 trajectories on average. The comparison is made by comparing the percentage
 change in gridded frequencies. For example, such a plot could show that the
-top 10\\% of concentrations of PM10 tend to originate from air-mass origins to
+top 10\% of concentrations of PM10 tend to originate from air-mass origins to
 the east.
 
 If \code{statistic = "pscf"} then the Potential Source Contribution Function is

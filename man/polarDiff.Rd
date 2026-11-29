@@ -28,14 +28,14 @@ main use of using two or more pollutants is for model evaluation where two
 species would be expected to have similar concentrations. This saves the
 user stacking the data and it is possible to work with columns of data
 directly. A typical use would be \code{pollutant = c("obs", "mod")} to compare
-two columns \dQuote{obs} (the observations) and \dQuote{mod} (modelled
+two columns \code{"obs"} (the observations) and \code{"mod"} (modelled
 values). When pair-wise statistics such as Pearson correlation and
 regression techniques are to be plotted, \code{pollutant} takes two elements
 too. For example, \code{pollutant = c("bc", "pm25")} where \code{"bc"} is a function
 of \code{"pm25"}.}
 
 \item{x}{Name of variable to plot against wind direction in polar
-coordinates, the default is wind speed, \dQuote{ws}.}
+coordinates, the default is wind speed, \code{"ws"}.}
 
 \item{wd}{The name of the column in \code{mydata} representing the decimal wind
 direction, 0 to 360 where 0/360 are North and 180 is South. Defaults to
@@ -92,18 +92,16 @@ frequency and divided by the total frequency. In many cases using
 \code{polarFreq} will be better. Setting \code{statistic = "weighted.mean"} can be
 useful because it provides an indication of the concentration * frequency
 of occurrence and will highlight the wind speed/direction conditions that
-dominate the overall mean.Can be:
-
-\itemize{ \item  \dQuote{mean} (default), \dQuote{median}, \dQuote{max}
-(maximum), \dQuote{frequency}. \dQuote{stdev} (standard deviation),
-\dQuote{weighted.mean}.
-
+dominate the overall mean. Can be:
+\itemize{
+\item \code{"mean"} (default), \code{"median"}, \code{"max"}
+(maximum), \code{"frequency"}. \code{"stdev"} (standard deviation),
+\code{"weighted.mean"}.
 \item \code{statistic = "nwr"} Implements the Non-parametric Wind
 Regression approach of Henry et al. (2009) that uses kernel smoothers. The
 \code{openair} implementation is not identical because Gaussian kernels are
 used for both wind direction and speed. The smoothing is controlled by
 \code{ws_spread} and \code{wd_spread}.
-
 \item \code{statistic = "cpf"} the conditional probability function (CPF)
 is plotted and a single (usually high) percentile level is supplied. The
 CPF is defined as CPF = my/ny, where my is the number of samples in the y
@@ -112,7 +110,6 @@ greater than the \emph{overall} percentile concentration, and ny is the
 total number of samples in the same wind sector (see Ashbaugh et al.,
 1985). Note that percentile intervals can also be considered; see
 \code{percentile} for details.
-
 \item When \code{statistic = "r"} or \code{statistic = "Pearson"}, the
 Pearson correlation coefficient is calculated for \emph{two} pollutants.
 The calculation involves a weighted Pearson correlation coefficient, which
@@ -121,7 +118,6 @@ is weighted by Gaussian kernels for wind direction an the radial variable
 speed-direction interval. Kernel weighting is used to ensure that all data
 are used rather than relying on the potentially small number of values in a
 wind speed-direction interval.
-
 \item When \code{statistic = "Spearman"}, the Spearman correlation
 coefficient is calculated for \emph{two} pollutants. The calculation
 involves a weighted Spearman correlation coefficient, which is weighted by
@@ -130,17 +126,16 @@ speed). More weight is assigned to values close to a wind speed-direction
 interval. Kernel weighting is used to ensure that all data are used rather
 than relying on the potentially small number of values in a wind
 speed-direction interval.
-
 \item \code{"robust_slope"} is another option for pair-wise statistics and
 \code{"quantile.slope"}, which uses quantile regression to estimate the
 slope for a particular quantile level (see also \code{tau} for setting the
 quantile level).
-
 \item \code{"york_slope"} is another option for pair-wise statistics which
 uses the \emph{York regression method} to estimate the slope. In this
 method the uncertainties in \code{x} and \code{y} are used in the
 determination of the slope. The uncertainties are provided by
-\code{x_error} and \code{y_error} --- see below.}}
+\code{x_error} and \code{y_error} --- see below.
+}}
     \item{\code{exclude.missing}}{Setting this option to \code{TRUE} (the default) removes
 points from the plot that are too far from the original data. The smoothing
 routines will produce predictions at points where no data exist i.e. they
@@ -159,7 +154,7 @@ speed-direction bin. Note that if uncertainties are calculated then the
 \code{type} is set to \code{NULL}.}
     \item{\code{percentile}}{If \code{statistic = "percentile"} then \code{percentile} is used,
 expressed from 0 to 100. Note that the percentile value is calculated in
-the wind speed, wind direction \sQuote{bins}. For this reason it can also
+the wind speed, wind direction "bins". For this reason it can also
 be useful to set \code{min.bin} to ensure there are a sufficient number of
 points available to estimate a percentile. See \code{quantile} for more details
 of how percentiles are calculated.
@@ -169,7 +164,7 @@ plots. \code{percentile} can be of length two, in which case the percentile
 \emph{interval} is considered for use with CPF. For example, \code{percentile = c(90, 100)} will plot the CPF for concentrations between the 90 and 100th
 percentiles. Percentile intervals can be useful for identifying specific
 sources. In addition, \code{percentile} can also be of length 3. The third value
-is the \sQuote{trim} value to be applied. When calculating percentile
+is the "trim" value to be applied. When calculating percentile
 intervals many can cover very low values where there is no useful
 information. The trim value ensures that values greater than or equal to
 the trim * mean value are considered \emph{before} the percentile intervals are
