@@ -21,8 +21,8 @@
 #' (if `cluster = TRUE`).
 #'
 #' If clustering is chosen it is also possible to add a dendrogram using the
-#' option `dendrogram = TRUE`. Note that dendrogramscan only be plotted for
-#' `type = "default"` i.e. when there is only a single panel. The dendrogram can
+#' option `dendrogram = TRUE`. Note that dendrograms can only be plotted when
+#' `type = NULL`, i.e., when there is only a single panel. The dendrogram can
 #' also be recovered from the plot object itself and plotted more clearly; see
 #' examples below.
 #'
@@ -57,7 +57,7 @@
 #' - `"none"`, no annotation.
 #'
 #' @param dendrogram Should a dendrogram be plotted? When `TRUE` a dendrogram is
-#'   shown on the plot. Note that this will only work for `type = "default"`.
+#'   shown on the plot. Note that this will only work for `type = NULL`.
 #'   Defaults to `FALSE`.
 #'
 #' @param diagonal Should the 'diagonal' of the correlation plot be shown? The
@@ -104,7 +104,7 @@
 corPlot <- function(
   mydata,
   pollutants = NULL,
-  type = "default",
+  type = NULL,
   cluster = TRUE,
   method = "pearson",
   use = "pairwise.complete.obs",
@@ -127,6 +127,9 @@ corPlot <- function(
   key = NULL,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 
@@ -174,7 +177,7 @@ corPlot <- function(
   annotate <- rlang::arg_match(annotate)
 
   # if not clustering or type isn't default, can't add dendrogram
-  if (!cluster || !all(type == "default")) {
+  if (!cluster || !is.null(type)) {
     dendrogram <- FALSE
   }
 
@@ -213,8 +216,7 @@ corPlot <- function(
         df[, sapply(df, function(x) {
           dplyr::n_distinct(x, na.rm = TRUE) > 1L
         })]
-      },
-      .include_default = TRUE
+      }
     )
 
   # proper names of labelling
@@ -335,7 +337,6 @@ corPlot <- function(
           )
         )
       },
-      .include_default = TRUE,
       .row_bind = FALSE
     )
 

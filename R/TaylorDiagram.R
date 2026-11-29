@@ -209,7 +209,7 @@ TaylorDiagram <- function(
   obs = "obs",
   mod = "mod",
   group = NULL,
-  type = "default",
+  type = NULL,
   normalise = FALSE,
   pos.cor = NULL,
   cols = "brewer1",
@@ -228,6 +228,10 @@ TaylorDiagram <- function(
   key = NULL,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+  group <- normalise_type(group)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 
@@ -278,7 +282,7 @@ TaylorDiagram <- function(
 
   # check that group is not also in type because this will cause problems with
   # the way the data are processed
-  if (!missing(group)) {
+  if (!is.null(group)) {
     if (any(group %in% type)) {
       cli::cli_abort("Can't have {.arg group} also in {.arg type}.")
     }
@@ -289,7 +293,7 @@ TaylorDiagram <- function(
 
   mydata <- cutData(mydata, type, ...)
 
-  if (missing(group)) {
+  if (is.null(group)) {
     if ((!"group" %in% type) && (!"group" %in% c(obs, mod))) {
       mydata$group <- factor("modelled")
       group <- "group"
@@ -302,7 +306,7 @@ TaylorDiagram <- function(
 
   # if group is present, need to add that list of variables unless it is
   # a pre-defined date-based one
-  if (!missing(group)) {
+  if (!is.null(group)) {
     npol <- length(unique((mydata[[group[1]]])))
 
     # if group is of length 2
@@ -366,8 +370,7 @@ TaylorDiagram <- function(
     map_type(
       mydata,
       type = vars,
-      fun = \(x) calc_stats(x, obs = obs, mod = mod[1]),
-      .include_default = TRUE
+      fun = \(x) calc_stats(x, obs = obs, mod = mod[1])
     )
 
   # handle quadrants
@@ -381,8 +384,7 @@ TaylorDiagram <- function(
       map_type(
         mydata,
         type = vars,
-        fun = \(x) calc_stats(x, obs = obs, mod = mod[2]),
-        .include_default = TRUE
+        fun = \(x) calc_stats(x, obs = obs, mod = mod[2])
       )
 
     results <-

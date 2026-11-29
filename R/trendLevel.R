@@ -127,7 +127,7 @@ trendLevel <- function(
   pollutant = "nox",
   x = "month",
   y = "hour",
-  type = "default",
+  type = NULL,
   rotate.axis = c(90, 0),
   n.levels = c(10, 10, 4),
   windflow = NULL,
@@ -161,6 +161,9 @@ trendLevel <- function(
   key = NULL,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 

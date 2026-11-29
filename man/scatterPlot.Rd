@@ -10,12 +10,12 @@ scatterPlot(
   y = "no2",
   z = NA,
   method = "scatter",
-  group = NA,
+  group = NULL,
   avg.time = "default",
   data.thresh = 0,
   statistic = "mean",
   percentile = NA,
-  type = "default",
+  type = NULL,
   smooth = FALSE,
   spline = FALSE,
   linear = FALSE,
@@ -68,7 +68,7 @@ in the data frame has the effect of plotting several series in the same
 panel using different symbols/colours etc. If set to a variable that is a
 character or factor, those categories or factor levels will be used
 directly. If set to a numeric variable, it will split that variable in to
-quantiles.}
+quantiles. If \code{NULL} (the default), the data are not grouped.}
 
 \item{avg.time}{This defines the time period to average to. Can be \code{"sec"},
 \code{"min"}, \code{"hour"}, \code{"day"}, \code{"DSTday"}, \code{"week"}, \code{"month"}, \code{"quarter"} or
@@ -127,11 +127,11 @@ using the \code{"percentile"} option --- see below. Not used if \code{avg.time =
 The default is 95\%.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
-before plotting. \code{"default"} produces a single panel using the entire
-dataset. Any other options will split the plot into different panels - a
-roughly square grid of panels if one \code{type} is given, or a 2D matrix of
-panels if two \code{types} are given. \code{type} is always passed to \code{\link[=cutData]{cutData()}},
-and can therefore be any of:
+before plotting. \code{NULL} (the default) produces a single panel using the
+entire dataset. Any other options will split the plot into different
+panels - a roughly square grid of panels if one \code{type} is given, or a 2D
+matrix of panels if two \code{types} are given. \code{type} is always passed to
+\code{\link[=cutData]{cutData()}}, and can therefore be any of:
 \itemize{
 \item A built-in type defined in \code{\link[=cutData]{cutData()}} (e.g., \code{"season"}, \code{"year"},
 \code{"weekday"}, etc.). For example, \code{type = "season"} will split the plot into

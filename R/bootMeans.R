@@ -59,7 +59,7 @@ binData <- function(
   mydata,
   bin = "nox",
   uncer = "no2",
-  type = "default",
+  type = NULL,
   n = 40,
   interval = NA,
   breaks = NA,
@@ -67,6 +67,9 @@ binData <- function(
   B = 250,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # bin and uncer must be present and numeric
   mydata <- check_numeric(mydata, vars = c(bin, uncer))
 
@@ -116,9 +119,6 @@ binData <- function(
   mydata <- dplyr::inner_join(means, uncert, by = by)
 
   # drop type column if default
-  if (any(type == "default")) {
-    mydata$default <- NULL
-  }
 
   # return
   return(mydata)

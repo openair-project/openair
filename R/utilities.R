@@ -138,6 +138,17 @@ check_has_data <- function(mydata, vars, call = rlang::caller_env()) {
   invisible(mydata)
 }
 
+#' Normalise a user-supplied `type`, so that no conditioning is always `NULL`
+#'
+#' `"default"` is still accepted from users for backwards compatibility, and is
+#' dropped here, e.g., `"default"` becomes `NULL` and `c("default", "season")`
+#' becomes `"season"`.
+#' @noRd
+normalise_type <- function(type) {
+  type <- setdiff(type, "default")
+  if (length(type) == 0L) NULL else type
+}
+
 #' Check no more than `max` conditioning variables are passed to `type`
 #'
 #' Most plotting functions can facet by up to two types.
@@ -559,12 +570,10 @@ format_resolution <- function(fmt) {
 #' Other outputs are returned as-is.
 #'
 #' @param mydata A `data.frame` to split.
-#' @param type Column or columns to split by; note that this function does not
-#'   run [cutData()] itself.
+#' @param type Column or columns to split by, or `NULL` to apply `fun` to all of
+#'   `mydata` without adding any columns; note that this function does not run
+#'   [cutData()] itself.
 #' @param fun The function to apply; should be a function of a data frame.
-#' @param .include_default If `default` is the only `type`, should any of the
-#'   splitting actually happen? If `FALSE`, no `default` column will be
-#'   returned.
 #' @param .row_bind Bind the results into a single data frame? If `FALSE`, a
 #'   list is returned.
 #' @param .progress Show a progress bar?
@@ -575,12 +584,13 @@ map_type <- function(
   mydata,
   type,
   fun,
-  .include_default = FALSE,
   .row_bind = TRUE,
   .progress = FALSE
 ) {
-  if ((is.null(type) || all(type == "default")) && !.include_default) {
-    return(fun(mydata))
+  # no conditioning: apply `fun` once, adding no columns
+  if (is.null(type)) {
+    out <- fun(mydata)
+    return(if (.row_bind) out else list(out))
   }
 
   out <-
@@ -605,6 +615,23 @@ map_type <- function(
   }
 
   return(out)
+}
+
+#' Join two data frames by their `type` columns
+#'
+#' `by = NULL` in dplyr joins means "join by all common columns", not "no
+#' keys". When `type` is `NULL` (no conditioning), each side should be a single
+#' group, so this cross joins them instead.
+#'
+#' @param join A dplyr mutating join, e.g., `dplyr::left_join`.
+#' @param ... Passed to `join` or [dplyr::cross_join()], e.g., `suffix`.
+#' @noRd
+join_by_type <- function(join, x, y, type, ...) {
+  if (is.null(type)) {
+    dplyr::cross_join(x, y, ...)
+  } else {
+    join(x, y, by = type, ...)
+  }
 }
 
 #' Fill missing values in a monthly ts object using lm per calendar month

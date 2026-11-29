@@ -59,12 +59,15 @@ WhittakerSmooth <- function(
   pollutant = "o3",
   lambda = 24L,
   d = 2,
-  type = "default",
+  type = NULL,
   new.name = NULL,
   date.pad = FALSE,
   p = NULL,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # check inputs: pollutants numeric
   mydata <- check_numeric(mydata, vars = pollutant)
 
@@ -187,14 +190,10 @@ WhittakerSmooth <- function(
   mydata <- map_type(
     mydata,
     type = type,
-    fun = calc.rolling,
-    .include_default = TRUE
+    fun = calc.rolling
   )
 
   # drop default column
-  if (any(type == "default")) {
-    mydata$default <- NULL
-  }
 
   mydata
 }

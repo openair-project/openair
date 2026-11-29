@@ -138,7 +138,7 @@ polarFreq <- function(
   trans = "sqrt",
   cols = "default",
   theme = "default",
-  type = "default",
+  type = NULL,
   min.bin = 1,
   ws.upper = NA,
   angle.scale = 45,
@@ -154,6 +154,9 @@ polarFreq <- function(
   key = NULL,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 
@@ -305,8 +308,7 @@ polarFreq <- function(
     map_type(
       mydata,
       type = type,
-      fun = prepare.grid,
-      .include_default = TRUE
+      fun = prepare.grid
     )
 
   results.grid <- stats::na.omit(results.grid)

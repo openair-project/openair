@@ -9,7 +9,7 @@ timeAverage(
   avg.time = "day",
   data.thresh = 0,
   statistic = "mean",
-  type = "default",
+  type = NULL,
   percentile = NA,
   start.date = NA,
   end.date = NA,

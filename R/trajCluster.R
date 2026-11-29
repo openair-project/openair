@@ -67,7 +67,7 @@ trajCluster <- function(
   traj,
   method = "Euclid",
   n.cluster = 5,
-  type = "default",
+  type = NULL,
   split.after = FALSE,
   by.type = FALSE,
   crs = 4326,
@@ -76,6 +76,9 @@ trajCluster <- function(
   plot = TRUE,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   rlang::check_installed("sf")
 
   # default colour based on theme
@@ -142,12 +145,7 @@ trajCluster <- function(
   ## this bit decides whether to separately calculate trajectories for each level of type
 
   if (split.after) {
-    traj$default <- "default"
-    traj <- map_type(
-      traj,
-      type = "default",
-      fun = calcTraj
-    )
+    traj <- calcTraj(traj)
     traj <- cutData(traj, type)
   } else {
     traj <- cutData(traj, type)

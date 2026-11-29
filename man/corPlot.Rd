@@ -7,7 +7,7 @@
 corPlot(
   mydata,
   pollutants = NULL,
-  type = "default",
+  type = NULL,
   cluster = TRUE,
   method = "pearson",
   use = "pairwise.complete.obs",
@@ -39,11 +39,11 @@ corPlot(
 available valid (numeric) data.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
-before plotting. \code{"default"} produces a single panel using the entire
-dataset. Any other options will split the plot into different panels - a
-roughly square grid of panels if one \code{type} is given, or a 2D matrix of
-panels if two \code{types} are given. \code{type} is always passed to \code{\link[=cutData]{cutData()}},
-and can therefore be any of:
+before plotting. \code{NULL} (the default) produces a single panel using the
+entire dataset. Any other options will split the plot into different
+panels - a roughly square grid of panels if one \code{type} is given, or a 2D
+matrix of panels if two \code{types} are given. \code{type} is always passed to
+\code{\link[=cutData]{cutData()}}, and can therefore be any of:
 \itemize{
 \item A built-in type defined in \code{\link[=cutData]{cutData()}} (e.g., \code{"season"}, \code{"year"},
 \code{"weekday"}, etc.). For example, \code{type = "season"} will split the plot into
@@ -81,7 +81,7 @@ handle missing data when considering pair-wise correlations.}
 }}
 
 \item{dendrogram}{Should a dendrogram be plotted? When \code{TRUE} a dendrogram is
-shown on the plot. Note that this will only work for \code{type = "default"}.
+shown on the plot. Note that this will only work for \code{type = NULL}.
 Defaults to \code{FALSE}.}
 
 \item{triangle}{Which 'triangles' of the correlation plot should be shown?
@@ -243,8 +243,8 @@ correlation matrices to group variables that are most similar to one another
 (if \code{cluster = TRUE}).
 
 If clustering is chosen it is also possible to add a dendrogram using the
-option \code{dendrogram = TRUE}. Note that dendrogramscan only be plotted for
-\code{type = "default"} i.e. when there is only a single panel. The dendrogram can
+option \code{dendrogram = TRUE}. Note that dendrograms can only be plotted when
+\code{type = NULL}, i.e., when there is only a single panel. The dendrogram can
 also be recovered from the plot object itself and plotted more clearly; see
 examples below.
 

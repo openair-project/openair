@@ -8,7 +8,7 @@ GaussianSmooth(
   mydata,
   pollutant = "o3",
   sigma = 24L,
-  type = "default",
+  type = NULL,
   data.thresh = 0,
   new.name = NULL,
   date.pad = FALSE,

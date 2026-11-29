@@ -65,7 +65,7 @@
 #'
 #' @param percentile The percentile level in percent used when `statistic =
 #'   "percentile"` and when aggregating the data with `avg.time`. More than one
-#'   percentile level is allowed for `type = "default"` e.g. `percentile = c(50,
+#'   percentile level is allowed for `type = NULL` e.g. `percentile = c(50,
 #'   95)`. Not used if `avg.time = "default"`.
 #'
 #' @param date.pad Should missing data be padded-out? This is useful where a
@@ -187,7 +187,7 @@ timePlot <- function(
   statistic = "mean",
   percentile = NA,
   date.pad = FALSE,
-  type = "default",
+  type = NULL,
   cols = "brewer1",
   theme = "default",
   log = FALSE,
@@ -210,6 +210,9 @@ timePlot <- function(
   key = NULL,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 
@@ -327,7 +330,7 @@ timePlot <- function(
   )
 
   # if stacking of plots by year is needed
-  if (stack || all(type == "year")) {
+  if (stack || identical(type, "year")) {
     mydata$year <- as.character(lubridate::year(mydata$date))
     if (is.null(extra.args$nrow) && is.null(extra.args$ncol)) {
       extra.args$ncol <- 1
@@ -355,9 +358,9 @@ timePlot <- function(
   colour_by_type <- !group_is_col &&
     !isTRUE(group) &&
     npol == 1 &&
-    !all(type == "default")
+    !is.null(type)
   type_colour_col <- if (colour_by_type) {
-    type[type != "default"][1L]
+    type[1L]
   } else {
     NULL
   }
@@ -390,7 +393,7 @@ timePlot <- function(
       is.null(extra.args$ncol) &&
       !isTRUE(group) &&
       !stack &&
-      all(type == "default")
+      is.null(type)
   ) {
     extra.args$ncol <- 1L
     extra.args$nrow <- npol
@@ -407,9 +410,6 @@ timePlot <- function(
     type <- c(type, "year")
   }
 
-  if (length(type) > 1) {
-    type <- type[type != "default"]
-  }
 
   theGuide <- guide_openair(
     key.position,
@@ -717,10 +717,6 @@ time_average_timeplot_data <- function(
     }
   }
 
-  # timeAverage drops type if default
-  if (any(type == "default")) {
-    mydata$default <- "default"
-  }
 
   # need to flag if ws/wd are being plotted *and* used for windflow
   flag_wind_pollutant <- windflow$windflow &&

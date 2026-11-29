@@ -2,6 +2,12 @@
 
 ## Breaking Changes
 
+- "Don't split the data" is now `NULL` rather than `"default"`:
+  - `type` now defaults to `NULL`, as does `group` in `distPlot()`, `variationPlot()` (and so `timeVariation()`) and `scatterPlot()`. `timeProp()` also accepts `proportion = NULL` to show unsplit bars in a single colour.
+  - `"default"` (and `NA` for `scatterPlot()`'s `group`) is still accepted and works exactly as before, but `NULL` is preferred.
+  - When the data aren't split, returned data no longer include a placeholder `default` column (or, for `variationPlot()`, `timeVariation()` and `distPlot()`, a `type` column) labelling the whole dataset, e.g., in `aqStats()`, `modStats()` and the `data` of plotting functions. `cutData()` with no `type` returns the data unchanged; `cutData(type = "default")` still adds the column.
+  - Why? `NULL` is the conventional way to say "nothing" in R (e.g., `ggplot2::facet_wrap(NULL)` and `dplyr`'s `.by = NULL`), whereas `"default"` looked like a setting and was easy to confuse with a column name. Internally, `"default"` was treated as a real conditioning variable, which is why the placeholder column appeared in outputs; handling "no split" as `NULL` removes it and simplifies the code.
+
 - `selectByDate()` no longer guesses the format of character `start` and `end` dates. It accepts yyyy-mm-dd and dd/mm/yyyy, optionally with HH:MM or HH:MM:SS; use the new `format` argument for anything else (e.g., `format = "%m/%d/%Y"`).
 
 - `splitByDate()` now generates `labels` from `dates` by default, e.g., `"before 2003-01-01"`/`"after 2003-01-01"`, or `"<= 2003-01-01"`, `"2003-01-01 to 2004-01-01"`, `"> 2004-01-01"` for several dates. Use `labels = c("before", "after")` for the old behaviour.

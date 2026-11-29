@@ -9,8 +9,8 @@ variationPlot(
   pollutant = "nox",
   x = "hour",
   statistic = "mean",
-  type = "default",
-  group = "default",
+  type = NULL,
+  group = NULL,
   normalise = FALSE,
   difference = FALSE,
   conf.int = NULL,
@@ -49,11 +49,11 @@ plotted together with the 5/95 and 25/75th quantiles are plotted. Users can
 control the confidence intervals with \code{conf.int}.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
-before plotting. \code{"default"} produces a single panel using the entire
-dataset. Any other options will split the plot into different panels - a
-roughly square grid of panels if one \code{type} is given, or a 2D matrix of
-panels if two \code{types} are given. \code{type} is always passed to \code{\link[=cutData]{cutData()}},
-and can therefore be any of:
+before plotting. \code{NULL} (the default) produces a single panel using the
+entire dataset. Any other options will split the plot into different
+panels - a roughly square grid of panels if one \code{type} is given, or a 2D
+matrix of panels if two \code{types} are given. \code{type} is always passed to
+\code{\link[=cutData]{cutData()}}, and can therefore be any of:
 \itemize{
 \item A built-in type defined in \code{\link[=cutData]{cutData()}} (e.g., \code{"season"}, \code{"year"},
 \code{"weekday"}, etc.). For example, \code{type = "season"} will split the plot into
@@ -72,7 +72,8 @@ given, the first is used for the columns and the second for the rows.}
 
 \item{group}{This sets the grouping variable to be used. For example, if a
 data frame had a column \code{site} setting \code{group = "site"} will plot all sites
-together in each panel. Passed to \code{\link[=cutData]{cutData()}}.}
+together in each panel. Passed to \code{\link[=cutData]{cutData()}}. If \code{NULL} (the default),
+each \code{pollutant} is shown in a different colour.}
 
 \item{normalise}{Should variables be normalised? The default is \code{FALSE}. If
 \code{TRUE} then the variable(s) are divided by their mean values. This helps to

@@ -42,8 +42,8 @@
 #'   variable defined in `panels`. Must be the same length as `panels`.
 #'
 #' @param type `type` determines how the data are split i.e. conditioned, and
-#'   then plotted. The default is will produce a single plot using the entire
-#'   data. Type can be one of the built-in types as detailed in [cutData()],
+#'   then plotted. `NULL` (the default) will produce a single plot using the
+#'   entire data. Type can be one of the built-in types as detailed in [cutData()],
 #'   e.g., `"season"`, `"year"`, `"weekday"` and so on. For example, `type =
 #'   "season"` will produce four plots --- one for each season.
 #'
@@ -180,7 +180,7 @@ timeVariation <- function(
   normalise = FALSE,
   xlab = NULL,
   name.pol = NULL,
-  type = "default",
+  type = NULL,
   group = NULL,
   difference = FALSE,
   statistic = "mean",
@@ -201,6 +201,9 @@ timeVariation <- function(
   plot = TRUE,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # default colour based on theme
   if (missing(cols)) {
     cols <- get_theme_cols(cols, theme, "qual")
@@ -302,17 +305,14 @@ timeVariation <- function(
     purrr::map(
       .x = seq_along(panels),
       .f = \(i) {
-        types <- c(panels_facet[[i]], type[type != "default"])
-        if (length(types) == 0) {
-          types <- "default"
-        }
+        types <- c(panels_facet[[i]], type)
         args <- list(
           mydata = mydata,
           pollutant = pollutant,
           x = panels_x[[i]],
           statistic = statistic,
           type = types,
-          group = group %||% "default",
+          group = group,
           normalise = normalise,
           difference = difference,
           conf.int = conf.int,

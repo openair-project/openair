@@ -12,7 +12,7 @@ timeVariation(
   normalise = FALSE,
   xlab = NULL,
   name.pol = NULL,
-  type = "default",
+  type = NULL,
   group = NULL,
   difference = FALSE,
   statistic = "mean",
@@ -72,8 +72,8 @@ the user wanted a different description, then setting \code{name.pol = "nox befo
 \code{c} e.g. \code{name.pol = c("nox here", "o3 there")}.}
 
 \item{type}{\code{type} determines how the data are split i.e. conditioned, and
-then plotted. The default is will produce a single plot using the entire
-data. Type can be one of the built-in types as detailed in \code{\link[=cutData]{cutData()}},
+then plotted. \code{NULL} (the default) will produce a single plot using the
+entire data. Type can be one of the built-in types as detailed in \code{\link[=cutData]{cutData()}},
 e.g., \code{"season"}, \code{"year"}, \code{"weekday"} and so on. For example, \code{type = "season"} will produce four plots --- one for each season.
 
 It is also possible to choose \code{type} as another variable in the data frame.
@@ -89,7 +89,8 @@ argument (e.g, \code{panels = c("hour.weekday")}).}
 
 \item{group}{This sets the grouping variable to be used. For example, if a
 data frame had a column \code{site} setting \code{group = "site"} will plot all sites
-together in each panel. Passed to \code{\link[=cutData]{cutData()}}.}
+together in each panel. Passed to \code{\link[=cutData]{cutData()}}. If \code{NULL} (the default),
+each \code{pollutant} is shown in a different colour.}
 
 \item{difference}{If two pollutants are chosen then setting \code{difference = TRUE} will also plot the difference in means between the two variables as
 \code{pollutant[2] - pollutant[1]}. Bootstrap 95\\% confidence intervals of the

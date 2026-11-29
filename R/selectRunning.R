@@ -61,12 +61,15 @@ selectRunning <- function(
   criterion = ">",
   run.len = 5L,
   threshold = 500,
-  type = "default",
+  type = NULL,
   name = "criterion",
   result = c("yes", "no"),
   mode = c("flag", "filter"),
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # check inputs are valid
   mode <- rlang::arg_match(mode)
   criterion <- rlang::arg_match(
@@ -88,8 +91,7 @@ selectRunning <- function(
   thedata <- map_type(
     mydata,
     type = type,
-    fun = \(x) datePad(x, type = type),
-    .include_default = TRUE
+    fun = \(x) datePad(x, type = type)
   )
 
   # save input for later
@@ -149,10 +151,6 @@ selectRunning <- function(
     )
     names(mydata)[names(mydata) == "__flag__"] <- name
     mydata[[name]] <- ifelse(mydata[[name]], result[1], result[2])
-  }
-
-  if (any(type == "default")) {
-    mydata$default <- NULL
   }
 
   # return

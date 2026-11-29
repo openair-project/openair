@@ -82,8 +82,9 @@
 #'   well as `"RMSE"`. Statistics are always returned in the order listed in
 #'   the default value.
 #'
-#' @param type `type` determines how the data are split, i.e., conditioned. The
-#'   default will produce statistics using the entire data. `type` can be one of
+#' @param type `type` determines how the data are split, i.e., conditioned.
+#'   `NULL` (the default) will produce statistics using the entire data. `type`
+#'   can be one of
 #'   the built-in types as detailed in [cutData()], e.g., `"season"`, `"year"`,
 #'   `"weekday"` and so on. For example, `type = "season"` will produce four
 #'   sets of statistics --- one for each season.
@@ -162,10 +163,13 @@ modStats <- function(
     "COE",
     "IOA"
   ),
-  type = "default",
+  type = NULL,
   rank.name = NULL,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # the available statistics, in the order they are returned
   stat_funs <- list(
     n = stat_n,
@@ -196,7 +200,7 @@ modStats <- function(
       )
     }
     if (!rank.name %in% type) {
-      type <- c(setdiff(type, "default"), rank.name)
+      type <- c(type, rank.name)
     }
     statistic <- union(statistic, "COE")
   }
@@ -235,8 +239,7 @@ modStats <- function(
         }
       }) |>
         dplyr::bind_cols()
-    },
-    .include_default = TRUE
+    }
   )
 
   # sort by type; if ranking, by COE (best first) within any other types

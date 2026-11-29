@@ -10,7 +10,7 @@ conditionalEval(
   mod = "mod",
   var.obs = "var.obs",
   var.mod = "var.mod",
-  type = "default",
+  type = NULL,
   bins = 31,
   statistic = "MB",
   cols = "YlOrRd",
@@ -37,11 +37,11 @@ calculated. Can be more than length one e.g. \code{var.obs = c("nox.obs", "ws.ob
 calculated. Can be more than length one e.g. \code{var.mod = c("nox.mod", "ws.mod")}.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
-before plotting. \code{"default"} produces a single panel using the entire
-dataset. Any other options will split the plot into different panels - a
-roughly square grid of panels if one \code{type} is given, or a 2D matrix of
-panels if two \code{types} are given. \code{type} is always passed to \code{\link[=cutData]{cutData()}},
-and can therefore be any of:
+before plotting. \code{NULL} (the default) produces a single panel using the
+entire dataset. Any other options will split the plot into different
+panels - a roughly square grid of panels if one \code{type} is given, or a 2D
+matrix of panels if two \code{types} are given. \code{type} is always passed to
+\code{\link[=cutData]{cutData()}}, and can therefore be any of:
 \itemize{
 \item A built-in type defined in \code{\link[=cutData]{cutData()}} (e.g., \code{"season"}, \code{"year"},
 \code{"weekday"}, etc.). For example, \code{type = "season"} will split the plot into

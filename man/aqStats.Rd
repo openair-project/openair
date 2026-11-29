@@ -7,7 +7,7 @@
 aqStats(
   mydata,
   pollutant = "no2",
-  type = "default",
+  type = NULL,
   data.thresh = 0,
   percentile = c(95, 99),
   transpose = FALSE,

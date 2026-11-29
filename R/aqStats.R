@@ -80,13 +80,16 @@
 aqStats <- function(
   mydata,
   pollutant = "no2",
-  type = "default",
+  type = NULL,
   data.thresh = 0,
   percentile = c(95, 99),
   transpose = FALSE,
   progress = TRUE,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # variables we need
   vars <- c("date", pollutant, type)
 
@@ -97,11 +100,7 @@ aqStats <- function(
   check_duplicate_rows(mydata, type, fn = cli::cli_abort)
 
   # check we have the variables
-  mydata <- check_prep(
-    mydata,
-    vars,
-    "default"
-  ) |>
+  mydata <- check_prep(mydata, vars, type = NULL) |>
     check_numeric(vars = pollutant)
 
   # reorganise data
@@ -131,13 +130,12 @@ aqStats <- function(
           )
         )
       },
-      .include_default = TRUE,
       .progress = progress
     )
 
   # transpose if requested
   if (transpose) {
-    unite_vars <- c(type[type != "default"], "pollutant")
+    unite_vars <- c(type, "pollutant")
 
     results <-
       results |>

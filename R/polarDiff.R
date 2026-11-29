@@ -44,12 +44,15 @@ polarDiff <- function(
   pollutant = "nox",
   x = "ws",
   wd = "wd",
-  type = "default",
+  type = NULL,
   limits = NULL,
   auto.text = TRUE,
   plot = TRUE,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # only one `type` is supported, as each level is plotted as a facet
   check_type(type, max = 1)
 
@@ -78,11 +81,6 @@ polarDiff <- function(
       ) |>
       check_numeric(vars = vars, call = call) |>
       dplyr::mutate(period = period)
-    # cutData() labels "default" with each dataset's date range; use one label
-    # so before and after are compared together
-    if (type == "default") {
-      data$default <- "default"
-    }
     data
   }
 
@@ -96,7 +94,6 @@ polarDiff <- function(
     map_type(
       all_data,
       type = type,
-      .include_default = TRUE,
       fun = function(theData) {
         polar_plt <- polarPlot(
           theData,
@@ -170,7 +167,7 @@ polarDiff <- function(
   plot_args[names(label_args)] <- label_args
 
   # for non-default types, rename type column to avoid polarPlot date coercion
-  if (type != "default") {
+  if (!is.null(type)) {
     names(polar_data)[names(polar_data) == type] <- "finaltype"
     plot_args$type <- "finaltype"
   }

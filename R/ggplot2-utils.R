@@ -13,7 +13,7 @@ get_facet <- function(
   wd_layout = NULL
 ) {
   fun <- NULL
-  if (any(type != "default")) {
+  if (!is.null(type)) {
     # need special handling for strip.position
     strip.position <- extra.args$strip.position %||% "top"
 

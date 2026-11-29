@@ -138,7 +138,7 @@ polarAnnulus <-
     resolution = "fine",
     local.tz = NULL,
     period = "hour",
-    type = "default",
+    type = NULL,
     statistic = "mean",
     percentile = NA,
     limits = NULL,
@@ -165,6 +165,9 @@ polarAnnulus <-
     key = NULL,
     ...
   ) {
+    # no conditioning is NULL ("default" is accepted for compatibility)
+    type <- normalise_type(type)
+
     # check key.position
     key.position <- check_key_position(key.position, key)
 
@@ -522,8 +525,7 @@ polarAnnulus <-
     results.grid <- map_type(
       mydata,
       type,
-      prepare.grid,
-      .include_default = TRUE
+      prepare.grid
     ) |>
       dplyr::tibble()
 

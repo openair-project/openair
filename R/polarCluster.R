@@ -159,7 +159,7 @@ polarCluster <-
 
     data.orig <-
       mydata # keep original data so cluster can be merged with it
-    type <- "default"
+    type <- NULL
     vars <- c("wd", x, pollutant)
     vars <- c(vars, "date", ".id")
 
@@ -361,7 +361,7 @@ polarCluster <-
         colour = "Cluster"
       ) +
       get_facet(
-        ifelse(dplyr::n_distinct(results.grid$nclust) > 1, "nclust", "default"),
+        if (dplyr::n_distinct(results.grid$nclust) > 1) "nclust",
         extra.args = extra.args,
         auto.text = auto.text,
         wd.res = extra.args$wd.res %||% 8

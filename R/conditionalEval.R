@@ -113,7 +113,7 @@ conditionalEval <- function(
   mod = "mod",
   var.obs = "var.obs",
   var.mod = "var.mod",
-  type = "default",
+  type = NULL,
   bins = 31,
   statistic = "MB",
   cols = "YlOrRd",
@@ -124,6 +124,9 @@ conditionalEval <- function(
   plot = TRUE,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # default colour based on theme
   if (missing(cols)) {
     cols <- get_theme_cols(cols, theme, "seq")
@@ -246,8 +249,7 @@ conditionalEval <- function(
     other_results <- map_type(
       mydata,
       type = type,
-      fun = compute_other,
-      .include_default = TRUE
+      fun = compute_other
     )
 
     stat_levels <- levels(other_results[[statistic]])
@@ -358,8 +360,7 @@ conditionalEval <- function(
           compute_stat(df, stat, var_obs, var_mod)
         }) |>
           dplyr::bind_rows()
-      },
-      .include_default = TRUE
+      }
     )
 
     # Replace infinite values with NA
@@ -392,7 +393,7 @@ conditionalEval <- function(
 
     # Faceting for right panel
     multi_stat <- length(stat_list) > 1
-    multi_type <- type != "default"
+    multi_type <- !is.null(type)
 
     right_facet <- if (multi_stat && multi_type) {
       ggplot2::facet_grid(

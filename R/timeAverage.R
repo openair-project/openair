@@ -203,7 +203,7 @@ timeAverage <- function(
   avg.time = "day",
   data.thresh = 0,
   statistic = "mean",
-  type = "default",
+  type = NULL,
   percentile = NA,
   start.date = NA,
   end.date = NA,
@@ -213,6 +213,9 @@ timeAverage <- function(
   progress = TRUE,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # validate function inputs
   inputs <- validate_timeaverage_inputs(
     data.thresh = data.thresh,
@@ -233,11 +236,7 @@ timeAverage <- function(
 
   # extract variables of interest
   vars <- unique(c("date", names(mydata)))
-  mydata <- check_prep(
-    mydata,
-    vars,
-    type = "default"
-  )
+  mydata <- check_prep(mydata, vars, type = NULL)
 
   # time zone of data (replace missing w/ GMT)
   TZ <- attr(mydata$date, "tzone") %||% "GMT"
@@ -287,8 +286,7 @@ timeAverage <- function(
         map_type(
           mydata,
           type = type,
-          fun = \(df) pad_dates_timeavg(df, type = type, interval = interval),
-          .include_default = TRUE
+          fun = \(df) pad_dates_timeavg(df, type = type, interval = interval)
         )
 
       padded <- TRUE
@@ -412,14 +410,9 @@ timeAverage <- function(
           end.date = end.date
         )
       },
-      .include_default = TRUE,
       .progress = progress
     )
 
-  # drop default column if it exists
-  if ("default" %in% names(mydata)) {
-    mydata$default <- NULL
-  }
 
   # return
   return(mydata)

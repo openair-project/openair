@@ -16,7 +16,8 @@
 #'
 #' @param group This sets the grouping variable to be used. For example, if a
 #'   data frame had a column `site` setting `group = "site"` will plot all sites
-#'   together in each panel. Passed to [cutData()].
+#'   together in each panel. Passed to [cutData()]. If `NULL` (the default),
+#'   each `pollutant` is shown in a different colour.
 #'
 #' @param log Should the x-axis appear on a log scale? The default is `FALSE`.
 #'   If `TRUE` a well-formatted log10 scale is used.
@@ -71,8 +72,8 @@ distPlot <- function(
   bins = 30,
   position = NULL,
   log = FALSE,
-  group = "default",
-  type = "default",
+  group = NULL,
+  type = NULL,
   cols = "hue",
   theme = "default",
   key.title = group,
@@ -85,6 +86,10 @@ distPlot <- function(
   plot = TRUE,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+  group <- normalise_type(group)
+
   # check key.position
   key.position <- check_key_position(key.position, key = NULL)
 
@@ -146,10 +151,9 @@ distPlot <- function(
   if (!any(type %in% date_types)) {
     vars <- c(vars, type[!type %in% date_types])
   }
-  if (!group %in% date_types) {
+  if (!is.null(group) && !group %in% date_types) {
     vars <- c(vars, group)
   }
-  vars <- vars[vars != "default"]
 
   # data checks
   # need special handling of cutData as `drop` needs to be passed separately
@@ -172,15 +176,17 @@ distPlot <- function(
     type <- c("pollutant", type)
   }
 
-  # how many 'types' are we working with?
-  type_cols <- "type"
-  if (length(type) == 2) {
-    type_cols <- c("type_y", "type_x")
-  }
+  # standard names for the type columns, depending on how many there are
+  type_cols <- switch(
+    length(type) + 1,
+    NULL,
+    "type",
+    c("type_y", "type_x")
+  )
   check_type(type, max = 2)
 
-  # if group is default, colour by pollutant
-  if (group == "default") {
+  # if there is no group, colour by pollutant
+  if (is.null(group)) {
     group <- "pollutant"
     if (missing(key.title)) key.title <- NULL
   }
@@ -348,16 +354,12 @@ distPlot <- function(
       other_type = "numeric"
     ) +
     get_facet(
-      type = if (all(type == "default")) {
-        "default"
-      } else {
-        type_cols[type != "default"]
-      },
+      type = type_cols,
       extra.args = extra.args,
       auto.text = auto.text,
       drop = FALSE,
       wd.res = extra.args$wd.res %||% 8,
-      wd_layout = identical(type[type != "default"], "wd")
+      wd_layout = identical(type, "wd")
     ) +
     labs_openair(
       extra.args,
