@@ -109,7 +109,7 @@ percentileRose <- function(
   pollutant = "nox",
   ws = "ws",
   wd = "wd",
-  type = "default",
+  type = NULL,
   percentile = c(25, 50, 75, 90, 95),
   smooth = FALSE,
   method = "default",
@@ -134,6 +134,9 @@ percentileRose <- function(
   key = NULL,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 

@@ -9,7 +9,7 @@ modStats(
   mod = "mod",
   obs = "obs",
   statistic = c("n", "FAC2", "MB", "MGE", "NMB", "NMGE", "RMSE", "r", "COE", "IOA"),
-  type = "default",
+  type = NULL,
   rank.name = NULL,
   ...
 )
@@ -26,8 +26,9 @@ description of each. Matching is case-insensitive, e.g., \code{"rmse"} works as
 well as \code{"RMSE"}. Statistics are always returned in the order listed in
 the default value.}
 
-\item{type}{\code{type} determines how the data are split, i.e., conditioned. The
-default will produce statistics using the entire data. \code{type} can be one of
+\item{type}{\code{type} determines how the data are split, i.e., conditioned.
+\code{NULL} (the default) will produce statistics using the entire data. \code{type}
+can be one of
 the built-in types as detailed in \code{\link[=cutData]{cutData()}}, e.g., \code{"season"}, \code{"year"},
 \code{"weekday"} and so on. For example, \code{type = "season"} will produce four
 sets of statistics --- one for each season.

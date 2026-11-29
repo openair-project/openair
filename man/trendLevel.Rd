@@ -9,7 +9,7 @@ trendLevel(
   pollutant = "nox",
   x = "month",
   y = "hour",
-  type = "default",
+  type = NULL,
   rotate.axis = c(90, 0),
   n.levels = c(10, 10, 4),
   windflow = NULL,

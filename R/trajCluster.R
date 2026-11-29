@@ -67,7 +67,7 @@ trajCluster <- function(
   traj,
   method = "Euclid",
   n.cluster = 5,
-  type = "default",
+  type = NULL,
   split.after = FALSE,
   by.type = FALSE,
   crs = 4326,
@@ -76,6 +76,9 @@ trajCluster <- function(
   plot = TRUE,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   rlang::check_installed("sf")
 
   # default colour based on theme

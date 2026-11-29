@@ -180,7 +180,7 @@ windRose <- function(
   wd2 = NA,
   ws.int = 2,
   angle = 30,
-  type = "default",
+  type = NULL,
   calm.thresh = 0,
   bias.corr = TRUE,
   cols = "default",
@@ -210,6 +210,9 @@ windRose <- function(
   key = NULL,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 

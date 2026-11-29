@@ -223,7 +223,7 @@ scatterPlot <- function(
   data.thresh = 0,
   statistic = "mean",
   percentile = NA,
-  type = "default",
+  type = NULL,
   smooth = FALSE,
   spline = FALSE,
   linear = FALSE,
@@ -252,6 +252,9 @@ scatterPlot <- function(
   key = NULL,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 

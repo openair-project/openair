@@ -117,7 +117,7 @@ kzFilter <- function(
   m = c(3L, 13L, 107L, 721L, 8761L),
   k = ifelse(m == 8761L, 3L, 5L),
   data.thresh = 0.25,
-  type = "default",
+  type = NULL,
   components = TRUE,
   comp.names = c(
     "sub_day",
@@ -130,6 +130,9 @@ kzFilter <- function(
   to_narrow = FALSE,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   if (any(m < 3L)) {
     cli::cli_abort("All values of {.arg m} must be at least {.val {3L}}.")
   }
@@ -260,7 +263,7 @@ kzaFilter <- function(
   k = ifelse(m == 8761L, 3L, 5L),
   sensitivity = 1.0,
   data.thresh = 0.5,
-  type = "default",
+  type = NULL,
   components = TRUE,
   comp.names = c(
     "sub_day",
@@ -273,6 +276,9 @@ kzaFilter <- function(
   to_narrow = FALSE,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   if (length(k) == 1L) {
     k <- rep(k, length(m))
   }

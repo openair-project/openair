@@ -8,7 +8,7 @@ rollingMean(
   mydata,
   pollutant = "o3",
   width = 8L,
-  type = "default",
+  type = NULL,
   data.thresh = 75,
   align = c("centre", "center", "left", "right"),
   new.name = NULL,

@@ -65,7 +65,7 @@
 #'
 #' @param percentile The percentile level in percent used when `statistic =
 #'   "percentile"` and when aggregating the data with `avg.time`. More than one
-#'   percentile level is allowed for `type = "default"` e.g. `percentile = c(50,
+#'   percentile level is allowed for `type = NULL` e.g. `percentile = c(50,
 #'   95)`. Not used if `avg.time = "default"`.
 #'
 #' @param date.pad Should missing data be padded-out? This is useful where a
@@ -187,7 +187,7 @@ timePlot <- function(
   statistic = "mean",
   percentile = NA,
   date.pad = FALSE,
-  type = "default",
+  type = NULL,
   cols = "brewer1",
   theme = "default",
   log = FALSE,
@@ -210,6 +210,9 @@ timePlot <- function(
   key = NULL,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 

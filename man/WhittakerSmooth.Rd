@@ -10,7 +10,7 @@ WhittakerSmooth(
   pollutant = "o3",
   lambda = 24L,
   d = 2,
-  type = "default",
+  type = NULL,
   new.name = NULL,
   date.pad = FALSE,
   p = NULL,

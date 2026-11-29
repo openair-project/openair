@@ -113,7 +113,7 @@ conditionalEval <- function(
   mod = "mod",
   var.obs = "var.obs",
   var.mod = "var.mod",
-  type = "default",
+  type = NULL,
   bins = 31,
   statistic = "MB",
   cols = "YlOrRd",
@@ -124,6 +124,9 @@ conditionalEval <- function(
   plot = TRUE,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   # default colour based on theme
   if (missing(cols)) {
     cols <- get_theme_cols(cols, theme, "seq")

@@ -59,12 +59,15 @@ WhittakerSmooth <- function(
   pollutant = "o3",
   lambda = 24L,
   d = 2,
-  type = "default",
+  type = NULL,
   new.name = NULL,
   date.pad = FALSE,
   p = NULL,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   # check inputs: pollutants numeric
   mydata <- check_numeric(mydata, vars = pollutant)
 

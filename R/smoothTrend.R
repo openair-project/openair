@@ -94,7 +94,7 @@ smoothTrend <- function(
   simulate = FALSE,
   n = 200,
   autocor = FALSE,
-  type = "default",
+  type = NULL,
   cols = "brewer1",
   theme = "default",
   ref.x = NULL,
@@ -112,6 +112,9 @@ smoothTrend <- function(
   key = NULL,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 

@@ -138,7 +138,7 @@ polarFreq <- function(
   trans = "sqrt",
   cols = "default",
   theme = "default",
-  type = "default",
+  type = NULL,
   min.bin = 1,
   ws.upper = NA,
   angle.scale = 45,
@@ -154,6 +154,9 @@ polarFreq <- function(
   key = NULL,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 

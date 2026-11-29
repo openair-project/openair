@@ -138,6 +138,16 @@ check_has_data <- function(mydata, vars, call = rlang::caller_env()) {
   invisible(mydata)
 }
 
+#' Resolve a user-supplied `type`
+#'
+#' `type = NULL` is the user-facing way to not split the data. Internally,
+#' this is still represented as `"default"`, so this converts `NULL` to
+#' `"default"`. Users may also still pass `"default"` directly.
+#' @noRd
+resolve_type <- function(type) {
+  type %||% "default"
+}
+
 #' Check no more than `max` conditioning variables are passed to `type`
 #'
 #' Most plotting functions can facet by up to two types.

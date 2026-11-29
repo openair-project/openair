@@ -209,7 +209,7 @@ TaylorDiagram <- function(
   obs = "obs",
   mod = "mod",
   group = NULL,
-  type = "default",
+  type = NULL,
   normalise = FALSE,
   pos.cor = NULL,
   cols = "brewer1",
@@ -228,6 +228,9 @@ TaylorDiagram <- function(
   key = NULL,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 

@@ -165,7 +165,7 @@ trajLevel <- function(
   lon = "lon",
   lat = "lat",
   pollutant = "height",
-  type = "default",
+  type = NULL,
   smooth = FALSE,
   statistic = "frequency",
   percentile = 90,
@@ -201,6 +201,9 @@ trajLevel <- function(
   key = NULL,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   rlang::check_installed(c("sf", "rnaturalearth"))
   if (!map.res %in% c(10, 50, 110, "small", "medium", "large")) {
     cli::cli_abort(

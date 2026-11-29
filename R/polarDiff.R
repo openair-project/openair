@@ -44,12 +44,15 @@ polarDiff <- function(
   pollutant = "nox",
   x = "ws",
   wd = "wd",
-  type = "default",
+  type = NULL,
   limits = NULL,
   auto.text = TRUE,
   plot = TRUE,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   # only one `type` is supported, as each level is plotted as a facet
   check_type(type, max = 1)
 

@@ -72,7 +72,7 @@ distPlot <- function(
   position = NULL,
   log = FALSE,
   group = "default",
-  type = "default",
+  type = NULL,
   cols = "hue",
   theme = "default",
   key.title = group,
@@ -85,6 +85,9 @@ distPlot <- function(
   plot = TRUE,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   # check key.position
   key.position <- check_key_position(key.position, key = NULL)
 

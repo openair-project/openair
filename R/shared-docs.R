@@ -11,11 +11,11 @@
 #'   `"wd"`.
 #'
 #' @param type Character string(s) defining how data should be split/conditioned
-#'   before plotting. `"default"` produces a single panel using the entire
-#'   dataset. Any other options will split the plot into different panels - a
-#'   roughly square grid of panels if one `type` is given, or a 2D matrix of
-#'   panels if two `types` are given. `type` is always passed to [cutData()],
-#'   and can therefore be any of:
+#'   before plotting. `NULL` (the default) produces a single panel using the
+#'   entire dataset. Any other options will split the plot into different
+#'   panels - a roughly square grid of panels if one `type` is given, or a 2D
+#'   matrix of panels if two `types` are given. `type` is always passed to
+#'   [cutData()], and can therefore be any of:
 #'
 #'   - A built-in type defined in [cutData()] (e.g., `"season"`, `"year"`,
 #'   `"weekday"`, etc.). For example, `type = "season"` will split the plot into

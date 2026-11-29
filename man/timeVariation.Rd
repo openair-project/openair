@@ -12,7 +12,7 @@ timeVariation(
   normalise = FALSE,
   xlab = NULL,
   name.pol = NULL,
-  type = "default",
+  type = NULL,
   group = NULL,
   difference = FALSE,
   statistic = "mean",
@@ -72,8 +72,8 @@ the user wanted a different description, then setting \code{name.pol = "nox befo
 \code{c} e.g. \code{name.pol = c("nox here", "o3 there")}.}
 
 \item{type}{\code{type} determines how the data are split i.e. conditioned, and
-then plotted. The default is will produce a single plot using the entire
-data. Type can be one of the built-in types as detailed in \code{\link[=cutData]{cutData()}},
+then plotted. \code{NULL} (the default) will produce a single plot using the
+entire data. Type can be one of the built-in types as detailed in \code{\link[=cutData]{cutData()}},
 e.g., \code{"season"}, \code{"year"}, \code{"weekday"} and so on. For example, \code{type = "season"} will produce four plots --- one for each season.
 
 It is also possible to choose \code{type} as another variable in the data frame.

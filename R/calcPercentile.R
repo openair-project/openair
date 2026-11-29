@@ -44,12 +44,15 @@ calcPercentile <- function(
   pollutant = "o3",
   avg.time = "month",
   percentile = 50,
-  type = "default",
+  type = NULL,
   data.thresh = 0,
   start.date = NA,
   end.date = NA,
   prefix = "percentile."
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   # check pollutant is present and numeric
   mydata <- check_numeric(mydata, vars = pollutant)
 

@@ -108,7 +108,7 @@ conditionalQuantile <- function(
   mydata,
   obs = "obs",
   mod = "mod",
-  type = "default",
+  type = NULL,
   bins = 31,
   min.bin = c(10, 20),
   cols = "YlOrRd",
@@ -121,6 +121,9 @@ conditionalQuantile <- function(
   key = NULL,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 

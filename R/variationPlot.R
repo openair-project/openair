@@ -99,7 +99,7 @@ variationPlot <- function(
   pollutant = "nox",
   x = "hour",
   statistic = "mean",
-  type = "default",
+  type = NULL,
   group = "default",
   normalise = FALSE,
   difference = FALSE,
@@ -120,6 +120,9 @@ variationPlot <- function(
   plot = TRUE,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   # check key.position
   key.position <- check_key_position(key.position, key = NULL)
 

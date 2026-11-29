@@ -80,13 +80,16 @@
 aqStats <- function(
   mydata,
   pollutant = "no2",
-  type = "default",
+  type = NULL,
   data.thresh = 0,
   percentile = c(95, 99),
   transpose = FALSE,
   progress = TRUE,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   # variables we need
   vars <- c("date", pollutant, type)
 

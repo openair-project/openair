@@ -42,8 +42,8 @@
 #'   variable defined in `panels`. Must be the same length as `panels`.
 #'
 #' @param type `type` determines how the data are split i.e. conditioned, and
-#'   then plotted. The default is will produce a single plot using the entire
-#'   data. Type can be one of the built-in types as detailed in [cutData()],
+#'   then plotted. `NULL` (the default) will produce a single plot using the
+#'   entire data. Type can be one of the built-in types as detailed in [cutData()],
 #'   e.g., `"season"`, `"year"`, `"weekday"` and so on. For example, `type =
 #'   "season"` will produce four plots --- one for each season.
 #'
@@ -180,7 +180,7 @@ timeVariation <- function(
   normalise = FALSE,
   xlab = NULL,
   name.pol = NULL,
-  type = "default",
+  type = NULL,
   group = NULL,
   difference = FALSE,
   statistic = "mean",
@@ -201,6 +201,9 @@ timeVariation <- function(
   plot = TRUE,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   # default colour based on theme
   if (missing(cols)) {
     cols <- get_theme_cols(cols, theme, "qual")

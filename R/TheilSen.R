@@ -174,7 +174,7 @@ TheilSen <- function(
   mydata,
   pollutant = "nox",
   deseason = FALSE,
-  type = "default",
+  type = NULL,
   avg.time = "month",
   statistic = "mean",
   percentile = NA,
@@ -200,6 +200,9 @@ TheilSen <- function(
   silent = FALSE,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   # 1. Input Checking & Argument Setup
   rlang::arg_match(avg.time, c("year", "month", "season"))
 

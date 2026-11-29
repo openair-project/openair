@@ -203,7 +203,7 @@ timeAverage <- function(
   avg.time = "day",
   data.thresh = 0,
   statistic = "mean",
-  type = "default",
+  type = NULL,
   percentile = NA,
   start.date = NA,
   end.date = NA,
@@ -213,6 +213,9 @@ timeAverage <- function(
   progress = TRUE,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   # validate function inputs
   inputs <- validate_timeaverage_inputs(
     data.thresh = data.thresh,

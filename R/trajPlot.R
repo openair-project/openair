@@ -128,7 +128,7 @@ trajPlot <- function(
   lon = "lon",
   lat = "lat",
   pollutant = NULL,
-  type = "default",
+  type = NULL,
   group = NULL,
   cols = "default",
   theme = "default",
@@ -155,6 +155,9 @@ trajPlot <- function(
   key = NULL,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   rlang::check_installed(c("sf", "rnaturalearth"))
   if (!map.res %in% c(10, 50, 110, "small", "medium", "large")) {
     cli::cli_abort(

@@ -61,7 +61,7 @@ timeProp <- function(
   pollutant = "nox",
   proportion = "wd",
   avg.time = "day",
-  type = "default",
+  type = NULL,
   cols = "Set1",
   theme = "default",
   normalise = FALSE,
@@ -78,6 +78,9 @@ timeProp <- function(
   key = NULL,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   # default colour based on theme
   if (missing(cols)) {
     cols <- get_theme_cols(cols, theme, "qual")

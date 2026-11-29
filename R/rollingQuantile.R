@@ -50,7 +50,7 @@ rollingQuantile <- function(
   mydata,
   pollutant = "o3",
   width = 8L,
-  type = "default",
+  type = NULL,
   data.thresh = 75,
   align = c("centre", "center", "left", "right"),
   probs = 0.5,
@@ -58,6 +58,9 @@ rollingQuantile <- function(
   date.pad = FALSE,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   # check inputs
   align <- rlang::arg_match(align, multiple = FALSE)
 

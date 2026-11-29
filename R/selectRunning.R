@@ -61,12 +61,15 @@ selectRunning <- function(
   criterion = ">",
   run.len = 5L,
   threshold = 500,
-  type = "default",
+  type = NULL,
   name = "criterion",
   result = c("yes", "no"),
   mode = c("flag", "filter"),
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   # check inputs are valid
   mode <- rlang::arg_match(mode)
   criterion <- rlang::arg_match(

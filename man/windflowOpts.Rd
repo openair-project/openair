@@ -69,12 +69,11 @@ to \code{layer_windflow()}.
 \examples{
 
 # `windflow` can be `TRUE` to use defaults
-trendLevel(mydata, type = "default", cols = "greyscale", windflow = TRUE)
+trendLevel(mydata, cols = "greyscale", windflow = TRUE)
 
 # use the `windflowOpts()` function to customise arrows
 trendLevel(
   mydata,
-  type = "default",
   cols = "greyscale",
   windflow = windflowOpts(
     colour = "white",

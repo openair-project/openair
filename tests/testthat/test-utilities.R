@@ -66,3 +66,25 @@ test_that("pad_string() pads to a consistent width", {
   expect_equal(pad_string(c(1, 10, 100)), c("001", "010", "100"))
   expect_equal(pad_string(5, 3), "005")
 })
+
+test_that("resolve_type() treats NULL as no conditioning", {
+  expect_equal(resolve_type(NULL), "default")
+  expect_equal(resolve_type("default"), "default")
+  expect_equal(resolve_type(c("season", "site")), c("season", "site"))
+})
+
+test_that("type = NULL and type = 'default' give identical results", {
+  dat <- selectByDate(mydata, year = 2003, month = 1)
+  expect_equal(
+    timeAverage(dat, "day", progress = FALSE),
+    timeAverage(dat, "day", type = "default", progress = FALSE)
+  )
+  expect_equal(
+    modStats(dat, mod = "no2", obs = "nox", type = NULL),
+    modStats(dat, mod = "no2", obs = "nox", type = "default")
+  )
+  expect_equal(
+    windRose(dat, plot = FALSE)$data,
+    windRose(dat, type = "default", plot = FALSE)$data
+  )
+})

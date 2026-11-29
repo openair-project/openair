@@ -157,7 +157,7 @@
 #'   predicted values. The uncertainties are calculated using the GAM and
 #'   weighting is done by the frequency of measurements in each wind
 #'   speed-direction bin. Note that if uncertainties are calculated then the
-#'   type is set to "default".
+#'   `type` is set to `NULL`.
 #'
 #' @param percentile If `statistic = "percentile"` then `percentile` is used,
 #'   expressed from 0 to 100. Note that the percentile value is calculated in
@@ -351,7 +351,7 @@ polarPlot <-
     pollutant = "nox",
     x = "ws",
     wd = "wd",
-    type = "default",
+    type = NULL,
     statistic = "mean",
     limits = NULL,
     breaks = NULL,
@@ -387,6 +387,9 @@ polarPlot <-
     key = NULL,
     ...
   ) {
+    # NULL means no conditioning; internally this is "default"
+    type <- resolve_type(type)
+
     if (statistic == "percentile" && is.na(percentile[1])) {
       cli::cli_warn("{.arg percentile} value missing, using 50.")
       percentile <- 50

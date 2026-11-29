@@ -9,7 +9,7 @@ binData(
   mydata,
   bin = "nox",
   uncer = "no2",
-  type = "default",
+  type = NULL,
   n = 40,
   interval = NA,
   breaks = NA,

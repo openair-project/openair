@@ -2,6 +2,8 @@
 
 ## Breaking Changes
 
+- `type` now defaults to `NULL` rather than `"default"` to mean "don't split the data". `type = "default"` still works. As a result, `cutData()` with no `type` now returns the data unchanged, rather than adding a `default` column.
+
 - `selectByDate()` no longer guesses the format of character `start` and `end` dates. It accepts yyyy-mm-dd and dd/mm/yyyy, optionally with HH:MM or HH:MM:SS; use the new `format` argument for anything else (e.g., `format = "%m/%d/%Y"`).
 
 - `splitByDate()` now generates `labels` from `dates` by default, e.g., `"before 2003-01-01"`/`"after 2003-01-01"`, or `"<= 2003-01-01"`, `"2003-01-01 to 2004-01-01"`, `"> 2004-01-01"` for several dates. Use `labels = c("before", "after")` for the old behaviour.

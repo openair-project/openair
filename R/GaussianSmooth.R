@@ -38,12 +38,15 @@ GaussianSmooth <- function(
   mydata,
   pollutant = "o3",
   sigma = 24L,
-  type = "default",
+  type = NULL,
   data.thresh = 0,
   new.name = NULL,
   date.pad = FALSE,
   ...
 ) {
+  # NULL means no conditioning; internally this is "default"
+  type <- resolve_type(type)
+
   # check inputs
 
   # data.thresh must be between 0 & 100

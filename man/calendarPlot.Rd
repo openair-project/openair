@@ -81,7 +81,7 @@ calculated, else it is recorded as \code{NA}. See also \code{interval}, \code{st
 and \code{end.date} to see whether it is advisable to set these other options.}
 
 \item{percentile}{The percentile level in percent used when \code{statistic = "percentile"} and when aggregating the data with \code{avg.time}. More than one
-percentile level is allowed for \code{type = "default"} e.g. \code{percentile = c(50, 95)}. Not used if \code{avg.time = "default"}.}
+percentile level is allowed for \code{type = NULL} e.g. \code{percentile = c(50, 95)}. Not used if \code{avg.time = "default"}.}
 
 \item{annotate}{This option controls what appears on each day of the
 calendar. Can be:

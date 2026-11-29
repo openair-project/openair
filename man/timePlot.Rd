@@ -16,7 +16,7 @@ timePlot(
   statistic = "mean",
   percentile = NA,
   date.pad = FALSE,
-  type = "default",
+  type = NULL,
   cols = "brewer1",
   theme = "default",
   log = FALSE,
@@ -132,7 +132,7 @@ records in the period and \code{"data.cap"} is the percentage data capture.
 using the \code{"percentile"} option --- see below. Not used if \code{avg.time = "default"}.}
 
 \item{percentile}{The percentile level in percent used when \code{statistic = "percentile"} and when aggregating the data with \code{avg.time}. More than one
-percentile level is allowed for \code{type = "default"} e.g. \code{percentile = c(50, 95)}. Not used if \code{avg.time = "default"}.}
+percentile level is allowed for \code{type = NULL} e.g. \code{percentile = c(50, 95)}. Not used if \code{avg.time = "default"}.}
 
 \item{date.pad}{Should missing data be padded-out? This is useful where a
 data frame consists of two or more "chunks" of data with time gaps between
@@ -142,11 +142,11 @@ irregular data, set to \code{FALSE}. Note, this should not be set for \code{type
 other than \code{default}.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
-before plotting. \code{"default"} produces a single panel using the entire
-dataset. Any other options will split the plot into different panels - a
-roughly square grid of panels if one \code{type} is given, or a 2D matrix of
-panels if two \code{types} are given. \code{type} is always passed to \code{\link[=cutData]{cutData()}},
-and can therefore be any of:
+before plotting. \code{NULL} (the default) produces a single panel using the
+entire dataset. Any other options will split the plot into different
+panels - a roughly square grid of panels if one \code{type} is given, or a 2D
+matrix of panels if two \code{types} are given. \code{type} is always passed to
+\code{\link[=cutData]{cutData()}}, and can therefore be any of:
 \itemize{
 \item A built-in type defined in \code{\link[=cutData]{cutData()}} (e.g., \code{"season"}, \code{"year"},
 \code{"weekday"}, etc.). For example, \code{type = "season"} will split the plot into

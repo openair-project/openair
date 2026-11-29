@@ -138,7 +138,7 @@ polarAnnulus <-
     resolution = "fine",
     local.tz = NULL,
     period = "hour",
-    type = "default",
+    type = NULL,
     statistic = "mean",
     percentile = NA,
     limits = NULL,
@@ -165,6 +165,9 @@ polarAnnulus <-
     key = NULL,
     ...
   ) {
+    # NULL means no conditioning; internally this is "default"
+    type <- resolve_type(type)
+
     # check key.position
     key.position <- check_key_position(key.position, key)
 
