@@ -135,3 +135,100 @@ test_that("RMSE >= MGE: squared errors penalise outliers more", {
   d <- data.frame(obs = runif(50, 5, 100), mod = runif(50, 5, 100))
   expect_gte(stat_rmse(d)$RMSE, stat_mge(d)$MGE)
 })
+
+# =============================================================================
+# Robustness and ranking
+# =============================================================================
+
+models <- rbind(
+  transform(dat, model = "A", pred = nox * 1.1),
+  transform(dat, model = "B", pred = nox * 0.5),
+  transform(dat, model = "C", pred = no2 * 3)
+)
+
+test_that("a group with fewer than 3 pairs gives NA for r, not an error", {
+  d <- dat
+  d$site <- "a"
+  d$site[1:2] <- "b"
+  out <- modStats(d, mod = "no2", obs = "nox", type = "site")
+  expect_true(is.na(out$r[out$site == "b"]))
+  expect_true(is.na(out$P[out$site == "b"]))
+  expect_false(is.na(out$MB[out$site == "b"]))
+})
+
+test_that("degenerate statistics are NA rather than Inf or -1", {
+  d <- dat
+  d$nox <- 5
+  out <- modStats(d, mod = "no2", obs = "nox")
+  expect_true(is.na(out$COE))
+  expect_true(is.na(out$IOA))
+  expect_true(is.na(out$r))
+
+  d$nox <- 0
+  out <- modStats(d, mod = "no2", obs = "nox", statistic = c("NMB", "NMGE"))
+  expect_true(is.na(out$NMB))
+  expect_true(is.na(out$NMGE))
+
+  empty <- modStats(data.frame(mod = c(1, NA), obs = c(NA, 2)))
+  expect_equal(empty$n, 0L)
+  expect_true(all(is.na(unlist(empty[-(1:2)]))))
+})
+
+test_that("method is passed to cor.test()", {
+  out <- modStats(dat, mod = "no2", obs = "nox", statistic = "r", method = "spearman")
+  pairs <- stats::na.omit(dat[c("no2", "nox")])
+  expect_equal(
+    out$r,
+    unname(stats::cor(pairs$no2, pairs$nox, method = "spearman"))
+  )
+})
+
+test_that("rank.name ranks models by COE", {
+  out <- modStats(models, mod = "pred", obs = "nox", type = "model", rank.name = "model")
+  expect_equal(as.character(out$model), c("A", "C", "B"))
+  expect_false(is.unsorted(rev(out$COE)))
+})
+
+test_that("rank.name is added to type if needed, and COE to statistic", {
+  out <- modStats(models, mod = "pred", obs = "nox", rank.name = "model", statistic = "MB")
+  expect_named(out, c("model", "MB", "COE"))
+  expect_equal(nrow(out), 3L)
+})
+
+test_that("rank.name ranks within other types", {
+  out <- modStats(
+    models,
+    mod = "pred",
+    obs = "nox",
+    type = "season",
+    rank.name = "model",
+    statistic = "COE"
+  )
+  expect_named(out, c("season", "model", "COE"))
+  by_season <- split(out$COE, out$season)
+  expect_true(all(vapply(by_season, \(x) !is.unsorted(rev(x)), logical(1))))
+})
+
+test_that("invalid statistic and rank.name give clear errors", {
+  expect_error(modStats(dat, mod = "no2", obs = "nox", statistic = "R2"), "R2")
+  expect_error(
+    modStats(models, mod = "pred", obs = "nox", rank.name = c("model", "x")),
+    "rank.name"
+  )
+})
+
+test_that("statistics are returned in a consistent order", {
+  out <- modStats(dat, mod = "no2", obs = "nox", statistic = c("RMSE", "MB"))
+  expect_named(out, c("default", "MB", "RMSE"))
+})
+
+test_that("statistic matching is case-insensitive", {
+  expect_equal(
+    modStats(dat, mod = "no2", obs = "nox", statistic = c("rmse", "Mb", "R")),
+    modStats(dat, mod = "no2", obs = "nox", statistic = c("RMSE", "MB", "r"))
+  )
+  expect_error(
+    modStats(dat, mod = "no2", obs = "nox", statistic = "rmsee"),
+    "RMSE"
+  )
+})

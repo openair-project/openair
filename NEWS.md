@@ -2,75 +2,70 @@
 
 ## Breaking Changes
 
-- `splitByDate()` now generates `labels` from `dates` by default. With one date, these are like `"before 2003-01-01"` and `"after 2003-01-01"`. With several dates, they are like `"<= 2003-01-01"`, `"2003-01-01 to 2004-01-01"` and `"> 2004-01-01"` (or `"<"` and `">="` with `right = FALSE`). Previously, `labels` defaulted to `c("before", "after")`; pass these explicitly to keep the old labels.
+- `selectByDate()` no longer guesses the format of character `start` and `end` dates. It accepts yyyy-mm-dd and dd/mm/yyyy, optionally with HH:MM or HH:MM:SS; use the new `format` argument for anything else (e.g., `format = "%m/%d/%Y"`).
 
-- `rollingQuantile()` now names its count of valid values `n_<pollutant>` (e.g., `n_o3`), consistent with `rollingMean()`. Previously it was named `counts`.
+- `splitByDate()` now generates `labels` from `dates` by default, e.g., `"before 2003-01-01"`/`"after 2003-01-01"`, or `"<= 2003-01-01"`, `"2003-01-01 to 2004-01-01"`, `"> 2004-01-01"` for several dates. Use `labels = c("before", "after")` for the old behaviour.
 
-- `selectByDate()` no longer guesses the format of character `start` and `end` dates. By default, it accepts yyyy-mm-dd and dd/mm/yyyy dates, optionally followed by HH:MM or HH:MM:SS. Other formats, including the m/d/yyyy dates previously accepted, can be used with the new `format` argument (e.g., `format = "%m/%d/%Y"`).
+- `rollingQuantile()` now names its count column `n_<pollutant>` (e.g., `n_o3`) rather than `counts`, consistent with `rollingMean()`.
 
 ## New Features
 
-- Polar coordinate plots (`windRose()`, `pollutionRose()`, `polarPlot()`, `polarFreq()`, `percentileRose()`, `polarAnnulus()`, `polarCluster()` and `polarDiff()`) gain the `compass.points` argument to show more compass directions than N/E/S/W. `compass.points = 8` adds labels and gridlines for the intercardinal directions (NE/SE/SW/NW), and `compass.points = 16` further adds the secondary intercardinal directions (NNE/ENE/ESE/etc.). Additionally, `compass.points = 0` removes the existing N/E/S/W markers completely (#398).
+- Polar plots (`windRose()`, `pollutionRose()`, `polarPlot()`, `polarFreq()`, `percentileRose()`, `polarAnnulus()`, `polarCluster()`, `polarDiff()`) gain `compass.points`: `8` adds NE/SE/SW/NW, `16` adds NNE/ENE/etc., and `0` removes all compass labels (#398).
 
-- `selectByDate()` gains a `format` argument, consistent with `splitByDate()`, to control how character `start` and `end` dates are read. Dates are parsed strictly, so `start` and `end` no longer risk being misread. A character `end` includes the whole of the period its format specifies, so, e.g., `selectByDate(mydata, start = "2003-06", end = "2003-08", format = "%Y-%m")` selects June to August 2003.
+- `selectByDate()` gains `format` to control how `start` and `end` are read. A character `end` includes the whole period its format specifies, e.g., `start = "2003-06", end = "2003-08", format = "%Y-%m"` selects June to August.
 
-- `splitByDate()` gains a `right` argument to control which partition a time exactly equal to one of `dates` belongs to. The default, `right = TRUE`, keeps the existing behaviour (the split time is the last time in the earlier partition); `right = FALSE` makes it the first time in the later partition, consistent with `start` in `selectByDate()`.
+- `splitByDate()` gains `right`, controlling whether a time exactly on a split date falls in the earlier (`TRUE`, the default) or later (`FALSE`) partition. It also now reads `dates` like `selectByDate()` (yyyy-mm-dd, yyyy/mm/dd or dd/mm/yyyy, optionally with a time).
 
-- `splitByDate()` now reads character `dates` in the same way as `selectByDate()`. By default, it accepts yyyy-mm-dd, yyyy/mm/dd and dd/mm/yyyy dates, optionally followed by HH:MM or HH:MM:SS, and reports dates it can't read with an informative error.
+- `rollingQuantile()` gains `new.name` to name its quantile columns, e.g., `new.name = c("o3_low", "o3_high")`.
 
-- `rollingQuantile()` gains a `new.name` argument to name the new quantile columns, consistent with `rollingMean()`. It takes one name per value of `probs`, e.g., `new.name = c("o3_low", "o3_high")`.
+- openair objects gain `grid::grid.draw()`, `as.data.frame()` and `tibble::as_tibble()` methods, so they can be saved with `ggplot2::ggsave()` and their data extracted directly. Use `subset` to choose between several data frames (e.g., from `timeVariation()`).
 
-- openair objects gain `grid::grid.draw()`, `as.data.frame()` and `tibble::as_tibble()` methods. This means openair objects can be saved directly with `ggplot2::ggsave()` (e.g., `ggsave("plot.png", polarPlot(mydata))`), and their data extracted as a data frame or tibble. Where an object contains several data frames (e.g., from `timeVariation()`), use `subset` to choose one.
+- `variationPlot()` and `timeVariation()` gain `windflow`, adding arrows showing the vector-averaged wind for each point (separately for each `group`). The averaged `ws` and `wd` are returned in `data`.
 
-- `variationPlot()` and `timeVariation()` gain a `windflow` argument, consistent with `timePlot()`, `scatterPlot()`, `trendLevel()` and `calendarPlot()`. Arrows show the vector-averaged wind speed and direction for each point on the plot, e.g., for each hour of the day. When `group` is used, the wind is averaged separately for each group. The averaged `ws` and `wd` are also returned in the `data` element of the output.
+- `modStats()` matches `statistic` case-insensitively (e.g., `"rmse"`) and passes `method` (e.g., `"spearman"`) to `cor.test()` for `r`. Its documentation now gives the formula for each statistic.
 
 ## Bug Fixes
 
-- `timeAverage()` and `datePad()` (and so `aqStats()` and `calcPercentile()`) now read character `start.date` and `end.date` strictly, accepting yyyy-mm-dd, yyyy/mm/dd and dd/mm/yyyy dates, optionally followed by HH:MM or HH:MM:SS, consistent with `selectByDate()`. Previously, dd/mm/yyyy dates were silently misread; e.g., `"1/1/1998"` was read as 19 January in the year 1, causing `datePad()` to pad the data back to that date and `timeAverage()` to fail with an unclear error. Dates that can't be read now give an informative error.
+- `timeAverage()` and `datePad()` (and so `aqStats()` and `calcPercentile()`) now read `start.date` and `end.date` like `selectByDate()`. Previously dd/mm/yyyy dates were misread, e.g., `"1/1/1998"` as 19 January in year 1.
 
-- `datePad()` now works with `Date` columns whose interval isn't one day (e.g., data every other day, or weekly). Previously, it failed with "invalid string for 'by'". Intervals shorter than a day, which can't be used with `Date` columns, now give a clear error.
+- `datePad()` now works with `Date` columns at intervals other than daily (e.g., weekly).
 
-- `polarDiff()` now gives a clear error if more than one `type` is given, which it doesn't support. Previously, it failed with an unclear error.
+- `modStats()`:
+  - Groups with fewer than 3 complete pairs give `NA` for `r` and `P` rather than an error.
+  - Statistics that can't be calculated (e.g., `COE` for constant observations) are now `NA` rather than `-Inf`, `Inf` or `-1`.
+  - `rank.name` is added to `type` if needed (previously ranking silently did nothing), and `"COE"` is added to `statistic` when ranking.
+  - Output `type` columns follow the order given in `type`.
 
-- `polarCluster()` now checks `key.position` before clustering, so invalid values give a clear error.
+- `splitByDate()` now returns `mydata` unchanged apart from the new column; previously it re-sorted rows, dropped rows with missing dates and altered other columns. It also now handles mixed `Date`/`POSIXct` inputs, split dates at the end of the data, and `POSIXct` dates in other time zones, and errors on unsorted `dates`.
 
-- `splitByDate()` now returns `mydata` unchanged apart from the new column. Previously, it re-sorted rows, removed rows with missing dates, ungrouped data, and altered other columns (e.g., setting infinite values and negative wind speeds to `NA`). It also now works when `dates` are `Date`s and `mydata$date` is `POSIXct` (or vice versa), and when a split date is at or beyond the end of the data. `POSIXct` `dates` in a different time zone to `mydata` now keep the same instant, rather than the same clock time. Unsorted `dates` now raise an error rather than being silently reordered.
+- `selectByDate()`:
+  - Dates not matching `format` now error rather than being misread (e.g., `"2003-06"` as 20 March 2006).
+  - `end` always includes the whole day when no time is given, including for `Date`s.
+  - Invalid `month`, `hour` or `day` values, `hour` with `Date` data, and multiple `start`/`end` values now give clear errors.
 
-- `polarAnnulus()` and `scatterPlot()` now treat colour values outside of their colour scales as the maximum or minimum part of the scale, rather than treating them as missing. This is in line with similar functions like `polarPlot()`.
+- `polarDiff()` gives a clear error for more than one `type`, and `polarCluster()` checks `key.position` before clustering.
 
-- Refined the built-in `theme` options. Titles, subtitles and captions now have clearer differences in size, weight and colour, and more space between them and the plot. Captions are right-aligned in the `"modern"`, `"soft"` and `"print"` themes. Several theme settings were previously being lost, which is now fixed: e.g., `fontsize` no longer turns text black in `theme = "dark"`, and `"print"` maps now show vertical graticule lines. Axis and strip text in the `"default"` and `"dark"` themes is now slightly smaller.
+- All plotting functions give a clear error when there is nothing to plot (no rows, or a variable with only missing values).
 
-- Plot labels are now handled consistently across all plotting functions. Legend titles can now always be overridden by adding `ggplot2::labs()` to a plot, and any default label can be removed by setting it to `NULL` (e.g., `caption = NULL`). `auto.text` now applies consistently to all titles, axis labels, captions and legend titles. Unused titles and subtitles no longer leave blank space above some plots. `variationPlot()` and `timeVariation()` now respect `xlab`, `timeVariation()` captions now show the confidence interval correctly, and `polarDiff()` now passes all label arguments (e.g., `subtitle`, `caption`) to `polarPlot()`.
+- Plot labels are handled consistently: legend titles can be overridden with `ggplot2::labs()`, any default label can be removed with `NULL`, and `auto.text` applies to all labels. Unused titles no longer leave blank space. `variationPlot()` and `timeVariation()` now respect `xlab`, `timeVariation()` captions show the confidence interval correctly, and `polarDiff()` passes all label arguments to `polarPlot()`.
 
-- `scatterPlot()` now respects `key.title` for all methods; previously it was ignored when using `z` or `method = "hexbin"`, `"level"` or `"density"`.
+- Refined the built-in `theme`s: clearer hierarchy and spacing for titles, subtitles and captions; right-aligned captions in `"modern"`, `"soft"` and `"print"`; slightly smaller axis and strip text in `"default"` and `"dark"`. Fixed settings being lost, e.g., `fontsize` turning text black in `"dark"`, and missing vertical graticules in `"print"` maps.
 
-- `conditionalEval()` now uses `title`, `subtitle` and `caption` to label the whole figure, rather than repeating the title over both panels.
+- `polarAnnulus()` and `scatterPlot()` now squish out-of-range colour values to the ends of the scale rather than treating them as missing, like `polarPlot()`.
 
-- `timeVariation()` with a single panel (e.g., `panels = "hour"`) no longer drops its title, subtitle and caption.
+- `scatterPlot()` respects `key.title` for all methods.
 
-- All plotting functions now give a clear error when there is nothing to plot, i.e., when `mydata` has no rows or a requested variable (e.g., a `pollutant`) contains only missing values. Previously, this caused unhelpful errors or silently returned empty plots.
+- `conditionalEval()` uses `title`, `subtitle` and `caption` for the whole figure rather than repeating the title on each panel.
 
-- Fixed several issues with the methods for openair objects:
+- `timeVariation()` with a single panel (e.g., `panels = "hour"`) keeps its title, subtitle and caption.
 
-    - `print()` now returns the object invisibly, rather than `NULL`.
+- `variationPlot()` and `timeVariation()` no longer error when `"wd"` is a `pollutant`, and vector-average it with `group` (previously 350 and 10 degrees averaged to 180). `difference = TRUE` with `"wd"` now gives a clear error.
 
-    - `print()` now writes its description to standard output rather than as messages, so it can be captured with `capture.output()` and appears as printed output in R Markdown and Quarto documents. The description is also more compact, and long function calls no longer display incorrectly (this also affected `results()`).
+- `windRose()` and `polarFreq()` clean wind data consistently with non-default `ws`/`wd` column names; previously `rm.neg` had no effect and out-of-range `wd` was kept. This may change outputs.
 
-    - `head()`, `tail()` and `summary()` now return their results without printing them (or a header), so they only print when not assigned, as is standard in R.
-
-    - When some requested `subset`s are missing, `head()`, `tail()` and `summary()` now warn and ignore them, as their message said, rather than erroring. Their error and warning messages now name the function used.
-
-- `selectByDate()` is more robust when parsing and checking its inputs:
-
-    - Dates in `start` and `end` that don't match `format` (e.g., `"2003-06"` by default) now raise an error. Previously, they could be silently misread (e.g., `"2003-06"` as 20 March 2006).
-
-    - `end` now always includes the whole day when no time is given, including when it is a `Date`. Previously, a `Date` `end` only included midnight.
-
-    - Out-of-range `month`, `hour` or `day` values (e.g., `hour = 24`), using `hour` with `Date` data, and giving more than one `start` or `end` now raise clear errors rather than silently returning no data or failing with unhelpful errors.
-
-- `variationPlot()` and `timeVariation()` no longer error when `"wd"` is one of the `pollutant`s. When `pollutant = "wd"` is used with `group`, wind direction is now vector-averaged; previously it was averaged arithmetically, so e.g. 350 and 10 degrees averaged to 180 rather than 360. Using `difference = TRUE` with `"wd"` now gives a clear error, as differences in wind direction aren't supported.
-
-- `windRose()` and `polarFreq()` now check and clean wind data consistently when `ws` and `wd` are not the default column names. Previously, `rm.neg` had no effect, and `wd` values outside 0-360 were not removed, for custom column names. This may change outputs for these functions.
+- Methods for openair objects:
+  - `print()` returns the object invisibly and writes to standard output (so it works with `capture.output()`, R Markdown and Quarto), with a more compact description. Long calls now display correctly, also in `results()`.
+  - `head()`, `tail()` and `summary()` return their results without printing, and warn about (rather than error on) missing `subset`s.
 
 # openair 3.2.0
 
