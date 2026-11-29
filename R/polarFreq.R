@@ -154,8 +154,8 @@ polarFreq <- function(
   key = NULL,
   ...
 ) {
-  # NULL means no conditioning; internally this is "default"
-  type <- resolve_type(type)
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
 
   # check key.position
   key.position <- check_key_position(key.position, key)
@@ -308,8 +308,7 @@ polarFreq <- function(
     map_type(
       mydata,
       type = type,
-      fun = prepare.grid,
-      .include_default = TRUE
+      fun = prepare.grid
     )
 
   results.grid <- stats::na.omit(results.grid)

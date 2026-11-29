@@ -130,8 +130,8 @@ kzFilter <- function(
   to_narrow = FALSE,
   ...
 ) {
-  # NULL means no conditioning; internally this is "default"
-  type <- resolve_type(type)
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
 
   if (any(m < 3L)) {
     cli::cli_abort("All values of {.arg m} must be at least {.val {3L}}.")
@@ -210,13 +210,8 @@ kzFilter <- function(
   mydata <- map_type(
     mydata,
     type = type,
-    fun = calc_kz_df,
-    .include_default = TRUE
+    fun = calc_kz_df
   )
-
-  if (any(type == "default")) {
-    mydata$default <- NULL
-  }
 
   if (to_narrow && components) {
     actual_comp_cols <- if (multi_poll) {
@@ -276,8 +271,8 @@ kzaFilter <- function(
   to_narrow = FALSE,
   ...
 ) {
-  # NULL means no conditioning; internally this is "default"
-  type <- resolve_type(type)
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
 
   if (length(k) == 1L) {
     k <- rep(k, length(m))
@@ -353,13 +348,8 @@ kzaFilter <- function(
   mydata <- map_type(
     mydata,
     type = type,
-    fun = calc_kza_df,
-    .include_default = TRUE
+    fun = calc_kza_df
   )
-
-  if (any(type == "default")) {
-    mydata$default <- NULL
-  }
 
   if (to_narrow && components) {
     actual_comp_cols <- if (multi_poll) {

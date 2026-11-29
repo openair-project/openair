@@ -10,7 +10,7 @@ variationPlot(
   x = "hour",
   statistic = "mean",
   type = NULL,
-  group = "default",
+  group = NULL,
   normalise = FALSE,
   difference = FALSE,
   conf.int = NULL,
@@ -72,7 +72,8 @@ given, the first is used for the columns and the second for the rows.}
 
 \item{group}{This sets the grouping variable to be used. For example, if a
 data frame had a column \code{site} setting \code{group = "site"} will plot all sites
-together in each panel. Passed to \code{\link[=cutData]{cutData()}}.}
+together in each panel. Passed to \code{\link[=cutData]{cutData()}}. If \code{NULL} (the default),
+each \code{pollutant} is shown in a different colour.}
 
 \item{normalise}{Should variables be normalised? The default is \code{FALSE}. If
 \code{TRUE} then the variable(s) are divided by their mean values. This helps to

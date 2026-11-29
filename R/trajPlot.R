@@ -155,8 +155,9 @@ trajPlot <- function(
   key = NULL,
   ...
 ) {
-  # NULL means no conditioning; internally this is "default"
-  type <- resolve_type(type)
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+  group <- normalise_type(group)
 
   rlang::check_installed(c("sf", "rnaturalearth"))
   if (!map.res %in% c(10, 50, 110, "small", "medium", "large")) {
@@ -320,11 +321,8 @@ trajPlot <- function(
 
   # to allow for basemaps to be multicoloured, we need to work out the number of
   # panels in the plot
-  n_types <- c()
-  for (i in type) {
-    n_types <- c(n_types, nlevels(sf_lines[[i]]))
-  }
-  n_types <- purrr::reduce(n_types, .f = `*`)
+  # (one panel if there is no `type`)
+  n_types <- prod(vapply(type, function(i) nlevels(sf_lines[[i]]), integer(1)))
 
   # base plot & themes
   thePlot <- ggplot2::ggplot() +

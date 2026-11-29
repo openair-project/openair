@@ -67,10 +67,28 @@ test_that("pad_string() pads to a consistent width", {
   expect_equal(pad_string(5, 3), "005")
 })
 
-test_that("resolve_type() treats NULL as no conditioning", {
-  expect_equal(resolve_type(NULL), "default")
-  expect_equal(resolve_type("default"), "default")
-  expect_equal(resolve_type(c("season", "site")), c("season", "site"))
+test_that("normalise_type() turns 'default' into NULL", {
+  expect_null(normalise_type(NULL))
+  expect_null(normalise_type("default"))
+  expect_equal(normalise_type(c("default", "season")), "season")
+  expect_equal(normalise_type(c("season", "site")), c("season", "site"))
+})
+
+test_that("map_type() with NULL type applies fun once, adding no columns", {
+  df <- data.frame(g = c("a", "b"), x = 1:2)
+  expect_equal(
+    map_type(df, type = NULL, fun = function(d) d[1, "x", drop = FALSE]),
+    df[1, "x", drop = FALSE]
+  )
+  expect_equal(map_type(df, type = NULL, fun = nrow, .row_bind = FALSE), list(2L))
+})
+
+test_that("join_by_type() cross joins when type is NULL", {
+  x <- data.frame(a = 1:2, s = c("p", "q"))
+  y <- data.frame(s = c("p", "q"), b = 3:4)
+  expect_equal(join_by_type(dplyr::left_join, x, y, "s")$b, 3:4)
+  one <- data.frame(b = 9)
+  expect_equal(join_by_type(dplyr::left_join, x, one, NULL)$b, c(9, 9))
 })
 
 test_that("type = NULL and type = 'default' give identical results", {
@@ -86,5 +104,46 @@ test_that("type = NULL and type = 'default' give identical results", {
   expect_equal(
     windRose(dat, plot = FALSE)$data,
     windRose(dat, type = "default", plot = FALSE)$data
+  )
+})
+
+test_that("no `default` column is returned when there is no type", {
+  dat <- selectByDate(mydata, year = 2003, month = 1)
+  expect_false("default" %in% names(timeAverage(dat, "day", progress = FALSE)))
+  expect_false("default" %in% names(aqStats(dat, pollutant = "no2", progress = FALSE)))
+  expect_false("default" %in% names(modStats(dat, mod = "no2", obs = "nox")))
+  expect_false("default" %in% names(rollingMean(dat, pollutant = "o3")))
+  expect_false("default" %in% names(windRose(dat, plot = FALSE)$data))
+  expect_false("default" %in% names(polarFreq(dat, plot = FALSE)$data))
+})
+
+test_that("group and proportion accept NULL, and old 'no group' values", {
+  dat <- selectByDate(mydata, year = 2003, month = 1)
+  seeded <- function(expr) {
+    set.seed(1)
+    expr
+  }
+  expect_equal(
+    seeded(variationPlot(dat, "nox", group = "default", plot = FALSE))$data,
+    seeded(variationPlot(dat, "nox", group = NULL, plot = FALSE))$data
+  )
+  expect_equal(
+    distPlot(dat, "nox", group = "default", plot = FALSE)$data,
+    distPlot(dat, "nox", group = NULL, plot = FALSE)$data
+  )
+  expect_equal(
+    scatterPlot(dat, "nox", "no2", group = NA, plot = FALSE)$data,
+    scatterPlot(dat, "nox", "no2", group = NULL, plot = FALSE)$data
+  )
+
+  prop <- timeProp(dat, pollutant = "so2", proportion = NULL, plot = FALSE)
+  expect_false(any(c("default", "wd") %in% names(prop$data)))
+  expect_equal(
+    length(unique(ggplot2::ggplot_build(prop$plot)$data[[1]]$fill)),
+    1L
+  )
+  expect_equal(
+    timeProp(dat, pollutant = "so2", proportion = "default", plot = FALSE)$data,
+    prop$data
   )
 })

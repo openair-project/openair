@@ -56,6 +56,9 @@ datePad <- function(
   print.int = FALSE,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # Basic validation
   if (nrow(mydata) < 2) {
     return(mydata)
@@ -168,8 +171,7 @@ datePad <- function(
   out <- map_type(
     mydata,
     type = type,
-    fun = process_group,
-    .include_default = FALSE
+    fun = process_group
   )
 
   # 5. Restore Timezone

@@ -89,7 +89,8 @@ argument (e.g, \code{panels = c("hour.weekday")}).}
 
 \item{group}{This sets the grouping variable to be used. For example, if a
 data frame had a column \code{site} setting \code{group = "site"} will plot all sites
-together in each panel. Passed to \code{\link[=cutData]{cutData()}}.}
+together in each panel. Passed to \code{\link[=cutData]{cutData()}}. If \code{NULL} (the default),
+each \code{pollutant} is shown in a different colour.}
 
 \item{difference}{If two pollutants are chosen then setting \code{difference = TRUE} will also plot the difference in means between the two variables as
 \code{pollutant[2] - pollutant[1]}. Bootstrap 95\\% confidence intervals of the

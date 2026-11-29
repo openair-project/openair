@@ -60,7 +60,7 @@ runRegression <- function(
 ) {
   # 1. Preparation
   vars <- c("date", x, y)
-  mydata <- check_prep(mydata, vars, type = "default", remove_calms = TRUE) |>
+  mydata <- check_prep(mydata, vars, type = NULL, remove_calms = TRUE) |>
     check_numeric(vars = c(x, y))
 
   if (date.pad) {

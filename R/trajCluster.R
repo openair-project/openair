@@ -76,8 +76,8 @@ trajCluster <- function(
   plot = TRUE,
   ...
 ) {
-  # NULL means no conditioning; internally this is "default"
-  type <- resolve_type(type)
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
 
   rlang::check_installed("sf")
 
@@ -145,12 +145,7 @@ trajCluster <- function(
   ## this bit decides whether to separately calculate trajectories for each level of type
 
   if (split.after) {
-    traj$default <- "default"
-    traj <- map_type(
-      traj,
-      type = "default",
-      fun = calcTraj
-    )
+    traj <- calcTraj(traj)
     traj <- cutData(traj, type)
   } else {
     traj <- cutData(traj, type)

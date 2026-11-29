@@ -167,8 +167,8 @@ modStats <- function(
   rank.name = NULL,
   ...
 ) {
-  # NULL means no conditioning; internally this is "default"
-  type <- resolve_type(type)
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
 
   # the available statistics, in the order they are returned
   stat_funs <- list(
@@ -200,7 +200,7 @@ modStats <- function(
       )
     }
     if (!rank.name %in% type) {
-      type <- c(setdiff(type, "default"), rank.name)
+      type <- c(type, rank.name)
     }
     statistic <- union(statistic, "COE")
   }
@@ -239,8 +239,7 @@ modStats <- function(
         }
       }) |>
         dplyr::bind_cols()
-    },
-    .include_default = TRUE
+    }
   )
 
   # sort by type; if ranking, by COE (best first) within any other types

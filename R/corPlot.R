@@ -127,8 +127,8 @@ corPlot <- function(
   key = NULL,
   ...
 ) {
-  # NULL means no conditioning; internally this is "default"
-  type <- resolve_type(type)
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
 
   # check key.position
   key.position <- check_key_position(key.position, key)
@@ -177,7 +177,7 @@ corPlot <- function(
   annotate <- rlang::arg_match(annotate)
 
   # if not clustering or type isn't default, can't add dendrogram
-  if (!cluster || !all(type == "default")) {
+  if (!cluster || !is.null(type)) {
     dendrogram <- FALSE
   }
 
@@ -216,8 +216,7 @@ corPlot <- function(
         df[, sapply(df, function(x) {
           dplyr::n_distinct(x, na.rm = TRUE) > 1L
         })]
-      },
-      .include_default = TRUE
+      }
     )
 
   # proper names of labelling
@@ -338,7 +337,6 @@ corPlot <- function(
           )
         )
       },
-      .include_default = TRUE,
       .row_bind = FALSE
     )
 

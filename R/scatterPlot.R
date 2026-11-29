@@ -59,7 +59,7 @@
 #'   panel using different symbols/colours etc. If set to a variable that is a
 #'   character or factor, those categories or factor levels will be used
 #'   directly. If set to a numeric variable, it will split that variable in to
-#'   quantiles.
+#'   quantiles. If `NULL` (the default), the data are not grouped.
 #'
 #' @param smooth A smooth line is fitted to the data if `TRUE`; optionally with
 #'   95 percent confidence intervals shown. For `method = "level"` a smooth
@@ -218,7 +218,7 @@ scatterPlot <- function(
   y = "no2",
   z = NA,
   method = "scatter",
-  group = NA,
+  group = NULL,
   avg.time = "default",
   data.thresh = 0,
   statistic = "mean",
@@ -252,8 +252,13 @@ scatterPlot <- function(
   key = NULL,
   ...
 ) {
-  # NULL means no conditioning; internally this is "default"
-  type <- resolve_type(type)
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+  # no group is NULL (NA and "default" are accepted for compatibility)
+  if (length(group) == 1L && is.na(group)) {
+    group <- NULL
+  }
+  group <- normalise_type(group)
 
   # check key.position
   key.position <- check_key_position(key.position, key)
@@ -284,7 +289,7 @@ scatterPlot <- function(
       "Need to specify {.arg z} when using {.code method = \"level\"}."
     )
   }
-  if (!is.na(group) && any(group %in% type)) {
+  if (!is.null(group) && any(group %in% type)) {
     cli::cli_abort("Can't have {.arg group} also in {.arg type}.")
   }
   rlang::arg_match(method, c("scatter", "hexbin", "level", "density"))
@@ -457,14 +462,11 @@ prepare_scatter_data <- function(
   ...
 ) {
   ## types needed for time averaging
-  types <- if (!is.na(group)) c(type, group) else type
+  types <- if (!is.null(group)) c(type, group) else type
 
   ## time average if needed
   if (avg.time != "default") {
     mydata <- cutData(mydata, types, ...)
-    if ("default" %in% types) {
-      mydata$default <- 0L
-    }
     mydata <- timeAverage(
       mydata,
       type = types,
@@ -482,7 +484,7 @@ prepare_scatter_data <- function(
     c(x, y)
   }
 
-  if (!is.na(group)) {
+  if (!is.null(group)) {
     if (
       group %in% date_types || avg.time != "default" || any(type %in% date_types)
     ) {
@@ -572,7 +574,7 @@ scatter_scatter <- function(
   extra.args
 ) {
   has_z <- !is.na(z)
-  has_group <- !is.na(group)
+  has_group <- !is.null(group)
 
   ## cut data for conditioning and group
   mydata <- cutData(mydata, type)
@@ -602,7 +604,7 @@ scatter_scatter <- function(
   myColors <- resolve_colour_opts(cols, n_groups)
 
   ## panel column names for LM labels and facet
-  panel_cols <- setdiff(type, "default")
+  panel_cols <- type
 
   ## point size / alpha
   pt_size <- extra.args$size %||% 1
@@ -953,8 +955,8 @@ scatter_hexbin <- function(
       mydata = mydata,
       x = x,
       y = y,
-      group_var = NA,
-      panel_cols = setdiff(type, "default"),
+      group_var = NULL,
+      panel_cols = type,
       x_nam = x,
       y_nam = y,
       auto.text = auto.text
@@ -1061,9 +1063,8 @@ scatter_level <- function(
   mydata$xgrid <- round_any(mydata[[x]], x.inc)
   mydata$ygrid <- round_any(mydata[[y]], y.inc)
 
-  ## type columns (cutData creates a "default" column for type = "default")
-  type_cols <- type # keep all, including "default"
-  vars <- c("xgrid", "ygrid", type_cols)
+  ## grid cells within each panel
+  vars <- c("xgrid", "ygrid", type)
 
   ## aggregate only if needed (data not already gridded)
   if (nrow(unique(mydata[c("xgrid", "ygrid")])) != nrow(mydata)) {
@@ -1091,8 +1092,7 @@ scatter_level <- function(
     mydata <- map_type(
       mydata,
       type = type,
-      fun = function(df) smooth_level_grid(df, z, k_val, dist),
-      .include_default = TRUE
+      fun = function(df) smooth_level_grid(df, z, k_val, dist)
     )
   }
 
@@ -1305,8 +1305,7 @@ scatter_density <- function(
   grid_data <- map_type(
     mydata,
     type = type,
-    fun = function(df) .density_kde_grid(df, x, y),
-    .include_default = TRUE
+    fun = function(df) .density_kde_grid(df, x, y)
   )
 
   myColors <- resolve_colour_opts(cols, 200)
@@ -1539,9 +1538,8 @@ compute_lm_labels <- function(
 ) {
   by_cols <- c(
     panel_cols,
-    if (!is.null(group_var) && !is.na(group_var)) group_var else character(0L)
+    if (!is.null(group_var)) group_var else character(0L)
   )
-  by_cols <- by_cols[by_cols != "default"]
 
   ## fit lm for a single subset; returns NULL on failure or < 3 obs
   fit_one <- function(df, g_idx = 1L) {
@@ -1594,7 +1592,7 @@ compute_lm_labels <- function(
   }
 
   ## add group index within each panel for y-offset
-  has_group <- !is.null(group_var) && !is.na(group_var)
+  has_group <- !is.null(group_var)
   if (has_group) {
     panel_only <- setdiff(by_cols, group_var)
     if (length(panel_only) > 0L) {

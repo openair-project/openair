@@ -387,8 +387,8 @@ polarPlot <-
     key = NULL,
     ...
   ) {
-    # NULL means no conditioning; internally this is "default"
-    type <- resolve_type(type)
+    # no conditioning is NULL ("default" is accepted for compatibility)
+    type <- normalise_type(type)
 
     if (statistic == "percentile" && is.na(percentile[1])) {
       cli::cli_warn("{.arg percentile} value missing, using 50.")
@@ -427,7 +427,7 @@ polarPlot <-
 
     # can't have conditioning here
     if (uncertainty) {
-      type <- "default"
+      type <- NULL
     }
 
     if (uncertainty && length(pollutant) > 1) {
@@ -532,7 +532,7 @@ polarPlot <-
     # if more than one pollutant, need to stack the data and set type =
     # "variable" this case is most relevent for model-measurement
     # compasrions where data are in columns Can also do more than one
-    # pollutant and a single type that is not "default", in which case
+    # pollutant and a single type, in which case
     # pollutant becomes a conditioning variable
 
     # if statistic is 'r' we need the data for two pollutants in columns
@@ -553,11 +553,7 @@ polarPlot <-
       # now set pollutant to "value"
       pollutant <- "value"
 
-      if (type == "default") {
-        type <- "variable"
-      } else {
-        type <- c(type, "variable")
-      }
+      type <- c(type, "variable")
     }
 
     # cutData depending on type
@@ -736,8 +732,7 @@ polarPlot <-
         map_type(
           mydata,
           type,
-          prepare.grid,
-          .include_default = TRUE
+          prepare.grid
         )
 
       min.bin <- tmp
@@ -746,8 +741,7 @@ polarPlot <-
         map_type(
           mydata,
           type,
-          prepare.grid,
-          .include_default = TRUE
+          prepare.grid
         )
 
       res$miss <- res1$z
@@ -755,8 +749,7 @@ polarPlot <-
       res <- map_type(
         mydata,
         type,
-        prepare.grid,
-        .include_default = TRUE
+        prepare.grid
       )
     }
 

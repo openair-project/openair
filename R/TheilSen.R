@@ -200,8 +200,8 @@ TheilSen <- function(
   silent = FALSE,
   ...
 ) {
-  # NULL means no conditioning; internally this is "default"
-  type <- resolve_type(type)
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
 
   # 1. Input Checking & Argument Setup
   rlang::arg_match(avg.time, c("year", "month", "season"))
@@ -248,9 +248,6 @@ TheilSen <- function(
     progress = !silent
   )
 
-  if ("default" %in% type) {
-    mydata$default <- "default"
-  }
 
   # 3. Calculate Theil-Sen statistics (Bootstrap)
   split.data <- mydata |>
@@ -295,8 +292,8 @@ TheilSen <- function(
     tidyr::drop_na()
 
   percent_data <- add_percentage_change(split.data, type)
-  split.data <- dplyr::left_join(split.data, percent_data, by = type)
-  res2 <- dplyr::left_join(res2, percent_data, by = type)
+  split.data <- join_by_type(dplyr::left_join, split.data, percent_data, type)
+  res2 <- join_by_type(dplyr::left_join, res2, percent_data, type)
 
   # 5. Build and output plot
   thePlot <- build_theilsen_plot(
@@ -443,7 +440,13 @@ add_percentage_change <- function(split.data, type) {
   start <- dplyr::slice_head(split.data, n = 1, by = dplyr::all_of(type))
   end <- dplyr::slice_tail(split.data, n = 1, by = dplyr::all_of(type))
 
-  dplyr::full_join(start, end, by = type, suffix = c(".start", ".end")) |>
+  join_by_type(
+    dplyr::full_join,
+    start,
+    end,
+    type,
+    suffix = c(".start", ".end")
+  ) |>
     dplyr::mutate(
       slope.percent = pct_per_year(
         .data$slope.start,

@@ -112,8 +112,8 @@ smoothTrend <- function(
   key = NULL,
   ...
 ) {
-  # NULL means no conditioning; internally this is "default"
-  type <- resolve_type(type)
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
 
   # check key.position
   key.position <- check_key_position(key.position, key)
@@ -196,8 +196,7 @@ smoothTrend <- function(
           deseason = deseason,
           pollutant = pollutant
         )
-      },
-      .include_default = TRUE
+      }
     )
 
   # fit a smooth model
@@ -216,8 +215,7 @@ smoothTrend <- function(
           n.sim = n,
           autocor = autocor
         )
-      },
-      .include_default = TRUE
+      }
     )
 
   # set fit date to be POSIXct for plotting
@@ -504,10 +502,6 @@ prepare_smoothtrend_data <- function(
     ))
   }
 
-  # timeAverage drops type if default
-  if (length(type) == 1 && type[1] == "default") {
-    mydata$default <- "default"
-  }
 
   # return data
   mydata

@@ -58,8 +58,8 @@ rollingQuantile <- function(
   date.pad = FALSE,
   ...
 ) {
-  # NULL means no conditioning; internally this is "default"
-  type <- resolve_type(type)
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
 
   # check inputs
   align <- rlang::arg_match(align, multiple = FALSE)
@@ -157,14 +157,10 @@ rollingQuantile <- function(
   mydata <- map_type(
     mydata,
     type = type,
-    fun = calc.rolling,
-    .include_default = TRUE
+    fun = calc.rolling
   )
 
   # drop default column
-  if (any(type == "default")) {
-    mydata$default <- NULL
-  }
 
   # return
   return(mydata)

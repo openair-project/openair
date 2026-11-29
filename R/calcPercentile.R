@@ -50,8 +50,8 @@ calcPercentile <- function(
   end.date = NA,
   prefix = "percentile."
 ) {
-  # NULL means no conditioning; internally this is "default"
-  type <- resolve_type(type)
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
 
   # check pollutant is present and numeric
   mydata <- check_numeric(mydata, vars = pollutant)
@@ -75,7 +75,7 @@ calcPercentile <- function(
   )
 
   # get joining columns
-  by <- append("date", type[type != "default"])
+  by <- append("date", type)
 
   # bind into one
   mydata <- purrr::reduce(mydata, function(x, y) {
@@ -117,7 +117,7 @@ make_percentile <- function(
   names(mydata)[names(mydata) == pollutant] <- new.name
 
   # columns to return
-  cols <- c("date", type[type != "default"], new.name)
+  cols <- c("date", type, new.name)
 
   # construct new dataframe with just new column & date
   results <- mydata[, cols]

@@ -134,8 +134,8 @@ percentileRose <- function(
   key = NULL,
   ...
 ) {
-  # NULL means no conditioning; internally this is "default"
-  type <- resolve_type(type)
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
 
   # check key.position
   key.position <- check_key_position(key.position, key)
@@ -203,7 +203,7 @@ percentileRose <- function(
 
   # if more than one pollutant, need to stack the data and set type = "variable"
   # this case is most relevent for model-measurement compasrions where data are in columns
-  # Can also do more than one pollutant and a single type that is not "default", in which
+  # Can also do more than one pollutant and a single type, in which
   # case pollutant becomes a conditioning variable
   if (length(pollutant) > 1) {
     if (length(type) > 1) {
@@ -220,11 +220,7 @@ percentileRose <- function(
     )
     ## now set pollutant to "value"
     pollutant <- "value"
-    if (type == "default") {
-      type <- "variable"
-    } else {
-      type <- c(type, "variable")
-    }
+    type <- c(type, "variable")
   }
 
   check_type(type, max = 2)
@@ -431,8 +427,7 @@ percentileRose <- function(
     map_type(
       mydata,
       type = type,
-      fun = prepare.grid,
-      .include_default = TRUE
+      fun = prepare.grid
     )
 
   results.grid <- dplyr::filter(

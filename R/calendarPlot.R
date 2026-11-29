@@ -232,9 +232,9 @@ calendarPlot <-
 
       type <- unique(type[type != "month"])
     } else {
-      # if one type, replace "month" with default and assume months as rows
-      type[type == "month"] <- "default"
-      type <- unique(type)
+      # if one type, it must be "month", so there is no other type; assume
+      # months as rows
+      type <- normalise_type(setdiff(type, "month"))
       months_as_rows <- FALSE
     }
 
@@ -293,7 +293,7 @@ calendarPlot <-
     }
 
     # check a single year
-    if (missing(year) && type != "year") {
+    if (missing(year) && !identical(type, "year")) {
       unique_years <- unique(lubridate::year(mydata$date))
       if (dplyr::n_distinct(unique_years) > 1) {
         year <- unique_years[1]
@@ -307,7 +307,7 @@ calendarPlot <-
     }
 
     # if type is year, don't show years
-    if (type == "year") {
+    if (identical(type, "year")) {
       show.year <- FALSE
     }
 
@@ -323,7 +323,7 @@ calendarPlot <-
     )
 
     # need to replace type if "wd" to retain "wd" col
-    if (type == "wd") {
+    if (identical(type, "wd")) {
       type <- "wd_cuts"
     }
 
@@ -363,9 +363,6 @@ calendarPlot <-
       ) |>
         dplyr::mutate(date = lubridate::as_date(.data$date))
 
-      if (type == "default") {
-        mydata <- cutData(mydata, type, ...)
-      }
 
       # replace with parallel max
       mydata <- dplyr::left_join(
@@ -389,7 +386,7 @@ calendarPlot <-
     }
 
     # make sure all days are available
-    if (type == "year") {
+    if (identical(type, "year")) {
       mydata <-
         dplyr::left_join(
           data.frame(date = all_dates) |>
@@ -398,17 +395,15 @@ calendarPlot <-
           by = c("date", type)
         )
     } else {
-      if (type == "default") {
-        mydata <- cutData(mydata, "default")
-      }
-
-      mydata <-
-        dplyr::left_join(
-          data.frame(date = all_dates) |>
-            tidyr::crossing(dplyr::distinct(mydata, .data[[type]])),
-          mydata,
-          by = c("date", type)
+      # every date, for every level of `type` (if any)
+      all_rows <- data.frame(date = all_dates)
+      if (!is.null(type)) {
+        all_rows <- tidyr::crossing(
+          all_rows,
+          dplyr::distinct(mydata, .data[[type]])
         )
+      }
+      mydata <- dplyr::left_join(all_rows, mydata, by = c("date", type))
     }
 
     # split by year-month, and set 'type' to this
@@ -437,7 +432,7 @@ calendarPlot <-
       if (
         (any(verify_duplicates$month_counts > 1L) ||
           dplyr::n_distinct(verify_duplicates$years) > 1L) &&
-          type != "year"
+          !identical(type, "year")
       ) {
         mydata <- dplyr::mutate(
           mydata,
@@ -451,9 +446,9 @@ calendarPlot <-
 
     # type is always "cuts"
     if (months_as_rows) {
-      type <- c("cuts", type[type != "default"])
+      type <- c("cuts", type)
     } else {
-      type <- c(type[type != "default"], "cuts")
+      type <- c(type, "cuts")
     }
 
     # drop empty months?
@@ -479,8 +474,7 @@ calendarPlot <-
     mydata <- map_type(
       mydata,
       type = type,
-      fun = \(df) prepare_calendar_grid(df, pollutant, w.shift),
-      .include_default = TRUE
+      fun = \(df) prepare_calendar_grid(df, pollutant, w.shift)
     ) |>
       # retain actual numerical value (retain for categorical scales)
       dplyr::mutate(value = .data$conc.mat)
@@ -703,7 +697,7 @@ prepare_calendar_data <- function(
 
   # need to extract wd if using for cuts
   cut_names <- NULL
-  if (type == "wd") {
+  if (identical(type, "wd")) {
     cut_names <- "wd_cuts"
   }
 

@@ -171,7 +171,7 @@ test_that("degenerate statistics are NA rather than Inf or -1", {
 
   empty <- modStats(data.frame(mod = c(1, NA), obs = c(NA, 2)))
   expect_equal(empty$n, 0L)
-  expect_true(all(is.na(unlist(empty[-(1:2)]))))
+  expect_true(all(is.na(unlist(empty[-1]))))
 })
 
 test_that("method is passed to cor.test()", {
@@ -219,7 +219,7 @@ test_that("invalid statistic and rank.name give clear errors", {
 
 test_that("statistics are returned in a consistent order", {
   out <- modStats(dat, mod = "no2", obs = "nox", statistic = c("RMSE", "MB"))
-  expect_named(out, c("default", "MB", "RMSE"))
+  expect_named(out, c("MB", "RMSE"))
 })
 
 test_that("statistic matching is case-insensitive", {

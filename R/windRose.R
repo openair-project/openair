@@ -210,8 +210,8 @@ windRose <- function(
   key = NULL,
   ...
 ) {
-  # NULL means no conditioning; internally this is "default"
-  type <- resolve_type(type)
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
 
   # check key.position
   key.position <- check_key_position(key.position, key)
@@ -383,7 +383,7 @@ windRose <- function(
 
   # COMPARISON PLOT BRANCH (early return — must be before break setup)
   if (diff) {
-    group_vars <- if (all(type == "default")) character(0) else type
+    group_vars <- type %||% character(0)
 
     # Per-direction mean ws bias (calms excluded)
     diff_results <- mydata |>
@@ -693,8 +693,7 @@ windRose <- function(
   results <- map_type(
     mydata,
     fun = prepare_rose_data,
-    type = type,
-    .include_default = TRUE
+    type = type
   )
 
   # format panel-level summaries
@@ -703,10 +702,11 @@ windRose <- function(
 
   # Bias correction: adjust frequencies when wd data is rounded to nearest 10 degrees
   apply_bias_correction <- function(results) {
-    wd_select <- dplyr::inner_join(
+    wd_select <- join_by_type(
+      dplyr::inner_join,
       mydata_orig,
       dplyr::distinct(results[type]),
-      by = type
+      type
     )
     if (!all(round(wd_select[[wd]]) %% 10 == 0, na.rm = TRUE)) {
       return(results)
@@ -730,8 +730,7 @@ windRose <- function(
     results <- map_type(
       results,
       type = type,
-      fun = apply_bias_correction,
-      .include_default = TRUE
+      fun = apply_bias_correction
     )
   }
 

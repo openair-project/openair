@@ -67,8 +67,8 @@ binData <- function(
   B = 250,
   ...
 ) {
-  # NULL means no conditioning; internally this is "default"
-  type <- resolve_type(type)
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
 
   # bin and uncer must be present and numeric
   mydata <- check_numeric(mydata, vars = c(bin, uncer))
@@ -119,9 +119,6 @@ binData <- function(
   mydata <- dplyr::inner_join(means, uncert, by = by)
 
   # drop type column if default
-  if (any(type == "default")) {
-    mydata$default <- NULL
-  }
 
   # return
   return(mydata)

@@ -10,7 +10,7 @@ scatterPlot(
   y = "no2",
   z = NA,
   method = "scatter",
-  group = NA,
+  group = NULL,
   avg.time = "default",
   data.thresh = 0,
   statistic = "mean",
@@ -68,7 +68,7 @@ in the data frame has the effect of plotting several series in the same
 panel using different symbols/colours etc. If set to a variable that is a
 character or factor, those categories or factor levels will be used
 directly. If set to a numeric variable, it will split that variable in to
-quantiles.}
+quantiles. If \code{NULL} (the default), the data are not grouped.}
 
 \item{avg.time}{This defines the time period to average to. Can be \code{"sec"},
 \code{"min"}, \code{"hour"}, \code{"day"}, \code{"DSTday"}, \code{"week"}, \code{"month"}, \code{"quarter"} or

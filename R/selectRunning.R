@@ -67,8 +67,8 @@ selectRunning <- function(
   mode = c("flag", "filter"),
   ...
 ) {
-  # NULL means no conditioning; internally this is "default"
-  type <- resolve_type(type)
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
 
   # check inputs are valid
   mode <- rlang::arg_match(mode)
@@ -91,8 +91,7 @@ selectRunning <- function(
   thedata <- map_type(
     mydata,
     type = type,
-    fun = \(x) datePad(x, type = type),
-    .include_default = TRUE
+    fun = \(x) datePad(x, type = type)
   )
 
   # save input for later
@@ -152,10 +151,6 @@ selectRunning <- function(
     )
     names(mydata)[names(mydata) == "__flag__"] <- name
     mydata[[name]] <- ifelse(mydata[[name]], result[1], result[2])
-  }
-
-  if (any(type == "default")) {
-    mydata$default <- NULL
   }
 
   # return

@@ -201,8 +201,8 @@ trajLevel <- function(
   key = NULL,
   ...
 ) {
-  # NULL means no conditioning; internally this is "default"
-  type <- resolve_type(type)
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
 
   rlang::check_installed(c("sf", "rnaturalearth"))
   if (!map.res %in% c(10, 50, 110, "small", "medium", "large")) {
@@ -246,7 +246,7 @@ trajLevel <- function(
   )
 
   # check that SQTBA is not being used with a type
-  if (statistic == "sqtba" && type != "default") {
+  if (statistic == "sqtba" && !is.null(type)) {
     cli::cli_abort(
       "{.arg type} not available when {.arg statistic} is {.val sqtba}."
     )
@@ -390,8 +390,7 @@ trajLevel <- function(
         map_type(
           out_data,
           type = type,
-          \(x) smooth_trajgrid(x, z = pollutant),
-          .include_default = TRUE
+          \(x) smooth_trajgrid(x, z = pollutant)
         )
     }
 
@@ -430,8 +429,7 @@ trajLevel <- function(
         map_type(
           mydata,
           type = type,
-          \(x) smooth_trajgrid(x, z = pollutant),
-          .include_default = TRUE
+          \(x) smooth_trajgrid(x, z = pollutant)
         )
     }
 
@@ -510,8 +508,7 @@ trajLevel <- function(
         map_type(
           out_data,
           type = type,
-          \(x) smooth_trajgrid(x, z = pollutant),
-          .include_default = TRUE
+          \(x) smooth_trajgrid(x, z = pollutant)
         )
     }
 
@@ -575,14 +572,12 @@ trajLevel <- function(
     # prep output data
     names(mydata)[names(mydata) == "n"] <- "count"
 
-    # set include_default to be FALSE as sqtba doesn't use type
     if (smooth) {
       mydata <-
         map_type(
           mydata,
           type = type,
-          \(x) smooth_trajgrid(x, z = pollutant),
-          .include_default = FALSE
+          \(x) smooth_trajgrid(x, z = pollutant)
         )
     }
 
@@ -659,8 +654,7 @@ trajLevel <- function(
         map_type(
           mydata,
           type = type,
-          \(x) smooth_trajgrid(x, z = pollutant),
-          .include_default = TRUE
+          \(x) smooth_trajgrid(x, z = pollutant)
         )
     }
 
@@ -715,11 +709,8 @@ trajLevel <- function(
 
   # to allow for basemaps to be multicoloured, we need to work out the number of
   # panels in the plot
-  n_types <- c()
-  for (i in type) {
-    n_types <- c(n_types, nlevels(mydata[[i]]))
-  }
-  n_types <- purrr::reduce(n_types, .f = `*`)
+  # (one panel if there is no `type`)
+  n_types <- prod(vapply(type, function(i) nlevels(mydata[[i]]), integer(1)))
 
   # turn data into spatial object
   out_data_sf <-

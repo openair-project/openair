@@ -12,7 +12,7 @@ distPlot(
   bins = 30,
   position = NULL,
   log = FALSE,
-  group = "default",
+  group = NULL,
   type = NULL,
   cols = "hue",
   theme = "default",
@@ -54,7 +54,8 @@ If \code{TRUE} a well-formatted log10 scale is used.}
 
 \item{group}{This sets the grouping variable to be used. For example, if a
 data frame had a column \code{site} setting \code{group = "site"} will plot all sites
-together in each panel. Passed to \code{\link[=cutData]{cutData()}}.}
+together in each panel. Passed to \code{\link[=cutData]{cutData()}}. If \code{NULL} (the default),
+each \code{pollutant} is shown in a different colour.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
 before plotting. \code{NULL} (the default) produces a single panel using the

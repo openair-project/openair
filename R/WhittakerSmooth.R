@@ -65,8 +65,8 @@ WhittakerSmooth <- function(
   p = NULL,
   ...
 ) {
-  # NULL means no conditioning; internally this is "default"
-  type <- resolve_type(type)
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
 
   # check inputs: pollutants numeric
   mydata <- check_numeric(mydata, vars = pollutant)
@@ -190,14 +190,10 @@ WhittakerSmooth <- function(
   mydata <- map_type(
     mydata,
     type = type,
-    fun = calc.rolling,
-    .include_default = TRUE
+    fun = calc.rolling
   )
 
   # drop default column
-  if (any(type == "default")) {
-    mydata$default <- NULL
-  }
 
   mydata
 }

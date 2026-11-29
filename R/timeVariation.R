@@ -201,8 +201,8 @@ timeVariation <- function(
   plot = TRUE,
   ...
 ) {
-  # NULL means no conditioning; internally this is "default"
-  type <- resolve_type(type)
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
 
   # default colour based on theme
   if (missing(cols)) {
@@ -305,17 +305,14 @@ timeVariation <- function(
     purrr::map(
       .x = seq_along(panels),
       .f = \(i) {
-        types <- c(panels_facet[[i]], type[type != "default"])
-        if (length(types) == 0) {
-          types <- "default"
-        }
+        types <- c(panels_facet[[i]], type)
         args <- list(
           mydata = mydata,
           pollutant = pollutant,
           x = panels_x[[i]],
           statistic = statistic,
           type = types,
-          group = group %||% "default",
+          group = group,
           normalise = normalise,
           difference = difference,
           conf.int = conf.int,

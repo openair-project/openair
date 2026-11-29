@@ -41,7 +41,8 @@
 #'
 #' @param group This sets the grouping variable to be used. For example, if a
 #'   data frame had a column `site` setting `group = "site"` will plot all sites
-#'   together in each panel. Passed to [cutData()].
+#'   together in each panel. Passed to [cutData()]. If `NULL` (the default),
+#'   each `pollutant` is shown in a different colour.
 #'
 #' @param difference If two pollutants are chosen then setting `difference =
 #'   TRUE` will also plot the difference in means between the two variables as
@@ -100,7 +101,7 @@ variationPlot <- function(
   x = "hour",
   statistic = "mean",
   type = NULL,
-  group = "default",
+  group = NULL,
   normalise = FALSE,
   difference = FALSE,
   conf.int = NULL,
@@ -120,8 +121,9 @@ variationPlot <- function(
   plot = TRUE,
   ...
 ) {
-  # NULL means no conditioning; internally this is "default"
-  type <- resolve_type(type)
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+  group <- normalise_type(group)
 
   # check key.position
   key.position <- check_key_position(key.position, key = NULL)
@@ -178,19 +180,20 @@ variationPlot <- function(
   if (!any(type %in% date_types)) {
     vars <- c(vars, type[!type %in% date_types])
   }
-  if (!group %in% date_types) {
+  if (!is.null(group) && !group %in% date_types) {
     vars <- c(vars, group)
   }
-  vars <- vars[vars != "default"]
   if (windflow$windflow) {
     vars <- unique(c(vars, "ws", "wd"))
   }
 
-  # how many 'types' are we working with?
-  type_cols <- "type"
-  if (length(type) == 2) {
-    type_cols <- c("type_y", "type_x")
-  }
+  # standard names for the type columns, depending on how many there are
+  type_cols <- switch(
+    length(type) + 1,
+    NULL,
+    "type",
+    c("type_y", "type_x")
+  )
 
   # data checks
   # need special handling of cutData as `drop` needs to be passed separately
@@ -237,7 +240,7 @@ variationPlot <- function(
           list(
             x = df,
             type = group,
-            names = "group",
+            names = if (!is.null(group)) "group",
             local.tz = local.tz,
             drop = drop
           ),
@@ -263,7 +266,7 @@ variationPlot <- function(
       dplyr::summarise(
         wind_u = mean(-.data$ws * sin(.data$wd * pi / 180), na.rm = TRUE),
         wind_v = mean(-.data$ws * cos(.data$wd * pi / 180), na.rm = TRUE),
-        .by = dplyr::all_of(c("x", type_cols, if (group != "default") "group"))
+        .by = dplyr::all_of(c("x", type_cols, if (!is.null(group)) "group"))
       ) |>
       dplyr::mutate(
         ws = sqrt(.data$wind_u^2 + .data$wind_v^2),
@@ -279,7 +282,7 @@ variationPlot <- function(
   }
 
   # reformat data for plotting
-  if (group == "default") {
+  if (is.null(group)) {
     mydata$group <- NULL
     mydata <- tidyr::pivot_longer(
       mydata,
@@ -296,7 +299,7 @@ variationPlot <- function(
 
   # when `group` is used, "wd" is the only pollutant and can't be split into u/v
   # groups (as below), so split it into u/v rows, summarised separately
-  wd_grouped <- group != "default" && identical(pollutant, "wd")
+  wd_grouped <- !is.null(group) && identical(pollutant, "wd")
   stat_by <- c("x", type_cols, "group")
   if (wd_grouped) {
     mydata <- dplyr::bind_rows(
@@ -590,7 +593,7 @@ variationPlot <- function(
       extra.args = extra.args
     ) +
     get_facet(
-      if (all(type == "default")) "default" else type_cols,
+      type_cols,
       extra.args,
       auto.text = auto.text,
       drop = FALSE,
@@ -684,7 +687,9 @@ variationPlot <- function(
   }
 
   # add geometries
-  if (is.numeric(mydata$x) && !(x == "hour" && group == "daylight")) {
+  if (
+    is.numeric(mydata$x) && !(x == "hour" && identical(group, "daylight"))
+  ) {
     if (x == "hour") {
       xbreaks <- c(seq(0, 20, 4), 23)
     } else if (x == "week") {
@@ -759,8 +764,8 @@ variationPlot <- function(
     # month) - unless there's an unusual combination of x and group that'd split
     # lines
     use_point <- !is.ordered(mydata$x) ||
-      (x == "month" && group == "season") ||
-      (x == "weekday" && group == "weekend") ||
+      (x == "month" && identical(group, "season")) ||
+      (x == "weekday" && identical(group, "weekend")) ||
       ((mydata |>
         tidyr::drop_na() |>
         dplyr::pull("x") |>
@@ -873,7 +878,7 @@ validate_varplot_inputs <- function(
   }
 
   # validate inputs
-  if (any(group != "default") && length(pollutant) > 1) {
+  if (!is.null(group) && length(pollutant) > 1) {
     cli::cli_abort(
       "Can only have one {.arg pollutant} and one {.arg group}, or several {.arg pollutant}s and no {.arg group}."
     )
@@ -885,7 +890,7 @@ validate_varplot_inputs <- function(
     )
   }
 
-  if (any(group != "default")) {
+  if (!is.null(group)) {
     if (any(group %in% pollutant)) {
       cli::cli_abort(
         "{.arg group} cannot be in {.arg pollutant}. Problem variable: {group[group %in% pollutant]}."

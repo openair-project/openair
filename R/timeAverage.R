@@ -213,8 +213,8 @@ timeAverage <- function(
   progress = TRUE,
   ...
 ) {
-  # NULL means no conditioning; internally this is "default"
-  type <- resolve_type(type)
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
 
   # validate function inputs
   inputs <- validate_timeaverage_inputs(
@@ -236,11 +236,7 @@ timeAverage <- function(
 
   # extract variables of interest
   vars <- unique(c("date", names(mydata)))
-  mydata <- check_prep(
-    mydata,
-    vars,
-    type = "default"
-  )
+  mydata <- check_prep(mydata, vars, type = NULL)
 
   # time zone of data (replace missing w/ GMT)
   TZ <- attr(mydata$date, "tzone") %||% "GMT"
@@ -290,8 +286,7 @@ timeAverage <- function(
         map_type(
           mydata,
           type = type,
-          fun = \(df) pad_dates_timeavg(df, type = type, interval = interval),
-          .include_default = TRUE
+          fun = \(df) pad_dates_timeavg(df, type = type, interval = interval)
         )
 
       padded <- TRUE
@@ -415,14 +410,9 @@ timeAverage <- function(
           end.date = end.date
         )
       },
-      .include_default = TRUE,
       .progress = progress
     )
 
-  # drop default column if it exists
-  if ("default" %in% names(mydata)) {
-    mydata$default <- NULL
-  }
 
   # return
   return(mydata)
