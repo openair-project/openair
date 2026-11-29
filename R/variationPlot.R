@@ -169,13 +169,13 @@ variationPlot <- function(
   # always need date for the 'difference' path
   vars <- c(pollutant, "date")
 
-  if (!x %in% dateTypes) {
+  if (!x %in% date_types) {
     vars <- c(vars, x)
   }
-  if (!any(type %in% dateTypes)) {
-    vars <- c(vars, type[!type %in% dateTypes])
+  if (!any(type %in% date_types)) {
+    vars <- c(vars, type[!type %in% date_types])
   }
-  if (!group %in% dateTypes) {
+  if (!group %in% date_types) {
     vars <- c(vars, group)
   }
   vars <- vars[vars != "default"]
@@ -356,7 +356,7 @@ variationPlot <- function(
     poll1 <- the_levels[1]
     poll2 <- the_levels[2]
 
-    # pivot wide so both groups are columns - needed for bootMeanDiff
+    # pivot wide so both groups are columns - needed for boot_mean_diff
     mydata_wide <- mydata |>
       tidyr::pivot_wider(names_from = "group", values_from = "value")
 
@@ -366,7 +366,7 @@ variationPlot <- function(
         \(q) {
           dplyr::reframe(
             mydata_wide,
-            bootMeanDiff(
+            boot_mean_diff(
               dplyr::pick(dplyr::everything()),
               x = poll1,
               y = poll2,

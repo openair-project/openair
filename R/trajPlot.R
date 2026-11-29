@@ -199,8 +199,8 @@ trajPlot <- function(
   # if group is present, need to add that list of variables unless it is a
   # pre-defined date-based one
   if (!is.null(group)) {
-    if (group %in% dateTypes || any(type %in% dateTypes)) {
-      if (group %in% dateTypes) {
+    if (group %in% date_types || any(type %in% date_types)) {
+      if (group %in% date_types) {
         vars <- unique(c(vars, "date")) ## don't need group because it is
         ## defined by date
       } else {

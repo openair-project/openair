@@ -530,7 +530,7 @@ get_time_parameters <- function(mydata, avg.time) {
   # Time diff in seconds of original data
   seconds_data_interval <- find_time_interval(
     mydata$date,
-    return.seconds = TRUE
+    return_seconds = TRUE
   )
 
   # Parse time diff of new interval

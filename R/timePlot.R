@@ -260,7 +260,7 @@ timePlot <- function(
   }
 
   if (group_is_col) {
-    if (!group %in% names(mydata) && !group %in% dateTypes) {
+    if (!group %in% names(mydata) && !group %in% date_types) {
       cli::cli_abort("Column {.val {group}} not found in {.arg mydata}.")
     }
     if (group %in% type) {
@@ -619,7 +619,7 @@ prepare_timeplot_data <- function(
     vars <- unique(c(vars, "wd", "ws"))
   }
   if (is.character(group)) {
-    if (!group %in% dateTypes) {
+    if (!group %in% date_types) {
       vars <- unique(c(vars, group))
     }
   }

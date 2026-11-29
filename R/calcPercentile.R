@@ -57,7 +57,7 @@ calcPercentile <- function(
   mydata <- purrr::map(
     .x = percentile,
     .f = function(x) {
-      make.percentile(
+      make_percentile(
         mydata,
         pollutant = pollutant,
         avg.time = avg.time,
@@ -85,7 +85,7 @@ calcPercentile <- function(
 
 #' Use timeAverage to calculate percentiles, with some custom naming
 #' @noRd
-make.percentile <- function(
+make_percentile <- function(
   mydata,
   pollutant,
   avg.time,

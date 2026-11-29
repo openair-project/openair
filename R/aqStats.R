@@ -122,7 +122,7 @@ aqStats <- function(
       type = vars,
       fun = \(df) {
         rlang::exec(
-          calcStats,
+          calc_stats,
           !!!rlang::list2(
             mydata = df,
             data.thresh = data.thresh,
@@ -154,7 +154,7 @@ aqStats <- function(
 }
 
 # function to calculate statistics
-calcStats <- function(mydata, data.thresh, percentile, ...) {
+calc_stats <- function(mydata, data.thresh, percentile, ...) {
   # fill any missing hours
   start.date <- lubridate::floor_date(min(mydata$date), "year")
   end.date <- lubridate::ceiling_date(max(mydata$date), "year") - 3600

@@ -493,7 +493,7 @@ polarPlot <-
       vars <- c(vars, x_error, y_error)
     }
 
-    if (any(type %in% dateTypes)) {
+    if (any(type %in% date_types)) {
       vars <- c(vars, "date")
     }
 
@@ -1342,7 +1342,7 @@ calc_lm_stat <- function(thedata, pol_1, pol_2, statistic) {
 calc_york_stat <- function(thedata, pol_1, pol_2, x_error, y_error) {
   thedata <- as.data.frame(thedata)
   result <- try(
-    YorkFit(
+    york_fit(
       thedata,
       X = names(thedata)[2],
       Y = names(thedata)[1],
@@ -1470,7 +1470,7 @@ wrank <- function(x, w = rep(1, length(x))) {
 }
 
 
-YorkFit <- function(
+york_fit <- function(
   input_data,
   X = "X",
   Y = "Y",

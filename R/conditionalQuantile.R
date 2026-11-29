@@ -134,7 +134,7 @@ conditionalQuantile <- function(
   extra.args <- capture_dots(...)
 
   vars <- c(mod, obs)
-  if (any(type %in% dateTypes)) {
+  if (any(type %in% date_types)) {
     vars <- c("date", vars)
   }
 

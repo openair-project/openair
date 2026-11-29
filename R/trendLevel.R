@@ -371,7 +371,7 @@ trendLevel <- function(
 
   # check_prep
   temp <- c(pollutant)
-  if (x %in% dateTypes || y %in% dateTypes || any(type %in% dateTypes)) {
+  if (x %in% date_types || y %in% date_types || any(type %in% date_types)) {
     temp <- c(temp, "date")
   }
   if (windflow$windflow) {

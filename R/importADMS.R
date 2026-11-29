@@ -15,7 +15,6 @@
 #' importADMS(file.type="bgd")`. Other options can be adjusted to provide fine
 #' control of the data structuring and renaming.
 #'
-#' @aliases importADMS importADMSBgd importADMSMet importADMSMop importADMSPst
 #' @param file The ADMS file to be imported. Default, [file.choose()] opens
 #'   browser. Use of [utils::read.csv()] also allows this to be a readable
 #'   text-mode connection or url (although these options are currently not fully
@@ -71,7 +70,7 @@
 #'   "in" and "out" prefixes to input and output data names, respectively.
 #'   (Note: Option ignored when importing `.bgd`, `.met` or
 #'   `.pst` files.)
-#' @param names Option applied by `simplifyNamesADMS` when
+#' @param names Option applied by `simplify_names_adms` when
 #'   `simplify.names` is enabled.  All names are simplified for the default
 #'   setting, `NULL`.
 #' @param all For .MOP files, return all variables or not. If `all = TRUE`
@@ -90,7 +89,7 @@
 #'   If `simplify.names` is enabled common chemical names may be
 #'   simplified, and some other parameters may be reset to openair standards
 #'   (e.g. "ws", "wd" and "temp") according to operations defined in
-#'   `simplifyNamesADMS`. A summary of simplification operations can be
+#'   `simplify_names_adms`. A summary of simplification operations can be
 #'   obtained using, e.g., the call `importADMS(simplify.names)`.
 #'
 #'   If `drop.case` is enabled all upper case characters in names will be
@@ -134,10 +133,10 @@ importADMS <- function(
   # importADMS
   # v0.2 kr
   # parent with four daughters (below)
-  # Bgd, Mop and Met import methods and simplifyNamesADMS
+  # Bgd, Mop and Met import methods and simplify_names_adms
 
   if (substitute(file) == "simplify.names") {
-    return(simplifyNamesADMS(names))
+    return(simplify_names_adms(names))
   }
 
   if (file.type == "unknown") {
@@ -153,7 +152,7 @@ importADMS <- function(
   }
 
   if (file.type == "bgd") {
-    return(importADMSBgd(
+    return(import_adms_bgd(
       file = file,
       drop.case = drop.case,
       drop.input.dates = drop.input.dates,
@@ -166,7 +165,7 @@ importADMS <- function(
     ))
   }
   if (file.type == "mop") {
-    return(importADMSMop(
+    return(import_adms_mop(
       file = file,
       drop.case = drop.case,
       drop.input.dates = drop.input.dates,
@@ -180,7 +179,7 @@ importADMS <- function(
     ))
   }
   if (file.type == "met") {
-    return(importADMSMet(
+    return(import_adms_met(
       file = file,
       drop.case = drop.case,
       drop.input.dates = drop.input.dates,
@@ -193,7 +192,7 @@ importADMS <- function(
     ))
   }
   if (file.type == "pst") {
-    return(importADMSPst(
+    return(import_adms_pst(
       file = file,
       drop.case = drop.case,
       drop.input.dates = drop.input.dates,
@@ -214,9 +213,9 @@ importADMS <- function(
 
 ###############
 ## daughter
-## importADMSBgd
+## import_adms_bgd
 
-importADMSBgd <- function(
+import_adms_bgd <- function(
   file = file.choose(),
   drop.case = TRUE,
   drop.input.dates = TRUE,
@@ -256,7 +255,7 @@ importADMSBgd <- function(
   variables <- bgd[(loc.start + 2):(loc.start + 1 + no.var)]
 
   if (simplify.names) {
-    variables <- simplifyNamesADMS(variables)
+    variables <- simplify_names_adms(variables)
   }
 
   # drop messy name handling
@@ -358,9 +357,9 @@ importADMSBgd <- function(
 
 ###############
 ## daughter
-## importADMSMet
+## import_adms_met
 
-importADMSMet <- function(
+import_adms_met <- function(
   file = file.choose(),
   drop.case = TRUE,
   drop.input.dates = TRUE,
@@ -471,7 +470,7 @@ importADMSMet <- function(
   }
 
   if (simplify.names) {
-    names(met) <- simplifyNamesADMS(names(met))
+    names(met) <- simplify_names_adms(names(met))
   }
 
   # drop messy name handling
@@ -501,9 +500,9 @@ importADMSMet <- function(
 
 ###############
 ## daughter
-## importADMSMop
+## import_adms_mop
 
-importADMSMop <- function(
+import_adms_mop <- function(
   file = file.choose(),
   drop.case = TRUE,
   drop.input.dates = TRUE,
@@ -593,7 +592,7 @@ importADMSMop <- function(
   }
 
   if (simplify.names) {
-    check.names <- simplifyNamesADMS(check.names)
+    check.names <- simplify_names_adms(check.names)
   }
 
   ## restructure names and data according to arguments and put together
@@ -637,7 +636,7 @@ importADMSMop <- function(
 
   ## reset wd 0 to 360
   ## get current PHI terminology
-  temp <- if (simplify.names) simplifyNamesADMS("PHI") else "PHI"
+  temp <- if (simplify.names) simplify_names_adms("PHI") else "PHI"
   temp <- if (length(add.prefixes) > 1) {
     paste(add.prefixes[1], temp, sep = ".")
   } else {
@@ -726,11 +725,11 @@ importADMSMop <- function(
 
 ###############
 # daughter
-# importADMSPst
+# import_adms_pst
 # kr v0.2
 # 08 nov 2010
 
-importADMSPst <- function(
+import_adms_pst <- function(
   file = file.choose(),
   drop.case = TRUE,
   drop.input.dates = TRUE,
@@ -743,7 +742,7 @@ importADMSPst <- function(
 ) {
   # notes
   #########
-  # used the header/data dimension mismatcher handler from importADMSMop
+  # used the header/data dimension mismatcher handler from import_adms_mop
   # maybe not be needed.
   #########
   # no obvious file structure for testing
@@ -830,7 +829,7 @@ importADMSPst <- function(
   }
 
   if (simplify.names) {
-    names(ans) <- simplifyNamesADMS(names(ans))
+    names(ans) <- simplify_names_adms(names(ans))
   }
 
   ans <- cbind(date = date, ans)
@@ -862,7 +861,7 @@ importADMSPst <- function(
 
 ###############
 ## daughter
-## simplifyNamesADMS
+## simplify_names_adms
 # kr v0.5
 # 08 nov 2010
 
@@ -879,7 +878,7 @@ importADMSPst <- function(
 # [make.names(y)...]
 #
 
-simplifyNamesADMS <- function(names = NULL) {
+simplify_names_adms <- function(names = NULL) {
   # simplify.names lookup table for import.adms functions
   # v0.2 kr
   # handles as inputs (don't use after drop.case option)

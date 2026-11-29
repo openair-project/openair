@@ -267,7 +267,7 @@ TaylorDiagram <- function(
   }
 
   # set up variables to be used in the function
-  if (any(type %in% dateTypes)) {
+  if (any(type %in% date_types)) {
     vars <- c("date", obs, mod)
   } else {
     vars <- c(obs, mod)
@@ -324,7 +324,7 @@ TaylorDiagram <- function(
       group <- "newgrp"
     }
 
-    if (group %in% dateTypes || any(type %in% dateTypes)) {
+    if (group %in% date_types || any(type %in% date_types)) {
       vars <- unique(c(vars, "date", group))
     } else {
       vars <- unique(c(vars, group))
@@ -347,7 +347,7 @@ TaylorDiagram <- function(
   mydata <- stats::na.omit(mydata)
 
   # function to calculate stats for TD
-  calcStats <- function(mydata, obs = obs, mod = mod) {
+  calc_stats <- function(mydata, obs = obs, mod = mod) {
     R <- stats::cor(mydata[[obs]], mydata[[mod]], use = "pairwise")
     sd.obs <- stats::sd(mydata[[obs]])
     sd.mod <- stats::sd(mydata[[mod]])
@@ -366,7 +366,7 @@ TaylorDiagram <- function(
     map_type(
       mydata,
       type = vars,
-      fun = \(x) calcStats(x, obs = obs, mod = mod[1]),
+      fun = \(x) calc_stats(x, obs = obs, mod = mod[1]),
       .include_default = TRUE
     )
 
@@ -381,7 +381,7 @@ TaylorDiagram <- function(
       map_type(
         mydata,
         type = vars,
-        fun = \(x) calcStats(x, obs = obs, mod = mod[2]),
+        fun = \(x) calc_stats(x, obs = obs, mod = mod[2]),
         .include_default = TRUE
       )
 

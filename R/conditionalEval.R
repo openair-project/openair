@@ -143,8 +143,8 @@ conditionalEval <- function(
   # Determine mode: "other" (variable/date) or model-eval statistic
   other <- FALSE
 
-  if (any(statistic %in% dateTypes)) {
-    statistic <- statistic[statistic %in% dateTypes][1]
+  if (any(statistic %in% date_types)) {
+    statistic <- statistic[statistic %in% date_types][1]
     mydata <- cutData(mydata, type = statistic)
     other <- TRUE
   } else if (any(statistic %in% names(mydata))) {
@@ -174,7 +174,7 @@ conditionalEval <- function(
   if (other) {
     vars <- c(vars, statistic)
   }
-  if (any(type %in% dateTypes)) {
+  if (any(type %in% date_types)) {
     vars <- c("date", vars)
   }
 
@@ -327,9 +327,11 @@ conditionalEval <- function(
               upper = NA_real_
             ))
           }
+          # e.g., "MB" -> stat_mb(), defined in modStats.R
+          stat_fun <- get(paste0("stat_", tolower(stat)))
           boots <- purrr::map(1:200, \(i) {
             samp <- x[sample(nrow(x), nrow(x), replace = TRUE), ]
-            get(stat)(samp, obs = v_obs, mod = v_mod)
+            stat_fun(samp, obs = v_obs, mod = v_mod)
           }) |>
             dplyr::bind_rows()
           val <- boots[[stat]]

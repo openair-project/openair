@@ -473,7 +473,7 @@ prepare_scatter_data <- function(
   }
 
   ## build required variable list
-  vars <- if (any(type %in% dateTypes) || avg.time != "default") {
+  vars <- if (any(type %in% date_types) || avg.time != "default") {
     c("date", x, y)
   } else {
     c(x, y)
@@ -481,9 +481,9 @@ prepare_scatter_data <- function(
 
   if (!is.na(group)) {
     if (
-      group %in% dateTypes || avg.time != "default" || any(type %in% dateTypes)
+      group %in% date_types || avg.time != "default" || any(type %in% date_types)
     ) {
-      vars <- if (group %in% dateTypes) {
+      vars <- if (group %in% date_types) {
         unique(c(vars, "date"))
       } else {
         unique(c(vars, "date", group))
@@ -1214,7 +1214,7 @@ smooth_level_grid <- function(mydata, z, k, dist) {
 #' @noRd
 #'
 # Copied from grDevices (GPL-2), with attribution
-.smoothScatterCalcDensity <- function(x, nbin, bandwidth, range.x) {
+.smooth_scatter_calc_density <- function(x, nbin, bandwidth, range.x) {
   rlang::check_installed(
     "KernSmooth",
     reason = "to use `method = \"density\"`."
@@ -1265,7 +1265,7 @@ smooth_level_grid <- function(mydata, z, k, dist) {
   mat <- mat[is.finite(mat[, 1L]) & is.finite(mat[, 2L]), , drop = FALSE]
   n <- nrow(mat)
 
-  Map <- .smoothScatterCalcDensity(mat, nbin = 256L)
+  Map <- .smooth_scatter_calc_density(mat, nbin = 256L)
   grid <- expand.grid(x = Map$x1, y = Map$x2)
   grid$z <- as.vector(Map$fhat) * n
   ## suppress near-zero KDE bleed — anything below 1 % of peak → transparent

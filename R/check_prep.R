@@ -49,7 +49,7 @@ check_prep <- function(
   # deal with conditioning variable if present, if user-defined, must exist in
   # data pre-defined types existing conditioning variables that only depend on
   # date (which is checked)
-  conds <- c("default", dateTypes)
+  conds <- c("default", date_types)
   all_vars <- unique(c(names(mydata), conds))
 
   # names we want to be there

@@ -140,7 +140,7 @@ modStats <- function(
   ## extract variables of interest
   vars <- c(mod, obs)
 
-  if (any(type %in% dateTypes)) {
+  if (any(type %in% date_types)) {
     vars <- c("date", vars)
   }
 
@@ -191,61 +191,61 @@ modStats <- function(
   }
 
   if ("n" %in% statistic) {
-    res.n <- calculateStat(N)
+    res.n <- calculateStat(stat_n)
   } else {
     res.n <- NULL
   }
 
   if ("FAC2" %in% statistic) {
-    res.FAC <- calculateStat(FAC2)
+    res.FAC <- calculateStat(stat_fac2)
   } else {
     res.FAC <- NULL
   }
 
   if ("MB" %in% statistic) {
-    res.MB <- calculateStat(MB)
+    res.MB <- calculateStat(stat_mb)
   } else {
     res.MB <- NULL
   }
 
   if ("MGE" %in% statistic) {
-    res.MGE <- calculateStat(MGE)
+    res.MGE <- calculateStat(stat_mge)
   } else {
     res.MGE <- NULL
   }
 
   if ("NMB" %in% statistic) {
-    res.NMB <- calculateStat(NMB)
+    res.NMB <- calculateStat(stat_nmb)
   } else {
     res.NMB <- NULL
   }
 
   if ("NMGE" %in% statistic) {
-    res.NMGE <- calculateStat(NMGE)
+    res.NMGE <- calculateStat(stat_nmge)
   } else {
     res.NMGE <- NULL
   }
 
   if ("RMSE" %in% statistic) {
-    res.RMSE <- calculateStat(RMSE)
+    res.RMSE <- calculateStat(stat_rmse)
   } else {
     res.RMSE <- NULL
   }
 
   if ("r" %in% statistic) {
-    res.r <- calculateStat(r, ...)
+    res.r <- calculateStat(stat_r, ...)
   } else {
     res.r <- NULL
   }
 
   if ("COE" %in% statistic) {
-    res.COE <- calculateStat(COE)
+    res.COE <- calculateStat(stat_coe)
   } else {
     res.COE <- NULL
   }
 
   if ("IOA" %in% statistic) {
-    res.IOA <- calculateStat(IOA)
+    res.IOA <- calculateStat(stat_ioa)
   } else {
     res.IOA <- NULL
   }
@@ -271,19 +271,19 @@ modStats <- function(
     results
   )
 
-  results <- sortDataFrame(results, key = type)
+  results <- sort_data_frame(results, key = type)
 
   ## simple ranking of models?
   if (!is.null(rank.name)) {
     types <- setdiff(type, rank.name)
 
     if (length(types) == 0) {
-      results <- rankModels(results, rank.name)
+      results <- rank_models(results, rank.name)
     } else {
       results <- map_type(
         results,
         type = types,
-        fun = \(x) rankModels(x, rank.name = rank.name),
+        fun = \(x) rank_models(x, rank.name = rank.name),
         .include_default = TRUE
       )
     }
@@ -292,7 +292,7 @@ modStats <- function(
   return(dplyr::tibble(results))
 }
 
-sortDataFrame <- function(x, key, ...) {
+sort_data_frame <- function(x, key, ...) {
   ## function to sort a data frame given one or more column names (key)
   ## from http://tolstoyc.newcastle.edu.au/R/help/04/07/1076.html
 
@@ -308,21 +308,21 @@ sortDataFrame <- function(x, key, ...) {
 }
 
 
-rankModels <- function(mydata, rank.name = "group") {
+rank_models <- function(mydata, rank.name = "group") {
   ## sort by COE
-  mydata <- sortDataFrame(mydata, "COE", decreasing = TRUE)
+  mydata <- sort_data_frame(mydata, "COE", decreasing = TRUE)
   mydata
 }
 
 ## number of valid readings
-N <- function(x, mod = "mod", obs = "obs") {
+stat_n <- function(x, mod = "mod", obs = "obs") {
   x <- stats::na.omit(x[, c(mod, obs)])
   res <- nrow(x)
   data.frame(n = res)
 }
 
 ## fraction within a factor of two
-FAC2 <- function(x, mod = "mod", obs = "obs") {
+stat_fac2 <- function(x, mod = "mod", obs = "obs") {
   x <- stats::na.omit(x[, c(mod, obs)])
   ratio <- x[[mod]] / x[[obs]]
   ratio <- stats::na.omit(ratio)
@@ -336,35 +336,35 @@ FAC2 <- function(x, mod = "mod", obs = "obs") {
 }
 
 ## mean bias
-MB <- function(x, mod = "mod", obs = "obs") {
+stat_mb <- function(x, mod = "mod", obs = "obs") {
   x <- stats::na.omit(x[, c(mod, obs)])
   res <- mean(x[[mod]] - x[[obs]])
   data.frame(MB = res)
 }
 
 ## mean gross error
-MGE <- function(x, mod = "mod", obs = "obs") {
+stat_mge <- function(x, mod = "mod", obs = "obs") {
   x <- stats::na.omit(x[, c(mod, obs)])
   res <- mean(abs(x[[mod]] - x[[obs]]))
   data.frame(MGE = res)
 }
 
 ## normalised mean bias
-NMB <- function(x, mod = "mod", obs = "obs") {
+stat_nmb <- function(x, mod = "mod", obs = "obs") {
   x <- stats::na.omit(x[, c(mod, obs)])
   res <- sum(x[[mod]] - x[[obs]]) / sum(x[[obs]])
   data.frame(NMB = res)
 }
 
 ## normalised mean gross error
-NMGE <- function(x, mod = "mod", obs = "obs") {
+stat_nmge <- function(x, mod = "mod", obs = "obs") {
   x <- stats::na.omit(x[, c(mod, obs)])
   res <- sum(abs(x[[mod]] - x[[obs]])) / sum(x[[obs]])
   data.frame(NMGE = res)
 }
 
 ## root mean square error
-RMSE <- function(x, mod = "mod", obs = "obs") {
+stat_rmse <- function(x, mod = "mod", obs = "obs") {
   x <- stats::na.omit(x[, c(mod, obs)])
   res <- mean((x[[mod]] - x[[obs]])^2)^0.5
   data.frame(RMSE = res)
@@ -372,7 +372,7 @@ RMSE <- function(x, mod = "mod", obs = "obs") {
 
 ## correlation coefficient
 # when SD=0; will return(NA)
-r <- function(x, mod = "mod", obs = "obs", ...) {
+stat_r <- function(x, mod = "mod", obs = "obs", ...) {
   x <- stats::na.omit(x[, c(mod, obs)])
   res <- suppressWarnings(stats::cor.test(x[[mod]], x[[obs]], ...))
 
@@ -380,7 +380,7 @@ r <- function(x, mod = "mod", obs = "obs", ...) {
 }
 
 ##  Coefficient of Efficiency
-COE <- function(x, mod = "mod", obs = "obs") {
+stat_coe <- function(x, mod = "mod", obs = "obs") {
   x <- stats::na.omit(x[, c(mod, obs)])
 
   res <- 1 - sum(abs(x[[mod]] - x[[obs]])) / sum(abs(x[[obs]] - mean(x[[obs]])))
@@ -389,7 +389,7 @@ COE <- function(x, mod = "mod", obs = "obs") {
 }
 
 ##  Index of Agreement
-IOA <- function(x, mod = "mod", obs = "obs") {
+stat_ioa <- function(x, mod = "mod", obs = "obs") {
   x <- stats::na.omit(x[, c(mod, obs)])
 
   LHS <- sum(abs(x[[mod]] - x[[obs]]))

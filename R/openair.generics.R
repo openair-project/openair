@@ -5,7 +5,7 @@ openair <- function(x) {
 }
 
 #' @noRd
-is.openair <- function(x, full.test = TRUE, ...) {
+is_openair <- function(x, full.test = TRUE, ...) {
   # standard test
   output <- methods::is(x)[1] == "openair"
   # full.test
@@ -17,14 +17,14 @@ is.openair <- function(x, full.test = TRUE, ...) {
 }
 
 #' @noRd
-openairApply <- function(
+openair_apply <- function(
   object,
   fun = summary,
   subset = "all",
   ...,
   fun.name = deparse(substitute(fun))
 ) {
-  if (!is.openair(object)) {
+  if (!is_openair(object)) {
     return(invisible(NULL))
   }
   if (grepl("[(]", fun.name)) {
@@ -80,7 +80,7 @@ openairApply <- function(
 
 #' @exportS3Method base::summary
 summary.openair <- function(object, subset = "all", ...) {
-  openairApply(
+  openair_apply(
     object,
     fun = summary,
     subset = subset,
@@ -91,17 +91,17 @@ summary.openair <- function(object, subset = "all", ...) {
 
 #' @exportS3Method utils::head
 head.openair <- function(x, subset = "all", ...) {
-  openairApply(x, fun = utils::head, subset = subset, ..., fun.name = "head")
+  openair_apply(x, fun = utils::head, subset = subset, ..., fun.name = "head")
 }
 
 #' @exportS3Method utils::tail
 tail.openair <- function(x, subset = "all", ...) {
-  openairApply(x, fun = utils::tail, subset = subset, ..., fun.name = "tail")
+  openair_apply(x, fun = utils::tail, subset = subset, ..., fun.name = "tail")
 }
 
 #' @exportS3Method graphics::plot
 plot.openair <- function(x, subset = "all", silent = TRUE, ...) {
-  if (!is.openair(x)) {
+  if (!is_openair(x)) {
     return(invisible(NULL))
   }
   if (!silent) {
@@ -158,7 +158,7 @@ plot.openair <- function(x, subset = "all", silent = TRUE, ...) {
 
 #' @exportS3Method base::print
 print.openair <- function(x, silent = FALSE, plot = TRUE, ...) {
-  if (!is.openair(x)) {
+  if (!is_openair(x)) {
     return(invisible(NULL))
   }
   # must have call, data and plot elements
@@ -288,7 +288,7 @@ results.default <- function(object, ...) {
 
 #' @export
 results.openair <- function(object, subset = "all", silent = FALSE, ...) {
-  if (!is.openair(object)) {
+  if (!is_openair(object)) {
     return(invisible(NULL))
   }
 

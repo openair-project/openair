@@ -140,13 +140,13 @@ distPlot <- function(
 
   # check & cut data
   vars <- c(pollutant)
-  if (any(c(type, group) %in% dateTypes)) {
+  if (any(c(type, group) %in% date_types)) {
     vars <- c(vars, "date")
   }
-  if (!any(type %in% dateTypes)) {
-    vars <- c(vars, type[!type %in% dateTypes])
+  if (!any(type %in% date_types)) {
+    vars <- c(vars, type[!type %in% date_types])
   }
-  if (!group %in% dateTypes) {
+  if (!group %in% date_types) {
     vars <- c(vars, group)
   }
   vars <- vars[vars != "default"]

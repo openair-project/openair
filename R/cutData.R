@@ -220,7 +220,7 @@ cutData <- function(
     }
 
     # reserved types
-    conds <- c("default", "wd", dateTypes)
+    conds <- c("default", "wd", date_types)
 
     # if conditioning type already built in, is present in data frame and is a
     # factor

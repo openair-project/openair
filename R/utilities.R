@@ -1,5 +1,19 @@
-# these are pre-defined type that need a field "date"; used by cutData
-dateTypes <- c(
+# Internal helpers shared across openair. Sections:
+#
+# 1. Constants
+# 2. Checking inputs
+# 3. Plotting arguments (deprecated arguments and `...`)
+# 4. Dates and times
+# 5. Applying functions to data
+# 6. Vector helpers
+
+# ---- 1. Constants -----------------------------------------------------------
+
+#' Built-in `type` options that are derived from a `date` column
+#'
+#' These are created by [cutData()], so don't need to be columns in the data.
+#' @noRd
+date_types <- c(
   "year",
   "hour",
   "weekday",
@@ -20,93 +34,15 @@ dateTypes <- c(
   "daylight"
 )
 
-# get date components
-get_first_year <- function(dat) {
-  as.numeric(format(min(dat, na.rm = TRUE), "%Y"))
-}
-get_last_year <- function(dat) {
-  as.numeric(format(max(dat, na.rm = TRUE), "%Y"))
-}
-get_first_month <- function(dat) {
-  as.numeric(format(min(dat, na.rm = TRUE), "%m"))
-}
-get_last_month <- function(dat) {
-  as.numeric(format(max(dat, na.rm = TRUE), "%m"))
-}
+# ---- 2. Checking inputs -----------------------------------------------------
 
-#' Find the dominant time interval in a vector of dates/times
+#' Check variables are present and numeric
 #'
-#' Inspect a vector of Date or POSIXt objects and return a human-readable
-#' description of the most common difference between consecutive unique,
-#' sorted timestamps. Small floating-point noise is rounded and common
-#' intervals (1 sec, 1 min, 1 hour, 1 day, 1 month, 1 year) are detected.
-#' For uncommon intervals the function returns the interval in seconds
-#' (e.g. "15 sec").
-#'
-#' @param dates A vector of Date or POSIXt timestamps.
-#' @return A character string describing the detected interval.
+#' Non-numeric variables are coerced with a warning, but an error is raised if
+#' coercion would turn any non-missing values into `NA` (e.g., dates or site
+#' names).
+#' @return `mydata`, with any coerced columns.
 #' @noRd
-find_time_interval <- function(dates, return.seconds = FALSE) {
-  # make sure data in POSIXct format
-  if (inherits(dates, "Date")) {
-    dates <- as.POSIXct(dates)
-  }
-  # 1. Safety check for insufficient data
-  if (length(dates) < 2) {
-    if (return.seconds) {
-      return(1)
-    } # Return numeric 1 if requested
-    return("1 sec")
-  }
-
-  # 2. Sort and unique to prepare for diff
-  d_sorted <- sort(unique(dates))
-
-  # 3. Calculate differences
-  # Round to 3 decimal places to avoid floating point noise
-  diffs <- diff(as.numeric(d_sorted))
-  diffs_rounded <- round(diffs, 3)
-
-  # 4. Find the mode (most common interval)
-  mode_seconds <- as.numeric(names(which.max(table(diffs_rounded))))
-
-  # --- NEW: Early return if numeric seconds requested ---
-  if (return.seconds) {
-    return(mode_seconds)
-  }
-
-  # 5. Convert to string format compatible with seq() (if return.seconds = FALSE)
-  if (abs(mode_seconds - 86400) < 10) {
-    return("1 day")
-  }
-  if (abs(mode_seconds - 3600) < 5) {
-    return("1 hour")
-  }
-  if (abs(mode_seconds - 60) < 1) {
-    return("1 min")
-  }
-
-  # Logic for Month/Year
-  days <- mode_seconds / 86400
-  if (days >= 28 && days <= 31) {
-    return("1 month")
-  }
-  if (days >= 365 && days <= 366) {
-    return("1 year")
-  }
-
-  # Default fallback if no special interval is matched
-  return(paste(mode_seconds, "sec"))
-}
-
-# simple rounding function from plyr
-round_any <- function(x, accuracy, f = round) {
-  f(x / accuracy) * accuracy
-}
-
-# function to check variables are present and numeric. non-numeric variables are coerced
-# with a warning, but an error is raised if coercion would turn any non-missing
-# values into NA (e.g., dates or site names)
 check_numeric <- function(mydata, vars, call = rlang::caller_env()) {
   missing_vars <- setdiff(vars, names(mydata))
   if (length(missing_vars) > 0) {
@@ -147,9 +83,12 @@ check_numeric <- function(mydata, vars, call = rlang::caller_env()) {
   return(mydata)
 }
 
-# error clearly if there is no data to plot: `mydata` has no rows, or any of
-# `vars` contains only missing values. Without this, plotting functions tend to
-# fail deep inside with unhelpful errors, or silently return empty plots.
+#' Check there is data to plot
+#'
+#' Errors clearly if `mydata` has no rows, or any of `vars` contains only
+#' missing values. Without this, plotting functions tend to fail deep inside
+#' with unhelpful errors, or silently return empty plots.
+#' @noRd
 check_has_data <- function(mydata, vars, call = rlang::caller_env()) {
   if (nrow(mydata) == 0L) {
     cli::cli_abort(
@@ -180,8 +119,10 @@ check_has_data <- function(mydata, vars, call = rlang::caller_env()) {
   invisible(mydata)
 }
 
-# function to check that no more than `max` conditioning variables have been
-# passed to `type`. Most plotting functions can facet by up to two types.
+#' Check no more than `max` conditioning variables are passed to `type`
+#'
+#' Most plotting functions can facet by up to two types.
+#' @noRd
 check_type <- function(type, max = 2L, call = rlang::caller_env()) {
   if (length(type) > max) {
     cli::cli_abort(
@@ -196,7 +137,8 @@ check_type <- function(type, max = 2L, call = rlang::caller_env()) {
   invisible(type)
 }
 
-#' Function to check if duplicate dates are present in mydata by type
+#' Check for duplicate dates in `mydata`, within each `type`
+#'
 #' @param mydata Data input
 #' @param type `type` from parent function
 #' @param fn One of `cli::cli_warn` or `cli::cli_abort`
@@ -226,141 +168,13 @@ check_duplicate_rows <- function(mydata, type = NULL, fn = cli::cli_warn) {
   }
 }
 
-#' Flexibly map a function over a dataframe using `type` to split. The `type`
-#' columns are always re-appended if the output is a dataframe.
+# ---- 3. Plotting arguments --------------------------------------------------
+
+#' Handle the deprecated `key.header` and `key.footer` arguments
 #'
-#' @param mydata A `data.frame` to split
-#'
-#' @param type Column or columns to split by; note that this function does not
-#'   run [cutData()] itself.
-#'
-#' @param fun The function to apply; should be a function of a dataframe.
-#'
-#' @param .include_default If `default` is the only `type`, should any of the
-#'   splitting actually happen? If `FALSE`, no `default` column will be
-#'   returned.
-#'
-#' @param .progress Show a progress bar?
-#'
-#' @param fun A function
-#'
+#' @return `key.title`, or `key.header` and `key.footer` pasted together if
+#'   either was used.
 #' @noRd
-#' @examples
-#' map_type(openairmaps::polar_data, fun = head, type = c("site", "site_type"))
-map_type <- function(
-  mydata,
-  type,
-  fun,
-  .include_default = FALSE,
-  .row_bind = TRUE,
-  .progress = FALSE
-) {
-  if ((all(type == "default") || is.null(type)) && !.include_default) {
-    return(fun(mydata))
-  }
-
-  out <-
-    purrr::map(
-      .x = split(mydata, mydata[type], drop = TRUE),
-      .f = function(df) {
-        out <- fun(df)
-        out[type] <- df[1, type, drop = TRUE]
-        return(out)
-      },
-      .progress = .progress
-    )
-
-  if (.row_bind) {
-    out <-
-      out |>
-      dplyr::bind_rows() |>
-      dplyr::relocate(dplyr::any_of(type))
-  }
-
-  return(out)
-}
-
-#' pad out a set of numbers with zeroes to create consistent width
-#' @noRd
-pad_string <- function(y, n = NULL) {
-  y <- as.character(y)
-  n <- n %||% max(nchar(y))
-  while (any(nchar(y) < n)) {
-    id <- nchar(y) < n
-    y[id] <- paste("0", y[id], sep = "")
-  }
-  y
-}
-
-#' Fill missing values in a monthly ts object using lm per calendar month
-#'
-#' For each calendar month, fits a linear model of value ~ time index using
-#' available observations, then predicts at missing positions. Falls back to
-#' the single observed value (1 obs) or the overall mean (0 obs).
-#'
-#' @param myts A `ts` object with frequency 12.
-#' @param pollutant Character string naming the pollutant, used in the message.
-#' @noRd
-fill_ts_gaps <- function(myts, pollutant) {
-  n_missing <- sum(is.na(myts))
-  val_str <- sprintf(
-    "%d missing monthly value%s found in '%s'.",
-    n_missing,
-    if (n_missing == 1) "" else "s",
-    pollutant
-  )
-  gap_str <- sprintf(
-    "%s filled using a linear model fitted per calendar month before deseasonalising.",
-    if (n_missing == 1) "Gap" else "Gaps"
-  )
-  cli::cli_inform(c("!" = val_str, "i" = gap_str))
-  overall_mean <- mean(myts, na.rm = TRUE)
-  filled <- dplyr::tibble(
-    value = as.numeric(myts),
-    month = stats::cycle(myts),
-    t = seq_along(myts)
-  ) |>
-    tidyr::nest(.by = "month") |>
-    dplyr::mutate(
-      pred = purrr::map(.data$data, function(d) {
-        obs <- dplyr::filter(d, !is.na(.data$value))
-        fitted <- if (nrow(obs) >= 2) {
-          as.numeric(stats::predict(
-            stats::lm(value ~ t, data = obs),
-            newdata = d
-          ))
-        } else {
-          rep(if (nrow(obs) == 1) obs$value else overall_mean, nrow(d))
-        }
-        dplyr::mutate(d, pred = fitted)
-      })
-    ) |>
-    dplyr::select("pred") |>
-    tidyr::unnest("pred") |>
-    dplyr::arrange(.data$t) |>
-    dplyr::mutate(
-      value = dplyr::if_else(is.na(.data$value), .data$pred, .data$value)
-    ) |>
-    dplyr::pull("value")
-  myts[] <- filled
-  myts
-}
-
-#' Simple block bootstrap, overlapping blocks, no wrap-around,
-#' no matching of ends
-#' @param n length of data
-#' @param b bootstrap replicates
-#' @noRd
-samp_boot_block <- function(n, b, block_length = 20) {
-  nblocks <- ceiling(n / block_length)
-  x <- sample.int((n - block_length + 1), b * nblocks, replace = TRUE)
-  dim(x) <- c(nblocks, b)
-  apply(x, 2, function(y, L) (0:(L - 1)) + rep(y, each = L), L = block_length)[
-    1:n,
-  ]
-}
-
-# check use of deprecated key.header and key.footer
 check_key_header <- function(key.title, extra.args) {
   if (uses_key_header(extra.args)) {
     cli::cli_warn(
@@ -371,15 +185,18 @@ check_key_header <- function(key.title, extra.args) {
   key.title
 }
 
-# are the deprecated key.header/key.footer args being used? Functions whose
-# `key.title` has a lazy default or which check `missing(key.title)` should
-# only call `check_key_header()` if this is `TRUE`, as calling it forces
-# `key.title`.
+#' Are the deprecated `key.header`/`key.footer` arguments being used?
+#'
+#' Functions whose `key.title` has a lazy default or which check
+#' `missing(key.title)` should only call `check_key_header()` if this is `TRUE`,
+#' as calling it forces `key.title`.
+#' @noRd
 uses_key_header <- function(extra.args) {
   any(c("key.header", "key.footer") %in% names(extra.args))
 }
 
-# check use of deprecated key arg
+#' Handle the deprecated `key` argument, and validate `key.position`
+#' @noRd
 check_key_position <- function(key.position, key) {
   if (!is.null(key)) {
     cli::cli_warn(
@@ -398,9 +215,13 @@ check_key_position <- function(key.position, key) {
   key.position
 }
 
-# function to get ... from plotting functions and remap parameters to ggplot2
-# parameter names, with warnings about any parameters that are being remapped or
-# ignored
+#' Capture `...` from plotting functions, remapping lattice/base parameters
+#'
+#' Parameters with a ggplot2 equivalent (e.g., `col`, `cex`) are renamed (and
+#' transformed if needed), and those without (e.g., `mar`) are dropped, with
+#' warnings for both. `x.relation`/`y.relation` are converted to `scales`.
+#' @return A named list of the remapped arguments.
+#' @noRd
 capture_dots <- function(...) {
   # capture the args as a list
   extra.args <- rlang::list2(...)
@@ -465,7 +286,7 @@ capture_dots <- function(...) {
   if (length(found_no_equivalent) > 0) {
     cli::cli_warn(c(
       "The following {.pkg lattice}/{.pkg base} graphical parameters have \\
-      no {.pkg ggplot2} equivalent and will be ignored. Some of these \\ 
+      no {.pkg ggplot2} equivalent and will be ignored. Some of these \\
       parameters may have equivalents within {.fun ggplot2::theme}.",
       purrr::map_vec(
         found_no_equivalent,
@@ -529,41 +350,93 @@ capture_dots <- function(...) {
   extra.args
 }
 
-# Recycle helper
-recycle_to_length <- function(x, n, expect1 = FALSE) {
-  if (length(x) == n) {
-    return(x)
-  }
-  if (length(x) == 1) {
-    return(rep(x, n))
-  }
+# ---- 4. Dates and times -----------------------------------------------------
 
-  if (expect1) {
-    cli::cli_abort(
-      "Length mismatch: argument must be length {.val {1}} or the same length as {.arg h}/{.arg v}."
-    )
-  } else {
-    while (length(x) < n) {
-      x <- c(x, x)
-    }
-    x <- x[seq_len(n)]
-  }
-  x
+#' The first/last year or month of a vector of dates, as a number
+#' @noRd
+get_first_year <- function(dat) {
+  as.numeric(format(min(dat, na.rm = TRUE), "%Y"))
 }
 
-# Round values to the point in which they're no longer unique
-round_safely <- function(x, n = 10, n_min = 0) {
-  progress <- TRUE
-  while (progress && n >= n_min) {
-    new_x <- round(x, n)
-    if (length(unique(new_x)) != length(unique(x))) {
-      progress <- FALSE
-    } else {
-      x <- new_x
-      n <- n - 1
-    }
+#' @rdname get_first_year
+#' @noRd
+get_last_year <- function(dat) {
+  as.numeric(format(max(dat, na.rm = TRUE), "%Y"))
+}
+
+#' @rdname get_first_year
+#' @noRd
+get_first_month <- function(dat) {
+  as.numeric(format(min(dat, na.rm = TRUE), "%m"))
+}
+
+#' @rdname get_first_year
+#' @noRd
+get_last_month <- function(dat) {
+  as.numeric(format(max(dat, na.rm = TRUE), "%m"))
+}
+
+#' Find the dominant time interval in a vector of dates/times
+#'
+#' Finds the most common difference between consecutive unique, sorted
+#' timestamps. Small floating-point noise is rounded, and common intervals (1
+#' min, 1 hour, 1 day, 1 month, 1 year) are detected. Other intervals are
+#' returned in seconds (e.g., "15 sec").
+#'
+#' @param dates A vector of Date or POSIXt timestamps.
+#' @param return_seconds If `TRUE`, return the interval as a number of seconds
+#'   instead.
+#' @return A string describing the interval, compatible with [seq()], or a
+#'   number of seconds if `return_seconds = TRUE`.
+#' @noRd
+find_time_interval <- function(dates, return_seconds = FALSE) {
+  # make sure data in POSIXct format
+  if (inherits(dates, "Date")) {
+    dates <- as.POSIXct(dates)
   }
-  x
+
+  # not enough data to find an interval
+  if (length(dates) < 2) {
+    if (return_seconds) {
+      return(1)
+    }
+    return("1 sec")
+  }
+
+  # differences between sorted unique dates, rounded to 3 decimal places to
+  # avoid floating point noise
+  d_sorted <- sort(unique(dates))
+  diffs <- diff(as.numeric(d_sorted))
+  diffs_rounded <- round(diffs, 3)
+
+  # the most common interval
+  mode_seconds <- as.numeric(names(which.max(table(diffs_rounded))))
+
+  if (return_seconds) {
+    return(mode_seconds)
+  }
+
+  # convert to a string compatible with seq()
+  if (abs(mode_seconds - 86400) < 10) {
+    return("1 day")
+  }
+  if (abs(mode_seconds - 3600) < 5) {
+    return("1 hour")
+  }
+  if (abs(mode_seconds - 60) < 1) {
+    return("1 min")
+  }
+
+  days <- mode_seconds / 86400
+  if (days >= 28 && days <= 31) {
+    return("1 month")
+  }
+  if (days >= 365 && days <= 366) {
+    return("1 year")
+  }
+
+  # no common interval matched
+  return(paste(mode_seconds, "sec"))
 }
 
 #' Strictly coerce a single user-supplied date to a date-time
@@ -662,4 +535,181 @@ format_resolution <- function(fmt) {
   } else {
     lubridate::years(1)
   }
+}
+
+# ---- 5. Applying functions to data ------------------------------------------
+
+#' Flexibly map a function over a data frame, split by `type`
+#'
+#' The `type` columns are always re-appended if the output is a data frame.
+#'
+#' @param mydata A `data.frame` to split.
+#' @param type Column or columns to split by; note that this function does not
+#'   run [cutData()] itself.
+#' @param fun The function to apply; should be a function of a data frame.
+#' @param .include_default If `default` is the only `type`, should any of the
+#'   splitting actually happen? If `FALSE`, no `default` column will be
+#'   returned.
+#' @param .row_bind Bind the results into a single data frame? If `FALSE`, a
+#'   list is returned.
+#' @param .progress Show a progress bar?
+#' @noRd
+#' @examples
+#' map_type(openairmaps::polar_data, fun = head, type = c("site", "site_type"))
+map_type <- function(
+  mydata,
+  type,
+  fun,
+  .include_default = FALSE,
+  .row_bind = TRUE,
+  .progress = FALSE
+) {
+  if ((all(type == "default") || is.null(type)) && !.include_default) {
+    return(fun(mydata))
+  }
+
+  out <-
+    purrr::map(
+      .x = split(mydata, mydata[type], drop = TRUE),
+      .f = function(df) {
+        out <- fun(df)
+        out[type] <- df[1, type, drop = TRUE]
+        return(out)
+      },
+      .progress = .progress
+    )
+
+  if (.row_bind) {
+    out <-
+      out |>
+      dplyr::bind_rows() |>
+      dplyr::relocate(dplyr::any_of(type))
+  }
+
+  return(out)
+}
+
+#' Fill missing values in a monthly ts object using lm per calendar month
+#'
+#' For each calendar month, fits a linear model of value ~ time index using
+#' available observations, then predicts at missing positions. Falls back to
+#' the single observed value (1 obs) or the overall mean (0 obs).
+#'
+#' @param myts A `ts` object with frequency 12.
+#' @param pollutant Character string naming the pollutant, used in the message.
+#' @noRd
+fill_ts_gaps <- function(myts, pollutant) {
+  n_missing <- sum(is.na(myts))
+  val_str <- sprintf(
+    "%d missing monthly value%s found in '%s'.",
+    n_missing,
+    if (n_missing == 1) "" else "s",
+    pollutant
+  )
+  gap_str <- sprintf(
+    "%s filled using a linear model fitted per calendar month before deseasonalising.",
+    if (n_missing == 1) "Gap" else "Gaps"
+  )
+  cli::cli_inform(c("!" = val_str, "i" = gap_str))
+  overall_mean <- mean(myts, na.rm = TRUE)
+  filled <- dplyr::tibble(
+    value = as.numeric(myts),
+    month = stats::cycle(myts),
+    t = seq_along(myts)
+  ) |>
+    tidyr::nest(.by = "month") |>
+    dplyr::mutate(
+      pred = purrr::map(.data$data, function(d) {
+        obs <- dplyr::filter(d, !is.na(.data$value))
+        fitted <- if (nrow(obs) >= 2) {
+          as.numeric(stats::predict(
+            stats::lm(value ~ t, data = obs),
+            newdata = d
+          ))
+        } else {
+          rep(if (nrow(obs) == 1) obs$value else overall_mean, nrow(d))
+        }
+        dplyr::mutate(d, pred = fitted)
+      })
+    ) |>
+    dplyr::select("pred") |>
+    tidyr::unnest("pred") |>
+    dplyr::arrange(.data$t) |>
+    dplyr::mutate(
+      value = dplyr::if_else(is.na(.data$value), .data$pred, .data$value)
+    ) |>
+    dplyr::pull("value")
+  myts[] <- filled
+  myts
+}
+
+#' Simple block bootstrap, overlapping blocks, no wrap-around, no matching of
+#' ends
+#'
+#' @param n Length of data.
+#' @param b Bootstrap replicates.
+#' @param block_length Length of each block.
+#' @return An `n` by `b` matrix of indices.
+#' @noRd
+samp_boot_block <- function(n, b, block_length = 20) {
+  nblocks <- ceiling(n / block_length)
+  x <- sample.int((n - block_length + 1), b * nblocks, replace = TRUE)
+  dim(x) <- c(nblocks, b)
+  apply(x, 2, function(y, L) (0:(L - 1)) + rep(y, each = L), L = block_length)[
+    1:n,
+  ]
+}
+
+# ---- 6. Vector helpers ------------------------------------------------------
+
+#' Round to the nearest multiple of `accuracy` (from plyr)
+#' @noRd
+round_any <- function(x, accuracy, f = round) {
+  f(x / accuracy) * accuracy
+}
+
+#' Round values to as few decimal places as possible while keeping all unique
+#' values distinct
+#' @noRd
+round_safely <- function(x, n = 10, n_min = 0) {
+  progress <- TRUE
+  while (progress && n >= n_min) {
+    new_x <- round(x, n)
+    if (length(unique(new_x)) != length(unique(x))) {
+      progress <- FALSE
+    } else {
+      x <- new_x
+      n <- n - 1
+    }
+  }
+  x
+}
+
+#' Pad a set of numbers with leading zeroes to a consistent width
+#'
+#' @param n The width to pad to; defaults to the widest value of `y`.
+#' @noRd
+pad_string <- function(y, n = NULL) {
+  y <- as.character(y)
+  n <- n %||% max(nchar(y))
+  paste0(strrep("0", pmax(n - nchar(y), 0)), y)
+}
+
+#' Recycle `x` to length `n`
+#'
+#' If `expect1 = TRUE`, `x` must be length 1 or `n`; otherwise `x` is repeated
+#' and truncated as needed.
+#' @noRd
+recycle_to_length <- function(x, n, expect1 = FALSE) {
+  if (length(x) == n) {
+    return(x)
+  }
+
+  if (length(x) != 1 && expect1) {
+    cli::cli_abort(
+      "Length mismatch: argument must be length {.val {1}} or the same length as {.arg h}/{.arg v}."
+    )
+  }
+
+  rep_len(x, n)
 }

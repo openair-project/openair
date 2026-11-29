@@ -67,71 +67,71 @@ test_that("n equals number of complete pairs", {
 # =============================================================================
 
 test_that("MB is 0 for a perfect model and positive when mod > obs", {
-  expect_equal(MB(perfect)$MB, 0)
-  expect_gt(MB(biased)$MB, 0)
+  expect_equal(stat_mb(perfect)$MB, 0)
+  expect_gt(stat_mb(biased)$MB, 0)
 })
 
 test_that("MB equals mean(mod - obs)", {
   d <- data.frame(obs = c(10, 20, 30), mod = c(12, 18, 33))
-  expect_equal(MB(d)$MB, mean(d$mod - d$obs))
+  expect_equal(stat_mb(d)$MB, mean(d$mod - d$obs))
 })
 
 test_that("MGE is 0 for a perfect model and equals MB when all errors are positive", {
-  expect_equal(MGE(perfect)$MGE, 0)
+  expect_equal(stat_mge(perfect)$MGE, 0)
   # biased: mod = 2*obs, so mod - obs = obs, all positive; MGE == MB
-  expect_equal(MGE(biased)$MGE, MB(biased)$MB)
+  expect_equal(stat_mge(biased)$MGE, stat_mb(biased)$MB)
 })
 
 test_that("NMB is 0 for a perfect model", {
-  expect_equal(NMB(perfect)$NMB, 0)
+  expect_equal(stat_nmb(perfect)$NMB, 0)
 })
 
 test_that("NMGE is 0 for a perfect model and >= |NMB|", {
   d <- data.frame(obs = c(10, 20, 30), mod = c(5, 25, 35))
-  expect_equal(NMGE(perfect)$NMGE, 0)
-  expect_gte(NMGE(d)$NMGE, abs(NMB(d)$NMB))
+  expect_equal(stat_nmge(perfect)$NMGE, 0)
+  expect_gte(stat_nmge(d)$NMGE, abs(stat_nmb(d)$NMB))
 })
 
 test_that("RMSE is 0 for a perfect model and > MB for asymmetric errors", {
-  expect_equal(RMSE(perfect)$RMSE, 0)
+  expect_equal(stat_rmse(perfect)$RMSE, 0)
   d <- data.frame(obs = c(10, 10, 10), mod = c(0, 10, 30))
-  expect_gt(RMSE(d)$RMSE, abs(MB(d)$MB))
+  expect_gt(stat_rmse(d)$RMSE, abs(stat_mb(d)$MB))
 })
 
 test_that("FAC2 is 1 for a perfect model and < 1 when mod = 3 * obs", {
-  expect_equal(FAC2(perfect)$FAC2, 1)
+  expect_equal(stat_fac2(perfect)$FAC2, 1)
   extreme <- data.frame(obs = 1:10, mod = 1:10 * 3)
-  expect_lt(FAC2(extreme)$FAC2, 1)
+  expect_lt(stat_fac2(extreme)$FAC2, 1)
 })
 
 test_that("r is 1 for a perfect model and returns both r and P", {
-  result <- r(perfect)
+  result <- stat_r(perfect)
   expect_equal(result$r, 1, tolerance = 1e-9)
   expect_true("P" %in% names(result))
   expect_gte(result$P, 0)
 })
 
 test_that("COE is 1 for a perfect model and <= 1 otherwise", {
-  expect_equal(COE(perfect)$COE, 1)
+  expect_equal(stat_coe(perfect)$COE, 1)
   d <- data.frame(obs = c(10, 20, 30), mod = c(15, 15, 25))
-  expect_lte(COE(d)$COE, 1)
+  expect_lte(stat_coe(d)$COE, 1)
 })
 
 test_that("IOA is 1 for a perfect model and in [-1, 1]", {
-  expect_equal(IOA(perfect)$IOA, 1)
+  expect_equal(stat_ioa(perfect)$IOA, 1)
   d <- data.frame(obs = c(10, 20, 30), mod = c(5, 25, 35))
-  expect_gte(IOA(d)$IOA, -1)
-  expect_lte(IOA(d)$IOA, 1)
+  expect_gte(stat_ioa(d)$IOA, -1)
+  expect_lte(stat_ioa(d)$IOA, 1)
 })
 
 test_that("MGE >= MB.abs: gross error is always >= absolute mean bias", {
   set.seed(1)
   d <- data.frame(obs = runif(50, 5, 100), mod = runif(50, 5, 100))
-  expect_gte(MGE(d)$MGE, abs(MB(d)$MB))
+  expect_gte(stat_mge(d)$MGE, abs(stat_mb(d)$MB))
 })
 
 test_that("RMSE >= MGE: squared errors penalise outliers more", {
   set.seed(2)
   d <- data.frame(obs = runif(50, 5, 100), mod = runif(50, 5, 100))
-  expect_gte(RMSE(d)$RMSE, MGE(d)$MGE)
+  expect_gte(stat_rmse(d)$RMSE, stat_mge(d)$MGE)
 })

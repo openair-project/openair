@@ -328,7 +328,7 @@ windRose <- function(
     seg <- 1
   }
 
-  if (any(type %in% dateTypes)) {
+  if (any(type %in% date_types)) {
     vars <- c(vars, "date")
   }
 

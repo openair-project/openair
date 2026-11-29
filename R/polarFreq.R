@@ -164,7 +164,7 @@ polarFreq <- function(
 
   # extract necessary data
   vars <- c(wd, ws)
-  if (any(type %in% dateTypes)) {
+  if (any(type %in% date_types)) {
     vars <- c(vars, "date")
   }
 
