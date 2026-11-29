@@ -110,7 +110,7 @@ importADMS(
 
 - names:
 
-  Option applied by `simplifyNamesADMS` when `simplify.names` is
+  Option applied by `simplify_names_adms` when `simplify.names` is
   enabled. All names are simplified for the default setting, `NULL`.
 
 - all:
@@ -136,9 +136,9 @@ formatted as a conventional timeseries (`as.POSIX*`). If
 
 If `simplify.names` is enabled common chemical names may be simplified,
 and some other parameters may be reset to openair standards (e.g. "ws",
-"wd" and "temp") according to operations defined in `simplifyNamesADMS`.
-A summary of simplification operations can be obtained using, e.g., the
-call `importADMS(simplify.names)`.
+"wd" and "temp") according to operations defined in
+`simplify_names_adms`. A summary of simplification operations can be
+obtained using, e.g., the call `importADMS(simplify.names)`.
 
 If `drop.case` is enabled all upper case characters in names will be
 converted to lower case.
