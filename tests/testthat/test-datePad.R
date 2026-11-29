@@ -171,3 +171,25 @@ test_that("unparseable start.date/end.date give an informative error", {
   expect_error(datePad(make_gappy(), start.date = "foo"), "start.date")
   expect_error(datePad(make_gappy(), end.date = "12/31/2003"), "end.date")
 })
+
+# --- Date columns with intervals other than one day --------------------------
+
+test_that("Date columns with a multi-day interval are padded", {
+  dd <- data.frame(date = as.Date("2020-01-01") + c(0, 2, 6), x = 1:3)
+  out <- datePad(dd)
+  expect_equal(out$date, as.Date("2020-01-01") + c(0, 2, 4, 6))
+  expect_equal(out$x, c(1L, 2L, NA, 3L))
+
+  wk <- data.frame(date = as.Date("2020-01-01") + c(0, 7, 21), x = 1:3)
+  expect_equal(datePad(wk)$date, as.Date("2020-01-01") + c(0, 7, 14, 21))
+  expect_equal(
+    datePad(wk, interval = "2 days")$date[1:3],
+    as.Date("2020-01-01") + c(0, 2, 4)
+  )
+})
+
+test_that("sub-daily intervals give a clear error with Date columns", {
+  dd <- data.frame(date = as.Date("2020-01-01") + 0:2, x = 1:3)
+  expect_error(datePad(dd, interval = "1 hour"), "whole number of days")
+  expect_error(datePad(dd, interval = "36 hour"), "whole number of days")
+})

@@ -81,6 +81,13 @@ datePad <- function(
     }
   }
 
+  # seq() on Dates only accepts whole days or longer, but intervals may be
+  # given (or detected) in seconds, e.g., "172800 sec" for every other day
+  if (inherits(mydata$date, "Date")) {
+    native_interval <- as_date_interval(native_interval)
+    target_interval <- as_date_interval(target_interval)
+  }
+
   # 3. Handle Timezones/Dates
   tz_str <- attr(mydata$date, "tzone") %||% "GMT" # Helper if NULL
 
@@ -171,4 +178,46 @@ datePad <- function(
   }
 
   return(out)
+}
+
+#' Convert a `seq()` interval to one that `seq.Date()` accepts
+#'
+#' `seq.Date()` only accepts intervals of whole days or longer (e.g., "2 days",
+#' "week", "month"). Intervals in seconds, minutes or hours (e.g., "172800
+#' sec", as returned by `find_time_interval()`) are converted to days if they
+#' are a whole number of days, and are otherwise an error.
+#' @noRd
+as_date_interval <- function(interval, call = rlang::caller_env()) {
+  if (!is.character(interval)) {
+    return(interval)
+  }
+
+  parts <- regmatches(
+    interval,
+    regexec(
+      "^[[:space:]]*([0-9.]+)?[[:space:]]*(sec|min|hour)s?[[:space:]]*$",
+      interval
+    )
+  )[[1]]
+
+  # not a sub-day unit; leave for seq.Date() to handle
+  if (length(parts) == 0L) {
+    return(interval)
+  }
+
+  n <- if (nzchar(parts[2])) as.numeric(parts[2]) else 1
+  seconds <- n * c(sec = 1, min = 60, hour = 3600)[[parts[3]]]
+  days <- seconds / 86400
+
+  if (days < 1 || days != round(days)) {
+    cli::cli_abort(
+      c(
+        "x" = "An interval of {.val {interval}} can't be used with a {.cls Date} column.",
+        "i" = "{.code mydata$date} has no time of day, so intervals must be a whole number of days (e.g., {.val 1 day}, {.val 2 days}, {.val 1 month})."
+      ),
+      call = call
+    )
+  }
+
+  paste(days, "days")
 }

@@ -28,6 +28,8 @@
 
 - `timeAverage()` and `datePad()` (and so `aqStats()` and `calcPercentile()`) now read character `start.date` and `end.date` strictly, accepting yyyy-mm-dd, yyyy/mm/dd and dd/mm/yyyy dates, optionally followed by HH:MM or HH:MM:SS, consistent with `selectByDate()`. Previously, dd/mm/yyyy dates were silently misread; e.g., `"1/1/1998"` was read as 19 January in the year 1, causing `datePad()` to pad the data back to that date and `timeAverage()` to fail with an unclear error. Dates that can't be read now give an informative error.
 
+- `datePad()` now works with `Date` columns whose interval isn't one day (e.g., data every other day, or weekly). Previously, it failed with "invalid string for 'by'". Intervals shorter than a day, which can't be used with `Date` columns, now give a clear error.
+
 - `polarDiff()` now gives a clear error if more than one `type` is given, which it doesn't support. Previously, it failed with an unclear error.
 
 - `polarCluster()` now checks `key.position` before clustering, so invalid values give a clear error.
