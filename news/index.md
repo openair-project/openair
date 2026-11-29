@@ -4,228 +4,197 @@
 
 ### Breaking Changes
 
+- [`selectByDate()`](https://openair-project.github.io/openair/reference/selectByDate.md)
+  no longer guesses the format of character `start` and `end` dates. It
+  accepts yyyy-mm-dd and dd/mm/yyyy, optionally with HH:MM or HH:MM:SS;
+  use the new `format` argument for anything else (e.g.,
+  `format = "%m/%d/%Y"`).
+
 - [`splitByDate()`](https://openair-project.github.io/openair/reference/splitByDate.md)
-  now generates `labels` from `dates` by default. With one date, these
-  are like `"before 2003-01-01"` and `"after 2003-01-01"`. With several
-  dates, they are like `"<= 2003-01-01"`, `"2003-01-01 to 2004-01-01"`
-  and `"> 2004-01-01"` (or `"<"` and `">="` with `right = FALSE`).
-  Previously, `labels` defaulted to `c("before", "after")`; pass these
-  explicitly to keep the old labels.
+  now generates `labels` from `dates` by default, e.g.,
+  `"before 2003-01-01"`/`"after 2003-01-01"`, or `"<= 2003-01-01"`,
+  `"2003-01-01 to 2004-01-01"`, `"> 2004-01-01"` for several dates. Use
+  `labels = c("before", "after")` for the old behaviour.
 
 - [`rollingQuantile()`](https://openair-project.github.io/openair/reference/rollingQuantile.md)
-  now names its count of valid values `n_<pollutant>` (e.g., `n_o3`),
-  consistent with
+  now names its count column `n_<pollutant>` (e.g., `n_o3`) rather than
+  `counts`, consistent with
   [`rollingMean()`](https://openair-project.github.io/openair/reference/rollingMean.md).
-  Previously it was named `counts`.
-
-- [`selectByDate()`](https://openair-project.github.io/openair/reference/selectByDate.md)
-  no longer guesses the format of character `start` and `end` dates. By
-  default, it accepts yyyy-mm-dd and dd/mm/yyyy dates, optionally
-  followed by HH:MM or HH:MM:SS. Other formats, including the m/d/yyyy
-  dates previously accepted, can be used with the new `format` argument
-  (e.g., `format = "%m/%d/%Y"`).
 
 ### New Features
 
-- Polar coordinate plots
+- Polar plots
   ([`windRose()`](https://openair-project.github.io/openair/reference/windRose.md),
   [`pollutionRose()`](https://openair-project.github.io/openair/reference/pollutionRose.md),
   [`polarPlot()`](https://openair-project.github.io/openair/reference/polarPlot.md),
   [`polarFreq()`](https://openair-project.github.io/openair/reference/polarFreq.md),
   [`percentileRose()`](https://openair-project.github.io/openair/reference/percentileRose.md),
   [`polarAnnulus()`](https://openair-project.github.io/openair/reference/polarAnnulus.md),
-  [`polarCluster()`](https://openair-project.github.io/openair/reference/polarCluster.md)
-  and
+  [`polarCluster()`](https://openair-project.github.io/openair/reference/polarCluster.md),
   [`polarDiff()`](https://openair-project.github.io/openair/reference/polarDiff.md))
-  gain the `compass.points` argument to show more compass directions
-  than N/E/S/W. `compass.points = 8` adds labels and gridlines for the
-  intercardinal directions (NE/SE/SW/NW), and `compass.points = 16`
-  further adds the secondary intercardinal directions
-  (NNE/ENE/ESE/etc.). Additionally, `compass.points = 0` removes the
-  existing N/E/S/W markers completely
+  gain `compass.points`: `8` adds NE/SE/SW/NW, `16` adds NNE/ENE/etc.,
+  and `0` removes all compass labels
   ([\#398](https://github.com/openair-project/openair/issues/398)).
 
 - [`selectByDate()`](https://openair-project.github.io/openair/reference/selectByDate.md)
-  gains a `format` argument, consistent with
-  [`splitByDate()`](https://openair-project.github.io/openair/reference/splitByDate.md),
-  to control how character `start` and `end` dates are read. Dates are
-  parsed strictly, so `start` and `end` no longer risk being misread. A
-  character `end` includes the whole of the period its format specifies,
-  so, e.g.,
-  `selectByDate(mydata, start = "2003-06", end = "2003-08", format = "%Y-%m")`
-  selects June to August 2003.
+  gains `format` to control how `start` and `end` are read. A character
+  `end` includes the whole period its format specifies, e.g.,
+  `start = "2003-06", end = "2003-08", format = "%Y-%m"` selects June to
+  August.
 
 - [`splitByDate()`](https://openair-project.github.io/openair/reference/splitByDate.md)
-  gains a `right` argument to control which partition a time exactly
-  equal to one of `dates` belongs to. The default, `right = TRUE`, keeps
-  the existing behaviour (the split time is the last time in the earlier
-  partition); `right = FALSE` makes it the first time in the later
-  partition, consistent with `start` in
-  [`selectByDate()`](https://openair-project.github.io/openair/reference/selectByDate.md).
-
-- [`splitByDate()`](https://openair-project.github.io/openair/reference/splitByDate.md)
-  now reads character `dates` in the same way as
-  [`selectByDate()`](https://openair-project.github.io/openair/reference/selectByDate.md).
-  By default, it accepts yyyy-mm-dd, yyyy/mm/dd and dd/mm/yyyy dates,
-  optionally followed by HH:MM or HH:MM:SS, and reports dates it can’t
-  read with an informative error.
+  gains `right`, controlling whether a time exactly on a split date
+  falls in the earlier (`TRUE`, the default) or later (`FALSE`)
+  partition. It also now reads `dates` like
+  [`selectByDate()`](https://openair-project.github.io/openair/reference/selectByDate.md)
+  (yyyy-mm-dd, yyyy/mm/dd or dd/mm/yyyy, optionally with a time).
 
 - [`rollingQuantile()`](https://openair-project.github.io/openair/reference/rollingQuantile.md)
-  gains a `new.name` argument to name the new quantile columns,
-  consistent with
-  [`rollingMean()`](https://openair-project.github.io/openair/reference/rollingMean.md).
-  It takes one name per value of `probs`, e.g.,
+  gains `new.name` to name its quantile columns, e.g.,
   `new.name = c("o3_low", "o3_high")`.
 
 - openair objects gain
   [`grid::grid.draw()`](https://rdrr.io/r/grid/grid.draw.html),
   [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) and
   [`tibble::as_tibble()`](https://tibble.tidyverse.org/reference/as_tibble.html)
-  methods. This means openair objects can be saved directly with
+  methods, so they can be saved with
   [`ggplot2::ggsave()`](https://ggplot2.tidyverse.org/reference/ggsave.html)
-  (e.g., `ggsave("plot.png", polarPlot(mydata))`), and their data
-  extracted as a data frame or tibble. Where an object contains several
-  data frames (e.g., from
-  [`timeVariation()`](https://openair-project.github.io/openair/reference/timeVariation.md)),
-  use `subset` to choose one.
+  and their data extracted directly. Use `subset` to choose between
+  several data frames (e.g., from
+  [`timeVariation()`](https://openair-project.github.io/openair/reference/timeVariation.md)).
 
 - [`variationPlot()`](https://openair-project.github.io/openair/reference/variationPlot.md)
   and
   [`timeVariation()`](https://openair-project.github.io/openair/reference/timeVariation.md)
-  gain a `windflow` argument, consistent with
-  [`timePlot()`](https://openair-project.github.io/openair/reference/timePlot.md),
-  [`scatterPlot()`](https://openair-project.github.io/openair/reference/scatterPlot.md),
-  [`trendLevel()`](https://openair-project.github.io/openair/reference/trendLevel.md)
-  and
-  [`calendarPlot()`](https://openair-project.github.io/openair/reference/calendarPlot.md).
-  Arrows show the vector-averaged wind speed and direction for each
-  point on the plot, e.g., for each hour of the day. When `group` is
-  used, the wind is averaged separately for each group. The averaged
-  `ws` and `wd` are also returned in the `data` element of the output.
+  gain `windflow`, adding arrows showing the vector-averaged wind for
+  each point (separately for each `group`). The averaged `ws` and `wd`
+  are returned in `data`.
+
+- [`modStats()`](https://openair-project.github.io/openair/reference/modStats.md)
+  matches `statistic` case-insensitively (e.g., `"rmse"`) and passes
+  `method` (e.g., `"spearman"`) to
+  [`cor.test()`](https://rdrr.io/r/stats/cor.test.html) for `r`. Its
+  documentation now gives the formula for each statistic.
 
 ### Bug Fixes
 
-- [`splitByDate()`](https://openair-project.github.io/openair/reference/splitByDate.md)
-  now returns `mydata` unchanged apart from the new column. Previously,
-  it re-sorted rows, removed rows with missing dates, ungrouped data,
-  and altered other columns (e.g., setting infinite values and negative
-  wind speeds to `NA`). It also now works when `dates` are `Date`s and
-  `mydata$date` is `POSIXct` (or vice versa), and when a split date is
-  at or beyond the end of the data. `POSIXct` `dates` in a different
-  time zone to `mydata` now keep the same instant, rather than the same
-  clock time. Unsorted `dates` now raise an error rather than being
-  silently reordered.
-
-- [`polarAnnulus()`](https://openair-project.github.io/openair/reference/polarAnnulus.md)
+- [`timeAverage()`](https://openair-project.github.io/openair/reference/timeAverage.md)
   and
-  [`scatterPlot()`](https://openair-project.github.io/openair/reference/scatterPlot.md)
-  now treat colour values outside of their colour scales as the maximum
-  or minimum part of the scale, rather than treating them as missing.
-  This is in line with similar functions like
-  [`polarPlot()`](https://openair-project.github.io/openair/reference/polarPlot.md).
+  [`datePad()`](https://openair-project.github.io/openair/reference/datePad.md)
+  (and so
+  [`aqStats()`](https://openair-project.github.io/openair/reference/aqStats.md)
+  and
+  [`calcPercentile()`](https://openair-project.github.io/openair/reference/calcPercentile.md))
+  now read `start.date` and `end.date` like
+  [`selectByDate()`](https://openair-project.github.io/openair/reference/selectByDate.md).
+  Previously dd/mm/yyyy dates were misread, e.g., `"1/1/1998"` as 19
+  January in year 1.
 
-- Refined the built-in `theme` options. Titles, subtitles and captions
-  now have clearer differences in size, weight and colour, and more
-  space between them and the plot. Captions are right-aligned in the
-  `"modern"`, `"soft"` and `"print"` themes. Several theme settings were
-  previously being lost, which is now fixed: e.g., `fontsize` no longer
-  turns text black in `theme = "dark"`, and `"print"` maps now show
-  vertical graticule lines. Axis and strip text in the `"default"` and
-  `"dark"` themes is now slightly smaller.
+- [`datePad()`](https://openair-project.github.io/openair/reference/datePad.md)
+  now works with `Date` columns at intervals other than daily (e.g.,
+  weekly).
 
-- Plot labels are now handled consistently across all plotting
-  functions. Legend titles can now always be overridden by adding
-  [`ggplot2::labs()`](https://ggplot2.tidyverse.org/reference/labs.html)
-  to a plot, and any default label can be removed by setting it to
-  `NULL` (e.g., `caption = NULL`). `auto.text` now applies consistently
-  to all titles, axis labels, captions and legend titles. Unused titles
-  and subtitles no longer leave blank space above some plots.
+- [`modStats()`](https://openair-project.github.io/openair/reference/modStats.md):
+
+  - Groups with fewer than 3 complete pairs give `NA` for `r` and `P`
+    rather than an error.
+  - Statistics that can’t be calculated (e.g., `COE` for constant
+    observations) are now `NA` rather than `-Inf`, `Inf` or `-1`.
+  - `rank.name` is added to `type` if needed (previously ranking
+    silently did nothing), and `"COE"` is added to `statistic` when
+    ranking.
+  - Output `type` columns follow the order given in `type`.
+
+- [`splitByDate()`](https://openair-project.github.io/openair/reference/splitByDate.md)
+  now returns `mydata` unchanged apart from the new column; previously
+  it re-sorted rows, dropped rows with missing dates and altered other
+  columns. It also now handles mixed `Date`/`POSIXct` inputs, split
+  dates at the end of the data, and `POSIXct` dates in other time zones,
+  and errors on unsorted `dates`.
+
+- [`selectByDate()`](https://openair-project.github.io/openair/reference/selectByDate.md):
+
+  - Dates not matching `format` now error rather than being misread
+    (e.g., `"2003-06"` as 20 March 2006).
+  - `end` always includes the whole day when no time is given, including
+    for `Date`s.
+  - Invalid `month`, `hour` or `day` values, `hour` with `Date` data,
+    and multiple `start`/`end` values now give clear errors.
+
+- [`polarDiff()`](https://openair-project.github.io/openair/reference/polarDiff.md)
+  gives a clear error for more than one `type`, and
+  [`polarCluster()`](https://openair-project.github.io/openair/reference/polarCluster.md)
+  checks `key.position` before clustering.
+
+- All plotting functions give a clear error when there is nothing to
+  plot (no rows, or a variable with only missing values).
+
+- Plot labels are handled consistently: legend titles can be overridden
+  with
+  [`ggplot2::labs()`](https://ggplot2.tidyverse.org/reference/labs.html),
+  any default label can be removed with `NULL`, and `auto.text` applies
+  to all labels. Unused titles no longer leave blank space.
   [`variationPlot()`](https://openair-project.github.io/openair/reference/variationPlot.md)
   and
   [`timeVariation()`](https://openair-project.github.io/openair/reference/timeVariation.md)
   now respect `xlab`,
   [`timeVariation()`](https://openair-project.github.io/openair/reference/timeVariation.md)
-  captions now show the confidence interval correctly, and
+  captions show the confidence interval correctly, and
   [`polarDiff()`](https://openair-project.github.io/openair/reference/polarDiff.md)
-  now passes all label arguments (e.g., `subtitle`, `caption`) to
+  passes all label arguments to
+  [`polarPlot()`](https://openair-project.github.io/openair/reference/polarPlot.md).
+
+- Refined the built-in `theme`s: clearer hierarchy and spacing for
+  titles, subtitles and captions; right-aligned captions in `"modern"`,
+  `"soft"` and `"print"`; slightly smaller axis and strip text in
+  `"default"` and `"dark"`. Fixed settings being lost, e.g., `fontsize`
+  turning text black in `"dark"`, and missing vertical graticules in
+  `"print"` maps.
+
+- [`polarAnnulus()`](https://openair-project.github.io/openair/reference/polarAnnulus.md)
+  and
+  [`scatterPlot()`](https://openair-project.github.io/openair/reference/scatterPlot.md)
+  now squish out-of-range colour values to the ends of the scale rather
+  than treating them as missing, like
   [`polarPlot()`](https://openair-project.github.io/openair/reference/polarPlot.md).
 
 - [`scatterPlot()`](https://openair-project.github.io/openair/reference/scatterPlot.md)
-  now respects `key.title` for all methods; previously it was ignored
-  when using `z` or `method = "hexbin"`, `"level"` or `"density"`.
+  respects `key.title` for all methods.
 
 - [`conditionalEval()`](https://openair-project.github.io/openair/reference/conditionalEval.md)
-  now uses `title`, `subtitle` and `caption` to label the whole figure,
-  rather than repeating the title over both panels.
+  uses `title`, `subtitle` and `caption` for the whole figure rather
+  than repeating the title on each panel.
 
 - [`timeVariation()`](https://openair-project.github.io/openair/reference/timeVariation.md)
-  with a single panel (e.g., `panels = "hour"`) no longer drops its
-  title, subtitle and caption.
-
-- All plotting functions now give a clear error when there is nothing to
-  plot, i.e., when `mydata` has no rows or a requested variable (e.g., a
-  `pollutant`) contains only missing values. Previously, this caused
-  unhelpful errors or silently returned empty plots.
-
-- Fixed several issues with the methods for openair objects:
-
-  - [`print()`](https://rdrr.io/r/base/print.html) now returns the
-    object invisibly, rather than `NULL`.
-
-  - [`print()`](https://rdrr.io/r/base/print.html) now writes its
-    description to standard output rather than as messages, so it can be
-    captured with
-    [`capture.output()`](https://rdrr.io/r/utils/capture.output.html)
-    and appears as printed output in R Markdown and Quarto documents.
-    The description is also more compact, and long function calls no
-    longer display incorrectly (this also affected `results()`).
-
-  - [`head()`](https://rdrr.io/r/utils/head.html),
-    [`tail()`](https://rdrr.io/r/utils/head.html) and
-    [`summary()`](https://rdrr.io/r/base/summary.html) now return their
-    results without printing them (or a header), so they only print when
-    not assigned, as is standard in R.
-
-  - When some requested `subset`s are missing,
-    [`head()`](https://rdrr.io/r/utils/head.html),
-    [`tail()`](https://rdrr.io/r/utils/head.html) and
-    [`summary()`](https://rdrr.io/r/base/summary.html) now warn and
-    ignore them, as their message said, rather than erroring. Their
-    error and warning messages now name the function used.
-
-- [`selectByDate()`](https://openair-project.github.io/openair/reference/selectByDate.md)
-  is more robust when parsing and checking its inputs:
-
-  - Dates in `start` and `end` that don’t match `format` (e.g.,
-    `"2003-06"` by default) now raise an error. Previously, they could
-    be silently misread (e.g., `"2003-06"` as 20 March 2006).
-
-  - `end` now always includes the whole day when no time is given,
-    including when it is a `Date`. Previously, a `Date` `end` only
-    included midnight.
-
-  - Out-of-range `month`, `hour` or `day` values (e.g., `hour = 24`),
-    using `hour` with `Date` data, and giving more than one `start` or
-    `end` now raise clear errors rather than silently returning no data
-    or failing with unhelpful errors.
+  with a single panel (e.g., `panels = "hour"`) keeps its title,
+  subtitle and caption.
 
 - [`variationPlot()`](https://openair-project.github.io/openair/reference/variationPlot.md)
   and
   [`timeVariation()`](https://openair-project.github.io/openair/reference/timeVariation.md)
-  no longer error when `"wd"` is one of the `pollutant`s. When
-  `pollutant = "wd"` is used with `group`, wind direction is now
-  vector-averaged; previously it was averaged arithmetically, so
-  e.g. 350 and 10 degrees averaged to 180 rather than 360. Using
-  `difference = TRUE` with `"wd"` now gives a clear error, as
-  differences in wind direction aren’t supported.
+  no longer error when `"wd"` is a `pollutant`, and vector-average it
+  with `group` (previously 350 and 10 degrees averaged to 180).
+  `difference = TRUE` with `"wd"` now gives a clear error.
 
 - [`windRose()`](https://openair-project.github.io/openair/reference/windRose.md)
   and
   [`polarFreq()`](https://openair-project.github.io/openair/reference/polarFreq.md)
-  now check and clean wind data consistently when `ws` and `wd` are not
-  the default column names. Previously, `rm.neg` had no effect, and `wd`
-  values outside 0-360 were not removed, for custom column names. This
-  may change outputs for these functions.
+  clean wind data consistently with non-default `ws`/`wd` column names;
+  previously `rm.neg` had no effect and out-of-range `wd` was kept. This
+  may change outputs.
+
+- Methods for openair objects:
+
+  - [`print()`](https://rdrr.io/r/base/print.html) returns the object
+    invisibly and writes to standard output (so it works with
+    [`capture.output()`](https://rdrr.io/r/utils/capture.output.html), R
+    Markdown and Quarto), with a more compact description. Long calls
+    now display correctly, also in `results()`.
+  - [`head()`](https://rdrr.io/r/utils/head.html),
+    [`tail()`](https://rdrr.io/r/utils/head.html) and
+    [`summary()`](https://rdrr.io/r/base/summary.html) return their
+    results without printing, and warn about (rather than error on)
+    missing `subset`s.
 
 ## openair 3.2.0
 

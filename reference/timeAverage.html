@@ -162,23 +162,24 @@ The default is 95%.</p></dd>
 
 
 <dt id="arg-start-date">start.date<a class="anchor" aria-label="anchor" href="#arg-start-date"></a></dt>
-<dd><p>A string giving a start date to use. This is sometimes
-useful if a time series starts between obvious intervals. Input in the format
-yyyy-mm-dd HH:MM. Note
-that this option does not truncate a time series if it already starts
-earlier than <code>start.date</code>; see <code><a href="selectByDate.html">selectByDate()</a></code> for that functionality.</p></dd>
+<dd><p>A start date to use. This is sometimes useful if a time
+series starts between obvious intervals. Can be a <code>Date</code>, a <code>POSIXct</code>, or a
+string in the format yyyy-mm-dd, yyyy/mm/dd or dd/mm/yyyy, optionally
+followed by HH:MM or HH:MM:SS. Note that this option does not truncate a
+time series if it already starts earlier than <code>start.date</code>; see
+<code><a href="selectByDate.html">selectByDate()</a></code> for that functionality.</p></dd>
 
 
 <dt id="arg-end-date">end.date<a class="anchor" aria-label="anchor" href="#arg-end-date"></a></dt>
-<dd><p>A string giving an end date to use. This is sometimes useful
+<dd><p>An end date to use. This is sometimes useful
 to make sure a time series extends to a known end point and is useful when
 <code>data.thresh &gt; 0</code> but the input time series does not extend up to the final
 full interval. For example, if a time series ends sometime in October but
 annual means are required with a data capture of &gt;75 % then it is necessary
-to extend the time series up until the end of the year. Input in the format
-yyyy-mm-dd HH:MM. Note that this option does not truncate a time series if
-it already ends later than <code>end.date</code>; see <code><a href="selectByDate.html">selectByDate()</a></code> for that
-functionality.</p></dd>
+to extend the time series up until the end of the year. Accepts the same
+inputs as <code>start.date</code>. Note that this option does not truncate a time
+series if it already ends later than <code>end.date</code>; see <code><a href="selectByDate.html">selectByDate()</a></code> for
+that functionality.</p></dd>
 
 
 <dt id="arg-interval">interval<a class="anchor" aria-label="anchor" href="#arg-interval"></a></dt>

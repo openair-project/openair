@@ -115,13 +115,15 @@ or POSIXt).</p></dd>
 
 
 <dt id="arg-start-date">start.date<a class="anchor" aria-label="anchor" href="#arg-start-date"></a></dt>
-<dd><p>Optional start date/time. If <code>NULL</code>, the group's minimum
-date is used.</p></dd>
+<dd><p>Optional start date/time. Can be a <code>Date</code>, a <code>POSIXct</code>, or a
+string in the format yyyy-mm-dd, yyyy/mm/dd or dd/mm/yyyy, optionally
+followed by HH:MM or HH:MM:SS. If <code>NULL</code>, the group's minimum date is
+used.</p></dd>
 
 
 <dt id="arg-end-date">end.date<a class="anchor" aria-label="anchor" href="#arg-end-date"></a></dt>
-<dd><p>Optional end date/time. If <code>NULL</code>, the group's maximum date
-is used.</p></dd>
+<dd><p>Optional end date/time, in any of the forms accepted by
+<code>start.date</code>. If <code>NULL</code>, the group's maximum date is used.</p></dd>
 
 
 <dt id="arg-fill">fill<a class="anchor" aria-label="anchor" href="#arg-fill"></a></dt>

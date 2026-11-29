@@ -44,11 +44,14 @@ datePad(
 
 - start.date:
 
-  Optional start date/time. If `NULL`, the group's minimum date is used.
+  Optional start date/time. Can be a `Date`, a `POSIXct`, or a string in
+  the format yyyy-mm-dd, yyyy/mm/dd or dd/mm/yyyy, optionally followed
+  by HH:MM or HH:MM:SS. If `NULL`, the group's minimum date is used.
 
 - end.date:
 
-  Optional end date/time. If `NULL`, the group's maximum date is used.
+  Optional end date/time, in any of the forms accepted by `start.date`.
+  If `NULL`, the group's maximum date is used.
 
 - fill:
 

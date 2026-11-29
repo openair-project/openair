@@ -113,24 +113,25 @@ timeAverage(
 
 - start.date:
 
-  A string giving a start date to use. This is sometimes useful if a
-  time series starts between obvious intervals. Input in the format
-  yyyy-mm-dd HH:MM. Note that this option does not truncate a time
-  series if it already starts earlier than `start.date`; see
+  A start date to use. This is sometimes useful if a time series starts
+  between obvious intervals. Can be a `Date`, a `POSIXct`, or a string
+  in the format yyyy-mm-dd, yyyy/mm/dd or dd/mm/yyyy, optionally
+  followed by HH:MM or HH:MM:SS. Note that this option does not truncate
+  a time series if it already starts earlier than `start.date`; see
   [`selectByDate()`](https://openair-project.github.io/openair/reference/selectByDate.md)
   for that functionality.
 
 - end.date:
 
-  A string giving an end date to use. This is sometimes useful to make
-  sure a time series extends to a known end point and is useful when
+  An end date to use. This is sometimes useful to make sure a time
+  series extends to a known end point and is useful when
   `data.thresh > 0` but the input time series does not extend up to the
   final full interval. For example, if a time series ends sometime in
   October but annual means are required with a data capture of \>75 %
   then it is necessary to extend the time series up until the end of the
-  year. Input in the format yyyy-mm-dd HH:MM. Note that this option does
-  not truncate a time series if it already ends later than `end.date`;
-  see
+  year. Accepts the same inputs as `start.date`. Note that this option
+  does not truncate a time series if it already ends later than
+  `end.date`; see
   [`selectByDate()`](https://openair-project.github.io/openair/reference/selectByDate.md)
   for that functionality.
 
