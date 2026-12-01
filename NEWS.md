@@ -51,6 +51,10 @@
 
 - `polarPlot()` with `min.bin` is about twice as fast, as the surface is no longer fitted twice to find which areas `min.bin` removed. Removed areas are now also shown when there are too few data to fit a surface.
 
+- `polarPlot()` now labels intercepts (`"intercept"`, `"robust_intercept"`, `"quantile_intercept"`) as `c` in the legend, matching the `y = m.x + c` caption, rather than `m`.
+
+- Percentile labels in `polarPlot()`, `polarAnnulus()` and `trendLevel()` now use the correct ordinal suffix, e.g., "1st", "11th", "12th" and "22nd" rather than "1th", "11st", "12nd" and "22th".
+
 - `polarPlot(statistic = "percentile")` works again; previously it always errored when making the legend title. Setting `min.bin` so high that no bins remain now gives an informative error rather than a row-count mismatch.
 
 - `importImperial()` now accepts several `pollutant`s (e.g., `pollutant = c("nox", "no2")`); previously this gave an error.

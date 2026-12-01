@@ -147,3 +147,13 @@ test_that("group and proportion accept NULL, and old 'no group' values", {
     prop$data
   )
 })
+
+test_that("ordinal() adds the right suffix", {
+  expect_equal(
+    ordinal(c(1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 50, 95, 99.5, 101, 112)),
+    c(
+      "1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd",
+      "23rd", "50th", "95th", "99.5th", "101st", "112th"
+    )
+  )
+})

@@ -573,9 +573,19 @@ polarPlot <-
       FALSE
     }
 
-    # need to initialise key_header & key_footer for later combination
-    key_header <- statistic
-    key_footer <- paste(pollutant, collapse = ", ")
+    # default legend title, e.g., "mean" over "nox"
+    if (missing(key.title)) {
+      key.title <- polar_key_title(
+        statistic,
+        pollutant = pollutant,
+        percentile = percentile,
+        tau = tau,
+        normalise = normalise,
+        sep = if (key.position %in% c("top", "bottom")) " " else "\n"
+      )
+    }
+    # check if key.header / key.footer are being used
+    key.title <- check_key_header(key.title, extra.args)
 
     # extract variables of interest
     vars <- c(wd, x, pollutant)
@@ -844,14 +854,9 @@ polarPlot <-
         z = .data$z / mean(.data$z, na.rm = TRUE),
         .by = dplyr::all_of(type)
       )
-
-      key_footer <- "normalised level"
     }
 
-    # correlation notation
     if (statistic %in% c("r", "Pearson", "Spearman")) {
-      key_footer <- paste0("corr(", pollutant[1], ", ", pollutant[2], ")")
-
       # make sure smoothing does not results in r>1 or <-1
       # sometimes happens with little data at edges
       id <- which(res$z > 1)
@@ -861,56 +866,6 @@ polarPlot <-
 
       id <- which(res$z < -1)
       if (length(id) > 0) res$z[id] <- -1
-    }
-
-    # if regression, set key_footer to 'm' (slope)
-    if (grepl("slope|intercept", statistic) && length(pollutant) == 2) {
-      key_footer <- "m"
-    }
-
-    # Labels for correlation and regression, keep lower case like other labels
-    if (missing(key.title)) {
-      if (key_header == "nwr") {
-        key_header <- "NWR"
-      }
-      if (key_header == "weighted_mean") {
-        key_header <- "weighted mean"
-      }
-      if (key_header == "percentile") {
-        key_header <- paste0(percentile, "th percentile")
-      }
-
-      if ("cpf" %in% key_header) {
-        key_header <- c("CPF probability")
-      }
-
-      if (statistic %in% c("r", "Pearson")) {
-        key_header <- ("Pearson correlation")
-      }
-
-      if (statistic == "Spearman") {
-        key_header <- "Spearman correlation"
-      }
-
-      if (statistic == "robust_slope") {
-        key_header <- "robust slope"
-      }
-
-      if (statistic == "robust_intercept") {
-        key_header <- "robust intercept"
-      }
-
-      if (statistic == "york_slope") {
-        key_header <- "York regression slope"
-      }
-
-      if (statistic == "quantile_slope") {
-        key_header <- paste0("quantile slope (tau: ", tau, ")")
-      }
-
-      if (statistic == "quantile_intercept") {
-        key_header <- paste0("quantile intercept (tau: ", tau, ")")
-      }
     }
 
     # special handling of nrow/ncol for uncertainty
@@ -923,18 +878,6 @@ polarPlot <-
     if (uncertainty) {
       type <- "uncertainty"
     }
-
-    # Format legend title
-    if (missing(key.title)) {
-      key.title <- paste(
-        key_header,
-        key_footer,
-        sep = ifelse(key.position %in% c("top", "bottom"), " ", "\n")
-      )
-    }
-
-    # check if key.header / key.footer are being used
-    key.title <- check_key_header(key.title, extra.args)
 
     # restore to polar coordinates
     plot_data <-
@@ -1349,6 +1292,51 @@ polar_prepare_grid <- function(
   results
 }
 
+
+# Legend title ------------------------------------------------------------
+
+# Default legend title: the statistic, then what it is of (e.g., "mean" and
+# "nox"), separated by `sep`
+polar_key_title <- function(
+  statistic,
+  pollutant,
+  percentile,
+  tau,
+  normalise,
+  sep
+) {
+  what <- switch(
+    statistic,
+    nwr = "NWR",
+    weighted_mean = "weighted mean",
+    percentile = paste(ordinal(percentile), "percentile"),
+    cpf = "CPF probability",
+    r = ,
+    Pearson = "Pearson correlation",
+    Spearman = "Spearman correlation",
+    robust_slope = "robust slope",
+    robust_intercept = "robust intercept",
+    york_slope = "York regression slope",
+    quantile_slope = paste0("quantile slope (tau: ", tau, ")"),
+    quantile_intercept = paste0("quantile intercept (tau: ", tau, ")"),
+    statistic
+  )
+
+  # regression terms follow the caption's formula, y = m.x + c
+  of <- if (statistic %in% c("r", "Pearson", "Spearman")) {
+    paste0("corr(", pollutant[1], ", ", pollutant[2], ")")
+  } else if (grepl("slope", statistic)) {
+    "m"
+  } else if (grepl("intercept", statistic)) {
+    "c"
+  } else if (normalise) {
+    "normalised level"
+  } else {
+    paste(pollutant, collapse = ", ")
+  }
+
+  paste(what, of, sep = sep)
+}
 
 # Input checks ------------------------------------------------------------
 

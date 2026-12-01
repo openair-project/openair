@@ -333,16 +333,7 @@ trendLevel <- function(
         }
         stat.args <- list(na.rm = TRUE)
 
-        lastnum <- substr(percentile, nchar(percentile), nchar(percentile))
-        numend <- dplyr::recode_values(
-          lastnum,
-          "1" ~ "st",
-          "2" ~ "nd",
-          "3" ~ "rd",
-          default = "th"
-        )
-
-        stat.name <- paste0(percentile, numend, " Perc.")
+        stat.name <- paste0(ordinal(percentile), " Perc.")
       }
     } else {
       # user defined function handling

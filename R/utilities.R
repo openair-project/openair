@@ -723,6 +723,24 @@ round_safely <- function(x, n = 10, n_min = 0) {
   x
 }
 
+#' Add an ordinal suffix to numbers, e.g., `1` -> `"1st"`, `12` -> `"12th"`,
+#' `22` -> `"22nd"`, `99.5` -> `"99.5th"`
+#' @noRd
+ordinal <- function(x) {
+  # non-whole numbers (e.g., 99.5) are always "th"
+  whole <- x %% 1 == 0
+  last_two <- x %% 100
+  suffix <- dplyr::case_when(
+    !whole ~ "th",
+    last_two %in% 11:13 ~ "th",
+    last_two %% 10 == 1 ~ "st",
+    last_two %% 10 == 2 ~ "nd",
+    last_two %% 10 == 3 ~ "rd",
+    .default = "th"
+  )
+  paste0(x, suffix)
+}
+
 #' Pad a set of numbers with leading zeroes to a consistent width
 #'
 #' @param n The width to pad to; defaults to the widest value of `y`.
