@@ -270,6 +270,10 @@ trajLevel <- function(
   ) |>
     check_numeric(vars = c("lat", "lon", pollutant))
 
+  # make trajectories crossing the 180th meridian continuous, before gridding
+  unwrapped <- unwrap_traj_lon(mydata, by = c("date", type, .combine))
+  mydata <- unwrapped$data
+
   # extra.args
   extra.args <- capture_dots(...)
 
@@ -774,7 +778,10 @@ trajLevel <- function(
         map.border = map.border,
         map.alpha = map.alpha,
         map.lwd = map.lwd,
-        map.lty = map.lty
+        map.lty = map.lty,
+        xlim = extra.args$xlim,
+        ylim = extra.args$ylim,
+        shift_lon = unwrapped$shifted
       )
   }
 
@@ -840,7 +847,10 @@ trajLevel <- function(
           map.border = map.border,
           map.alpha = 0,
           map.lwd = map.lwd,
-          map.lty = map.lty
+          map.lty = map.lty,
+          xlim = extra.args$xlim,
+          ylim = extra.args$ylim,
+          shift_lon = unwrapped$shifted
         )
     }
 
@@ -900,7 +910,8 @@ trajLevel <- function(
           map.border = map.border,
           map.alpha = map.alpha,
           map.lwd = map.lwd,
-          map.lty = map.lty
+          map.lty = map.lty,
+          shift_lon = unwrapped$shifted
         )
     }
 

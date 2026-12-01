@@ -42,6 +42,10 @@
 
 ## Bug Fixes
 
+- `trajPlot()` and `trajLevel()` handle trajectories crossing the 180th meridian (e.g., in New Zealand and the Pacific):
+  - With a lat/lon `crs` (including the default, `4326`), trajectories crossing the 180th meridian were drawn (and gridded) across the whole world. Their longitudes are now converted to 0-360 so they are continuous, and the base map is shifted to match. Data that don't cross the 180th meridian are unaffected.
+  - With local projections (e.g., New Zealand Transverse Mercator, `crs = 2193`), countries far from the plotted area could be smeared into grey bands across the map. The base map is now cropped to the plotted area before it is projected.
+
 - `timePlot()` no longer errors when `windflow` is used with `group = TRUE` and no `type`.
 
 - `TheilSen()` with `deseason = TRUE` now warns when the data aren't deseasonalised, i.e., when `avg.time` is `"season"` or `"year"`, or there are 2 years or fewer of monthly data. Previously `deseason` was silently ignored. Imputed months are also now drawn at the same `size` as other points, and gaps in the data no longer give "Removed rows containing missing values" warnings.
