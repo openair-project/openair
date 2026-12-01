@@ -809,7 +809,6 @@ polarPlot <-
         force.positive = force.positive,
         uncertainty = uncertainty,
         exclude.missing = exclude.missing,
-        upper = upper,
         k = k,
         ws_spread = ws_spread,
         wd_spread = wd_spread,
@@ -1130,7 +1129,6 @@ polar_prepare_grid <- function(
   force.positive,
   uncertainty,
   exclude.missing,
-  upper,
   k,
   ws_spread,
   wd_spread,
@@ -1254,13 +1252,8 @@ polar_prepare_grid <- function(
     if (!inherits(Mgam, "try-error")) {
       pred <- as.vector(mgcv::predict.gam(Mgam, input.data))^(1 / n)
 
-      if (cluster) {
-        results <- interp_grid(input.data, z = pred, n = 101)
-        int <- 101
-      } else {
-        results <- interp_grid(input.data, z = pred, n = 201)
-        int <- 201
-      }
+      # lower resolution output for clustering
+      results <- interp_grid(input.data, z = pred, n = if (cluster) 101 else 201)
     } else {
       results <- data.frame(u = u, v = v, z = binned)
       fitted <- FALSE
@@ -1311,26 +1304,27 @@ polar_prepare_grid <- function(
     Upper <- (pred + uncer)^(1 / n)
     pred <- pred^(1 / n)
 
-    int <- 201
-    lower_uncer <- interp_grid(input.data, z = Lower, n = int) |>
-      dplyr::mutate(uncertainty = "lower uncertainty")
-    upper_uncer <- interp_grid(input.data, z = Upper, n = int) |>
-      dplyr::mutate(uncertainty = "upper uncertainty")
-    prediction <- interp_grid(input.data, z = pred, n = int) |>
-      dplyr::mutate(uncertainty = "prediction")
-    results <- dplyr::bind_rows(prediction, lower_uncer, upper_uncer)
+    results <- dplyr::bind_rows(
+      interp_grid(input.data, z = pred, n = 201) |>
+        dplyr::mutate(uncertainty = "prediction"),
+      interp_grid(input.data, z = Lower, n = 201) |>
+        dplyr::mutate(uncertainty = "lower uncertainty"),
+      interp_grid(input.data, z = Upper, n = 201) |>
+        dplyr::mutate(uncertainty = "upper uncertainty")
+    )
   }
 
-  # Remove predictions that are too far from the original data
-  exclude <- function(results) {
-    x <- seq(-upper, upper, length = int)
-    wsp <- rep(x, int)
-    wdp <- rep(x, rep(int, int))
-
-    all.data <- stats::na.omit(data.frame(u, v, binned.len))
-    ind <- with(all.data, mgcv::exclude.too.far(wsp, wdp, u, v, dist = 0.05))
-    results$z[ind] <- NA
-    results
+  # TRUE for each point in `results` that is too far from any bin with data,
+  # given bin counts `len` (NA for bins without data)
+  too_far <- function(len) {
+    has_data <- !is.na(len)
+    mgcv::exclude.too.far(
+      results$u,
+      results$v,
+      u[has_data],
+      v[has_data],
+      dist = 0.05
+    )
   }
 
   # When min.bin removes bins, flag the points that are near *any* data, so
@@ -1341,21 +1335,15 @@ polar_prepare_grid <- function(
         # unsmoothed values are on the bin grid itself
         !is.na(all.len)
       } else if (exclude.missing) {
-        near <- stats::na.omit(data.frame(u, v, all.len))
-        !mgcv::exclude.too.far(
-          results$u,
-          results$v,
-          near$u,
-          near$v,
-          dist = 0.05
-        )
+        !too_far(all.len)
       } else {
         TRUE
       }
   }
 
+  # Remove predictions that are too far from the (remaining) data
   if (exclude.missing) {
-    results <- exclude(results)
+    results$z[too_far(binned.len)] <- NA
   }
 
   results
