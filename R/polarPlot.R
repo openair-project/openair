@@ -244,7 +244,8 @@
 #'   surface predictions by much but will add to the computation time. Lower
 #'   values of `k` will increase smoothing. Sometimes with few data to plot
 #'   `polarPlot` will fail. Under these circumstances it can be worth lowering
-#'   the value of `k`.
+#'   the value of `k`. When `statistic = "nwr"`, `k` defaults to `200` instead,
+#'   as the kernel smoothing already makes the surface smooth.
 #'
 #' @param normalise If `TRUE` concentrations are normalised by dividing by their
 #'   mean value. This is done *after* fitting the smooth surface. This option is
@@ -558,12 +559,10 @@ polarPlot <-
     # deal with breaks
     break_opts <- resolve_break_opts(breaks, extra.args)
 
-    # if clustering, return lower resolution plot
-    extra.args$cluster <- if ("cluster" %in% names(extra.args)) {
-      TRUE
-    } else {
-      FALSE
-    }
+    # internal: `cluster = TRUE` (passed in `...` by polarCluster(), directly
+    # or via polarDiff()) returns a lower resolution surface for clustering
+    cluster <- isTRUE(extra.args$cluster)
+    extra.args$cluster <- NULL
 
     # default legend title, e.g., "mean" over "nox"
     if (missing(key.title)) {
@@ -665,11 +664,12 @@ polarPlot <-
     }
 
     # grid resolution: wd in 10 degree bins if already binned that way, else 5
-    # (2 for NWR, which also uses finer x bins and less smoothing)
+    # (2 for NWR, which also uses finer x bins and, unless `k` is given, less
+    # smoothing)
     nwr <- statistic == "nwr"
     wd.int <- if (all(mydata[[wd]] %% 10 == 0)) 10 else if (nwr) 2 else 5
     ws_bins <- if (nwr) 40 else 30
-    if (nwr) {
+    if (nwr && missing(k)) {
       k <- 200
     }
 
@@ -725,7 +725,7 @@ polarPlot <-
         exclude.missing = exclude.missing,
         k = k,
         # lower resolution output for clustering
-        n_out = if (extra.args$cluster) 101 else 201
+        n_out = if (cluster) 101 else 201
       )
 
       if (!is.null(surface)) {

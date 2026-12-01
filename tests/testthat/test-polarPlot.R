@@ -358,3 +358,22 @@ test_that("polar_caption() builds the caption from the parts that apply", {
     )
   )
 })
+
+test_that("a supplied k is used for statistic = 'nwr'", {
+  default <- polarPlot(dat, pollutant = "nox", statistic = "nwr", plot = FALSE)
+  k50 <- polarPlot(
+    dat,
+    pollutant = "nox",
+    statistic = "nwr",
+    k = 50,
+    plot = FALSE
+  )
+  expect_false(isTRUE(all.equal(default$data$z, k50$data$z)))
+})
+
+test_that("cluster = FALSE does not switch on clustering resolution", {
+  off <- polarPlot(dat, pollutant = "nox", cluster = FALSE, plot = FALSE)
+  on <- polarPlot(dat, pollutant = "nox", cluster = TRUE, plot = FALSE)
+  expect_equal(nrow(off$data), nrow(pp$data))
+  expect_lt(nrow(on$data), nrow(off$data))
+})

@@ -53,6 +53,8 @@
 
 - `polarPlot()` keeps smoothed values within the statistic's natural range more consistently. CPF probabilities can no longer be negative (possible with `force.positive = FALSE`), and correlations are kept within -1 to 1 *before* `normalise` rather than after, which previously capped normalised correlations at 1.
 
+- `polarPlot(statistic = "nwr")` now uses `k` if it is supplied; previously it was always overridden with `200`, which is still the default for `"nwr"`.
+
 - `polarPlot()` captions:
   - No longer end with an empty line (which left a gap below the caption) when there is no CPF or formula information to show.
   - `formula.label = FALSE` now also hides the concentration interval for CPF intervals (e.g., `percentile = c(50, 90)`), as well as single CPF thresholds.

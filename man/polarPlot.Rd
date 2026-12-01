@@ -323,7 +323,8 @@ polar plots for many different problems suggests a value of \code{k} of about
 surface predictions by much but will add to the computation time. Lower
 values of \code{k} will increase smoothing. Sometimes with few data to plot
 \code{polarPlot} will fail. Under these circumstances it can be worth lowering
-the value of \code{k}.}
+the value of \code{k}. When \code{statistic = "nwr"}, \code{k} defaults to \code{200} instead,
+as the kernel smoothing already makes the surface smooth.}
 
 \item{normalise}{If \code{TRUE} concentrations are normalised by dividing by their
 mean value. This is done \emph{after} fitting the smooth surface. This option is
