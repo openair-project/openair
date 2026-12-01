@@ -61,7 +61,9 @@ polarAnnulus(
   This saves the user stacking the data and it is possible to work with
   columns of data directly. A typical use would be
   `pollutant = c("obs", "mod")` to compare two columns `"obs"` (the
-  observations) and `"mod"` (modelled values).
+  observations) and `"mod"` (modelled values). Each pollutant is shown
+  in a separate panel, so only one `type` can be used alongside several
+  pollutants.
 
 - wd:
 
@@ -71,8 +73,8 @@ polarAnnulus(
 
 - resolution:
 
-  Two plot resolutions can be set: `"normal"` and `"fine"` (the
-  default).
+  The resolution of the plotted surface: `"normal"`, `"fine"` (the
+  default) or `"ultra.fine"`. Finer resolutions give larger outputs.
 
 - local.tz:
 
@@ -149,11 +151,13 @@ polarAnnulus(
 - percentile:
 
   If `statistic = "percentile"` or `statistic = "cpf"` then `percentile`
-  is used, expressed from 0 to 100. Note that the percentile value is
-  calculated in the wind speed, wind direction "bins". For this reason
-  it can also be useful to set `min.bin` to ensure there are a
-  sufficient number of points available to estimate a percentile. See
-  `quantile` for more details of how percentiles are calculated.
+  is used, expressed from 0 to 100. If it isn't given, a warning is
+  given and 50 (for `"percentile"`) or 75 (for `"cpf"`) is used. Note
+  that the percentile value is calculated in the time and wind direction
+  "bins". For this reason it can also be useful to set `min.bin` to
+  ensure there are a sufficient number of points available to estimate a
+  percentile. See `quantile` for more details of how percentiles are
+  calculated.
 
 - limits:
 
@@ -298,10 +302,10 @@ polarAnnulus(
 
 - date.pad:
 
-  For `type = "trend"` (default), `date.pad = TRUE` will pad-out missing
-  data to the beginning of the first year and the end of the last year.
-  The purpose is to ensure that the trend plot begins and ends at the
-  beginning or end of year.
+  For `period = "trend"`, `date.pad = TRUE` will pad-out missing data to
+  the beginning of the first year and the end of the last year. The
+  purpose is to ensure that the trend plot begins and ends at the
+  beginning or end of year. The default is `FALSE`.
 
 - force.positive:
 
@@ -494,7 +498,7 @@ polarAnnulus(mydata,
 
 # seasonal plot for PM10 at Marylebone Rd
 if (FALSE) { # \dontrun{
-polarAnnulus(mydata, poll = "pm10", period = "season")
+polarAnnulus(mydata, pollutant = "pm10", period = "season")
 } # }
 
 # trend in coarse particles (PMc = PM10 - PM2.5), calculate PMc first
@@ -502,7 +506,7 @@ polarAnnulus(mydata, poll = "pm10", period = "season")
 mydata$pmc <- mydata$pm10 - mydata$pm25
 if (FALSE) { # \dontrun{
 polarAnnulus(mydata,
-  poll = "pmc", period = "trend",
+  pollutant = "pmc", period = "trend",
   title = "trend in pmc at Marylebone Road"
 )
 } # }

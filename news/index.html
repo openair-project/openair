@@ -92,7 +92,18 @@
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<ul><li><p><code><a href="../reference/runRegression.html">runRegression()</a></code> now checks <code>run.len</code>, which must be a whole number of at least 3. Previously, a fractional <code>run.len</code> (e.g., <code>2.5</code>) silently gave incorrect regressions, <code>run.len = 2</code> gave meaningless results (a line through two points always has R² = 1), and a <code>run.len</code> longer than the data gave an unclear error.</p></li>
+<ul><li>
+<p><code><a href="../reference/polarAnnulus.html">polarAnnulus()</a></code> fixes:</p>
+<ul><li>
+<code>statistic = "cpf"</code> without a <code>percentile</code> now warns and uses the 75th percentile, as <code><a href="../reference/polarPlot.html">polarPlot()</a></code> does. Previously, the CPF was silently zero everywhere.</li>
+<li>With more than one <code>pollutant</code>, a <code>type</code> is no longer silently ignored; the plot is split by both. Only one <code>type</code> can be used alongside several pollutants.</li>
+<li>
+<code>period = "trend"</code> no longer returns grid cells with missing dates at the start and end of each year.</li>
+<li>
+<code>period = "weekday"</code> now places each hour correctly, rather than the last hour of each day at the same position as the first hour of the next.</li>
+<li>An invalid <code>resolution</code> now gives a clear error. The <code>"ultra.fine"</code> resolution is now documented, and the documentation of <code>date.pad</code> has been corrected.</li>
+</ul></li>
+<li><p><code><a href="../reference/runRegression.html">runRegression()</a></code> now checks <code>run.len</code>, which must be a whole number of at least 3. Previously, a fractional <code>run.len</code> (e.g., <code>2.5</code>) silently gave incorrect regressions, <code>run.len = 2</code> gave meaningless results (a line through two points always has R² = 1), and a <code>run.len</code> longer than the data gave an unclear error.</p></li>
 <li>
 <p><code><a href="../reference/scatterPlot.html">scatterPlot()</a></code> fixes:</p>
 <ul><li>Dates on the y axis are now shown as dates, rather than as numbers of seconds. Dates were already supported on the x axis.</li>

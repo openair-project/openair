@@ -123,7 +123,8 @@ species would be expected to have similar concentrations. This saves the
 user stacking the data and it is possible to work with columns of data
 directly. A typical use would be <code>pollutant = c("obs", "mod")</code> to compare
 two columns <code>"obs"</code> (the observations) and <code>"mod"</code> (modelled
-values).</p></dd>
+values). Each pollutant is shown in a separate panel, so only one <code>type</code>
+can be used alongside several pollutants.</p></dd>
 
 
 <dt id="arg-wd">wd<a class="anchor" aria-label="anchor" href="#arg-wd"></a></dt>
@@ -133,8 +134,9 @@ direction, 0 to 360 where 0/360 are North and 180 is South. Defaults to
 
 
 <dt id="arg-resolution">resolution<a class="anchor" aria-label="anchor" href="#arg-resolution"></a></dt>
-<dd><p>Two plot resolutions can be set: <code>"normal"</code> and
-<code>"fine"</code> (the default).</p></dd>
+<dd><p>The resolution of the plotted surface: <code>"normal"</code>,
+<code>"fine"</code> (the default) or <code>"ultra.fine"</code>. Finer resolutions give larger
+outputs.</p></dd>
 
 
 <dt id="arg-local-tz">local.tz<a class="anchor" aria-label="anchor" href="#arg-local-tz"></a></dt>
@@ -197,11 +199,13 @@ overall mean.</p></dd>
 
 <dt id="arg-percentile">percentile<a class="anchor" aria-label="anchor" href="#arg-percentile"></a></dt>
 <dd><p>If <code>statistic = "percentile"</code> or <code>statistic = "cpf"</code> then
-<code>percentile</code> is used, expressed from 0 to 100. Note that the percentile
-value is calculated in the wind speed, wind direction "bins". For
-this reason it can also be useful to set <code>min.bin</code> to ensure there are a
-sufficient number of points available to estimate a percentile. See
-<code>quantile</code> for more details of how percentiles are calculated.</p></dd>
+<code>percentile</code> is used, expressed from 0 to 100. If it isn't given, a
+warning is given and 50 (for <code>"percentile"</code>) or 75 (for <code>"cpf"</code>) is used.
+Note that the percentile value is calculated in the time and wind
+direction "bins". For this reason it can also be useful to set <code>min.bin</code> to
+ensure there are a sufficient number of points available to estimate a
+percentile. See <code>quantile</code> for more details of how percentiles are
+calculated.</p></dd>
 
 
 <dt id="arg-limits">limits<a class="anchor" aria-label="anchor" href="#arg-limits"></a></dt>
@@ -319,10 +323,10 @@ missing data will be interpolated.</p></dd>
 
 
 <dt id="arg-date-pad">date.pad<a class="anchor" aria-label="anchor" href="#arg-date-pad"></a></dt>
-<dd><p>For <code>type = "trend"</code> (default), <code>date.pad = TRUE</code> will
-pad-out missing data to the beginning of the first year and the end of the
-last year. The purpose is to ensure that the trend plot begins and ends at
-the beginning or end of year.</p></dd>
+<dd><p>For <code>period = "trend"</code>, <code>date.pad = TRUE</code> will pad-out
+missing data to the beginning of the first year and the end of the last
+year. The purpose is to ensure that the trend plot begins and ends at the
+beginning or end of year. The default is <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-force-positive">force.positive<a class="anchor" aria-label="anchor" href="#arg-force-positive"></a></dt>
@@ -486,7 +490,7 @@ smoothing parameter <code>k</code>.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># seasonal plot for PM10 at Marylebone Rd</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span><span class="fu">polarAnnulus</span><span class="op">(</span><span class="va">mydata</span>, poll <span class="op">=</span> <span class="st">"pm10"</span>, period <span class="op">=</span> <span class="st">"season"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">polarAnnulus</span><span class="op">(</span><span class="va">mydata</span>, pollutant <span class="op">=</span> <span class="st">"pm10"</span>, period <span class="op">=</span> <span class="st">"season"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># trend in coarse particles (PMc = PM10 - PM2.5), calculate PMc first</span></span></span>
@@ -494,7 +498,7 @@ smoothing parameter <code>k</code>.</p>
 <span class="r-in"><span><span class="va">mydata</span><span class="op">$</span><span class="va">pmc</span> <span class="op">&lt;-</span> <span class="va">mydata</span><span class="op">$</span><span class="va">pm10</span> <span class="op">-</span> <span class="va">mydata</span><span class="op">$</span><span class="va">pm25</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
 <span class="r-in"><span><span class="fu">polarAnnulus</span><span class="op">(</span><span class="va">mydata</span>,</span></span>
-<span class="r-in"><span>  poll <span class="op">=</span> <span class="st">"pmc"</span>, period <span class="op">=</span> <span class="st">"trend"</span>,</span></span>
+<span class="r-in"><span>  pollutant <span class="op">=</span> <span class="st">"pmc"</span>, period <span class="op">=</span> <span class="st">"trend"</span>,</span></span>
 <span class="r-in"><span>  title <span class="op">=</span> <span class="st">"trend in pmc at Marylebone Road"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
