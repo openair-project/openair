@@ -69,7 +69,15 @@ original idea is based on the work of Bentley (2004).</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">runRegression</span><span class="op">(</span><span class="va">mydata</span>, x <span class="op">=</span> <span class="st">"nox"</span>, y <span class="op">=</span> <span class="st">"pm10"</span>, run.len <span class="op">=</span> <span class="fl">3</span>, date.pad <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">runRegression</span><span class="op">(</span></span>
+<span>  <span class="va">mydata</span>,</span>
+<span>  x <span class="op">=</span> <span class="st">"nox"</span>,</span>
+<span>  y <span class="op">=</span> <span class="st">"pm10"</span>,</span>
+<span>  run.len <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  type <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  date.pad <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -93,18 +101,30 @@ regression <code>y = m.x + c</code>.</p></dd>
 
 <dt id="arg-run-len">run.len<a class="anchor" aria-label="anchor" href="#arg-run-len"></a></dt>
 <dd><p>The window width to be used for a rolling regression. A value
-of 3 for example for hourly data will consider 3 one-hour time sequences.</p></dd>
+of 3 for example for hourly data will consider 3 one-hour time sequences.
+Must be a whole number of at least 3, as a regression through two points
+is always a perfect fit.</p></dd>
+
+
+<dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
+<dd><p>Character string(s) defining how the data should be split before
+the rolling regressions are calculated, so that windows never span two
+groups. This is needed if <code>mydata</code> contains several sites (e.g., <code>type = "site"</code>), and can also be any option of <code><a href="cutData.html">cutData()</a></code> (e.g., <code>type = "season"</code>). <code>NULL</code> (the default) uses all of the data together.</p></dd>
 
 
 <dt id="arg-date-pad">date.pad<a class="anchor" aria-label="anchor" href="#arg-date-pad"></a></dt>
 <dd><p>Should gaps in time series be filled before calculations are
-made?</p></dd>
+made? If <code>FALSE</code>, windows can span gaps in the data.</p></dd>
+
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Passed to <code><a href="cutData.html">cutData()</a></code> for use with <code>type</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A tibble with <code>date</code> and calculated regression coefficients and
-other information to plot dilution lines.</p>
+other information to plot dilution lines, along with any <code>type</code> columns.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

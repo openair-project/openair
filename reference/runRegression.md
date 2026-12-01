@@ -8,7 +8,15 @@ invariant. The original idea is based on the work of Bentley (2004).
 ## Usage
 
 ``` r
-runRegression(mydata, x = "nox", y = "pm10", run.len = 3, date.pad = TRUE)
+runRegression(
+  mydata,
+  x = "nox",
+  y = "pm10",
+  run.len = 3,
+  type = NULL,
+  date.pad = TRUE,
+  ...
+)
 ```
 
 ## Arguments
@@ -31,16 +39,35 @@ runRegression(mydata, x = "nox", y = "pm10", run.len = 3, date.pad = TRUE)
 - run.len:
 
   The window width to be used for a rolling regression. A value of 3 for
-  example for hourly data will consider 3 one-hour time sequences.
+  example for hourly data will consider 3 one-hour time sequences. Must
+  be a whole number of at least 3, as a regression through two points is
+  always a perfect fit.
+
+- type:
+
+  Character string(s) defining how the data should be split before the
+  rolling regressions are calculated, so that windows never span two
+  groups. This is needed if `mydata` contains several sites (e.g.,
+  `type = "site"`), and can also be any option of
+  [`cutData()`](https://openair-project.github.io/openair/reference/cutData.md)
+  (e.g., `type = "season"`). `NULL` (the default) uses all of the data
+  together.
 
 - date.pad:
 
-  Should gaps in time series be filled before calculations are made?
+  Should gaps in time series be filled before calculations are made? If
+  `FALSE`, windows can span gaps in the data.
+
+- ...:
+
+  Passed to
+  [`cutData()`](https://openair-project.github.io/openair/reference/cutData.md)
+  for use with `type`.
 
 ## Value
 
 A tibble with `date` and calculated regression coefficients and other
-information to plot dilution lines.
+information to plot dilution lines, along with any `type` columns.
 
 ## Details
 

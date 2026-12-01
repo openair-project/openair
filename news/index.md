@@ -143,7 +143,21 @@
   [`cor.test()`](https://rdrr.io/r/stats/cor.test.html) for `r`. Its
   documentation now gives the formula for each statistic.
 
+- [`runRegression()`](https://openair-project.github.io/openair/reference/runRegression.md)
+  gains `type`, so rolling regressions can be calculated separately for
+  each site (e.g., `type = "site"`) or any other
+  [`cutData()`](https://openair-project.github.io/openair/reference/cutData.md)
+  option, without windows spanning groups. Previously, data from several
+  sites gave an error.
+
 ### Bug Fixes
+
+- [`runRegression()`](https://openair-project.github.io/openair/reference/runRegression.md)
+  now checks `run.len`, which must be a whole number of at least 3.
+  Previously, a fractional `run.len` (e.g., `2.5`) silently gave
+  incorrect regressions, `run.len = 2` gave meaningless results (a line
+  through two points always has R² = 1), and a `run.len` longer than the
+  data gave an unclear error.
 
 - [`scatterPlot()`](https://openair-project.github.io/openair/reference/scatterPlot.md)
   fixes:

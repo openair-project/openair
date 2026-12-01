@@ -88,10 +88,12 @@
 <li>When there are too few data to fit a surface, the warning now says which panel is affected, how many bins have data, and what to try. With <code>uncertainty = TRUE</code> this is now an informative error, and <code>type</code> being ignored now gives a warning.</li>
 </ul></li>
 <li><p><code><a href="../reference/modStats.html">modStats()</a></code> matches <code>statistic</code> case-insensitively (e.g., <code>"rmse"</code>) and passes <code>method</code> (e.g., <code>"spearman"</code>) to <code><a href="https://rdrr.io/r/stats/cor.test.html" class="external-link">cor.test()</a></code> for <code>r</code>. Its documentation now gives the formula for each statistic.</p></li>
+<li><p><code><a href="../reference/runRegression.html">runRegression()</a></code> gains <code>type</code>, so rolling regressions can be calculated separately for each site (e.g., <code>type = "site"</code>) or any other <code><a href="../reference/cutData.html">cutData()</a></code> option, without windows spanning groups. Previously, data from several sites gave an error.</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<ul><li>
+<ul><li><p><code><a href="../reference/runRegression.html">runRegression()</a></code> now checks <code>run.len</code>, which must be a whole number of at least 3. Previously, a fractional <code>run.len</code> (e.g., <code>2.5</code>) silently gave incorrect regressions, <code>run.len = 2</code> gave meaningless results (a line through two points always has R² = 1), and a <code>run.len</code> longer than the data gave an unclear error.</p></li>
+<li>
 <p><code><a href="../reference/scatterPlot.html">scatterPlot()</a></code> fixes:</p>
 <ul><li>Dates on the y axis are now shown as dates, rather than as numbers of seconds. Dates were already supported on the x axis.</li>
 <li>
