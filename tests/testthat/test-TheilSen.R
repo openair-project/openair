@@ -125,3 +125,58 @@ test_that("invalid avg.time raises an error", {
     regexp = "avg.time"
   )
 })
+
+# =============================================================================
+# deseason
+# =============================================================================
+
+test_that("deseason = TRUE warns for non-monthly avg.time", {
+  expect_warning(
+    TheilSen(
+      dat,
+      pollutant = "nox",
+      deseason = TRUE,
+      avg.time = "season",
+      plot = FALSE,
+      silent = TRUE
+    ),
+    "monthly data"
+  )
+})
+
+test_that("deseason = TRUE warns when there are too few data to deseason", {
+  expect_warning(
+    TheilSen(
+      selectByDate(dat, year = 2003),
+      pollutant = "nox",
+      deseason = TRUE,
+      plot = FALSE,
+      silent = TRUE
+    ),
+    "2 years"
+  )
+})
+
+test_that("imputed points follow `size`", {
+  dat_gap <- dat
+  dat_gap$nox[
+    dat_gap$date >= as.POSIXct("2002-03-01", tz = "GMT") &
+      dat_gap$date < as.POSIXct("2002-04-01", tz = "GMT")
+  ] <- NA
+  ts_gap <- suppressMessages(TheilSen(
+    dat_gap,
+    pollutant = "nox",
+    deseason = TRUE,
+    size = 6,
+    plot = FALSE,
+    silent = TRUE
+  ))
+  point_layers <- purrr::keep(
+    ts_gap$plot$layers,
+    \(l) inherits(l$geom, "GeomPoint")
+  )
+  sizes <- purrr::map_dbl(point_layers, \(l) l$aes_params$size)
+  expect_length(sizes, 2L)
+  # the regular points and the imputed points share the size
+  expect_equal(unique(sizes), 6)
+})

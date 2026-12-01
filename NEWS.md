@@ -44,6 +44,17 @@
 
 - `timePlot()` no longer errors when `windflow` is used with `group = TRUE` and no `type`.
 
+- `TheilSen()` with `deseason = TRUE` now warns when the data aren't deseasonalised, i.e., when `avg.time` is `"season"` or `"year"`, or there are 2 years or fewer of monthly data. Previously `deseason` was silently ignored. Imputed months are also now drawn at the same `size` as other points.
+
+- `smoothTrend()` fixes:
+  - `deseason = TRUE` now warns when `avg.time = "year"` or there are too few data to deseasonalise, rather than silently skipping it. Other non-monthly `avg.time` values (e.g., `"week"`) now give a clear error, rather than an obscure one.
+  - Imputed months (shown when `deseason = TRUE`) are now drawn at the same size as other points, rather than at the default size with an "empty aesthetic" warning.
+  - With `simulate = TRUE`, the bootstrap refits now use `k`. Previously only the first fit did, so the confidence intervals came from a different model to the trend line.
+  - When a GAM can't be fitted (e.g., too few data for `k`), the fall back to a loess smooth now gives a warning naming the affected panels, and the returned `fit` data gain a `method` column (`"gam"`, `"loess"` or `"none"`). Previously this happened silently, which was common with `type = "season"` and only a few years of data.
+  - The returned `fit` dates now keep the timezone of the data.
+  - `type = "variable"` (a column called `variable`) no longer errors. In the returned data, the column is renamed `theVar`, as `variable` holds the pollutant names.
+  - Missing averaged values, e.g., the months outside each season with `type = "season"`, no longer give "Removed rows containing missing values" warnings.
+
 - `timeAverage()` and `datePad()` (and so `aqStats()` and `calcPercentile()`) now read `start.date` and `end.date` like `selectByDate()`. Previously dd/mm/yyyy dates were misread, e.g., `"1/1/1998"` as 19 January in year 1.
 
 - `datePad()` now works with `Date` columns at intervals other than daily (e.g., weekly).

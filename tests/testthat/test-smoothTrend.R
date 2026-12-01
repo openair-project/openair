@@ -106,13 +106,15 @@ test_that("multiple percentiles produce one variable level per percentile", {
 # =============================================================================
 
 test_that("type = 'season' produces four variable groups in $data$data", {
-  st_s <- smoothTrend(
+  # NB: 9 months per season is too few for a GAM, so a loess fallback warning
+  # is expected (tested below)
+  st_s <- suppressWarnings(smoothTrend(
     dat,
     pollutant = "nox",
     type = "season",
     plot = FALSE,
     progress = FALSE
-  )
+  ))
   expect_true("season" %in% names(st_s$data$data))
   expect_equal(dplyr::n_distinct(st_s$data$data$season), 4L)
 })
@@ -150,4 +152,147 @@ test_that("ci = FALSE returns the same fit but the plot still builds", {
   expect_s3_class(st_noci$plot, "ggplot")
   # Fit data should be the same; CI ribbon is suppressed in the plot, not the data
   expect_equal(st_noci$data$fit$pred, st$data$fit$pred, tolerance = 1e-6)
+})
+
+# =============================================================================
+# Bug fixes
+# =============================================================================
+
+test_that("deseason = TRUE errors for non-monthly avg.time", {
+  expect_error(
+    smoothTrend(
+      dat,
+      pollutant = "nox",
+      deseason = TRUE,
+      avg.time = "week",
+      plot = FALSE,
+      progress = FALSE
+    ),
+    "monthly"
+  )
+})
+
+test_that("deseason = TRUE warns (not errors) for avg.time = 'year'", {
+  # NB: 8 years is also too few for a GAM, so expect a loess warning too
+  warnings <- testthat::capture_warnings(
+    smoothTrend(
+      mydata,
+      pollutant = "nox",
+      deseason = TRUE,
+      avg.time = "year",
+      plot = FALSE,
+      progress = FALSE
+    )
+  )
+  expect_true(any(grepl("not been deseasonalised", warnings)))
+})
+
+test_that("deseason = TRUE warns when there are too few data to deseason", {
+  expect_warning(
+    smoothTrend(
+      selectByDate(dat, year = 2003),
+      pollutant = "nox",
+      deseason = TRUE,
+      plot = FALSE,
+      progress = FALSE
+    ),
+    "2 years"
+  )
+})
+
+test_that("imputed points build without warnings", {
+  dat_gap <- dat
+  dat_gap$nox[
+    dat_gap$date >= as.POSIXct("2002-03-01", tz = "GMT") &
+      dat_gap$date < as.POSIXct("2002-04-01", tz = "GMT")
+  ] <- NA
+  st_gap <- suppressWarnings(suppressMessages(smoothTrend(
+    dat_gap,
+    pollutant = "nox",
+    deseason = TRUE,
+    plot = FALSE,
+    progress = FALSE
+  )))
+  expect_true(any(st_gap$data$data$imputed))
+  expect_no_warning(ggplot2::ggplotGrob(st_gap$plot))
+})
+
+test_that("bootstrap refits use the same k as the original fit", {
+  formulas <- character()
+  real_gam <- mgcv::gam
+  local_mocked_bindings(
+    gam = function(formula, ...) {
+      formulas <<- c(formulas, deparse(formula))
+      real_gam(formula, ...)
+    },
+    .package = "mgcv"
+  )
+  smoothTrend(
+    dat,
+    pollutant = "nox",
+    k = 4,
+    simulate = TRUE,
+    n = 5,
+    plot = FALSE,
+    progress = FALSE
+  )
+  expect_length(formulas, 6L)
+  expect_true(all(grepl("k = k", formulas, fixed = TRUE)))
+})
+
+test_that("falling back to loess gives one warning and is recorded", {
+  expect_warning(
+    st_lo <- smoothTrend(
+      selectByDate(dat, year = 2003),
+      pollutant = "nox",
+      k = 50,
+      plot = FALSE,
+      progress = FALSE
+    ),
+    "loess"
+  )
+  expect_equal(unique(st_lo$data$fit$method), "loess")
+  expect_equal(unique(st$data$fit$method), "gam")
+
+  # one warning naming all the panels, not one per panel
+  warnings <- testthat::capture_warnings(
+    smoothTrend(
+      dat,
+      pollutant = "nox",
+      type = "season",
+      plot = FALSE,
+      progress = FALSE
+    )
+  )
+  expect_length(warnings, 1L)
+  expect_match(warnings, "4 panels")
+})
+
+test_that("type = 'variable' works despite the internal 'variable' column", {
+  dat_var <- dat
+  dat_var$variable <- ifelse(dat_var$ws > 4, "windy", "calm")
+  st_var <- suppressWarnings(smoothTrend(
+    dat_var,
+    pollutant = "nox",
+    type = "variable",
+    plot = FALSE,
+    progress = FALSE
+  ))
+  expect_setequal(unique(st_var$data$data$theVar), c("calm", "windy"))
+  expect_no_error(suppressWarnings(ggplot2::ggplotGrob(st_var$plot)))
+})
+
+test_that("NA months (e.g., type = 'season') don't warn when drawn", {
+  st_s <- suppressWarnings(smoothTrend(
+    dat,
+    pollutant = "nox",
+    type = "season",
+    plot = FALSE,
+    progress = FALSE
+  ))
+  expect_no_warning(ggplot2::ggplotGrob(st_s$plot))
+})
+
+test_that("fitted dates keep the data's timezone", {
+  expect_equal(attr(st$data$fit$date, "tzone"), "GMT")
 })

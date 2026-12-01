@@ -88,33 +88,42 @@ will mean that all data will need to be present for the average to be
 calculated, else it is recorded as \code{NA}. See also \code{interval}, \code{start.date}
 and \code{end.date} to see whether it is advisable to set these other options.}
 
-\item{statistic}{Statistic used for calculating monthly values. Default is
-\code{"mean"}, but can also be \code{"percentile"}. See \code{\link[=timeAverage]{timeAverage()}} for more
-details.}
+\item{statistic}{Statistic used for calculating the averaged (by default,
+monthly) values. Default is \code{"mean"}; any statistic accepted by
+\code{\link[=timeAverage]{timeAverage()}} can be used (e.g., \code{"median"}, \code{"max"} or \code{"percentile"}).}
 
-\item{percentile}{Percentile value(s) to use if \code{statistic = "percentile"} is
-chosen. Can be a vector of numbers e.g. \code{percentile = c(5, 50, 95)} will
-plot the 5th, 50th and 95th percentile values together on the same plot.}
+\item{percentile}{Percentile value(s) to use with \code{statistic = "percentile"}. Supplying \code{percentile} sets \code{statistic = "percentile"}
+automatically. Can be a vector of numbers e.g. \code{percentile = c(5, 50, 95)}
+will plot the 5th, 50th and 95th percentile values together on the same
+plot (only with a single \code{pollutant}).}
 
-\item{k}{This is the smoothing parameter used by the \code{\link[mgcv:gam]{mgcv::gam()}} function
-in package \code{mgcv}. By default it is not used and the amount of smoothing is
-optimised automatically. However, sometimes it is useful to set the
-smoothing amount manually using \code{k}.}
+\item{k}{The basis dimension of the smooth fitted by \code{\link[mgcv:gam]{mgcv::gam()}}, which
+sets the maximum flexibility ("wiggliness") of the trend. By default \code{k} is
+chosen by \code{mgcv} (10), and the amount of smoothing within that limit is
+optimised automatically. Setting a lower \code{k} forces a smoother trend. \code{k}
+must be smaller than the number of averaged values in each panel. If a GAM
+cannot be fitted (e.g., too few data for \code{k}), a loess smooth is used
+instead, with a warning.}
 
-\item{deseason}{Should the data be de-deasonalized first? If \code{TRUE} the
-function \code{stl} is used (seasonal trend decomposition using loess). Note
-that if \code{TRUE} missing data are first imputed using a linear regression by month because \code{stl} cannot handle missing data. In this case the plot shows where the missing data have been imputed as a grey filled circle.}
+\item{deseason}{Should the data be deseasonalised first? If \code{TRUE} the
+function \code{stl} is used (seasonal trend decomposition using loess). This
+requires monthly data (\code{avg.time = "month"}) and more than 2 years of it;
+with less, a warning is given and the data are not deseasonalised. Note
+that if \code{TRUE} missing data are first imputed using a linear regression by
+month because \code{stl} cannot handle missing data. In this case the plot shows
+where the missing data have been imputed as a grey filled circle.}
 
-\item{simulate}{Should simulations be carried out to determine the
-Mann-Kendall tau and p-value. The default is \code{FALSE}. If \code{TRUE}, bootstrap
-simulations are undertaken, which also account for autocorrelation.}
+\item{simulate}{Should bootstrap simulations (residual resampling) be used to
+estimate the confidence intervals of the trend? The default is \code{FALSE},
+which uses the standard errors of the GAM.}
 
 \item{n}{Number of bootstrap simulations if \code{simulate = TRUE}.}
 
 \item{autocor}{Should autocorrelation be considered in the trend uncertainty
-estimates? The default is \code{FALSE}. Generally, accounting for
-autocorrelation increases the uncertainty of the trend estimate sometimes
-by a large amount.}
+estimates? The default is \code{FALSE}. Only used when \code{simulate = TRUE}, when a
+block bootstrap is used. Generally, accounting for autocorrelation
+increases the uncertainty of the trend estimate sometimes by a large
+amount.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
 before plotting. \code{NULL} (the default) produces a single panel using the
@@ -268,28 +277,34 @@ labels and any other annotations.
 }}
 }
 \value{
-an \link[=openair-package]{openair} object
+an \link[=openair-package]{openair} object. Its \code{data} is a list of two
+data frames: \code{data}, the averaged (and, if \code{deseason = TRUE},
+deseasonalised) values that are plotted, with an \code{imputed} column flagging
+gap-filled values; and \code{fit}, the fitted trend (\code{pred}) and its confidence
+interval (\code{lower}, \code{upper}), with a \code{method} column recording whether a
+\code{"gam"} or \code{"loess"} smooth was used (or \code{"none"} if neither could be
+fitted).
 }
 \description{
 Use non-parametric methods to calculate time series trends
 }
 \details{
 The \code{\link[=smoothTrend]{smoothTrend()}} function provides a flexible way of estimating the trend
-in the concentration of a pollutant or other variable. Monthly mean values
-are calculated from an hourly (or higher resolution) or daily time series.
-There is the option to deseasonalise the data if there is evidence of a
-seasonal cycle.
+in the concentration of a pollutant or other variable. The data are first
+averaged (by default, monthly means; see \code{avg.time} and \code{statistic}) from an
+hourly (or higher resolution) or daily time series. There is the option to
+deseasonalise monthly data if there is evidence of a seasonal cycle.
 
-\code{\link[=smoothTrend]{smoothTrend()}} uses a Generalized Additive Model (GAM) from the
-\code{\link[mgcv:gam]{mgcv::gam()}} package to find the most appropriate level of smoothing. The
-function is particularly suited to situations where trends are not monotonic
-(see discussion with \code{\link[=TheilSen]{TheilSen()}} for more details on this). The
-\code{\link[=smoothTrend]{smoothTrend()}} function is particularly useful as an exploratory technique
-e.g. to check how linear or non-linear trends are.
+\code{\link[=smoothTrend]{smoothTrend()}} uses a Generalized Additive Model (GAM) fitted with
+\code{\link[mgcv:gam]{mgcv::gam()}} to find the most appropriate level of smoothing. The function
+is particularly suited to situations where trends are not monotonic (see
+discussion with \code{\link[=TheilSen]{TheilSen()}} for more details on this). The \code{\link[=smoothTrend]{smoothTrend()}}
+function is particularly useful as an exploratory technique e.g. to check
+how linear or non-linear trends are.
 
-95\% confidence intervals are shown by shading. Bootstrap estimates of the
-confidence intervals are also available through the \code{simulate} option.
-Residual resampling is used.
+95\% confidence intervals are shown by shading (see \code{ci}). Bootstrap
+estimates of the confidence intervals are also available through the
+\code{simulate} option. Residual resampling is used.
 
 Trends can be considered in a very wide range of ways, controlled by setting
 \code{type} - see examples below.

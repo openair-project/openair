@@ -42,9 +42,13 @@ necessarily) a pollutant.}
 
 \item{pollutant}{The parameter for which a trend test is required. Mandatory.}
 
-\item{deseason}{Should the data be de-deasonalized first? If \code{TRUE} the
-function \code{stl} is used (seasonal trend decomposition using loess). Note
-that if \code{TRUE} missing data are first imputed using a linear regression by month because \code{stl} cannot handle missing data. In this case the plot shows where the missing data have been imputed as a grey filled circle.}
+\item{deseason}{Should the data be deseasonalised first? If \code{TRUE} the
+function \code{stl} is used (seasonal trend decomposition using loess). This
+requires monthly data (\code{avg.time = "month"}) and more than 2 years of it;
+otherwise, a warning is given and the data are not deseasonalised. Note
+that if \code{TRUE} missing data are first imputed using a linear regression by
+month because \code{stl} cannot handle missing data. In this case the plot shows
+where the missing data have been imputed as a grey filled circle.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
 before plotting. \code{NULL} (the default) produces a single panel using the

@@ -3,21 +3,21 @@
 #' Use non-parametric methods to calculate time series trends
 #'
 #' The [smoothTrend()] function provides a flexible way of estimating the trend
-#' in the concentration of a pollutant or other variable. Monthly mean values
-#' are calculated from an hourly (or higher resolution) or daily time series.
-#' There is the option to deseasonalise the data if there is evidence of a
-#' seasonal cycle.
+#' in the concentration of a pollutant or other variable. The data are first
+#' averaged (by default, monthly means; see `avg.time` and `statistic`) from an
+#' hourly (or higher resolution) or daily time series. There is the option to
+#' deseasonalise monthly data if there is evidence of a seasonal cycle.
 #'
-#' [smoothTrend()] uses a Generalized Additive Model (GAM) from the
-#' [mgcv::gam()] package to find the most appropriate level of smoothing. The
-#' function is particularly suited to situations where trends are not monotonic
-#' (see discussion with [TheilSen()] for more details on this). The
-#' [smoothTrend()] function is particularly useful as an exploratory technique
-#' e.g. to check how linear or non-linear trends are.
+#' [smoothTrend()] uses a Generalized Additive Model (GAM) fitted with
+#' [mgcv::gam()] to find the most appropriate level of smoothing. The function
+#' is particularly suited to situations where trends are not monotonic (see
+#' discussion with [TheilSen()] for more details on this). The [smoothTrend()]
+#' function is particularly useful as an exploratory technique e.g. to check
+#' how linear or non-linear trends are.
 #'
-#' 95% confidence intervals are shown by shading. Bootstrap estimates of the
-#' confidence intervals are also available through the `simulate` option.
-#' Residual resampling is used.
+#' 95% confidence intervals are shown by shading (see `ci`). Bootstrap
+#' estimates of the confidence intervals are also available through the
+#' `simulate` option. Residual resampling is used.
 #'
 #' Trends can be considered in a very wide range of ways, controlled by setting
 #' `type` - see examples below.
@@ -25,38 +25,54 @@
 #' @inheritParams timePlot
 #' @inheritParams timeAverage
 #'
-#' @param deseason Should the data be de-deasonalized first? If `TRUE` the
-#'   function `stl` is used (seasonal trend decomposition using loess). Note
-#'   that if `TRUE` missing data are first imputed using a linear regression by month because `stl` cannot handle missing data. In this case the plot shows where the missing data have been imputed as a grey filled circle.
+#' @param deseason Should the data be deseasonalised first? If `TRUE` the
+#'   function `stl` is used (seasonal trend decomposition using loess). This
+#'   requires monthly data (`avg.time = "month"`) and more than 2 years of it;
+#'   with less, a warning is given and the data are not deseasonalised. Note
+#'   that if `TRUE` missing data are first imputed using a linear regression by
+#'   month because `stl` cannot handle missing data. In this case the plot shows
+#'   where the missing data have been imputed as a grey filled circle.
 #'
-#' @param statistic Statistic used for calculating monthly values. Default is
-#'   `"mean"`, but can also be `"percentile"`. See [timeAverage()] for more
-#'   details.
+#' @param statistic Statistic used for calculating the averaged (by default,
+#'   monthly) values. Default is `"mean"`; any statistic accepted by
+#'   [timeAverage()] can be used (e.g., `"median"`, `"max"` or `"percentile"`).
 #'
-#' @param percentile Percentile value(s) to use if `statistic = "percentile"` is
-#'   chosen. Can be a vector of numbers e.g. `percentile = c(5, 50, 95)` will
-#'   plot the 5th, 50th and 95th percentile values together on the same plot.
+#' @param percentile Percentile value(s) to use with `statistic =
+#'   "percentile"`. Supplying `percentile` sets `statistic = "percentile"`
+#'   automatically. Can be a vector of numbers e.g. `percentile = c(5, 50, 95)`
+#'   will plot the 5th, 50th and 95th percentile values together on the same
+#'   plot (only with a single `pollutant`).
 #'
-#' @param simulate Should simulations be carried out to determine the
-#'   Mann-Kendall tau and p-value. The default is `FALSE`. If `TRUE`, bootstrap
-#'   simulations are undertaken, which also account for autocorrelation.
+#' @param simulate Should bootstrap simulations (residual resampling) be used to
+#'   estimate the confidence intervals of the trend? The default is `FALSE`,
+#'   which uses the standard errors of the GAM.
 #'
 #' @param n Number of bootstrap simulations if `simulate = TRUE`.
 #'
 #' @param autocor Should autocorrelation be considered in the trend uncertainty
-#'   estimates? The default is `FALSE`. Generally, accounting for
-#'   autocorrelation increases the uncertainty of the trend estimate sometimes
-#'   by a large amount.
+#'   estimates? The default is `FALSE`. Only used when `simulate = TRUE`, when a
+#'   block bootstrap is used. Generally, accounting for autocorrelation
+#'   increases the uncertainty of the trend estimate sometimes by a large
+#'   amount.
 #'
 #' @param ci Should confidence intervals be plotted? The default is `TRUE`.
 #'
-#' @param k This is the smoothing parameter used by the [mgcv::gam()] function
-#'   in package `mgcv`. By default it is not used and the amount of smoothing is
-#'   optimised automatically. However, sometimes it is useful to set the
-#'   smoothing amount manually using `k`.
+#' @param k The basis dimension of the smooth fitted by [mgcv::gam()], which
+#'   sets the maximum flexibility ("wiggliness") of the trend. By default `k` is
+#'   chosen by `mgcv` (10), and the amount of smoothing within that limit is
+#'   optimised automatically. Setting a lower `k` forces a smoother trend. `k`
+#'   must be smaller than the number of averaged values in each panel. If a GAM
+#'   cannot be fitted (e.g., too few data for `k`), a loess smooth is used
+#'   instead, with a warning.
 #'
 #' @export
-#' @return an [openair][openair-package] object
+#' @return an [openair][openair-package] object. Its `data` is a list of two
+#'   data frames: `data`, the averaged (and, if `deseason = TRUE`,
+#'   deseasonalised) values that are plotted, with an `imputed` column flagging
+#'   gap-filled values; and `fit`, the fitted trend (`pred`) and its confidence
+#'   interval (`lower`, `upper`), with a `method` column recording whether a
+#'   `"gam"` or `"loess"` smooth was used (or `"none"` if neither could be
+#'   fitted).
 #' @author David Carslaw
 #' @family time series and trend functions
 #' @examples
@@ -125,10 +141,39 @@ smoothTrend <- function(
 
   check_type(type, max = 2)
 
+  # "variable" is used internally for the pollutant names, so move a `type`
+  # column of that name out of the way
+  if ("variable" %in% type) {
+    mydata <- dplyr::rename(mydata, theVar = "variable")
+    type[type == "variable"] <- "theVar"
+  }
+
   # extra.args setup
   extra.args <- capture_dots(...)
 
   # validation checks
+  # deseasonalising treats the data as a monthly time series (frequency = 12).
+  # yearly data were always silently left as-is, so warn (as `TheilSen()`
+  # does); anything else used to crash, so error
+  if (deseason && !avg.time %in% c("month", "1 month")) {
+    if (avg.time %in% c("year", "1 year")) {
+      cli::cli_warn(
+        c(
+          "!" = "{.arg deseason} requires monthly data, but {.arg avg.time} is {.val {avg.time}}; the data have not been deseasonalised.",
+          "i" = "Use {.code avg.time = \"month\"} to deseasonalise."
+        )
+      )
+      deseason <- FALSE
+    } else {
+      cli::cli_abort(
+        c(
+          "x" = "{.arg deseason} requires monthly data, but {.arg avg.time} is {.val {avg.time}}.",
+          "i" = "Use {.code avg.time = \"month\"} or {.code deseason = FALSE}."
+        )
+      )
+    }
+  }
+
   if (length(pollutant) > 1 && length(percentile) > 1) {
     cli::cli_warn(
       "You cannot choose multiple values of both {.arg percentile} and {.arg pollutant}; using {.code percentile = {percentile[1]}}."
@@ -220,6 +265,10 @@ smoothTrend <- function(
 
   # set fit date to be POSIXct for plotting
   class(fit$date) <- c("POSIXct", "POSIXt")
+  attr(fit$date, "tzone") <- lubridate::tz(newdata$date)
+
+  # tell the user (once) about any panels where a GAM couldn't be fitted
+  warn_smoothtrend_fallback(fit, vars)
 
   # create a guide for both fill and colour using openair styling
   color_guide <- guide_openair(
@@ -244,6 +293,8 @@ smoothTrend <- function(
         y = .data$conc
       ),
       show.legend = FALSE,
+      # NB: e.g., months outside a season are NA with type = "season"
+      na.rm = TRUE,
       lineend = extra.args$lineend %||% "butt",
       linejoin = extra.args$linejoin %||% "round",
       linemitre = extra.args$linemitre %||% 10
@@ -256,12 +307,14 @@ smoothTrend <- function(
         size = .data$variable,
         y = .data$conc
       ),
-      show.legend = dplyr::n_distinct(levels(newdata$variable)) > 1
+      show.legend = dplyr::n_distinct(levels(newdata$variable)) > 1,
+      na.rm = TRUE
     ) +
     ggplot2::geom_point(
       data = dplyr::filter(newdata, .data$imputed),
       ggplot2::aes(y = .data$conc),
-      size = extra.args$cex * 3,
+      # NB: `cex` is remapped to `size` by capture_dots()
+      size = max(extra.args$size, na.rm = TRUE),
       shape = 21,
       fill = "grey50",
       colour = "grey20",
@@ -275,7 +328,8 @@ smoothTrend <- function(
         ymin = .data$lower
       ),
       alpha = ifelse(ci, extra.args$alpha %||% 1 / 3, 0),
-      show.legend = FALSE
+      show.legend = FALSE,
+      na.rm = TRUE
     ) +
     ggplot2::geom_line(
       data = fit,
@@ -286,6 +340,7 @@ smoothTrend <- function(
         linetype = .data$variable
       ),
       show.legend = FALSE,
+      na.rm = TRUE,
       lineend = extra.args$lineend %||% "butt",
       linejoin = extra.args$linejoin %||% "round",
       linemitre = extra.args$linemitre %||% 10
@@ -445,12 +500,6 @@ prepare_smoothtrend_data <- function(
   # cutData depending on type
   mydata <- cutData(mydata, type, ...)
 
-  # reshape data, make sure there is not a variable called 'variable'
-  if ("variable" %in% names(mydata)) {
-    mydata <- dplyr::rename(mydata, c(variable = "theVar"))
-    type <- "theVar"
-  }
-
   # in the case of multiple percentiles, these are assinged and treated
   # like multiple pollutants
   mydata <- tidyr::pivot_longer(
@@ -528,7 +577,10 @@ deseason_smoothtrend_data <- function(mydata, deseason, pollutant) {
   end.month <- get_last_month(mydata$date)
 
   # can't deseason less than 2 years of data
-  if (nrow(mydata) <= 24) {
+  if (deseason && nrow(mydata) <= 24) {
+    cli::cli_warn(
+      "{.arg deseason} needs more than 2 years of monthly data; trend fitted to data that have not been deseasonalised."
+    )
     deseason <- FALSE
   }
 
@@ -568,6 +620,31 @@ deseason_smoothtrend_data <- function(mydata, deseason, pollutant) {
   results
 }
 
+#' Warn once about any smoothTrend panels that didn't get a GAM
+#' @noRd
+warn_smoothtrend_fallback <- function(fit, vars) {
+  failed <- fit |>
+    dplyr::filter(.data$method != "gam") |>
+    dplyr::distinct(dplyr::across(dplyr::any_of(c(vars, "method"))))
+
+  if (nrow(failed) == 0) {
+    return(invisible())
+  }
+
+  panels <- failed |>
+    dplyr::select(dplyr::any_of(vars)) |>
+    dplyr::mutate(dplyr::across(dplyr::everything(), as.character)) |>
+    purrr::pmap_chr(\(...) paste(c(...), collapse = ", "))
+
+  cli::cli_warn(
+    c(
+      "!" = "A GAM could not be fitted for {length(panels)} panel{?s}: {.val {panels}}.",
+      "i" = "This is usually because there are too few data for the smoothing parameter {.arg k} (default 10).",
+      "i" = "A loess smooth was used instead where possible (see the {.field method} column of the returned {.field fit} data)."
+    )
+  )
+}
+
 #' Fit a GAM for smoothTrend
 #' @noRd
 fit_smoothtrend_gam <- function(
@@ -595,29 +672,24 @@ fit_smoothtrend_gam <- function(
   id <- which(names(thedata) == y)
   names(thedata)[id] <- "y"
 
-  # can only fit numeric, so convert back after fitting
+  # can only fit numeric, so convert back after fitting (keeping the timezone)
   class_x <- class(thedata$x)
+  tz_x <- attr(thedata$x, "tzone")
 
   thedata$x <- as.numeric(thedata$x)
+
+  # the same model is used for the fit and any bootstrap refits
+  gam_formula <- if (is.null(k)) y ~ s(x) else y ~ s(x, k = k)
 
   tryCatch(
     {
       if (!simulate) {
-        if (is.null(k)) {
-          mod <- suppressWarnings(mgcv::gam(
-            y ~ s(x),
-            select = TRUE,
-            data = thedata,
-            ...
-          ))
-        } else {
-          mod <- suppressWarnings(mgcv::gam(
-            y ~ s(x, k = k),
-            select = TRUE,
-            data = thedata,
-            ...
-          ))
-        }
+        mod <- suppressWarnings(mgcv::gam(
+          gam_formula,
+          select = TRUE,
+          data = thedata,
+          ...
+        ))
 
         xseq <- seq(
           min(thedata$x, na.rm = TRUE),
@@ -658,11 +730,7 @@ fit_smoothtrend_gam <- function(
         index <- samp_boot_block(sam.size, n.sim, block.length)
 
         ## predict first
-        if (is.null(k)) {
-          mod <- mgcv::gam(y ~ s(x), data = thedata, ...)
-        } else {
-          mod <- mgcv::gam(y ~ s(x, k = k), data = thedata, ...)
-        }
+        mod <- mgcv::gam(gam_formula, data = thedata, ...)
 
         residuals <- stats::residuals(mod) ## residuals of the model
 
@@ -674,7 +742,8 @@ fit_smoothtrend_gam <- function(
             y = pred.input + residuals[index[, i]]
           )
 
-          mod <- mgcv::gam(y ~ s(x), data = new.data, ...)
+          # NB: same formula (incl. `k`) as the original fit
+          mod <- mgcv::gam(gam_formula, data = new.data, ...)
 
           pred <- stats::predict(mod, data.frame(x = xseq))
 
@@ -698,9 +767,13 @@ fit_smoothtrend_gam <- function(
 
       # convert class back to original
       class(results[[x]]) <- class_x
+      attr(results[[x]], "tzone") <- tz_x
+      results$method <- "gam"
       return(results)
     },
     error = function(e) {
+      # NB: the caller warns once about any panels that fall back (see the
+      # `method` column), rather than once per panel here
       if (nrow(thedata) >= 6) {
         xseq <- seq(
           min(thedata$x, na.rm = TRUE),
@@ -718,7 +791,8 @@ fit_smoothtrend_gam <- function(
           tmp = xseq,
           pred = pred_lo$fit,
           lower = pred_lo$fit - std * pred_lo$se.fit,
-          upper = pred_lo$fit + std * pred_lo$se.fit
+          upper = pred_lo$fit + std * pred_lo$se.fit,
+          method = "loess"
         )
       } else {
         results <- data.frame(
@@ -726,11 +800,13 @@ fit_smoothtrend_gam <- function(
           pred = NA_real_,
           lower = NA_real_,
           upper = NA_real_,
+          method = "none",
           stringsAsFactors = FALSE
         )
       }
       names(results)[1] <- x
       class(results[[x]]) <- class_x
+      attr(results[[x]], "tzone") <- tz_x
       results
     }
   )

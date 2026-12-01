@@ -43,9 +43,13 @@
 #'
 #' @param pollutant The parameter for which a trend test is required. Mandatory.
 #'
-#' @param deseason Should the data be de-deasonalized first? If `TRUE` the
-#'   function `stl` is used (seasonal trend decomposition using loess). Note
-#'   that if `TRUE` missing data are first imputed using a linear regression by month because `stl` cannot handle missing data. In this case the plot shows where the missing data have been imputed as a grey filled circle.
+#' @param deseason Should the data be deseasonalised first? If `TRUE` the
+#'   function `stl` is used (seasonal trend decomposition using loess). This
+#'   requires monthly data (`avg.time = "month"`) and more than 2 years of it;
+#'   otherwise, a warning is given and the data are not deseasonalised. Note
+#'   that if `TRUE` missing data are first imputed using a linear regression by
+#'   month because `stl` cannot handle missing data. In this case the plot shows
+#'   where the missing data have been imputed as a grey filled circle.
 #'
 #' @param avg.time Can be `"month"` (the default), `"season"` or
 #'   `"year"`. Determines the time over which data should be averaged. Note
@@ -205,6 +209,17 @@ TheilSen <- function(
 
   # 1. Input Checking & Argument Setup
   rlang::arg_match(avg.time, c("year", "month", "season"))
+
+  # deseasonalising treats the data as a monthly time series (frequency = 12)
+  if (deseason && avg.time != "month") {
+    cli::cli_warn(
+      c(
+        "!" = "{.arg deseason} requires monthly data, but {.arg avg.time} is {.val {avg.time}}; the data have not been deseasonalised.",
+        "i" = "Use {.code avg.time = \"month\"} to deseasonalise."
+      )
+    )
+    deseason <- FALSE
+  }
 
   if (length(cols) == 1 && cols == "greyscale") {
     trend$col <- c("black", "black")
@@ -376,7 +391,15 @@ process_theilsen_subset <- function(
     deseas <- mydata[[pollutant]]
     was_na <- rep(FALSE, nrow(mydata))
 
-    if (deseason && nrow(mydata) > 24) {
+    # can't deseason less than 2 years of data
+    if (deseason && nrow(mydata) <= 24) {
+      cli::cli_warn(
+        "{.arg deseason} needs more than 2 years of monthly data; trend calculated using data that have not been deseasonalised."
+      )
+      deseason <- FALSE
+    }
+
+    if (deseason) {
       myts <- stats::ts(
         mydata[[pollutant]],
         start = c(start.year, start.month),
@@ -570,7 +593,8 @@ build_theilsen_plot <- function(
     ggplot2::geom_point(
       data = dplyr::filter(split.data, .data$imputed),
       mapping = ggplot2::aes(x = .data$date, y = .data$conc),
-      size = extra.args$cex %||% 3,
+      # NB: match the other points; `cex` is remapped to `size` by capture_dots()
+      size = extra.args$size[1] %||% 3,
       shape = 21,
       fill = "grey50",
       colour = "grey20"
