@@ -782,7 +782,7 @@ polarPlot <-
       # label the panel being fitted, for messages
       panel <- if (!is.null(type)) {
         paste(
-          vapply(type, \(t) as.character(mydata[[t]][1]), character(1)),
+          purrr::map_chr(type, \(t) as.character(mydata[[t]][1])),
           collapse = ", "
         )
       }
@@ -1141,23 +1141,12 @@ polar_prepare_grid <- function(
   cluster = FALSE,
   panel = NULL
 ) {
-  # Identify which ws and wd bins the data belong to.
-  # Note: local variables 'wd' and 'x' shadow the column-name parameters.
-  wd <- cut(
-    wd.int * ceiling(mydata[[wd_col]] / wd.int - 0.5),
-    breaks = seq(0, 360, wd.int),
-    include.lowest = TRUE
-  )
+  # Simple statistics are calculated within each x/wd bin; others (NWR and
+  # pair-wise statistics) use kernel weighting, below
+  simple_stat <- !statistic %in% c(correlation_stats, "nwr")
 
-  x <- cut(
-    mydata[[x_col]],
-    breaks = seq(0, max.ws, length = ws_bins + 1),
-    include.lowest = TRUE
-  )
-
-  if (!statistic %in% c(correlation_stats, "nwr")) {
-    # Simple binned statistics
-    stat_fn <- switch(
+  stat_fn <- if (simple_stat) {
+    switch(
       statistic,
       frequency = \(x) length(stats::na.omit(x)),
       mean = \(x) mean(x, na.rm = TRUE),
@@ -1168,78 +1157,82 @@ polar_prepare_grid <- function(
       cpfi = \(x) length(which(x > Pval[1] & x <= Pval[2])) / length(x),
       weighted_mean = \(x) mean(x) * length(x) / nrow(mydata),
       percentile = \(x) {
-        stats::quantile(x, probs = percentile / 100, na.rm = TRUE)
+        unname(stats::quantile(x, probs = percentile / 100, na.rm = TRUE))
       }
     )
-
-    binned <- mydata |>
-      dplyr::mutate(
-        wd_bin = cut(
-          wd.int * ceiling(.data[[wd_col]] / wd.int - 0.5),
-          breaks = seq(0, 360, wd.int),
-          include.lowest = TRUE
-        ),
-        x_bin = cut(
-          .data[[x_col]],
-          breaks = seq(0, max.ws, length = ws_bins + 1),
-          include.lowest = TRUE
-        )
-      ) |>
-      dplyr::summarise(
-        value = stat_fn(.data[[pollutant]]),
-        .by = c("wd_bin", "x_bin")
-      ) |>
-      # expand.grid(x = ws.seq, wd = wd.seq) has x_bin varying fastest, wd_bin slowest
-      tidyr::complete(.data$wd_bin, .data$x_bin) |>
-      dplyr::arrange(.data$wd_bin, .data$x_bin) |>
-      dplyr::pull(.data$value) |>
-      unname()
-  } else if (toupper(statistic) == "NWR") {
-    # Non-parametric Wind Regression: fully vectorised over all grid points
-    # For each grid point g and each observation d, compute the Gaussian kernel
-    # weight w[g,d] in one shot via outer(), then recover the weighted mean as
-    # a matrix–vector product.  Avoids the per-row dplyr rowwise() overhead.
-    ws_diff <- outer(ws.wd$x, mydata[[x_col]], `-`) # n_grid × n_data
-    wd_diff <- outer(ws.wd$wd, mydata[[wd_col]], `-`) # n_grid × n_data
-    wd_diff[wd_diff < -180] <- wd_diff[wd_diff < -180] + 360
-    W <- gauss_dens(ws_diff, wd_diff, 0, 0, ws_spread, wd_spread)
-    binned <- drop(W %*% mydata[[pollutant]]) / rowSums(W)
-  } else {
-    # Kernel-weighted pair-wise statistics (correlation, regression, etc.)
-    binned <- mapply(
-      calculate_weighted_statistics,
-      ws1 = ws.wd$x,
-      wd1 = ws.wd$wd,
-      MoreArgs = list(
-        mydata = mydata,
-        statistic = statistic,
-        x = x_col,
-        y = wd_col,
-        pol_1 = pollutant[1],
-        pol_2 = pollutant[2],
-        ws_spread = ws_spread,
-        wd_spread = wd_spread,
-        kernel = kernel,
-        tau = tau,
-        x_error = x_error,
-        y_error = y_error
-      )
-    )
-    binned <- ifelse(binned == Inf, NA, binned)
   }
 
-  # Bin frequencies — used for weighting and min.bin filtering
-  bin.len <- tapply(mydata[[pollutant[1]]], list(x, wd), length)
-  binned.len <- as.vector(bin.len)
+  # Count (and for simple statistics, summarise) the data in each x/wd bin.
+  # Every bin is kept (NA if empty), ordered with x varying fastest to match
+  # the grid in `ws.wd` (expand.grid(x = ws.seq, wd = wd.seq))
+  bin_stats <-
+    dplyr::tibble(
+      wd_bin = cut(
+        wd.int * ceiling(mydata[[wd_col]] / wd.int - 0.5),
+        breaks = seq(0, 360, wd.int),
+        include.lowest = TRUE
+      ),
+      x_bin = cut(
+        mydata[[x_col]],
+        breaks = seq(0, max.ws, length = ws_bins + 1),
+        include.lowest = TRUE
+      ),
+      value = mydata[[pollutant[1]]]
+    ) |>
+    dplyr::summarise(
+      n = dplyr::n(),
+      value = if (simple_stat) stat_fn(.data$value) else NA_real_,
+      .by = c("wd_bin", "x_bin")
+    ) |>
+    tidyr::complete(.data$wd_bin, .data$x_bin) |>
+    dplyr::arrange(.data$wd_bin, .data$x_bin)
 
-  # Apply edge weights (down-weight bins with very few observations)
+  # Bin frequencies, used for weighting and min.bin filtering
+  binned.len <- bin_stats$n
+
+  if (simple_stat) {
+    binned <- bin_stats$value
+  } else if (statistic == "nwr") {
+    # Non-parametric Wind Regression: fully vectorised over all grid points
+    # For each grid point g and each observation d, compute the Gaussian kernel
+    # weight K[g,d] in one shot via outer(), then recover the weighted mean as
+    # a matrix-vector product.
+    ws_diff <- outer(ws.wd$x, mydata[[x_col]], `-`) # n_grid x n_data
+    wd_diff <- outer(ws.wd$wd, mydata[[wd_col]], `-`) # n_grid x n_data
+    wd_diff[wd_diff < -180] <- wd_diff[wd_diff < -180] + 360
+    K <- gauss_dens(ws_diff, wd_diff, 0, 0, ws_spread, wd_spread)
+    binned <- drop(K %*% mydata[[pollutant]]) / rowSums(K)
+  } else {
+    # Kernel-weighted pair-wise statistics (correlation, regression, etc.)
+    binned <- purrr::map2_dbl(
+      ws.wd$x,
+      ws.wd$wd,
+      \(ws1, wd1) {
+        calculate_weighted_statistics(
+          ws1 = ws1,
+          wd1 = wd1,
+          mydata = mydata,
+          statistic = statistic,
+          x = x_col,
+          y = wd_col,
+          pol_1 = pollutant[1],
+          pol_2 = pollutant[2],
+          ws_spread = ws_spread,
+          wd_spread = wd_spread,
+          kernel = kernel,
+          tau = tau,
+          x_error = x_error,
+          y_error = y_error
+        )
+      }
+    )
+    binned[binned == Inf] <- NA
+  }
+
+  # Edge weights: down-weight bins with 1, 2 or 3 observations by `weights`
   W <- rep(1, times = length(binned))
-  ids <- which(binned.len == 1)
-  W[ids] <- W[ids] * weights[1]
-  ids <- which(binned.len == 2)
-  W[ids] <- W[ids] * weights[2]
-  ids <- which(binned.len == 3)
-  W[ids] <- W[ids] * weights[3]
+  few <- which(binned.len <= 3)
+  W[few] <- weights[binned.len[few]]
 
   # Remove bins with fewer than min.bin observations, keeping the counts for
   # all bins to show where data were removed
@@ -1549,7 +1542,7 @@ gauss_dens <- function(x, y, mx, my, sx, sy) {
 # Takes the grid centre (ws1, wd1) directly — no more data[[1]] / across()
 # indirection.  Computes Gaussian kernel weights, filters low-weight rows, then
 # delegates to the appropriate sub-function.  Returns a scalar suitable for
-# direct use with mapply().
+# direct use with purrr::map2_dbl().
 calculate_weighted_statistics <- function(
   ws1,
   wd1,
