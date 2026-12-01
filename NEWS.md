@@ -44,7 +44,7 @@
 
 - `timePlot()` no longer errors when `windflow` is used with `group = TRUE` and no `type`.
 
-- `TheilSen()` with `deseason = TRUE` now warns when the data aren't deseasonalised, i.e., when `avg.time` is `"season"` or `"year"`, or there are 2 years or fewer of monthly data. Previously `deseason` was silently ignored. Imputed months are also now drawn at the same `size` as other points.
+- `TheilSen()` with `deseason = TRUE` now warns when the data aren't deseasonalised, i.e., when `avg.time` is `"season"` or `"year"`, or there are 2 years or fewer of monthly data. Previously `deseason` was silently ignored. Imputed months are also now drawn at the same `size` as other points, and gaps in the data no longer give "Removed rows containing missing values" warnings.
 
 - `smoothTrend()` fixes:
   - `deseason = TRUE` now warns when `avg.time = "year"` or there are too few data to deseasonalise, rather than silently skipping it. Other non-monthly `avg.time` values (e.g., `"week"`) now give a clear error, rather than an obscure one.

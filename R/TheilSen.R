@@ -580,7 +580,9 @@ build_theilsen_plot <- function(
       alpha = extra.args$alpha %||% 1,
       lineend = extra.args$lineend %||% "butt",
       linejoin = extra.args$linejoin %||% "round",
-      linemitre = extra.args$linemitre %||% 10
+      linemitre = extra.args$linemitre %||% 10,
+      # NB: missing averaged values (e.g., gaps in the data) are expected
+      na.rm = TRUE
     ) +
     ggplot2::geom_point(
       data = split.data,
@@ -588,7 +590,8 @@ build_theilsen_plot <- function(
       size = extra.args$size[1] %||% 3,
       shape = extra.args$shape[1] %||% 1,
       alpha = extra.args$alpha[1] %||% 1,
-      colour = data.col
+      colour = data.col,
+      na.rm = TRUE
     ) +
     ggplot2::geom_point(
       data = dplyr::filter(split.data, .data$imputed),
@@ -604,21 +607,25 @@ build_theilsen_plot <- function(
       mapping = ggplot2::aes(intercept = .data$a, slope = .data$b),
       color = trend$col[1],
       linewidth = trend$lwd[1] / 2,
-      linetype = trend$lty[1]
+      linetype = trend$lty[1],
+      # NB: no trend (NA) in panels with too few data
+      na.rm = TRUE
     ) +
     ggplot2::geom_abline(
       data = res2,
       mapping = ggplot2::aes(intercept = .data$upper.a, slope = .data$upper.b),
       color = trend$col[2],
       linewidth = trend$lwd[2] / 2,
-      linetype = trend$lty[2]
+      linetype = trend$lty[2],
+      na.rm = TRUE
     ) +
     ggplot2::geom_abline(
       data = res2,
       mapping = ggplot2::aes(intercept = .data$lower.a, slope = .data$lower.b),
       color = trend$col[2],
       linewidth = trend$lwd[2] / 2,
-      linetype = trend$lty[2]
+      linetype = trend$lty[2],
+      na.rm = TRUE
     ) +
     layer_ref(
       ref = ref.x,

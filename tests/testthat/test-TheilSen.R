@@ -180,3 +180,14 @@ test_that("imputed points follow `size`", {
   # the regular points and the imputed points share the size
   expect_equal(unique(sizes), 6)
 })
+
+test_that("gaps in the data don't give 'removed rows' warnings when drawn", {
+  dat_gap <- dplyr::filter(
+    mydata,
+    lubridate::year(date) %in% 2001:2004,
+    lubridate::year(date) != 2002
+  )
+  ts_gap <- TheilSen(dat_gap, pollutant = "no2", plot = FALSE, silent = TRUE)
+  expect_equal(nrow(ts_gap$data$res2), 1L)
+  expect_no_warning(ggplot2::ggplotGrob(ts_gap$plot))
+})
