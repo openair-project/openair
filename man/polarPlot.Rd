@@ -215,7 +215,13 @@ the trim * mean value are considered \emph{before} the percentile intervals are
 calculated. The effect is to extract more detail from many source
 signatures. See the manual for examples. Finally, if the trim value is less
 than zero the percentile range is interpreted as absolute concentration
-values and subsetting is carried out directly.}
+values and subsetting is carried out directly.
+
+For CPF, the concentration threshold(s) are calculated once from all of the
+data, so the same threshold is used in every \code{type} panel and, if there
+are several \code{pollutant}s, for every pollutant. This makes panels directly
+comparable (e.g., \code{pollutant = c("obs", "mod")}), but pollutants on
+different scales should be plotted separately.}
 
 \item{cols}{Colours to use for plotting. Can be a pre-set palette (e.g.,
 \code{"turbo"}, \code{"viridis"}, \code{"tol"}, \code{"Dark2"}, etc.) or a user-defined vector
@@ -359,8 +365,8 @@ supported but this may be enhanced in the future.}
 
 \item{formula.label}{When pair-wise statistics such as regression slopes are
 calculated and plotted, should a formula label be displayed?
-\code{formula.label} will also determine whether concentration information is
-printed when \code{statistic = "cpf"}.}
+\code{formula.label} will also determine whether the concentration threshold
+(or interval) is printed when \code{statistic = "cpf"}.}
 
 \item{tau}{The quantile to be estimated when \code{statistic} is set to
 \code{"quantile.slope"}. Default is \code{0.5} which is equal to the median and will

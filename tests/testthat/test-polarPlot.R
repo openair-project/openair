@@ -293,3 +293,68 @@ test_that("smoothed values stay within the statistic's natural range", {
   )
   expect_equal(mean(out$data$z, na.rm = TRUE), 1)
 })
+
+test_that("polar_cpf_threshold() handles thresholds, intervals and trims", {
+  x <- 1:100
+  expect_equal(unname(polar_cpf_threshold(x, 90)), unname(quantile(x, 0.9)))
+  expect_equal(
+    unname(polar_cpf_threshold(x, c(50, 90))),
+    unname(quantile(x, c(0.5, 0.9)))
+  )
+  # trim: only values >= 1.5 x mean (75.75) are used
+  expect_equal(
+    unname(polar_cpf_threshold(x, c(0, 100, 1.5))),
+    c(76, 100)
+  )
+  # negative trim: absolute concentrations
+  expect_equal(polar_cpf_threshold(x, c(10, 20, -1)), c(10, 20))
+})
+
+test_that("polar_caption() builds the caption from the parts that apply", {
+  cap <- function(...) {
+    polar_caption(
+      ...,
+      pollutant = c("y", "x"),
+      x = "ws",
+      formula.label = TRUE,
+      annotate = TRUE
+    )
+  }
+  # no trailing empty line when there is nothing else to show
+  expect_equal(
+    cap("mean", percentile = NA, Pval = NULL),
+    "Radial axis shows ws"
+  )
+  expect_equal(
+    cap("cpf", percentile = 1, Pval = 21),
+    "Radial axis shows ws\nCPF at the 1st percentile (=21)"
+  )
+  expect_equal(
+    cap("slope", percentile = NA, Pval = NULL),
+    "Radial axis shows ws\nFormula: y = m.x + c"
+  )
+  # formula.label = FALSE hides CPF intervals as well as thresholds
+  expect_equal(
+    polar_caption(
+      "cpf",
+      pollutant = "nox",
+      x = "ws",
+      percentile = c(50, 90),
+      Pval = c(150, 300),
+      formula.label = FALSE,
+      annotate = TRUE
+    ),
+    "Radial axis shows ws"
+  )
+  expect_null(
+    polar_caption(
+      "mean",
+      pollutant = "nox",
+      x = "ws",
+      percentile = NA,
+      Pval = NULL,
+      formula.label = TRUE,
+      annotate = FALSE
+    )
+  )
+})

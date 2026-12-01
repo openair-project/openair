@@ -187,6 +187,12 @@
 #'   than zero the percentile range is interpreted as absolute concentration
 #'   values and subsetting is carried out directly.
 #'
+#'   For CPF, the concentration threshold(s) are calculated once from all of the
+#'   data, so the same threshold is used in every `type` panel and, if there
+#'   are several `pollutant`s, for every pollutant. This makes panels directly
+#'   comparable (e.g., `pollutant = c("obs", "mod")`), but pollutants on
+#'   different scales should be plotted separately.
+#'
 #' @param weights At the edges of the plot there may only be a few data points
 #'   in each wind speed-direction interval, which could in some situations
 #'   distort the plot if the concentrations are high. `weights` applies a
@@ -266,8 +272,8 @@
 #'
 #' @param formula.label When pair-wise statistics such as regression slopes are
 #'   calculated and plotted, should a formula label be displayed?
-#'   `formula.label` will also determine whether concentration information is
-#'   printed when `statistic = "cpf"`.
+#'   `formula.label` will also determine whether the concentration threshold
+#'   (or interval) is printed when `statistic = "cpf"`.
 #'
 #' @param tau The quantile to be estimated when `statistic` is set to
 #'   `"quantile.slope"`. Default is `0.5` which is equal to the median and will
@@ -674,82 +680,21 @@ polarPlot <-
       upper = upper
     )
 
-    # Pval is only set in the CPF branch; initialise to NULL so it always exists
-    Pval <- NULL
-
-    if (statistic == "cpf") {
-      # can be interval of percentiles (Pval of length 2) or a single
-      # threshold (Pval of length 1)
-      if (length(percentile) > 1) {
-        if (length(percentile) == 3) {
-          # in this case there is a trim value as a proprtion of the mean
-          # if this value <0 use absolute values as range
-          Mean <- mean(mydata[[pollutant]], na.rm = TRUE)
-
-          if (percentile[3] < 0) {
-            Pval <- percentile[1:2]
-          } else {
-            Pval <- stats::quantile(
-              subset(
-                mydata[[pollutant]],
-                mydata[[pollutant]] >=
-                  Mean *
-                    percentile[3]
-              ),
-              probs = percentile[1:2] / 100,
-              na.rm = TRUE
-            )
-          }
-        } else {
-          Pval <- stats::quantile(
-            mydata[[pollutant]],
-            probs = percentile / 100,
-            na.rm = TRUE
-          )
-        }
-
-        sub <- paste0(
-          "CPF (",
-          format(Pval[1], digits = 2),
-          " to ",
-          format(Pval[2], digits = 2),
-          ")"
-        )
-      } else {
-        Pval <- stats::quantile(
-          mydata[[pollutant]],
-          probs = percentile / 100,
-          na.rm = TRUE
-        )
-
-        sub <- paste0(
-          "CPF at the ",
-          percentile,
-          "th percentile (=",
-          format(Pval, digits = 2),
-          ")"
-        )
-        if (!formula.label) sub <- NULL # no label
-      }
-    } else if (
-      formula.label &&
-        grepl("slope|intercept", statistic) &&
-        length(pollutant) == 2
-    ) {
-      sub <- paste0("Formula: ", pollutant[1], " = m.", pollutant[2], " + c")
-    } else {
-      sub <- NULL
+    # CPF threshold: one value, or an interval (lower, upper). Calculated from
+    # all the data, i.e., across all `type` panels and all pollutants
+    Pval <- if (statistic == "cpf") {
+      polar_cpf_threshold(mydata[[pollutant]], percentile)
     }
 
-    # define radial axis
-    if (extra.args$annotate) {
-      # label radial axis
-      sub <- paste(
-        paste0("Radial axis shows ", x),
-        sub,
-        sep = "\n"
-      )
-    }
+    sub <- polar_caption(
+      statistic,
+      pollutant = pollutant,
+      x = x,
+      percentile = percentile,
+      Pval = Pval,
+      formula.label = formula.label,
+      annotate = extra.args$annotate
+    )
 
     # calculate the statistic on the grid and fit a surface, for one panel
     fit_panel <- function(df) {
@@ -1164,7 +1109,7 @@ check_polar_data <- function(
 }
 
 
-# Legend title ------------------------------------------------------------
+# Labels ------------------------------------------------------------------
 
 # Default legend title: the statistic, then what it is of (e.g., "mean" and
 # "nox"), separated by `sep`
@@ -1209,6 +1154,44 @@ polar_key_title <- function(
   paste(what, of, sep = sep)
 }
 
+# Plot caption: what the radial axis shows (if `annotate`), then any CPF
+# threshold or regression formula (if `formula.label`), one per line. NULL if
+# there is nothing to show.
+polar_caption <- function(
+  statistic,
+  pollutant,
+  x,
+  percentile,
+  Pval,
+  formula.label,
+  annotate
+) {
+  detail <- if (!formula.label) {
+    NULL
+  } else if (statistic == "cpf" && length(Pval) == 2L) {
+    paste0(
+      "CPF (",
+      format(Pval[1], digits = 2),
+      " to ",
+      format(Pval[2], digits = 2),
+      ")"
+    )
+  } else if (statistic == "cpf") {
+    paste0(
+      "CPF at the ",
+      ordinal(percentile),
+      " percentile (=",
+      format(Pval, digits = 2),
+      ")"
+    )
+  } else if (grepl("slope|intercept", statistic)) {
+    paste0("Formula: ", pollutant[1], " = m.", pollutant[2], " + c")
+  }
+
+  lines <- c(if (annotate) paste0("Radial axis shows ", x), detail)
+  if (length(lines) == 0L) NULL else paste(lines, collapse = "\n")
+}
+
 
 # Surface fitting ---------------------------------------------------------
 
@@ -1240,6 +1223,22 @@ polar_grid <- function(x_range, wd.int, ws_bins, upper) {
     wd.int = wd.int,
     x_breaks = seq(x_range[1], x_range[2], length.out = ws_bins + 1)
   )
+}
+
+# Concentration threshold(s) for CPF from `percentile` (see its docs): one
+# value, or an interval c(lower, upper). With three values, the third is a
+# trim: only values >= trim x the mean are used, or if negative, the first two
+# values are absolute concentrations rather than percentiles.
+polar_cpf_threshold <- function(values, percentile) {
+  if (length(percentile) == 3L) {
+    if (percentile[3] < 0) {
+      return(percentile[1:2])
+    }
+    values <- values[which(values >= mean(values, na.rm = TRUE) * percentile[3])]
+  }
+
+  probs <- percentile[seq_len(min(2L, length(percentile)))] / 100
+  stats::quantile(values, probs = probs, na.rm = TRUE)
 }
 
 # Calculate `statistic` at each bin of `grid$bins` for one panel of data.
