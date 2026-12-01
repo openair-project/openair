@@ -99,7 +99,9 @@ N/E/S/W. \code{8} adds the intercardinal directions (NE/SE/SW/NW) and \code{16}
 further adds the secondary intercardinal directions (NNE/ENE/ESE/etc.). \code{0}
 displays no gridlines.}
 
-\item{units}{The units shown on the polar axis scale.}
+\item{units}{How the radial axis is described in the caption ("Radial axis
+shows ..."), when \code{annotate = TRUE}. Defaults to the name of \code{x}, e.g.,
+\code{units = "wind speed (m/s)"}.}
 
 \item{auto.text}{Either \code{TRUE} (default) or \code{FALSE}. If \code{TRUE} titles and
 axis labels will automatically try and format pollutant names and units

@@ -202,7 +202,9 @@ To not highlight missing data when \code{min.bin} > 1 choose \code{col.na = "tra
     \item{\code{upper}}{This sets the upper limit wind speed to be used. Often there are
 only a relatively few data points at very high wind speeds and plotting all
 of them can reduce the useful information in the plot.}
-    \item{\code{units}}{The units shown on the polar axis scale.}
+    \item{\code{units}}{How the radial axis is described in the caption ("Radial axis
+shows ..."), when \code{annotate = TRUE}. Defaults to the name of \code{x}, e.g.,
+\code{units = "wind speed (m/s)"}.}
     \item{\code{force.positive}}{The default is \code{TRUE}. Sometimes if smoothing data with
 steep gradients it is possible for predicted values to be negative.
 \code{force.positive = TRUE} ensures that predictions remain positive. This is
@@ -214,7 +216,8 @@ assumption through to the prediction. The only likely time where setting
 \code{force.positive = FALSE} would be if background concentrations were first
 subtracted resulting in data that is legitimately negative. For the vast
 majority of situations it is expected that the user will not need to alter
-the default option.}
+the default option. It has no effect for pair-wise statistics (e.g.,
+\code{statistic = "r"} or \code{"slope"}), which can legitimately be negative.}
     \item{\code{k}}{This is the smoothing parameter used by the \code{gam} function in
 package \code{mgcv}. Typically, value of around 100 (the default) seems to be
 suitable and will resolve important features in the plot. The most

@@ -29,7 +29,7 @@
 - `variationPlot()` and `timeVariation()` gain `windflow`, adding arrows showing the vector-averaged wind for each point (separately for each `group`). The averaged `ws` and `wd` are returned in `data`.
 
 - `polarPlot()` gives more informative errors and warnings:
-  - Invalid arguments (e.g., an unknown `statistic`, `percentile` outside 0-100, a non-positive `upper`, or `"york_slope"` without `x_error`/`y_error`) now give clear errors rather than obscure failures. A malformed `limits` now errors rather than being silently ignored.
+  - Invalid arguments (e.g., an unknown `statistic`, `percentile` outside 0-100, an `upper` below the minimum of `x`, or `"york_slope"` without `x_error`/`y_error`) now give clear errors rather than obscure failures. A malformed `limits` now errors rather than being silently ignored.
   - A `percentile` that looks like a proportion (e.g., `0.9`) gives a warning suggesting `90`, and a `wd` that looks like it is in radians gives a warning.
   - Data where the radial variable `x` has only one value, or where no surface could be calculated at all, now give clear errors.
   - The warning about negative data is now checked for each pollutant and names those affected; previously, with several pollutants, it could miscount.
@@ -50,9 +50,21 @@
   - The returned `data` now keeps the `pollutant` column.
   - `position = "dodge"` with `method = "freqpoly"` (as already with `"density"`) and any non-identity `position` with `method = "ecdf"` now fall back to `"identity"` with a message, rather than being silently changed or giving a meaningless plot.
 
+- `polarPlot(statistic = "nwr")` uses much less memory with large datasets (about 640 MB rather than 3.2 GB for the full `mydata`), with identical results.
+
 - `polarPlot()` with `min.bin` is about twice as fast, as the surface is no longer fitted twice to find which areas `min.bin` removed. Removed areas are now also shown when there are too few data to fit a surface.
 
 - `polarPlot()` keeps smoothed values within the statistic's natural range more consistently. CPF probabilities can no longer be negative (possible with `force.positive = FALSE`), and correlations are kept within -1 to 1 *before* `normalise` rather than after, which previously capped normalised correlations at 1.
+
+- `polarPlot()` with pair-wise statistics (e.g., `statistic = "r"`, `"slope"` or `"intercept"`) now shows negative values. Previously the default `force.positive = TRUE` square-root transformed them, so negative values were lost, or for surfaces that were negative everywhere the surface couldn't be fitted at all. `force.positive` now has no effect for these statistics.
+
+- `polarPlot()` with `statistic = "nwr"` or a pair-wise statistic now weights data symmetrically either side of north. Previously, kernel weights didn't wrap around correctly in one direction, so, e.g., the surface at 360 degrees ignored data at 5 degrees.
+
+- `polarPlot()` now checks and cleans a custom `wd` column (e.g., `wd = "wind_dir"`) like the default one, removing values outside 0-360 and treating 0 as north (360). Previously, invalid values gave an obscure error.
+
+- `polarPlot(units = )` is now used: it sets how the radial axis is described in the caption, e.g., `units = "wind speed (m/s)"`. Previously it had no effect.
+
+- `polarPlot(upper = )` is now in the units of `x` when `x` doesn't start at zero (e.g., temperature), and can be negative. Previously it was applied after shifting `x` to start at zero, so, e.g., `upper = 5` for a variable from -5 to 8 cut the plot at 0.
 
 - `polarPlot(statistic = "nwr")` now uses `k` if it is supplied; previously it was always overridden with `200`, which is still the default for `"nwr"`.
 

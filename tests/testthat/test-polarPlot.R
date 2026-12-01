@@ -202,7 +202,8 @@ test_that("invalid arguments give informative errors", {
     pp(statistic = "percentile", percentile = 0.9),
     "percentile = 90"
   )
-  expect_error(pp(upper = -1), "`upper` must be")
+  expect_error(pp(upper = "a"), "`upper` must be")
+  expect_error(pp(upper = -1), "greater than the minimum")
   expect_error(pp(min.bin = -1), "`min.bin` must be")
   expect_error(pp(weights = c("a", "b", "c")), "`weights` must be")
   expect_error(pp(limits = 100), "`limits` must be")
@@ -391,5 +392,73 @@ test_that("the negative data warning names the pollutants concerned", {
       polarPlot(d, pollutant = c("nox", "no2"), plot = FALSE)
     ),
     0
+  )
+})
+
+test_that("pair-wise statistics keep negative values", {
+  set.seed(1)
+  d <- dat
+  d$a <- d$nox
+  # positively correlated for wd > 180, negatively otherwise
+  d$b <- ifelse(d$wd > 180, d$nox, -d$nox) + rnorm(nrow(d), 0, 20)
+  out <- polarPlot(d, pollutant = c("a", "b"), statistic = "r", plot = FALSE)
+  expect_lt(min(out$data$z, na.rm = TRUE), -0.5)
+  expect_gt(max(out$data$z, na.rm = TRUE), 0.5)
+})
+
+test_that("angle_diff() wraps around north", {
+  expect_equal(angle_diff(c(10, 350, -350, 180, -10)), c(10, -10, 10, -180, -10))
+})
+
+test_that("kernel weighting is symmetric around north", {
+  dk <- data.frame(
+    ws = 3,
+    wd = rep(c(355, 5), each = 50),
+    y = rep(c(100, 0), each = 50)
+  )
+  grid <- polar_grid(c(0, 6), wd.int = 5, ws_bins = 30, upper = 6)
+  bins <- polar_bin(
+    dk, grid,
+    wd_col = "wd", x_col = "ws", pollutant = "y", statistic = "nwr",
+    min.bin = 1, Pval = NULL, percentile = NA, tau = 0.5,
+    ws_spread = 1.5, wd_spread = 5, x_error = NA, y_error = NA
+  )
+  at <- \(w) bins$z[bins$wd == w][which.min(abs(bins$x[bins$wd == w] - 3))]
+  # equidistant from both, so the mean of the two
+  expect_equal(at(360), 50, tolerance = 1e-6)
+  expect_equal(at(355) + at(5), 100, tolerance = 1e-6)
+})
+
+test_that("upper is in the units of x, even if x doesn't start at 0", {
+  d <- dat
+  d$t <- d$ws - 5
+  out <- polarPlot(d, pollutant = "nox", x = "t", upper = 5, plot = FALSE)
+  expect_equal(max(out$data$x), 5, tolerance = 0.05)
+  out <- polarPlot(d, pollutant = "nox", x = "t", upper = -2, plot = FALSE)
+  expect_lte(max(out$data$x), -2)
+  expect_error(
+    polarPlot(d, pollutant = "nox", x = "t", upper = -10, plot = FALSE),
+    "greater than the minimum"
+  )
+})
+
+test_that("a custom wd column is cleaned like wind direction", {
+  d <- dat
+  d$wind_dir <- d$wd
+  d$wind_dir[1:20] <- 400
+  d$wd[1:20] <- 400
+  w <- testthat::capture_warnings(
+    custom <- polarPlot(d, pollutant = "nox", wd = "wind_dir", plot = FALSE)
+  )
+  expect_match(w, "Wind direction < 0 or > 360", all = FALSE)
+  standard <- suppressWarnings(polarPlot(d, pollutant = "nox", plot = FALSE))
+  expect_equal(custom$data$z, standard$data$z)
+})
+
+test_that("units is shown in the caption", {
+  out <- polarPlot(dat, pollutant = "nox", units = "my units", plot = FALSE)
+  expect_match(
+    paste(deparse(out$plot$labels$caption), collapse = ""),
+    "my units"
   )
 })

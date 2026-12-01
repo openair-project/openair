@@ -220,7 +220,9 @@
 #'   only a relatively few data points at very high wind speeds and plotting all
 #'   of them can reduce the useful information in the plot.
 #'
-#' @param units The units shown on the polar axis scale.
+#' @param units How the radial axis is described in the caption ("Radial axis
+#'   shows ..."), when `annotate = TRUE`. Defaults to the name of `x`, e.g.,
+#'   `units = "wind speed (m/s)"`.
 #'
 #' @param force.positive The default is `TRUE`. Sometimes if smoothing data with
 #'   steep gradients it is possible for predicted values to be negative.
@@ -233,7 +235,8 @@
 #'   `force.positive = FALSE` would be if background concentrations were first
 #'   subtracted resulting in data that is legitimately negative. For the vast
 #'   majority of situations it is expected that the user will not need to alter
-#'   the default option.
+#'   the default option. It has no effect for pair-wise statistics (e.g.,
+#'   `statistic = "r"` or `"slope"`), which can legitimately be negative.
 #'
 #' @param k This is the smoothing parameter used by the `gam` function in
 #'   package `mgcv`. Typically, value of around 100 (the default) seems to be
@@ -504,12 +507,9 @@ polarPlot <-
       )
     }
 
-    if (
-      length(upper) != 1L ||
-        !(is.na(upper) || (is.numeric(upper) && upper > 0))
-    ) {
+    if (length(upper) != 1L || !(is.na(upper) || is.numeric(upper))) {
       cli::cli_abort(
-        "{.arg upper} must be {.code NA} or a single positive number, not \\
+        "{.arg upper} must be {.code NA} or a single number, not \\
         {.obj_type_friendly {upper}}."
       )
     }
@@ -589,10 +589,13 @@ polarPlot <-
       vars <- c(vars, "date")
     }
 
+    # `wd` is checked and cleaned like wind direction (e.g., north is 360).
+    # `x` is not passed as `ws`, as it may legitimately be negative.
     mydata <- check_prep(
       mydata,
       vars,
       type,
+      wd = wd,
       require_data = TRUE
     ) |>
       check_numeric(vars = setdiff(vars, "date"))
@@ -600,6 +603,12 @@ polarPlot <-
     mydata <- stats::na.omit(mydata)
 
     check_polar_data(mydata, pollutant = pollutant, x = x, wd = wd)
+
+    # pair-wise statistics (correlations, slopes, intercepts) can legitimately
+    # be negative, so are never square-root transformed
+    if (statistic %in% polar_pair_stats) {
+      force.positive <- FALSE
+    }
 
     # warn if a high proportion of any pollutant is negative
     if (force.positive) {
@@ -652,16 +661,26 @@ polarPlot <-
     # cutData depending on type
     mydata <- cutData(mydata, type, ...)
 
-    # if upper ws not set, set it to the max to display all information
+    # range of the (shifted) radial variable
     max.ws <- max(mydata[[x]], na.rm = TRUE)
     min.ws <- min(mydata[[x]], na.rm = TRUE)
 
+    # `upper` limits the radial axis; if not set, show all the data. It is
+    # given in the units of `x`, so is shifted like `x` for fitting, but the
+    # axis limit `rlim` stays on the original scale, as the plot is drawn there
     if (is.na(upper)) {
       upper <- max.ws
       rlim <- c(NA, NA)
       clip <- FALSE
     } else {
+      if (upper <= radial_scale[1]) {
+        cli::cli_abort(
+          "{.arg upper} ({upper}) must be greater than the minimum of \\
+          {.field {x}} ({radial_scale[1]})."
+        )
+      }
       rlim <- c(NA, upper)
+      upper <- upper - radial_scale[1]
       clip <- TRUE
     }
 
@@ -691,7 +710,7 @@ polarPlot <-
     sub <- polar_caption(
       statistic,
       pollutant = pollutant,
-      x = x,
+      x = units,
       percentile = percentile,
       Pval = Pval,
       formula.label = formula.label,
@@ -1312,13 +1331,20 @@ polar_bin <- function(
     binned$value
   } else if (statistic == "nwr") {
     # Non-parametric Wind Regression: for each bin centre g and observation d,
-    # compute the Gaussian kernel weight K[g, d] in one go via outer(), then
-    # take the weighted mean as a matrix-vector product
-    ws_diff <- outer(grid$bins$x, mydata[[x_col]], `-`) # n_bins x n_data
-    wd_diff <- outer(grid$bins$wd, mydata[[wd_col]], `-`) # n_bins x n_data
-    wd_diff[wd_diff < -180] <- wd_diff[wd_diff < -180] + 360
-    K <- gauss_dens(ws_diff, wd_diff, 0, 0, ws_spread, wd_spread)
-    drop(K %*% mydata[[pollutant]]) / rowSums(K)
+    # compute the Gaussian kernel weight K[g, d] via outer(), then take the
+    # weighted mean as a matrix-vector product. Bin centres are done in chunks
+    # so that K (chunk x n_data) stays a manageable size with lots of data.
+    chunks <- split(
+      seq_len(nrow(grid$bins)),
+      ceiling(seq_len(nrow(grid$bins)) / 100)
+    )
+    purrr::map(chunks, \(i) {
+      ws_diff <- outer(grid$bins$x[i], mydata[[x_col]], `-`)
+      wd_diff <- angle_diff(outer(grid$bins$wd[i], mydata[[wd_col]], `-`))
+      K <- gauss_dens(ws_diff, wd_diff, 0, 0, ws_spread, wd_spread)
+      drop(K %*% mydata[[pollutant]]) / rowSums(K)
+    }) |>
+      purrr::list_c()
   } else {
     # kernel-weighted pair-wise statistics (correlation, regression, etc.)
     stat <- purrr::map2_dbl(
@@ -1565,6 +1591,12 @@ interp_surface <- function(obj, loc) {
 
 # Kernel-weighted pair-wise statistics ------------------------------------
 
+# Difference between two wind directions, `a - b`, wrapped to [-180, 180) so
+# that, e.g., 355 and 5 degrees are 10 degrees apart either way round
+angle_diff <- function(d) {
+  (d + 180) %% 360 - 180
+}
+
 # Gaussian bivariate density function
 gauss_dens <- function(x, y, mx, my, sx, sy) {
   (1 / (2 * pi * sx * sy)) *
@@ -1594,8 +1626,7 @@ calculate_weighted_statistics <- function(
 
   # Gaussian kernel weights centred on this ws/wd point
   ws_cent <- mydata[[x]] - ws1
-  wd_cent <- mydata[[y]] - wd1
-  wd_cent <- ifelse(wd_cent < -180, wd_cent + 360, wd_cent)
+  wd_cent <- angle_diff(mydata[[y]] - wd1)
 
   weight <- gauss_dens(ws_cent, wd_cent, 0, 0, ws_spread, wd_spread)
   weight <- weight / max(weight)

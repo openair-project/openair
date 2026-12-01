@@ -299,7 +299,9 @@ N/E/S/W. \code{8} adds the intercardinal directions (NE/SE/SW/NW) and \code{16}
 further adds the secondary intercardinal directions (NNE/ENE/ESE/etc.). \code{0}
 displays no gridlines.}
 
-\item{units}{The units shown on the polar axis scale.}
+\item{units}{How the radial axis is described in the caption ("Radial axis
+shows ..."), when \code{annotate = TRUE}. Defaults to the name of \code{x}, e.g.,
+\code{units = "wind speed (m/s)"}.}
 
 \item{force.positive}{The default is \code{TRUE}. Sometimes if smoothing data with
 steep gradients it is possible for predicted values to be negative.
@@ -312,7 +314,8 @@ assumption through to the prediction. The only likely time where setting
 \code{force.positive = FALSE} would be if background concentrations were first
 subtracted resulting in data that is legitimately negative. For the vast
 majority of situations it is expected that the user will not need to alter
-the default option.}
+the default option. It has no effect for pair-wise statistics (e.g.,
+\code{statistic = "r"} or \code{"slope"}), which can legitimately be negative.}
 
 \item{k}{This is the smoothing parameter used by the \code{gam} function in
 package \code{mgcv}. Typically, value of around 100 (the default) seems to be

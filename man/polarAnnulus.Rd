@@ -235,7 +235,8 @@ assumption through to the prediction. The only likely time where setting
 \code{force.positive = FALSE} would be if background concentrations were first
 subtracted resulting in data that is legitimately negative. For the vast
 majority of situations it is expected that the user will not need to alter
-the default option.}
+the default option. It has no effect for pair-wise statistics (e.g.,
+\code{statistic = "r"} or \code{"slope"}), which can legitimately be negative.}
 
 \item{k}{The smoothing value supplied to \code{gam} for the temporal and wind
 direction components, respectively. In some cases e.g. a trend plot with
