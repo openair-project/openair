@@ -270,3 +270,26 @@ test_that("min.bin keeps removed areas near data as missing values", {
   )
   expect_true(any(is.na(small$data$z)))
 })
+
+test_that("smoothed values stay within the statistic's natural range", {
+  out <- suppressWarnings(polarPlot(
+    dat,
+    pollutant = "nox",
+    statistic = "cpf",
+    percentile = 90,
+    force.positive = FALSE,
+    plot = FALSE
+  ))
+  expect_gte(min(out$data$z, na.rm = TRUE), 0)
+  expect_lte(max(out$data$z, na.rm = TRUE), 1)
+
+  # correlations are kept within [-1, 1] before, not after, normalising
+  out <- polarPlot(
+    dat,
+    pollutant = c("pm25", "pm10"),
+    statistic = "r",
+    normalise = TRUE,
+    plot = FALSE
+  )
+  expect_equal(mean(out$data$z, na.rm = TRUE), 1)
+})

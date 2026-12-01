@@ -823,10 +823,16 @@ polarPlot <-
     # bins removed by min.bin can be shown in `col.na`
     res <- map_type(mydata, type, fit_panel)
 
-    # with CPF make sure not >1 due to surface fitting
-    if (any(res$z > 1, na.rm = TRUE) && statistic == "cpf") {
-      id <- which(res$z > 1)
-      res$z[id] <- 1
+    # smoothing can overshoot a statistic's natural range, especially at the
+    # edges where there are few data: keep probabilities within [0, 1] and
+    # correlations within [-1, 1]
+    z_range <- if (statistic == "cpf") {
+      c(0, 1)
+    } else if (statistic %in% c("r", "Pearson", "Spearman")) {
+      c(-1, 1)
+    }
+    if (!is.null(z_range)) {
+      res$z <- pmin(pmax(res$z, z_range[1]), z_range[2])
     }
 
     # remove wind speeds > upper to make a circle
@@ -836,25 +842,13 @@ polarPlot <-
       if ("near_data" %in% names(res)) res$near_data[outside] <- FALSE
     }
 
-    # normalise by divining by mean conditioning value if needed
+    # normalise by dividing by the mean of each panel, if needed
     if (normalise) {
       res <- dplyr::mutate(
         res,
         z = .data$z / mean(.data$z, na.rm = TRUE),
         .by = dplyr::all_of(type)
       )
-    }
-
-    if (statistic %in% c("r", "Pearson", "Spearman")) {
-      # make sure smoothing does not results in r>1 or <-1
-      # sometimes happens with little data at edges
-      id <- which(res$z > 1)
-      if (length(id) > 0) {
-        res$z[id] <- 1
-      }
-
-      id <- which(res$z < -1)
-      if (length(id) > 0) res$z[id] <- -1
     }
 
     # special handling of nrow/ncol for uncertainty

@@ -51,6 +51,8 @@
 
 - `polarPlot()` with `min.bin` is about twice as fast, as the surface is no longer fitted twice to find which areas `min.bin` removed. Removed areas are now also shown when there are too few data to fit a surface.
 
+- `polarPlot()` keeps smoothed values within the statistic's natural range more consistently. CPF probabilities can no longer be negative (possible with `force.positive = FALSE`), and correlations are kept within -1 to 1 *before* `normalise` rather than after, which previously capped normalised correlations at 1.
+
 - `polarPlot()` now labels intercepts (`"intercept"`, `"robust_intercept"`, `"quantile_intercept"`) as `c` in the legend, matching the `y = m.x + c` caption, rather than `m`.
 
 - Percentile labels in `polarPlot()`, `polarAnnulus()` and `trendLevel()` now use the correct ordinal suffix, e.g., "1st", "11th", "12th" and "22nd" rather than "1th", "11st", "12nd" and "22th".
