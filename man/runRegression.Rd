@@ -4,7 +4,15 @@
 \alias{runRegression}
 \title{Rolling regression for pollutant source characterisation}
 \usage{
-runRegression(mydata, x = "nox", y = "pm10", run.len = 3, date.pad = TRUE)
+runRegression(
+  mydata,
+  x = "nox",
+  y = "pm10",
+  run.len = 3,
+  type = NULL,
+  date.pad = TRUE,
+  ...
+)
 }
 \arguments{
 \item{mydata}{A data frame with  columns for \code{date} and at least two
@@ -17,14 +25,22 @@ regression \code{y = m.x + c}.}
 regression \code{y = m.x + c}.}
 
 \item{run.len}{The window width to be used for a rolling regression. A value
-of 3 for example for hourly data will consider 3 one-hour time sequences.}
+of 3 for example for hourly data will consider 3 one-hour time sequences.
+Must be a whole number of at least 3, as a regression through two points
+is always a perfect fit.}
+
+\item{type}{Character string(s) defining how the data should be split before
+the rolling regressions are calculated, so that windows never span two
+groups. This is needed if \code{mydata} contains several sites (e.g., \code{type = "site"}), and can also be any option of \code{\link[=cutData]{cutData()}} (e.g., \code{type = "season"}). \code{NULL} (the default) uses all of the data together.}
 
 \item{date.pad}{Should gaps in time series be filled before calculations are
-made?}
+made? If \code{FALSE}, windows can span gaps in the data.}
+
+\item{...}{Passed to \code{\link[=cutData]{cutData()}} for use with \code{type}.}
 }
 \value{
 A tibble with \code{date} and calculated regression coefficients and
-other information to plot dilution lines.
+other information to plot dilution lines, along with any \code{type} columns.
 }
 \description{
 This function calculates rolling regressions for input data with a set window

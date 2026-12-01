@@ -40,7 +40,11 @@
 
 - `modStats()` matches `statistic` case-insensitively (e.g., `"rmse"`) and passes `method` (e.g., `"spearman"`) to `cor.test()` for `r`. Its documentation now gives the formula for each statistic.
 
+- `runRegression()` gains `type`, so rolling regressions can be calculated separately for each site (e.g., `type = "site"`) or any other `cutData()` option, without windows spanning groups. Previously, data from several sites gave an error.
+
 ## Bug Fixes
+
+- `runRegression()` now checks `run.len`, which must be a whole number of at least 3. Previously, a fractional `run.len` (e.g., `2.5`) silently gave incorrect regressions, `run.len = 2` gave meaningless results (a line through two points always has R² = 1), and a `run.len` longer than the data gave an unclear error.
 
 - `scatterPlot()` fixes:
   - Dates on the y axis are now shown as dates, rather than as numbers of seconds. Dates were already supported on the x axis.
