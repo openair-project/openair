@@ -57,12 +57,14 @@ TheilSen(
 
 - deseason:
 
-  Should the data be de-deasonalized first? If `TRUE` the function `stl`
-  is used (seasonal trend decomposition using loess). Note that if
-  `TRUE` missing data are first imputed using a linear regression by
-  month because `stl` cannot handle missing data. In this case the plot
-  shows where the missing data have been imputed as a grey filled
-  circle.
+  Should the data be deseasonalised first? If `TRUE` the function `stl`
+  is used (seasonal trend decomposition using loess). This requires
+  monthly data (`avg.time = "month"`) and more than 2 years of it;
+  otherwise, a warning is given and the data are not deseasonalised.
+  Note that if `TRUE` missing data are first imputed using a linear
+  regression by month because `stl` cannot handle missing data. In this
+  case the plot shows where the missing data have been imputed as a grey
+  filled circle.
 
 - type:
 

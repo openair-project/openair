@@ -152,34 +152,42 @@ and <code>end.date</code> to see whether it is advisable to set these other opti
 
 
 <dt id="arg-statistic">statistic<a class="anchor" aria-label="anchor" href="#arg-statistic"></a></dt>
-<dd><p>Statistic used for calculating monthly values. Default is
-<code>"mean"</code>, but can also be <code>"percentile"</code>. See <code><a href="timeAverage.html">timeAverage()</a></code> for more
-details.</p></dd>
+<dd><p>Statistic used for calculating the averaged (by default,
+monthly) values. Default is <code>"mean"</code>; any statistic accepted by
+<code><a href="timeAverage.html">timeAverage()</a></code> can be used (e.g., <code>"median"</code>, <code>"max"</code> or <code>"percentile"</code>).</p></dd>
 
 
 <dt id="arg-percentile">percentile<a class="anchor" aria-label="anchor" href="#arg-percentile"></a></dt>
-<dd><p>Percentile value(s) to use if <code>statistic = "percentile"</code> is
-chosen. Can be a vector of numbers e.g. <code>percentile = c(5, 50, 95)</code> will
-plot the 5th, 50th and 95th percentile values together on the same plot.</p></dd>
+<dd><p>Percentile value(s) to use with <code>statistic = "percentile"</code>. Supplying <code>percentile</code> sets <code>statistic = "percentile"</code>
+automatically. Can be a vector of numbers e.g. <code>percentile = c(5, 50, 95)</code>
+will plot the 5th, 50th and 95th percentile values together on the same
+plot (only with a single <code>pollutant</code>).</p></dd>
 
 
 <dt id="arg-k">k<a class="anchor" aria-label="anchor" href="#arg-k"></a></dt>
-<dd><p>This is the smoothing parameter used by the <code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam()</a></code> function
-in package <code>mgcv</code>. By default it is not used and the amount of smoothing is
-optimised automatically. However, sometimes it is useful to set the
-smoothing amount manually using <code>k</code>.</p></dd>
+<dd><p>The basis dimension of the smooth fitted by <code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam()</a></code>, which
+sets the maximum flexibility ("wiggliness") of the trend. By default <code>k</code> is
+chosen by <code>mgcv</code> (10), and the amount of smoothing within that limit is
+optimised automatically. Setting a lower <code>k</code> forces a smoother trend. <code>k</code>
+must be smaller than the number of averaged values in each panel. If a GAM
+cannot be fitted (e.g., too few data for <code>k</code>), a loess smooth is used
+instead, with a warning.</p></dd>
 
 
 <dt id="arg-deseason">deseason<a class="anchor" aria-label="anchor" href="#arg-deseason"></a></dt>
-<dd><p>Should the data be de-deasonalized first? If <code>TRUE</code> the
-function <code>stl</code> is used (seasonal trend decomposition using loess). Note
-that if <code>TRUE</code> missing data are first imputed using a linear regression by month because <code>stl</code> cannot handle missing data. In this case the plot shows where the missing data have been imputed as a grey filled circle.</p></dd>
+<dd><p>Should the data be deseasonalised first? If <code>TRUE</code> the
+function <code>stl</code> is used (seasonal trend decomposition using loess). This
+requires monthly data (<code>avg.time = "month"</code>) and more than 2 years of it;
+with less, a warning is given and the data are not deseasonalised. Note
+that if <code>TRUE</code> missing data are first imputed using a linear regression by
+month because <code>stl</code> cannot handle missing data. In this case the plot shows
+where the missing data have been imputed as a grey filled circle.</p></dd>
 
 
 <dt id="arg-simulate">simulate<a class="anchor" aria-label="anchor" href="#arg-simulate"></a></dt>
-<dd><p>Should simulations be carried out to determine the
-Mann-Kendall tau and p-value. The default is <code>FALSE</code>. If <code>TRUE</code>, bootstrap
-simulations are undertaken, which also account for autocorrelation.</p></dd>
+<dd><p>Should bootstrap simulations (residual resampling) be used to
+estimate the confidence intervals of the trend? The default is <code>FALSE</code>,
+which uses the standard errors of the GAM.</p></dd>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
@@ -188,9 +196,10 @@ simulations are undertaken, which also account for autocorrelation.</p></dd>
 
 <dt id="arg-autocor">autocor<a class="anchor" aria-label="anchor" href="#arg-autocor"></a></dt>
 <dd><p>Should autocorrelation be considered in the trend uncertainty
-estimates? The default is <code>FALSE</code>. Generally, accounting for
-autocorrelation increases the uncertainty of the trend estimate sometimes
-by a large amount.</p></dd>
+estimates? The default is <code>FALSE</code>. Only used when <code>simulate = TRUE</code>, when a
+block bootstrap is used. Generally, accounting for autocorrelation
+increases the uncertainty of the trend estimate sometimes by a large
+amount.</p></dd>
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
@@ -368,24 +377,30 @@ labels and any other annotations.</p></li>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>an <a href="openair-package.html">openair</a> object</p>
+    <p>an <a href="openair-package.html">openair</a> object. Its <code>data</code> is a list of two
+data frames: <code>data</code>, the averaged (and, if <code>deseason = TRUE</code>,
+deseasonalised) values that are plotted, with an <code>imputed</code> column flagging
+gap-filled values; and <code>fit</code>, the fitted trend (<code>pred</code>) and its confidence
+interval (<code>lower</code>, <code>upper</code>), with a <code>method</code> column recording whether a
+<code>"gam"</code> or <code>"loess"</code> smooth was used (or <code>"none"</code> if neither could be
+fitted).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The <code>smoothTrend()</code> function provides a flexible way of estimating the trend
-in the concentration of a pollutant or other variable. Monthly mean values
-are calculated from an hourly (or higher resolution) or daily time series.
-There is the option to deseasonalise the data if there is evidence of a
-seasonal cycle.</p>
-<p><code>smoothTrend()</code> uses a Generalized Additive Model (GAM) from the
-<code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam()</a></code> package to find the most appropriate level of smoothing. The
-function is particularly suited to situations where trends are not monotonic
-(see discussion with <code><a href="TheilSen.html">TheilSen()</a></code> for more details on this). The
-<code>smoothTrend()</code> function is particularly useful as an exploratory technique
-e.g. to check how linear or non-linear trends are.</p>
-<p>95% confidence intervals are shown by shading. Bootstrap estimates of the
-confidence intervals are also available through the <code>simulate</code> option.
-Residual resampling is used.</p>
+in the concentration of a pollutant or other variable. The data are first
+averaged (by default, monthly means; see <code>avg.time</code> and <code>statistic</code>) from an
+hourly (or higher resolution) or daily time series. There is the option to
+deseasonalise monthly data if there is evidence of a seasonal cycle.</p>
+<p><code>smoothTrend()</code> uses a Generalized Additive Model (GAM) fitted with
+<code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam()</a></code> to find the most appropriate level of smoothing. The function
+is particularly suited to situations where trends are not monotonic (see
+discussion with <code><a href="TheilSen.html">TheilSen()</a></code> for more details on this). The <code>smoothTrend()</code>
+function is particularly useful as an exploratory technique e.g. to check
+how linear or non-linear trends are.</p>
+<p>95% confidence intervals are shown by shading (see <code>ci</code>). Bootstrap
+estimates of the confidence intervals are also available through the
+<code>simulate</code> option. Residual resampling is used.</p>
 <p>Trends can be considered in a very wide range of ways, controlled by setting
 <code>type</code> - see examples below.</p>
     </div>
