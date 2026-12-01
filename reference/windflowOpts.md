@@ -21,6 +21,8 @@ windflowOpts(
   linetype = 1,
   linewidth = 0.5,
   color = NULL,
+  legend = FALSE,
+  legend.title = NULL,
   windflow = TRUE
 )
 ```
@@ -29,14 +31,18 @@ windflowOpts(
 
 - limits:
 
-  Numeric vector of length 2 specifying the limits for wind speed. By
-  default, it is set to `c(NA, NA)`, which means the limits will be
-  determined automatically based on the data.
+  Numeric vector of length 2 specifying the limits for wind speed. An
+  `NA` upper limit is the maximum wind speed in the data, and an `NA`
+  lower limit is `0`. Wind speeds outside the limits are drawn at the
+  nearest limit.
 
 - range:
 
-  Numeric vector of length 2 specifying the range of possible sizes of
-  the windflow arrows. The default is broadly appropriate throughout
+  Numeric vector of length 2 specifying the range of possible lengths
+  (in cm) of the windflow arrows. Arrow length increases linearly with
+  wind speed, from `range[1]` at the lower limit to `range[2]` at the
+  upper limit; use `range = c(0, ...)` for lengths exactly proportional
+  to wind speed. The default is broadly appropriate throughout
   `openair`, but if plots are beings saved at different resolutions it
   may be appropriate to to tweak this.
 
@@ -70,6 +76,24 @@ windflowOpts(
 - linewidth:
 
   Numeric value specifying the width of the lines. Default is 0.5.
+
+- legend:
+
+  Logical value indicating whether to show a legend for the `windflow`
+  arrows, showing the arrow lengths that correspond to different wind
+  speeds. Default is `FALSE`. In
+  [`timeVariation()`](https://openair-project.github.io/openair/reference/timeVariation.md),
+  each panel scales its arrows separately and only one legend is shown,
+  so `limits` must also be set to give every panel the same scale (e.g.,
+  `limits = c(0, 6)`).
+
+- legend.title:
+
+  Title for the `windflow` legend. If `NULL`, the default, the title
+  will be `"ws"`. Like other titles, it is formatted by
+  [`quickText()`](https://openair-project.github.io/openair/reference/quickText.md)
+  when the plotting function's `auto.text = TRUE` (so `"ws"` appears as
+  "wind spd."). Only used when `legend = TRUE`.
 
 - windflow:
 
@@ -105,5 +129,13 @@ trendLevel(
     linewidth = 0.25,
     linetype = 2
   )
+)
+
+
+# add a legend showing the wind speeds the arrows represent
+trendLevel(
+  mydata,
+  cols = "greyscale",
+  windflow = windflowOpts(legend = TRUE)
 )
 ```

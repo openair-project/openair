@@ -82,6 +82,8 @@ to <code>layer_windflow()</code>.</p>
 <span>  linetype <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  linewidth <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  color <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  legend <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  legend.title <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  windflow <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -92,13 +94,17 @@ to <code>layer_windflow()</code>.</p>
 
 <dl><dt id="arg-limits">limits<a class="anchor" aria-label="anchor" href="#arg-limits"></a></dt>
 <dd><p>Numeric vector of length 2 specifying the limits for wind
-speed. By default, it is set to <code>c(NA, NA)</code>, which means the limits will be
-determined automatically based on the data.</p></dd>
+speed. An <code>NA</code> upper limit is the maximum wind speed in the data, and an
+<code>NA</code> lower limit is <code>0</code>. Wind speeds outside the limits are drawn at the
+nearest limit.</p></dd>
 
 
 <dt id="arg-range">range<a class="anchor" aria-label="anchor" href="#arg-range"></a></dt>
 <dd><p>Numeric vector of length 2 specifying the range of possible
-sizes of the windflow arrows. The default is broadly appropriate throughout
+lengths (in cm) of the windflow arrows. Arrow length increases linearly
+with wind speed, from <code>range[1]</code> at the lower limit to <code>range[2]</code> at the
+upper limit; use <code>range = c(0, ...)</code> for lengths exactly proportional to
+wind speed. The default is broadly appropriate throughout
 <code>openair</code>, but if plots are beings saved at different resolutions it may be
 appropriate to to tweak this.</p></dd>
 
@@ -133,6 +139,21 @@ dashed) or a string (e.g., "solid", "dashed"). Default is 1 (solid).</p></dd>
 <dt id="arg-linewidth">linewidth<a class="anchor" aria-label="anchor" href="#arg-linewidth"></a></dt>
 <dd><p>Numeric value specifying the width of the lines. Default is
 0.5.</p></dd>
+
+
+<dt id="arg-legend">legend<a class="anchor" aria-label="anchor" href="#arg-legend"></a></dt>
+<dd><p>Logical value indicating whether to show a legend for the
+<code>windflow</code> arrows, showing the arrow lengths that correspond to different
+wind speeds. Default is <code>FALSE</code>. In <code><a href="timeVariation.html">timeVariation()</a></code>, each panel scales
+its arrows separately and only one legend is shown, so <code>limits</code> must also
+be set to give every panel the same scale (e.g., <code>limits = c(0, 6)</code>).</p></dd>
+
+
+<dt id="arg-legend-title">legend.title<a class="anchor" aria-label="anchor" href="#arg-legend-title"></a></dt>
+<dd><p>Title for the <code>windflow</code> legend. If <code>NULL</code>, the default,
+the title will be <code>"ws"</code>. Like other titles, it is formatted by
+<code><a href="quickText.html">quickText()</a></code> when the plotting function's <code>auto.text = TRUE</code> (so <code>"ws"</code>
+appears as "wind spd."). Only used when <code>legend = TRUE</code>.</p></dd>
 
 
 <dt id="arg-windflow">windflow<a class="anchor" aria-label="anchor" href="#arg-windflow"></a></dt>
@@ -170,6 +191,14 @@ functions like <code><a href="trendLevel.html">trendLevel()</a></code>.</p>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="windflowOpts-2.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># add a legend showing the wind speeds the arrows represent</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="trendLevel.html">trendLevel</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">mydata</span>,</span></span>
+<span class="r-in"><span>  cols <span class="op">=</span> <span class="st">"greyscale"</span>,</span></span>
+<span class="r-in"><span>  windflow <span class="op">=</span> <span class="fu">windflowOpts</span><span class="op">(</span>legend <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="windflowOpts-3.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

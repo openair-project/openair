@@ -107,6 +107,18 @@
   each point (separately for each `group`). The averaged `ws` and `wd`
   are returned in `data`.
 
+- [`windflowOpts()`](https://openair-project.github.io/openair/reference/windflowOpts.md)
+  gains `legend` and `legend.title`. `legend = TRUE` adds a legend of
+  arrows labelled with the wind speeds they represent, drawn at the same
+  lengths as on the plot. It is off by default. Arrowheads are now sized
+  in proportion to the arrow length so they match the legend.
+
+- `windflow` arrow lengths now increase linearly with wind speed,
+  starting from 0 m/s. Previously, lengths scaled with the square root
+  of wind speed relative to the calmest value in the data, which
+  exaggerated differences between light winds. A lower `limits` of `NA`
+  now means `0`.
+
 - [`polarPlot()`](https://openair-project.github.io/openair/reference/polarPlot.md)
   gives more informative errors and warnings:
 
@@ -132,6 +144,10 @@
   documentation now gives the formula for each statistic.
 
 ### Bug Fixes
+
+- [`timePlot()`](https://openair-project.github.io/openair/reference/timePlot.md)
+  no longer errors when `windflow` is used with `group = TRUE` and no
+  `type`.
 
 - [`timeAverage()`](https://openair-project.github.io/openair/reference/timeAverage.md)
   and
