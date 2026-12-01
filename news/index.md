@@ -145,6 +145,26 @@
 
 ### Bug Fixes
 
+- [`scatterPlot()`](https://openair-project.github.io/openair/reference/scatterPlot.md)
+  fixes:
+
+  - Dates on the y axis are now shown as dates, rather than as numbers
+    of seconds. Dates were already supported on the x axis.
+  - `method = "hexbin"` now uses the same default continuous colour
+    palette as the other methods, rather than stretching the qualitative
+    `"hue"` palette across its colour scale. With `linear = TRUE`, its
+    fitted equations are now placed in the same way as for
+    `method = "scatter"`, and it no longer gives a message about the
+    formula used.
+  - `ref.x` and `ref.y` now work correctly with `method = "density"`,
+    and use the type of the other axis (e.g., dates) correctly with
+    `method = "scatter"`.
+  - `plot.type = "l"` and `"b"` with a `group` no longer warn about an
+    unknown `shape` aesthetic.
+  - Options for `type` passed through `...` (e.g.,
+    `hemisphere = "southern"`) are now used when `avg.time` isn’t set.
+    Previously they were silently ignored.
+
 - [`trajPlot()`](https://openair-project.github.io/openair/reference/trajPlot.md)
   and
   [`trajLevel()`](https://openair-project.github.io/openair/reference/trajLevel.md)

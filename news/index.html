@@ -92,6 +92,17 @@
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
 <ul><li>
+<p><code><a href="../reference/scatterPlot.html">scatterPlot()</a></code> fixes:</p>
+<ul><li>Dates on the y axis are now shown as dates, rather than as numbers of seconds. Dates were already supported on the x axis.</li>
+<li>
+<code>method = "hexbin"</code> now uses the same default continuous colour palette as the other methods, rather than stretching the qualitative <code>"hue"</code> palette across its colour scale. With <code>linear = TRUE</code>, its fitted equations are now placed in the same way as for <code>method = "scatter"</code>, and it no longer gives a message about the formula used.</li>
+<li>
+<code>ref.x</code> and <code>ref.y</code> now work correctly with <code>method = "density"</code>, and use the type of the other axis (e.g., dates) correctly with <code>method = "scatter"</code>.</li>
+<li>
+<code>plot.type = "l"</code> and <code>"b"</code> with a <code>group</code> no longer warn about an unknown <code>shape</code> aesthetic.</li>
+<li>Options for <code>type</code> passed through <code>...</code> (e.g., <code>hemisphere = "southern"</code>) are now used when <code>avg.time</code> isn’t set. Previously they were silently ignored.</li>
+</ul></li>
+<li>
 <p><code><a href="../reference/trajPlot.html">trajPlot()</a></code> and <code><a href="../reference/trajLevel.html">trajLevel()</a></code> handle trajectories crossing the 180th meridian (e.g., in New Zealand and the Pacific):</p>
 <ul><li>With a lat/lon <code>crs</code> (including the default, <code>4326</code>), trajectories crossing the 180th meridian were drawn (and gridded) across the whole world. Their longitudes are now converted to 0-360 so they are continuous, and the base map is shifted to match. Data that don’t cross the 180th meridian are unaffected.</li>
 <li>With local projections (e.g., New Zealand Transverse Mercator, <code>crs = 2193</code>), countries far from the plotted area could be smeared into grey bands across the map. The base map is now cropped to the plotted area before it is projected.</li>
