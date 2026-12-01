@@ -428,20 +428,6 @@ polarPlot <-
     # Allow for period notation
     statistic <- gsub("\\.| ", "_", statistic)
 
-    # Build vector for many checks
-    correlation_stats <- c(
-      "r",
-      "slope",
-      "intercept",
-      "robust_slope",
-      "robust_intercept",
-      "quantile_slope",
-      "quantile_intercept",
-      "Pearson",
-      "Spearman",
-      "york_slope"
-    )
-
     all_stats <- c(
       "mean",
       "median",
@@ -452,7 +438,7 @@ polarPlot <-
       "percentile",
       "cpf",
       "nwr",
-      correlation_stats
+      polar_pair_stats
     )
     if (!statistic %in% all_stats) {
       cli::cli_abort(c(
@@ -461,7 +447,7 @@ polarPlot <-
       ))
     }
 
-    if (statistic %in% correlation_stats && length(pollutant) != 2) {
+    if (statistic %in% polar_pair_stats && length(pollutant) != 2) {
       cli::cli_abort(c(
         "{.code statistic = \"{statistic}\"} needs exactly two pollutants.",
         "x" = "{length(pollutant)} {cli::qty(length(pollutant))}pollutant{?s} \\
@@ -636,7 +622,7 @@ polarPlot <-
     # pollutant becomes a conditioning variable
 
     # if statistic is 'r' we need the data for two pollutants in columns
-    if (length(pollutant) > 1 && !statistic %in% correlation_stats) {
+    if (length(pollutant) > 1 && !statistic %in% polar_pair_stats) {
       if (length(type) > 1) {
         cli::cli_warn("Only {.arg type} {.val {type[1]}} will be used.")
         type <- type[1]
@@ -672,40 +658,20 @@ polarPlot <-
       clip <- TRUE
     }
 
-    # resolution deprecated, int is resolution of GAM surface predictions over int * int grid
-    # 51 works well with bilinear interpolation of results
-
-    int <- 51
-
-    # binning wd data properly
-    # use 10 degree binning of wd if already binned, else 5
-    if (all(mydata[[wd]] %% 10 == 0, na.rm = TRUE)) {
-      wd.int <- 10
-    } else {
-      if (toupper(statistic) == "NWR") wd.int <- 2 else wd.int <- 5 # how to split wd
-    }
-
-    if (toupper(statistic) == "NWR") {
-      ws_bins <- 40
-    } else {
-      ws_bins <- 30
-    }
-
-    if (statistic == "nwr") {
+    # grid resolution: wd in 10 degree bins if already binned that way, else 5
+    # (2 for NWR, which also uses finer x bins and less smoothing)
+    nwr <- statistic == "nwr"
+    wd.int <- if (all(mydata[[wd]] %% 10 == 0)) 10 else if (nwr) 2 else 5
+    ws_bins <- if (nwr) 40 else 30
+    if (nwr) {
       k <- 200
-    } # limit any smoothing
+    }
 
-    ws.seq <- seq(min.ws, max.ws, length = ws_bins)
-    wd.seq <- seq(from = wd.int, to = 360, by = wd.int) # wind directions from wd.int to 360
-    ws.wd <- expand.grid(x = ws.seq, wd = wd.seq)
-
-    u <- with(ws.wd, x * sin(pi * wd / 180)) # convert to polar coords
-    v <- with(ws.wd, x * cos(pi * wd / 180))
-
-    # data to predict over
-    input.data <- expand.grid(
-      u = seq(-upper, upper, length = int),
-      v = seq(-upper, upper, length = int)
+    grid <- polar_grid(
+      x_range = c(min.ws, max.ws),
+      wd.int = wd.int,
+      ws_bins = ws_bins,
+      upper = upper
     )
 
     # Pval is only set in the CPF branch; initialise to NULL so it always exists
@@ -786,53 +752,77 @@ polarPlot <-
       )
     }
 
-    # Thin wrapper — delegates to polar_prepare_grid() with all dependencies
-    # passed explicitly rather than captured from the enclosing scope.
-    prepare.grid <- function(mydata) {
-      # label the panel being fitted, for messages
-      panel <- if (!is.null(type)) {
-        paste(
-          purrr::map_chr(type, \(t) as.character(mydata[[t]][1])),
-          collapse = ", "
-        )
-      }
-
-      polar_prepare_grid(
-        mydata = mydata,
-        panel = panel,
+    # calculate the statistic on the grid and fit a surface, for one panel
+    fit_panel <- function(df) {
+      bins <- polar_bin(
+        df,
+        grid = grid,
         wd_col = wd,
         x_col = x,
         pollutant = pollutant,
         statistic = statistic,
-        correlation_stats = correlation_stats,
+        min.bin = min.bin,
         Pval = Pval,
         percentile = percentile,
-        ws.wd = ws.wd,
-        u = u,
-        v = v,
-        input.data = input.data,
-        ws_bins = ws_bins,
-        wd.int = wd.int,
-        max.ws = max.ws,
+        tau = tau,
+        ws_spread = ws_spread,
+        wd_spread = wd_spread,
+        x_error = x_error,
+        y_error = y_error
+      )
+
+      surface <- polar_fit(
+        bins,
+        grid = grid,
         weights = weights,
         min.bin = min.bin,
         force.positive = force.positive,
         uncertainty = uncertainty,
         exclude.missing = exclude.missing,
         k = k,
-        ws_spread = ws_spread,
-        wd_spread = wd_spread,
-        kernel = kernel,
-        tau = tau,
-        x_error = x_error,
-        y_error = y_error,
-        cluster = extra.args$cluster
+        # lower resolution output for clustering
+        n_out = if (extra.args$cluster) 101 else 201
       )
+
+      if (!is.null(surface)) {
+        return(surface)
+      }
+
+      # the surface couldn't be fitted: explain why, then (unless uncertainty
+      # is needed) fall back to the unsmoothed values
+      panel <- if (!is.null(type)) {
+        paste(
+          purrr::map_chr(type, \(t) as.character(df[[t]][1])),
+          collapse = ", "
+        )
+      }
+      hints <- polar_fit_hints(
+        binned = bins$z,
+        x_col = x,
+        n_obs = nrow(df),
+        k = k,
+        min.bin = min.bin,
+        statistic = statistic
+      )
+
+      if (uncertainty) {
+        cli::cli_abort(c(
+          "Not enough data to fit a surface with {.code uncertainty = TRUE}.",
+          hints
+        ))
+      }
+
+      cli::cli_warn(c(
+        "Not enough data to fit a surface{panel_text(panel)}; showing \\
+        unsmoothed values instead.",
+        hints
+      ))
+      polar_unfitted(bins, min.bin = min.bin)
     }
 
     # if min.bin > 1, `res` also flags points near any data (`near_data`) so
     # bins removed by min.bin can be shown in `col.na`
-    res <- map_type(mydata, type, prepare.grid)
+    res <- map_type(mydata, type, fit_panel)
 
     # with CPF make sure not >1 due to surface fitting
     if (any(res$z > 1, na.rm = TRUE) && statistic %in% c("cpf", "cpfi")) {
@@ -1041,6 +1031,23 @@ polarPlot <-
   }
 
 
+# Constants ---------------------------------------------------------------
+
+# Statistics calculated pair-wise between two pollutants, using kernel weighting
+polar_pair_stats <- c(
+  "r",
+  "slope",
+  "intercept",
+  "robust_slope",
+  "robust_intercept",
+  "quantile_slope",
+  "quantile_intercept",
+  "Pearson",
+  "Spearman",
+  "york_slope"
+)
+
+
 # Input checks ------------------------------------------------------------
 
 # Check `percentile` for `statistic = "percentile"` or `"cpf"`
@@ -1212,43 +1219,58 @@ polar_key_title <- function(
 
 # Surface fitting ---------------------------------------------------------
 
-# Fit the polarPlot() surface for one panel of data: calculate `statistic` on
-# the x/wd grid, smooth it with a GAM, and predict it on a fine u/v grid.
-# `wd_col` and `x_col` are the names of the wind direction and radial columns.
-polar_prepare_grid <- function(
+# Grids used to fit the polarPlot() surface:
+# - `bins`: the x/wd bin centres where `statistic` is calculated (x varying
+#   fastest), with their Cartesian coordinates `u` and `v`
+# - `predict`: the coarse u/v grid the GAM surface is predicted on, which is
+#   then interpolated to a finer grid
+# - `wd.int` and `x_breaks`: how observations are assigned to bins
+polar_grid <- function(x_range, wd.int, ws_bins, upper) {
+  bins <-
+    tidyr::expand_grid(
+      wd = seq(wd.int, 360, by = wd.int),
+      x = seq(x_range[1], x_range[2], length.out = ws_bins)
+    ) |>
+    dplyr::transmute(
+      x = .data$x,
+      wd = .data$wd,
+      u = .data$x * sin(pi * .data$wd / 180),
+      v = .data$x * cos(pi * .data$wd / 180)
+    )
+
+  list(
+    bins = bins,
+    predict = expand.grid(
+      u = seq(-upper, upper, length.out = 51),
+      v = seq(-upper, upper, length.out = 51)
+    ),
+    wd.int = wd.int,
+    x_breaks = seq(x_range[1], x_range[2], length.out = ws_bins + 1)
+  )
+}
+
+# Calculate `statistic` at each bin of `grid$bins` for one panel of data.
+# Returns `grid$bins` with `n`, the number of observations in each bin (NA if
+# none), and `z`, the statistic (NA for bins with fewer than `min.bin`
+# observations). Simple statistics are calculated within each bin; NWR and
+# pair-wise statistics use Gaussian kernel weighting of all the data.
+polar_bin <- function(
   mydata,
+  grid,
   wd_col,
   x_col,
   pollutant,
   statistic,
-  correlation_stats,
-  Pval = NULL,
-  percentile = NA,
-  ws.wd,
-  u,
-  v,
-  input.data,
-  ws_bins,
-  wd.int,
-  max.ws,
-  weights,
   min.bin,
-  force.positive,
-  uncertainty,
-  exclude.missing,
-  k,
+  Pval,
+  percentile,
+  tau,
   ws_spread,
   wd_spread,
-  kernel,
-  tau,
   x_error,
-  y_error,
-  cluster = FALSE,
-  panel = NULL
+  y_error
 ) {
-  # Simple statistics are calculated within each x/wd bin; others (NWR and
-  # pair-wise statistics) use kernel weighting, below
-  simple_stat <- !statistic %in% c(correlation_stats, "nwr")
+  simple_stat <- !statistic %in% c(polar_pair_stats, "nwr")
 
   stat_fn <- if (simple_stat) {
     switch(
@@ -1267,19 +1289,18 @@ polar_prepare_grid <- function(
     )
   }
 
-  # Count (and for simple statistics, summarise) the data in each x/wd bin.
-  # Every bin is kept (NA if empty), ordered with x varying fastest to match
-  # the grid in `ws.wd` (expand.grid(x = ws.seq, wd = wd.seq))
-  bin_stats <-
+  # Count (and for simple statistics, summarise) the data in each bin. Every
+  # bin is kept (NA if empty), in the same order as `grid$bins`
+  binned <-
     dplyr::tibble(
       wd_bin = cut(
-        wd.int * ceiling(mydata[[wd_col]] / wd.int - 0.5),
-        breaks = seq(0, 360, wd.int),
+        grid$wd.int * ceiling(mydata[[wd_col]] / grid$wd.int - 0.5),
+        breaks = seq(0, 360, grid$wd.int),
         include.lowest = TRUE
       ),
       x_bin = cut(
         mydata[[x_col]],
-        breaks = seq(0, max.ws, length = ws_bins + 1),
+        breaks = grid$x_breaks,
         include.lowest = TRUE
       ),
       value = mydata[[pollutant[1]]]
@@ -1292,26 +1313,22 @@ polar_prepare_grid <- function(
     tidyr::complete(.data$wd_bin, .data$x_bin) |>
     dplyr::arrange(.data$wd_bin, .data$x_bin)
 
-  # Bin frequencies, used for weighting and min.bin filtering
-  binned.len <- bin_stats$n
-
-  if (simple_stat) {
-    binned <- bin_stats$value
+  z <- if (simple_stat) {
+    binned$value
   } else if (statistic == "nwr") {
-    # Non-parametric Wind Regression: fully vectorised over all grid points
-    # For each grid point g and each observation d, compute the Gaussian kernel
-    # weight K[g,d] in one shot via outer(), then recover the weighted mean as
-    # a matrix-vector product.
-    ws_diff <- outer(ws.wd$x, mydata[[x_col]], `-`) # n_grid x n_data
-    wd_diff <- outer(ws.wd$wd, mydata[[wd_col]], `-`) # n_grid x n_data
+    # Non-parametric Wind Regression: for each bin centre g and observation d,
+    # compute the Gaussian kernel weight K[g, d] in one go via outer(), then
+    # take the weighted mean as a matrix-vector product
+    ws_diff <- outer(grid$bins$x, mydata[[x_col]], `-`) # n_bins x n_data
+    wd_diff <- outer(grid$bins$wd, mydata[[wd_col]], `-`) # n_bins x n_data
     wd_diff[wd_diff < -180] <- wd_diff[wd_diff < -180] + 360
     K <- gauss_dens(ws_diff, wd_diff, 0, 0, ws_spread, wd_spread)
-    binned <- drop(K %*% mydata[[pollutant]]) / rowSums(K)
+    drop(K %*% mydata[[pollutant]]) / rowSums(K)
   } else {
-    # Kernel-weighted pair-wise statistics (correlation, regression, etc.)
-    binned <- purrr::map2_dbl(
-      ws.wd$x,
-      ws.wd$wd,
+    # kernel-weighted pair-wise statistics (correlation, regression, etc.)
+    stat <- purrr::map2_dbl(
+      grid$bins$x,
+      grid$bins$wd,
       \(ws1, wd1) {
         calculate_weighted_statistics(
           ws1 = ws1,
@@ -1324,99 +1341,82 @@ polar_prepare_grid <- function(
           pol_2 = pollutant[2],
           ws_spread = ws_spread,
           wd_spread = wd_spread,
-          kernel = kernel,
           tau = tau,
           x_error = x_error,
           y_error = y_error
         )
       }
     )
-    binned[binned == Inf] <- NA
+    replace(stat, stat == Inf, NA)
   }
 
-  # Edge weights: down-weight bins with 1, 2 or 3 observations by `weights`
-  W <- rep(1, times = length(binned))
-  few <- which(binned.len <= 3)
-  W[few] <- weights[binned.len[few]]
+  dplyr::mutate(
+    grid$bins,
+    n = binned$n,
+    z = replace(z, which(binned$n < min.bin), NA)
+  )
+}
 
-  # Remove bins with fewer than min.bin observations, keeping the counts for
-  # all bins to show where data were removed
-  all.len <- binned.len
-  ids <- which(binned.len < min.bin)
-  binned[ids] <- NA
-  binned.len[ids] <- NA
+# Fit a GAM surface to the binned values from polar_bin() and predict it on a
+# fine u/v grid of `n_out` x `n_out` points. With `uncertainty = TRUE`, the
+# prediction and its lower and upper 95% confidence intervals are stacked, with
+# an `uncertainty` column. Returns NULL if the surface can't be fitted.
+polar_fit <- function(
+  bins,
+  grid,
+  weights,
+  min.bin,
+  force.positive,
+  uncertainty,
+  exclude.missing,
+  k,
+  n_out
+) {
+  u <- bins$u
+  v <- bins$v
+  z <- bins$z
+
+  # down-weight bins with 1, 2 or 3 observations by `weights`
+  W <- rep(1, nrow(bins))
+  few <- which(bins$n <= 3)
+  W[few] <- weights[bins$n[few]]
+
+  # counts of the bins still used after min.bin
+  kept_n <- replace(bins$n, which(bins$n < min.bin), NA)
 
   # GAM power transform: sqrt for positive-only data, identity otherwise
-  n <- if (force.positive) 0.5 else 1
-
-  # FALSE if the surface couldn't be fitted and unsmoothed values are returned
-  fitted <- TRUE
+  power <- if (force.positive) 0.5 else 1
 
   if (!uncertainty) {
-    # Standard surface fit (no confidence intervals)
-    Mgam <- try(mgcv::gam(binned^n ~ s(u, v, k = k), weights = W), TRUE)
-
-    if (!inherits(Mgam, "try-error")) {
-      pred <- as.vector(mgcv::predict.gam(Mgam, input.data))^(1 / n)
-
-      # lower resolution output for clustering
-      results <- interp_grid(input.data, z = pred, n = if (cluster) 101 else 201)
-    } else {
-      results <- data.frame(u = u, v = v, z = binned)
-      fitted <- FALSE
-      exclude.missing <- FALSE
-      cli::cli_warn(
-        c(
-          "Not enough data to fit a surface{panel_text(panel)}; showing \\
-          unsmoothed values instead.",
-          polar_fit_hints(
-            binned = binned,
-            x_col = x_col,
-            n_obs = nrow(mydata),
-            k = k,
-            min.bin = min.bin,
-            statistic = statistic,
-            correlation_stats = correlation_stats
-          )
-        )
-      )
+    Mgam <- try(mgcv::gam(z^power ~ s(u, v, k = k), weights = W), silent = TRUE)
+    if (inherits(Mgam, "try-error")) {
+      return(NULL)
     }
+
+    pred <- as.vector(mgcv::predict.gam(Mgam, grid$predict))^(1 / power)
+    results <- interp_grid(grid$predict, z = pred, n = n_out)
   } else {
-    # Surface fit with 95% confidence intervals
+    # standard errors from a fit weighted by the bin counts
     Mgam <- try(
-      mgcv::gam(binned^n ~ s(u, v, k = k), weights = binned.len),
+      mgcv::gam(z^power ~ s(u, v, k = k), weights = kept_n),
       silent = TRUE
     )
     if (inherits(Mgam, "try-error")) {
-      cli::cli_abort(c(
-        "Not enough data to fit a surface with {.code uncertainty = TRUE}.",
-        polar_fit_hints(
-          binned = binned,
-          x_col = x_col,
-          n_obs = nrow(mydata),
-          k = k,
-          min.bin = min.bin,
-          statistic = statistic,
-          correlation_stats = correlation_stats
-        )
-      ))
+      return(NULL)
     }
-    pred_se <- mgcv::predict.gam(Mgam, input.data, se.fit = TRUE)
+    pred_se <- mgcv::predict.gam(Mgam, grid$predict, se.fit = TRUE)
     uncer <- 2 * as.vector(pred_se[[2]]) # approx 95% CI half-width
 
-    # Unweighted central prediction
-    Mgam <- mgcv::gam(binned^n ~ s(u, v, k = k))
-    pred <- as.vector(mgcv::predict.gam(Mgam, input.data))
-    Lower <- (pred - uncer)^(1 / n)
-    Upper <- (pred + uncer)^(1 / n)
-    pred <- pred^(1 / n)
+    # unweighted central prediction
+    Mgam <- mgcv::gam(z^power ~ s(u, v, k = k))
+    pred <- as.vector(mgcv::predict.gam(Mgam, grid$predict))
 
     results <- dplyr::bind_rows(
-      interp_grid(input.data, z = pred, n = 201) |>
+      interp_grid(grid$predict, z = pred^(1 / power), n = n_out) |>
         dplyr::mutate(uncertainty = "prediction"),
-      interp_grid(input.data, z = Lower, n = 201) |>
+      interp_grid(grid$predict, z = (pred - uncer)^(1 / power), n = n_out) |>
         dplyr::mutate(uncertainty = "lower uncertainty"),
-      interp_grid(input.data, z = Upper, n = 201) |>
+      interp_grid(grid$predict, z = (pred + uncer)^(1 / power), n = n_out) |>
         dplyr::mutate(uncertainty = "upper uncertainty")
     )
   }
@@ -1437,22 +1437,24 @@ polar_prepare_grid <- function(
   # When min.bin removes bins, flag the points that are near *any* data, so
   # the removed areas can be shown in `col.na`
   if (min.bin > 1) {
-    results$near_data <-
-      if (!fitted) {
-        # unsmoothed values are on the bin grid itself
-        !is.na(all.len)
-      } else if (exclude.missing) {
-        !too_far(all.len)
-      } else {
-        TRUE
-      }
+    results$near_data <- if (exclude.missing) !too_far(bins$n) else TRUE
   }
 
   # Remove predictions that are too far from the (remaining) data
   if (exclude.missing) {
-    results$z[too_far(binned.len)] <- NA
+    results$z[too_far(kept_n)] <- NA
   }
 
+  results
+}
+
+# The unsmoothed binned values from polar_bin(), used when a surface can't be
+# fitted
+polar_unfitted <- function(bins, min.bin) {
+  results <- data.frame(u = bins$u, v = bins$v, z = bins$z)
+  if (min.bin > 1) {
+    results$near_data <- !is.na(bins$n)
+  }
   results
 }
 
@@ -1468,13 +1470,12 @@ polar_fit_hints <- function(
   n_obs,
   k,
   min.bin,
-  statistic,
-  correlation_stats
+  statistic
 ) {
   n_bins <- sum(!is.na(binned))
   fmt <- function(x) cli::format_inline(x, .envir = parent.frame())
 
-  if (statistic %in% correlation_stats) {
+  if (statistic %in% polar_pair_stats) {
     return(c(
       "i" = fmt(
         "{n_bins} grid point{?s} had enough nearby data (100 weighted \\
@@ -1590,7 +1591,6 @@ calculate_weighted_statistics <- function(
   pol_2,
   ws_spread,
   wd_spread,
-  kernel,
   tau,
   x_error,
   y_error
