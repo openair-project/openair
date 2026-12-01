@@ -91,7 +91,12 @@
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<ul><li><p><code><a href="../reference/timePlot.html">timePlot()</a></code> no longer errors when <code>windflow</code> is used with <code>group = TRUE</code> and no <code>type</code>.</p></li>
+<ul><li>
+<p><code><a href="../reference/trajPlot.html">trajPlot()</a></code> and <code><a href="../reference/trajLevel.html">trajLevel()</a></code> handle trajectories crossing the 180th meridian (e.g., in New Zealand and the Pacific):</p>
+<ul><li>With a lat/lon <code>crs</code> (including the default, <code>4326</code>), trajectories crossing the 180th meridian were drawn (and gridded) across the whole world. Their longitudes are now converted to 0-360 so they are continuous, and the base map is shifted to match. Data that don’t cross the 180th meridian are unaffected.</li>
+<li>With local projections (e.g., New Zealand Transverse Mercator, <code>crs = 2193</code>), countries far from the plotted area could be smeared into grey bands across the map. The base map is now cropped to the plotted area before it is projected.</li>
+</ul></li>
+<li><p><code><a href="../reference/timePlot.html">timePlot()</a></code> no longer errors when <code>windflow</code> is used with <code>group = TRUE</code> and no <code>type</code>.</p></li>
 <li><p><code><a href="../reference/TheilSen.html">TheilSen()</a></code> with <code>deseason = TRUE</code> now warns when the data aren’t deseasonalised, i.e., when <code>avg.time</code> is <code>"season"</code> or <code>"year"</code>, or there are 2 years or fewer of monthly data. Previously <code>deseason</code> was silently ignored. Imputed months are also now drawn at the same <code>size</code> as other points, and gaps in the data no longer give “Removed rows containing missing values” warnings.</p></li>
 <li>
 <p><code><a href="../reference/smoothTrend.html">smoothTrend()</a></code> fixes:</p>
