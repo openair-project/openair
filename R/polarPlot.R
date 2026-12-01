@@ -678,10 +678,9 @@ polarPlot <-
     Pval <- NULL
 
     if (statistic == "cpf") {
-      # can be interval of percentiles or a single (threshold)
+      # can be interval of percentiles (Pval of length 2) or a single
+      # threshold (Pval of length 1)
       if (length(percentile) > 1) {
-        statistic <- "cpfi" # CPF interval
-
         if (length(percentile) == 3) {
           # in this case there is a trim value as a proprtion of the mean
           # if this value <0 use absolute values as range
@@ -825,7 +824,7 @@ polarPlot <-
     res <- map_type(mydata, type, fit_panel)
 
     # with CPF make sure not >1 due to surface fitting
-    if (any(res$z > 1, na.rm = TRUE) && statistic %in% c("cpf", "cpfi")) {
+    if (any(res$z > 1, na.rm = TRUE) && statistic == "cpf") {
       id <- which(res$z > 1)
       res$z[id] <- 1
     }
@@ -1280,8 +1279,12 @@ polar_bin <- function(
       median = \(x) stats::median(x, na.rm = TRUE),
       max = \(x) max(x, na.rm = TRUE),
       stdev = \(x) stats::sd(x, na.rm = TRUE),
-      cpf = \(x) length(which(x > Pval)) / length(x),
-      cpfi = \(x) length(which(x > Pval[1] & x <= Pval[2])) / length(x),
+      # proportion above a threshold, or within an interval
+      cpf = if (length(Pval) == 1L) {
+        \(x) length(which(x > Pval)) / length(x)
+      } else {
+        \(x) length(which(x > Pval[1] & x <= Pval[2])) / length(x)
+      },
       weighted_mean = \(x) mean(x) * length(x) / nrow(mydata),
       percentile = \(x) {
         unname(stats::quantile(x, probs = percentile / 100, na.rm = TRUE))
