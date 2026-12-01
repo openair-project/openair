@@ -28,6 +28,10 @@
 
 - `variationPlot()` and `timeVariation()` gain `windflow`, adding arrows showing the vector-averaged wind for each point (separately for each `group`). The averaged `ws` and `wd` are returned in `data`.
 
+- `windflowOpts()` gains `legend` and `legend.title`. `legend = TRUE` adds a legend of arrows labelled with the wind speeds they represent, drawn at the same lengths as on the plot. It is off by default. Arrowheads are now sized in proportion to the arrow length so they match the legend.
+
+- `windflow` arrow lengths now increase linearly with wind speed, starting from 0 m/s. Previously, lengths scaled with the square root of wind speed relative to the calmest value in the data, which exaggerated differences between light winds. A lower `limits` of `NA` now means `0`.
+
 - `polarPlot()` gives more informative errors and warnings:
   - Invalid arguments (e.g., an unknown `statistic`, `percentile` outside 0-100, a non-positive `upper`, or `"york_slope"` without `x_error`/`y_error`) now give clear errors rather than obscure failures. A malformed `limits` now errors rather than being silently ignored.
   - A `percentile` that looks like a proportion (e.g., `0.9`) gives a warning suggesting `90`, and a `wd` that looks like it is in radians gives a warning.
@@ -37,6 +41,8 @@
 - `modStats()` matches `statistic` case-insensitively (e.g., `"rmse"`) and passes `method` (e.g., `"spearman"`) to `cor.test()` for `r`. Its documentation now gives the formula for each statistic.
 
 ## Bug Fixes
+
+- `timePlot()` no longer errors when `windflow` is used with `group = TRUE` and no `type`.
 
 - `timeAverage()` and `datePad()` (and so `aqStats()` and `calcPercentile()`) now read `start.date` and `end.date` like `selectByDate()`. Previously dd/mm/yyyy dates were misread, e.g., `"1/1/1998"` as 19 January in year 1.
 

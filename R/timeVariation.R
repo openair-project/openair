@@ -211,6 +211,23 @@ timeVariation <- function(
 
   check_type(type, max = 1)
 
+  # each panel scales its own arrows, so a single windflow legend is only
+  # meaningful if the scale is fixed
+  windflow_opts <- resolve_windflow_opts(windflow)
+  if (
+    windflow_opts$windflow &&
+      isTRUE(windflow_opts$legend) &&
+      anyNA(windflow_opts$limits)
+  ) {
+    cli::cli_abort(
+      c(
+        "x" = "In {.fun openair::timeVariation}, a {.arg windflow} legend needs fixed {.arg limits}.",
+        "i" = "Each panel scales its arrows separately, so without {.arg limits} the legend would only apply to one panel.",
+        "i" = "e.g., {.code windflow = windflowOpts(legend = TRUE, limits = c(0, 6))}"
+      )
+    )
+  }
+
   if (length(panels) == 1) {
     cli::cli_warn(
       c(

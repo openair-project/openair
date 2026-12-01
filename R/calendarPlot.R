@@ -520,7 +520,8 @@ calendarPlot <-
           fill = .data[["conc.mat"]]
         ),
         colour = extra.args$border %||% "grey90",
-        show.legend = TRUE
+        # keep out of the windflow legend
+        show.legend = c(fill = TRUE, ws = FALSE)
       ) +
       ggplot2::geom_text(
         data = newdata[is.na(newdata$conc.mat), ],
@@ -642,7 +643,8 @@ calendarPlot <-
       thePlot <- thePlot +
         layer_windflow_opts(
           data = tidyr::drop_na(newdata, "ws", "wd"),
-          windflow_opts = windflow
+          windflow_opts = windflow,
+          auto.text = auto.text
         )
     }
 

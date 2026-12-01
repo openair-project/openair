@@ -6,11 +6,15 @@
 #' to `layer_windflow()`.
 #'
 #' @param limits Numeric vector of length 2 specifying the limits for wind
-#'   speed. By default, it is set to `c(NA, NA)`, which means the limits will be
-#'   determined automatically based on the data.
+#'   speed. An `NA` upper limit is the maximum wind speed in the data, and an
+#'   `NA` lower limit is `0`. Wind speeds outside the limits are drawn at the
+#'   nearest limit.
 #'
 #' @param range Numeric vector of length 2 specifying the range of possible
-#'   sizes of the windflow arrows. The default is broadly appropriate throughout
+#'   lengths (in cm) of the windflow arrows. Arrow length increases linearly
+#'   with wind speed, from `range[1]` at the lower limit to `range[2]` at the
+#'   upper limit; use `range = c(0, ...)` for lengths exactly proportional to
+#'   wind speed. The default is broadly appropriate throughout
 #'   `openair`, but if plots are beings saved at different resolutions it may be
 #'   appropriate to to tweak this.
 #'
@@ -37,6 +41,17 @@
 #' @param linewidth Numeric value specifying the width of the lines. Default is
 #'   0.5.
 #'
+#' @param legend Logical value indicating whether to show a legend for the
+#'   `windflow` arrows, showing the arrow lengths that correspond to different
+#'   wind speeds. Default is `FALSE`. In [timeVariation()], each panel scales
+#'   its arrows separately and only one legend is shown, so `limits` must also
+#'   be set to give every panel the same scale (e.g., `limits = c(0, 6)`).
+#'
+#' @param legend.title Title for the `windflow` legend. If `NULL`, the default,
+#'   the title will be `"ws"`. Like other titles, it is formatted by
+#'   [quickText()] when the plotting function's `auto.text = TRUE` (so `"ws"`
+#'   appears as "wind spd."). Only used when `legend = TRUE`.
+#'
 #' @param windflow Logical value indicating whether to include the `windflow`
 #'   layer. Default is `TRUE`. Used internally by `openair` functions.
 #'
@@ -61,6 +76,13 @@
 #'     linetype = 2
 #'   )
 #' )
+#'
+#' # add a legend showing the wind speeds the arrows represent
+#' trendLevel(
+#'   mydata,
+#'   cols = "greyscale",
+#'   windflow = windflowOpts(legend = TRUE)
+#' )
 windflowOpts <- function(
   limits = c(NA, NA),
   range = c(0.1, 1),
@@ -74,6 +96,8 @@ windflowOpts <- function(
   linetype = 1,
   linewidth = 0.5,
   color = NULL,
+  legend = FALSE,
+  legend.title = NULL,
   windflow = TRUE
 ) {
   if (missing(colour) && !is.null(color)) {
@@ -97,6 +121,8 @@ windflowOpts <- function(
     colour = colour,
     linetype = linetype,
     linewidth = linewidth,
+    legend = legend,
+    legend.title = legend.title,
     windflow = windflow
   )
 }
@@ -161,6 +187,8 @@ resolve_windflow_opts <- function(x, ...) {
       colour = x$colour %||% x$col %||% default_opts$colour,
       linetype = x$linetype %||% x$lty %||% default_opts$linetype,
       linewidth = x$linewidth %||% x$lwd %||% default_opts$linewidth,
+      legend = x$legend %||% default_opts$legend,
+      legend.title = x$legend.title %||% default_opts$legend.title,
       windflow = x$windflow %||% default_opts$windflow
     )
 
@@ -172,7 +200,8 @@ resolve_windflow_opts <- function(x, ...) {
 layer_windflow_opts <- function(
   data,
   windflow_opts,
-  mapping = ggplot2::aes(ws = .data$ws, wd = .data$wd)
+  mapping = ggplot2::aes(ws = .data$ws, wd = .data$wd),
+  auto.text = TRUE
 ) {
   layer_windflow(
     data = data,
@@ -186,6 +215,11 @@ layer_windflow_opts <- function(
       type = windflow_opts$arrow.type
     ),
     lineend = windflow_opts$lineend,
+    legend = isTRUE(windflow_opts$legend),
+    legend.title = quickText(
+      windflow_opts$legend.title %||% "ws",
+      auto.text = auto.text
+    ),
     alpha = windflow_opts$alpha,
     colour = windflow_opts$colour,
     linetype = windflow_opts$linetype,

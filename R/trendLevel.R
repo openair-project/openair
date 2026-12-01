@@ -516,7 +516,8 @@ trendLevel <- function(
     ) +
     ggplot2::geom_tile(
       colour = extra.args$border %||% "transparent",
-      show.legend = TRUE
+      # keep out of the windflow legend
+      show.legend = c(fill = TRUE, ws = FALSE)
     ) +
     ggplot2::coord_cartesian(clip = "off", expand = FALSE) +
     theme_openair(
@@ -591,7 +592,7 @@ trendLevel <- function(
 
   if (windflow$windflow) {
     thePlot <- thePlot +
-      layer_windflow_opts(newdata, windflow)
+      layer_windflow_opts(newdata, windflow, auto.text = auto.text)
   }
 
   if (plot) {
