@@ -722,7 +722,13 @@ variationPlot <- function(
           linetype = .data$group,
           linewidth = .data$group
         ),
-        show.legend = TRUE,
+        # keep out of the windflow legend
+        show.legend = c(
+          colour = TRUE,
+          linetype = TRUE,
+          linewidth = TRUE,
+          ws = FALSE
+        ),
         na.rm = TRUE,
         key_glyph = "point",
         lineend = extra.args$lineend %||% "butt",
@@ -783,7 +789,13 @@ variationPlot <- function(
             linetype = .data$group,
             linewidth = .data$group
           ),
-          show.legend = TRUE,
+          # keep out of the windflow legend
+          show.legend = c(
+            colour = TRUE,
+            linetype = TRUE,
+            linewidth = TRUE,
+            ws = FALSE
+          ),
           na.rm = TRUE,
           key_glyph = "point",
           lineend = extra.args$lineend %||% "butt",
@@ -800,7 +812,8 @@ variationPlot <- function(
             group = .data$group,
             shape = .data$group
           ),
-          show.legend = TRUE,
+          # keep out of the windflow legend
+          show.legend = c(colour = TRUE, shape = TRUE, ws = FALSE),
           key_glyph = "point",
           na.rm = TRUE
         )
@@ -827,7 +840,8 @@ variationPlot <- function(
           !is.na(.data$wd)
         ),
         windflow_opts = windflow,
-        mapping = ggplot2::aes(y = .data$mid, ws = .data$ws, wd = .data$wd)
+        mapping = ggplot2::aes(y = .data$mid, ws = .data$ws, wd = .data$wd),
+        auto.text = auto.text
       )
   }
 

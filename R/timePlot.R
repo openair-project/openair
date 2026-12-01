@@ -411,12 +411,19 @@ timePlot <- function(
   }
 
 
-  theGuide <- guide_openair(
-    key.position,
-    var_text_position = FALSE,
-    ncol = key.columns,
-    nrow = key.rows
-  )
+  # no legend for a single series, but keep the legend area if the windflow
+  # legend needs it
+  theGuide <- if (n_groups == 1) {
+    "none"
+  } else {
+    guide_openair(
+      key.position,
+      var_text_position = FALSE,
+      ncol = key.columns,
+      nrow = key.rows
+    )
+  }
+  show_key <- n_groups > 1 || isTRUE(windflow$legend)
 
   # aesthetic column: group column name when group is a string, the type column
   # when colouring by type (single pollutant + conditioning), else "variable"
@@ -472,7 +479,14 @@ timePlot <- function(
       lineend = extra.args$lineend %||% "butt",
       linejoin = extra.args$linejoin %||% "round",
       linemitre = extra.args$linemitre %||% 10,
-      show.legend = TRUE
+      # keep out of the windflow legend
+      show.legend = c(
+        colour = TRUE,
+        fill = TRUE,
+        linetype = TRUE,
+        linewidth = TRUE,
+        ws = FALSE
+      )
     ) +
     {
       if (use_shape) {
@@ -496,7 +510,7 @@ timePlot <- function(
     theme_openair(
       theme = theme,
       coord = "cartesian",
-      key.position = ifelse(n_groups == 1, "none", key.position),
+      key.position = if (show_key) key.position else "none",
       extra.args = extra.args
     ) +
     labs_openair(
@@ -587,7 +601,11 @@ timePlot <- function(
   if (windflow$windflow) {
     thePlot <-
       thePlot +
-      layer_windflow_opts(data = NULL, windflow_opts = windflow)
+      layer_windflow_opts(
+        data = NULL,
+        windflow_opts = windflow,
+        auto.text = auto.text
+      )
   }
 
   # output
@@ -644,7 +662,8 @@ prepare_timeplot_data <- function(
 
   # cut data
   names <- type
-  if (windflow$windflow) {
+  # NB: guard against NULL `type`, which would become `character(0)`
+  if (windflow$windflow && !is.null(type)) {
     names[names == "ws"] <- "ws_type"
     names[names == "wd"] <- "wd_type"
   }

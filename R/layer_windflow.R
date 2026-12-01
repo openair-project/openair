@@ -13,10 +13,34 @@ layer_windflow <- function(
   lineend = "butt",
   limits = c(NA, NA),
   range = c(0.1, 1),
+  legend = FALSE,
+  legend.title = ggplot2::waiver(),
   na.rm = FALSE,
-  show.legend = FALSE,
   inherit.aes = TRUE
 ) {
+  range <- range %||% c(0.1, 1)
+
+  # anchor the scale at 0 m/s (unless the user says otherwise) so that arrow
+  # length is proportional to wind speed, not to its distance from the minimum
+  limits <- limits %||% c(NA, NA)
+  if (is.na(limits[1])) {
+    limits[1] <- 0
+  }
+
+  guide <- if (legend) {
+    ggplot2::guide_legend(
+      theme = ggplot2::theme(
+        legend.key = ggplot2::element_blank(),
+        legend.key.width = grid::unit(0, "cm"),
+        legend.key.height = grid::unit(1, "lines"),
+        legend.key.spacing.x = grid::unit(0.5, "lines"),
+        legend.key.spacing.y = grid::unit(0.2, "lines")
+      )
+    )
+  } else {
+    ggplot2::guide_none()
+  }
+
   list(
     ggplot2::layer(
       geom = GeomWindflow,
@@ -24,23 +48,65 @@ layer_windflow <- function(
       data = data,
       stat = stat,
       position = position,
-      show.legend = show.legend,
+      # NA, not TRUE, so arrows only appear in the `ws` legend
+      show.legend = if (legend) NA else FALSE,
       inherit.aes = inherit.aes,
       params = rlang::list2(
         arrow = arrow,
         lineend = lineend,
+        max_length = max(range),
         na.rm = na.rm,
         ...
       )
     ),
     ggplot2::continuous_scale(
-      guide = ggplot2::guide_none(),
       "ws",
+      name = legend.title,
+      guide = guide,
       limits = limits,
+      # a 0 m/s key would just be a stub, so leave it out
+      breaks = \(x) {
+        breaks <- scales::breaks_extended()(x)
+        breaks[breaks > 0]
+      },
       oob = scales::oob_squish,
-      palette = scales::pal_area(range = range %||% c(0.1, 1))
+      # linear, so arrow length is proportional to wind speed
+      palette = scales::pal_rescale(range = range)
     )
   )
+}
+
+# legend key: a horizontal arrow drawn at the same length (in cm) as in the
+# panel, so the key shows the actual wind speeds
+draw_key_windflow <- function(data, params, size) {
+  len <- data$ws
+  colour <- data$colour %||% "black"
+  alpha <- data$alpha %||% NA
+
+  arrow <- params$arrow
+  if (!is.null(arrow)) {
+    arrow$length <- arrow$length * len / (params$max_length %||% 1)
+  }
+
+  grob <- grid::segmentsGrob(
+    x0 = grid::unit(0.5, "npc") - grid::unit(len / 2, "cm"),
+    x1 = grid::unit(0.5, "npc") + grid::unit(len / 2, "cm"),
+    y0 = 0.5,
+    y1 = 0.5,
+    arrow = arrow,
+    gp = grid::gpar(
+      col = colour,
+      fill = scales::alpha(colour, alpha),
+      alpha = ifelse(is.na(alpha), 1, alpha),
+      lwd = (data$linewidth %||% 0.5) * ggplot2::.pt,
+      lty = data$linetype %||% 1,
+      lineend = params$lineend %||% "butt"
+    )
+  )
+
+  # key width in cm, with a little padding
+  attr(grob, "width") <- len + 0.2
+  grob
 }
 
 GeomWindflow <- ggplot2::ggproto(
@@ -53,19 +119,20 @@ GeomWindflow <- ggplot2::ggproto(
     linetype = 1,
     alpha = NA
   ),
-  draw_key = ggplot2::draw_key_abline,
+  draw_key = draw_key_windflow,
   draw_panel = function(
     data,
     panel_scales,
     coord,
     arrow,
-    lineend
+    lineend,
+    max_length = 1
   ) {
     # transform coords
     coords <- coord$transform(data, panel_scales)
 
-    # scale arrow length w/ normalised ws
-    arrow$length <- data$norm_ws * arrow$length
+    # scale arrow head with arrow length (matches the legend key)
+    arrow$length <- coords$ws / max_length * arrow$length
 
     # create windflow grob
     grid::grob(
@@ -106,9 +173,7 @@ StatWindflow <- ggplot2::ggproto(
         wd = -.data$wd - 90,
         # calculate vector components
         dx = .data$ws * cos(.data$wd * pi / 180),
-        dy = .data$ws * sin(.data$wd * pi / 180),
-        # normalise for arrow scaling
-        norm_ws = .data$ws / max(.data$ws, na.rm = TRUE)
+        dy = .data$ws * sin(.data$wd * pi / 180)
       )
   }
 )

@@ -841,7 +841,11 @@ scatter_scatter <- function(
   ## windflow arrows
   if (windflow$windflow) {
     plt <- plt +
-      layer_windflow_opts(data = NULL, windflow_opts = windflow)
+      layer_windflow_opts(
+        data = NULL,
+        windflow_opts = windflow,
+        auto.text = auto.text
+      )
   }
 
   ## reference lines
@@ -871,7 +875,14 @@ scatter_scatter <- function(
     theme_openair(
       theme = theme,
       coord = "cartesian",
-      key.position = if (n_groups == 1L && !has_z) "none" else key.position,
+      # single series has no legend, unless the windflow legend needs one
+      key.position = if (
+        n_groups == 1L && !has_z && !isTRUE(windflow$legend)
+      ) {
+        "none"
+      } else {
+        key.position
+      },
       extra.args = extra.args
     ) +
     rlang::inject(labs_openair(
