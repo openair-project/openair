@@ -36,6 +36,8 @@
 
 - `datePad()` now works with `Date` columns at intervals other than daily (e.g., weekly).
 
+- `importImperial()` now accepts several `pollutant`s (e.g., `pollutant = c("nox", "no2")`); previously this gave an error.
+
 - `modStats()`:
   - Groups with fewer than 3 complete pairs give `NA` for `r` and `P` rather than an error.
   - Statistics that can't be calculated (e.g., `COE` for constant observations) are now `NA` rather than `-Inf`, `Inf` or `-1`.
