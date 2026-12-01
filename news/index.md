@@ -153,7 +153,9 @@
   with `deseason = TRUE` now warns when the data aren’t deseasonalised,
   i.e., when `avg.time` is `"season"` or `"year"`, or there are 2 years
   or fewer of monthly data. Previously `deseason` was silently ignored.
-  Imputed months are also now drawn at the same `size` as other points.
+  Imputed months are also now drawn at the same `size` as other points,
+  and gaps in the data no longer give “Removed rows containing missing
+  values” warnings.
 
 - [`smoothTrend()`](https://openair-project.github.io/openair/reference/smoothTrend.md)
   fixes:

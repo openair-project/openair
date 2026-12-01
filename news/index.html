@@ -92,7 +92,7 @@
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
 <ul><li><p><code><a href="../reference/timePlot.html">timePlot()</a></code> no longer errors when <code>windflow</code> is used with <code>group = TRUE</code> and no <code>type</code>.</p></li>
-<li><p><code><a href="../reference/TheilSen.html">TheilSen()</a></code> with <code>deseason = TRUE</code> now warns when the data aren’t deseasonalised, i.e., when <code>avg.time</code> is <code>"season"</code> or <code>"year"</code>, or there are 2 years or fewer of monthly data. Previously <code>deseason</code> was silently ignored. Imputed months are also now drawn at the same <code>size</code> as other points.</p></li>
+<li><p><code><a href="../reference/TheilSen.html">TheilSen()</a></code> with <code>deseason = TRUE</code> now warns when the data aren’t deseasonalised, i.e., when <code>avg.time</code> is <code>"season"</code> or <code>"year"</code>, or there are 2 years or fewer of monthly data. Previously <code>deseason</code> was silently ignored. Imputed months are also now drawn at the same <code>size</code> as other points, and gaps in the data no longer give “Removed rows containing missing values” warnings.</p></li>
 <li>
 <p><code><a href="../reference/smoothTrend.html">smoothTrend()</a></code> fixes:</p>
 <ul><li>
