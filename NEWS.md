@@ -42,6 +42,13 @@
 
 ## Bug Fixes
 
+- `scatterPlot()` fixes:
+  - Dates on the y axis are now shown as dates, rather than as numbers of seconds. Dates were already supported on the x axis.
+  - `method = "hexbin"` now uses the same default continuous colour palette as the other methods, rather than stretching the qualitative `"hue"` palette across its colour scale. With `linear = TRUE`, its fitted equations are now placed in the same way as for `method = "scatter"`, and it no longer gives a message about the formula used.
+  - `ref.x` and `ref.y` now work correctly with `method = "density"`, and use the type of the other axis (e.g., dates) correctly with `method = "scatter"`.
+  - `plot.type = "l"` and `"b"` with a `group` no longer warn about an unknown `shape` aesthetic.
+  - Options for `type` passed through `...` (e.g., `hemisphere = "southern"`) are now used when `avg.time` isn't set. Previously they were silently ignored.
+
 - `trajPlot()` and `trajLevel()` handle trajectories crossing the 180th meridian (e.g., in New Zealand and the Pacific):
   - With a lat/lon `crs` (including the default, `4326`), trajectories crossing the 180th meridian were drawn (and gridded) across the whole world. Their longitudes are now converted to 0-360 so they are continuous, and the base map is shifted to match. Data that don't cross the 180th meridian are unaffected.
   - With local projections (e.g., New Zealand Transverse Mercator, `crs = 2193`), countries far from the plotted area could be smeared into grey bands across the map. The base map is now cropped to the plotted area before it is projected.

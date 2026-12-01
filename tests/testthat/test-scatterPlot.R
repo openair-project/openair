@@ -231,3 +231,63 @@ test_that("fit is returned for method = 'hexbin'", {
 test_that("no fit is returned when linear = FALSE", {
   expect_null(sp_default$fit)
 })
+
+# =============================================================================
+# Shared axes, scales and fits
+# =============================================================================
+
+test_that("dates can be on the y axis as well as the x axis", {
+  result <- scatterPlot(dat, x = "no2", y = "date", plot = FALSE)
+  built <- suppressWarnings(ggplot2::ggplot_build(result$plot))
+  expect_s3_class(built$layout$panel_scales_y[[1]], "ScaleContinuousDatetime")
+})
+
+test_that("hexbin linear fits don't message about the formula", {
+  result <- scatterPlot(
+    dat,
+    x = "nox",
+    y = "no2",
+    method = "hexbin",
+    linear = TRUE,
+    plot = FALSE
+  )
+  expect_no_message(suppressWarnings(ggplot2::ggplot_build(result$plot)))
+})
+
+test_that("reference lines work with the density method", {
+  result <- scatterPlot(
+    dat,
+    x = "nox",
+    y = "no2",
+    method = "density",
+    ref.x = 100,
+    plot = FALSE
+  )
+  geoms <- purrr::map_chr(result$plot$layers, \(l) class(l$geom)[1])
+  expect_true("GeomVline" %in% geoms)
+  expect_no_error(suppressWarnings(ggplot2::ggplotGrob(result$plot)))
+})
+
+test_that("continuous colour scales don't use the qualitative 'hue' palette", {
+  for (method in c("hexbin", "density")) {
+    result <- scatterPlot(dat, x = "nox", y = "no2", method = method, plot = FALSE)
+    built <- suppressWarnings(ggplot2::ggplot_build(result$plot))
+    fill_scale <- built$plot$scales$get_scales("fill")
+    expect_equal(
+      fill_scale$palette(c(0, 1)),
+      scales::pal_gradient_n(resolve_colour_opts("default", 200))(c(0, 1))
+    )
+  }
+})
+
+test_that("`...` is passed to cutData() for `type`, without averaging", {
+  result <- scatterPlot(
+    selectByDate(mydata, year = 2003),
+    x = "nox",
+    y = "no2",
+    type = "season",
+    hemisphere = "southern",
+    plot = FALSE
+  )
+  expect_true("summer (DJF)" %in% result$data$season)
+})

@@ -327,29 +327,32 @@ scatterPlot <- function(
     )
   }
 
-  ## dispatch to method
-  out <- switch(
+  ## continuous colour scales (`z`, and the hexbin, level and density methods)
+  ## can't use the qualitative "hue" palette
+  if (identical(cols, "hue") && (method != "scatter" || !is.na(z))) {
+    cols <- "default"
+  }
+
+  ## conditioning, for all methods
+  mydata <- cutData(mydata, type, ...)
+
+  ## the layers specific to each method
+  built <- switch(
     method,
     scatter = scatter_scatter(
-      mydata = mydata,
+      mydata,
       x = x,
       y = y,
       z = z,
       group = group,
       type = type,
       cols = cols,
-      theme = theme,
       plot.type = plot.type,
       smooth = smooth,
       spline = spline,
       linear = linear,
       ci = ci,
-      mod.line = mod.line,
       windflow = windflow,
-      log.x = log.x,
-      log.y = log.y,
-      ref.x = ref.x,
-      ref.y = ref.y,
       key.position = key.position,
       key.title = key.title,
       key.columns = key.columns,
@@ -361,21 +364,13 @@ scatterPlot <- function(
       extra.args = extra.args
     ),
     hexbin = scatter_hexbin(
-      mydata = mydata,
+      mydata,
       x = x,
       y = y,
-      group = group,
       type = type,
       cols = cols,
-      theme = theme,
-      border = extra.args$border,
       linear = linear,
       ci = ci,
-      mod.line = mod.line,
-      log.x = log.x,
-      log.y = log.y,
-      ref.x = ref.x,
-      ref.y = ref.y,
       key.position = key.position,
       key.title = key.title,
       trans = trans,
@@ -383,58 +378,59 @@ scatterPlot <- function(
       extra.args = extra.args
     ),
     level = scatter_level(
-      mydata = mydata,
+      mydata,
       x = x,
       y = y,
       z = z,
       type = type,
       cols = cols,
-      theme = theme,
       statistic = statistic,
       smooth = smooth,
-      mod.line = mod.line,
       x.inc = x.inc,
       y.inc = y.inc,
       limits = limits,
-      log.x = log.x,
-      log.y = log.y,
-      ref.x = ref.x,
-      ref.y = ref.y,
       key.position = key.position,
       key.title = key.title,
       trans = trans,
       k = k,
-      dist = dist,
-      auto.text = auto.text,
-      extra.args = extra.args
+      dist = dist
     ),
     density = scatter_density(
-      mydata = mydata,
+      mydata,
       x = x,
       y = y,
       type = type,
       cols = cols,
-      theme = theme,
-      mod.line = mod.line,
-      log.x = log.x,
-      log.y = log.y,
-      ref.x = ref.x,
-      ref.y = ref.y,
       key.position = key.position,
       key.title = key.title,
-      trans = trans,
-      auto.text = auto.text,
-      extra.args = extra.args
+      trans = trans
     )
   )
 
+  ## the layers common to all methods
+  thePlot <- finish_scatter_plot(
+    built,
+    x = x,
+    y = y,
+    type = type,
+    theme = theme,
+    key.position = key.position,
+    mod.line = mod.line,
+    ref.x = ref.x,
+    ref.y = ref.y,
+    log.x = log.x,
+    log.y = log.y,
+    auto.text = auto.text,
+    extra.args = extra.args
+  )
+
   if (plot) {
-    print(out$plot)
+    print(thePlot)
   }
 
-  output <- list(plot = out$plot, data = out$data, call = match.call())
-  if (linear && !is.null(out$fit)) {
-    output$fit <- out$fit
+  output <- list(plot = thePlot, data = built$data, call = match.call())
+  if (linear && !is.null(built$fit)) {
+    output$fit <- built$fit
   }
   class(output) <- "openair"
   invisible(output)
@@ -486,7 +482,10 @@ prepare_scatter_data <- function(
 
   if (!is.null(group)) {
     if (
-      group %in% date_types || avg.time != "default" || any(type %in% date_types)
+      group %in%
+        date_types ||
+        avg.time != "default" ||
+        any(type %in% date_types)
     ) {
       vars <- if (group %in% date_types) {
         unique(c(vars, "date"))
@@ -539,9 +538,21 @@ prepare_scatter_data <- function(
 }
 
 
-# Scatter method ----------------------------------------------------------
+# Methods -----------------------------------------------------------------
+#
+# Each method builds only the layers specific to it, and returns a list of:
+#
+# - `plot`: the ggplot so far
+# - `data`: the data returned to the user
+# - `fit`: linear model coefficients, if `linear = TRUE`
+# - `axes`: the data and columns on the x and y axes (for scales and reference
+#   lines)
+# - `labs`: legend titles, passed to labs_openair()
+# - `key.position`: overrides the legend position, if needed
+#
+# finish_scatter_plot() then adds everything common to all methods.
 
-#' Build ggplot for method = "scatter"
+#' Build the layers for method = "scatter"
 #' @noRd
 scatter_scatter <- function(
   mydata,
@@ -551,18 +562,12 @@ scatter_scatter <- function(
   group,
   type,
   cols,
-  theme,
   plot.type,
   smooth,
   spline,
   linear,
   ci,
-  mod.line,
   windflow,
-  log.x,
-  log.y,
-  ref.x,
-  ref.y,
   key.position,
   key.title,
   key.columns,
@@ -574,119 +579,44 @@ scatter_scatter <- function(
   extra.args
 ) {
   has_z <- !is.na(z)
-  has_group <- !is.null(group)
+  # a continuous `z` takes precedence over `group` for colour
+  has_group <- !has_z && !is.null(group)
 
-  ## cut data for conditioning and group
-  mydata <- cutData(mydata, type)
-  # numeric groups are binned by cutData() so are treated as ordered in the key
-  group_is_binned <- has_group && is.numeric(mydata[[group]])
   if (has_group) {
+    # numeric groups are binned by cutData() so are treated as ordered in the key
+    group_is_binned <- is.numeric(mydata[[group]])
     mydata <- cutData(mydata, group)
   }
 
-  ## colour palette info
+  plt <- ggplot2::ggplot(mydata, ggplot2::aes(x = .data[[x]], y = .data[[y]]))
+
+  ## points/lines, and the colour (and shape) scales
   if (has_z) {
-    ## continuous z overrides group
-    n_groups <- 1L
-    group_var <- NULL
-    group_levels <- "all"
-    if (identical(cols, "hue")) cols <- "default"
+    plt <- plt +
+      .scatter_geoms(
+        plot.type,
+        ggplot2::aes(colour = .data[[z]]),
+        extra.args,
+        shape = extra.args$shape %||% 16L
+      ) +
+      scale_scatter_gradient(
+        cols,
+        key.position,
+        trans,
+        limits = limits,
+        labels = if (is.null(limits)) {
+          ggplot2::waiver()
+        } else {
+          .scatter_limit_labels(mydata[[z]], limits)
+        },
+        aesthetics = c("colour", "fill")
+      )
+    labs <- list(colour = key.title)
   } else if (has_group) {
     group_levels <- levels(as.factor(mydata[[group]]))
     n_groups <- length(group_levels)
-    group_var <- group
-  } else {
-    n_groups <- 1L
-    group_var <- NULL
-    group_levels <- "all"
-  }
-
-  myColors <- resolve_colour_opts(cols, n_groups)
-
-  ## panel column names for LM labels and facet
-  panel_cols <- type
-
-  ## point size / alpha
-  pt_size <- extra.args$size %||% 1
-  pt_alpha <- extra.args$alpha %||% NA
-  pt_shape <- extra.args$shape %||%
-    (if (has_z) {
-      16L
-    } else if (has_group) {
-      NULL
-    } else {
-      16L
-    })
-  ln_width <- extra.args$linewidth %||% 1
-  ln_type <- extra.args$linetype %||% 1
-
-  ## base plot
-  plt <- ggplot2::ggplot(mydata, ggplot2::aes(x = .data[[x]], y = .data[[y]]))
-
-  ## add points / lines based on plot.type and colour mode
-  if (has_z) {
-    z_aes <- ggplot2::aes(color = .data[[z]])
-    plt <- plt +
-      .scatter_geoms(
-        plot.type,
-        z_aes,
-        pt_size,
-        pt_alpha,
-        pt_shape,
-        ln_width,
-        ln_type,
-        extra.args = extra.args
-      )
-
-    ## continuous colour scale for z
-    if (is.null(limits)) {
-      z_limits <- NULL
-      z_labs <- ggplot2::waiver()
-    } else {
-      z_limits <- limits
-      z_labs <- .scatter_limit_labels(mydata[[z]], limits)
-    }
-    plt <- plt +
-      ggplot2::scale_color_gradientn(
-        colors = resolve_colour_opts(cols, 200),
-        limits = z_limits,
-        oob = scales::oob_squish,
-        labels = z_labs,
-        guide = guide_openair(
-          key.position,
-          type = "colourbar",
-          position = key.position
-        ),
-        transform = get_scale_transform(trans %||% "identity"),
-        aesthetics = c("colour", "fill")
-      )
-    legend_labs <- list(colour = key.title)
-  } else if (has_group) {
-    grp_aes <- ggplot2::aes(
-      color = .data[[group]],
-      shape = .data[[group]]
-    )
-    plt <- plt +
-      .scatter_geoms(
-        plot.type,
-        grp_aes,
-        pt_size,
-        pt_alpha,
-        NULL,
-        ln_width,
-        ln_type,
-        extra.args = extra.args
-      )
-
-    shape_vals <- if (!is.null(pt_shape)) {
-      rep_len(pt_shape, n_groups)
-    } else {
-      seq_len(n_groups) %% 25 + 1L
-    }
-
-    pol_name <- label_openair(group_levels, auto_text = auto.text)
-
-    theGuide <- guide_openair(
+    group_labels <- label_openair(group_levels, auto_text = auto.text)
+    guide <- guide_openair(
       key.position,
       reverse = group_is_binned,
       ncol = key.columns,
@@ -695,33 +625,38 @@ scatter_scatter <- function(
     )
 
     plt <- plt +
-      ggplot2::scale_color_manual(
-        values = myColors,
-        labels = pol_name,
-        guide = theGuide,
+      .scatter_geoms(
+        plot.type,
+        ggplot2::aes(colour = .data[[group]], shape = .data[[group]]),
+        extra.args
+      ) +
+      ggplot2::scale_colour_manual(
+        values = resolve_colour_opts(cols, n_groups),
+        labels = group_labels,
+        guide = guide,
         aesthetics = c("colour", "fill")
       ) +
       ggplot2::scale_shape_manual(
-        values = shape_vals,
-        labels = pol_name,
-        guide = theGuide
+        values = if (is.null(extra.args$shape)) {
+          seq_len(n_groups) %% 25 + 1L
+        } else {
+          rep_len(extra.args$shape, n_groups)
+        },
+        labels = group_labels,
+        guide = guide
       )
-    legend_labs <- list(colour = key.title, shape = key.title)
+    labs <- list(colour = key.title, shape = key.title)
   } else {
-    ## single series — fixed colour, no legend
+    # a single series, in a fixed colour
     plt <- plt +
       .scatter_geoms(
         plot.type,
         ggplot2::aes(),
-        pt_size,
-        pt_alpha,
-        pt_shape %||% 16L,
-        ln_width,
-        ln_type,
-        fixed_color = myColors[1L],
-        extra.args = extra.args
+        extra.args,
+        shape = extra.args$shape %||% 16L,
+        fixed_colour = resolve_colour_opts(cols, 1L)[1L]
       )
-    legend_labs <- list()
+    labs <- list()
   }
 
   ## smooth fit
@@ -736,7 +671,7 @@ scatter_scatter <- function(
         method = "gam",
         formula = gam_formula,
         se = ci,
-        color = "grey20"
+        colour = "grey20"
       )
   }
 
@@ -745,97 +680,27 @@ scatter_scatter <- function(
     plt <- plt +
       ggplot2::geom_smooth(
         method = "loess",
+        formula = y ~ x,
         se = FALSE,
-        color = "grey20",
-        linewidth = ln_width
+        colour = "grey20",
+        linewidth = extra.args$linewidth
       )
   }
 
   ## linear fit
-  lm_labs <- NULL
+  fit <- NULL
   if (linear) {
-    if (has_group) {
-      ## per-group lines: explicitly map colour/fill so geom_smooth produces one
-      ## line per group (the base ggplot() call has no group aesthetic)
-      plt <- plt +
-        ggplot2::geom_smooth(
-          mapping = ggplot2::aes(
-            color = .data[[group_var]],
-            fill = .data[[group_var]]
-          ),
-          method = "lm",
-          formula = y ~ x,
-          se = ci,
-          linewidth = 1,
-          linetype = 5,
-          show.legend = FALSE
-        )
-    } else {
-      plt <- plt +
-        ggplot2::geom_smooth(
-          method = "lm",
-          formula = y ~ x,
-          se = ci,
-          color = "black",
-          fill = "grey80",
-          linewidth = 1,
-          linetype = 5
-        )
-    }
-    lm_labs <- compute_lm_labels(
-      mydata = mydata,
+    lm_fit <- layer_scatter_lm(
+      mydata,
       x = x,
       y = y,
-      group_var = group_var,
-      panel_cols = panel_cols,
-      x_nam = x,
-      y_nam = y,
+      group = if (has_group) group,
+      type = type,
+      ci = ci,
       auto.text = auto.text
     )
-    if (!is.null(lm_labs) && nrow(lm_labs) > 0L) {
-      if (has_group) {
-        plt <-
-          plt +
-          ggplot2::geom_text(
-            data = lm_labs |>
-              dplyr::mutate(y = 0.98 - ((.data$g_idx - 1) * 0.05)),
-            mapping = ggplot2::aes(
-              x = I(0.025),
-              y = I(.data$y),
-              label = .data$label,
-              color = .data[[group_var]]
-            ),
-            hjust = 0,
-            vjust = 1,
-            inherit.aes = FALSE,
-            parse = TRUE,
-            size = 2.5,
-            show.legend = FALSE
-          )
-      } else {
-        plt <- plt +
-          ggplot2::geom_text(
-            data = lm_labs |>
-              dplyr::mutate(y = 0.98 - ((.data$g_idx - 1) * 0.05)),
-            mapping = ggplot2::aes(
-              x = I(0.025),
-              y = I(.data$y),
-              label = .data$label
-            ),
-            hjust = 0,
-            vjust = 1,
-            inherit.aes = FALSE,
-            parse = TRUE,
-            size = 2.5,
-            color = "black"
-          )
-      }
-    }
-  }
-
-  ## model evaluation lines (FAC2)
-  if (mod.line) {
-    plt <- plt + gg_mod_lines()
+    plt <- plt + lm_fit$layers
+    fit <- lm_fit$fit
   }
 
   ## windflow arrows
@@ -848,189 +713,73 @@ scatter_scatter <- function(
       )
   }
 
-  ## reference lines
-  plt <- plt +
-    .layer_ref_scatter(ref.x, "x", mydata[[x]], mydata[[x]]) +
-    .layer_ref_scatter(ref.y, "y", mydata[[y]], mydata[[y]])
-
-  ## axis scales
-  plt <- plt +
-    .scatter_x_scale(log.x, x, mydata, extra.args) +
-    .scatter_y_scale(log.y, y, mydata, extra.args) +
-    gg_coord_limits(extra.args)
-
-  ## faceting
-  plt <- plt +
-    get_facet(
-      type,
-      extra.args,
-      auto.text = auto.text,
-
-      drop = FALSE,
-      wd.res = extra.args$wd.res %||% 8
-    )
-
-  ## theme + labels + strip control
-  plt <- plt +
-    theme_openair(
-      theme = theme,
-      coord = "cartesian",
-      # single series has no legend, unless the windflow legend needs one
-      key.position = if (
-        n_groups == 1L && !has_z && !isTRUE(windflow$legend)
-      ) {
-        "none"
-      } else {
-        key.position
-      },
-      extra.args = extra.args
-    ) +
-    rlang::inject(labs_openair(
-      extra.args,
-      auto.text,
-      x = x,
-      y = y,
-      !!!legend_labs
-    ))
-
-  return(
-    list(
-      plot = plt,
-      data = mydata,
-      fit = tidy_lm_fit(lm_labs)
-    )
+  list(
+    plot = plt,
+    data = mydata,
+    fit = fit,
+    axes = list(data = mydata, x = x, y = y),
+    labs = labs,
+    # a single series has no legend, unless the windflow legend needs one
+    key.position = if (!has_z && !has_group && !isTRUE(windflow$legend)) {
+      "none"
+    }
   )
 }
 
-
-# Hexbin method -----------------------------------------------------------
-
-#' Build ggplot for method = "hexbin"
+#' Build the layers for method = "hexbin"
 #' @noRd
 scatter_hexbin <- function(
   mydata,
   x,
   y,
-  group,
   type,
   cols,
-  theme,
-  border,
   linear,
   ci,
-  mod.line,
-  log.x,
-  log.y,
-  ref.x,
-  ref.y,
   key.position,
   key.title,
   trans,
   auto.text,
   extra.args
 ) {
-  mydata <- cutData(mydata, type)
-
-  myColors <- resolve_colour_opts(cols, 200)
-
   plt <- ggplot2::ggplot(mydata, ggplot2::aes(x = .data[[x]], y = .data[[y]])) +
-    ggplot2::geom_hex(bins = extra.args$bins %||% 30, colour = border) +
-    ggplot2::scale_fill_gradientn(
-      colors = myColors,
-      transform = get_scale_transform(trans %||% "log10"),
-      labels = scales::label_number(accuracy = 1),
-      oob = scales::oob_squish,
-      guide = guide_openair(
-        key.position,
-        type = "colourbar",
-        position = key.position
-      )
+    ggplot2::geom_hex(
+      bins = extra.args$bins %||% 30,
+      colour = extra.args$border
+    ) +
+    scale_scatter_gradient(
+      cols,
+      key.position,
+      trans,
+      default_trans = "log10",
+      labels = scales::label_number(accuracy = 1)
     )
 
-  if (mod.line) {
-    plt <- plt + gg_mod_lines()
-  }
-
-  lm_labs <- NULL
+  fit <- NULL
   if (linear) {
-    plt <- plt +
-      ggplot2::geom_smooth(
-        method = "lm",
-        se = ci,
-        color = "black",
-        fill = "grey80",
-        linewidth = 1,
-        linetype = 5
-      )
-    lm_labs <- compute_lm_labels(
-      mydata = mydata,
+    lm_fit <- layer_scatter_lm(
+      mydata,
       x = x,
       y = y,
-      group_var = NULL,
-      panel_cols = type,
-      x_nam = x,
-      y_nam = y,
+      group = NULL,
+      type = type,
+      ci = ci,
       auto.text = auto.text
     )
-    if (!is.null(lm_labs) && nrow(lm_labs) > 0L) {
-      plt <- plt +
-        ggplot2::geom_text(
-          data = lm_labs,
-          mapping = ggplot2::aes(
-            x = .data$x_pos,
-            y = .data$y_pos,
-            label = .data$label,
-            vjust = .data$g_idx * 1.5
-          ),
-          hjust = 0,
-          inherit.aes = FALSE,
-          parse = TRUE,
-          size = 2.5
-        )
-    }
+    plt <- plt + lm_fit$layers
+    fit <- lm_fit$fit
   }
 
-  plt <- plt +
-    .layer_ref_scatter(ref.x, "x", mydata[[x]], mydata[[y]]) +
-    .layer_ref_scatter(ref.y, "y", mydata[[y]], mydata[[x]]) +
-    .scatter_x_scale(log.x, x, mydata, extra.args) +
-    .scatter_y_scale(log.y, y, mydata, extra.args) +
-    gg_coord_limits(extra.args) +
-    get_facet(
-      type,
-      extra.args,
-      auto.text = auto.text,
-
-      drop = FALSE,
-      wd.res = extra.args$wd.res %||% 8
-    ) +
-    theme_openair(
-      theme = theme,
-      coord = "cartesian",
-      key.position = key.position,
-      extra.args = extra.args
-    ) +
-    labs_openair(
-      extra.args,
-      auto.text,
-      x = x,
-      y = y,
-      fill = key.title
-    )
-
-  return(
-    list(
-      plot = plt,
-      data = mydata,
-      fit = tidy_lm_fit(lm_labs)
-    )
+  list(
+    plot = plt,
+    data = mydata,
+    fit = fit,
+    axes = list(data = mydata, x = x, y = y),
+    labs = list(fill = key.title)
   )
 }
 
-
-# Level method ------------------------------------------------------------
-
-#' Build ggplot for method = "level"
+#' Build the layers for method = "level"
 #' @noRd
 scatter_level <- function(
   mydata,
@@ -1039,37 +788,23 @@ scatter_level <- function(
   z,
   type,
   cols,
-  theme,
   statistic,
   smooth,
-  mod.line,
   x.inc,
   y.inc,
   limits,
-  log.x,
-  log.y,
-  ref.x,
-  ref.y,
   key.position,
   key.title,
   trans,
   k,
-  dist,
-  auto.text,
-  extra.args
+  dist
 ) {
-  mydata <- cutData(mydata, type)
-
   # bin intervals
-  prettyGap <- function(x, n = 100) {
-    return(diff(pretty(x, n))[1])
+  pretty_gap <- function(x, n = 100) {
+    diff(pretty(x, n))[1]
   }
-  if (is.null(x.inc)) {
-    x.inc <- prettyGap(mydata[[x]])
-  }
-  if (is.null(y.inc)) {
-    y.inc <- prettyGap(mydata[[y]])
-  }
+  x.inc <- x.inc %||% pretty_gap(mydata[[x]])
+  y.inc <- y.inc %||% pretty_gap(mydata[[y]])
 
   mydata$xgrid <- round_any(mydata[[x]], x.inc)
   mydata$ygrid <- round_any(mydata[[y]], y.inc)
@@ -1079,13 +814,8 @@ scatter_level <- function(
 
   ## aggregate only if needed (data not already gridded)
   if (nrow(unique(mydata[c("xgrid", "ygrid")])) != nrow(mydata)) {
-    vars_select <- c(vars, z)
-    ## retain only needed columns but preserve all type cols
-    avail_cols <- intersect(vars_select, names(mydata))
-    agg_by_cols <- intersect(vars, names(mydata))
+    by_cols <- intersect(vars, names(mydata))
     mydata <- mydata |>
-      dplyr::select(dplyr::all_of(avail_cols)) |>
-      dplyr::group_by(dplyr::across(dplyr::all_of(agg_by_cols))) |>
       dplyr::summarise(
         !!z := switch(
           statistic,
@@ -1093,8 +823,9 @@ scatter_level <- function(
           median = stats::median(.data[[z]], na.rm = TRUE),
           mean(.data[[z]], na.rm = TRUE) # default: mean
         ),
-        .groups = "drop"
-      )
+        .by = dplyr::all_of(by_cols)
+      ) |>
+      dplyr::arrange(dplyr::across(dplyr::all_of(by_cols)))
   }
 
   ## smooth surface via GAM
@@ -1108,21 +839,15 @@ scatter_level <- function(
   }
 
   ## colour scale limits
-  z_vals <- mydata[[z]]
   if (is.null(limits)) {
-    z_limits <- range(z_vals, na.rm = TRUE)
-    scale_labs <- ggplot2::waiver()
+    z_limits <- range(mydata[[z]], na.rm = TRUE)
+    z_labels <- ggplot2::waiver()
   } else {
     z_limits <- limits
-    scale_labs <- .scatter_limit_labels(z_vals, limits)
+    z_labels <- .scatter_limit_labels(mydata[[z]], limits)
     ## clip values to limits
     mydata[[z]] <- pmin(pmax(mydata[[z]], limits[1L]), limits[2L])
   }
-
-  if (identical(cols, "hue")) {
-    cols <- "default"
-  }
-  myColors <- resolve_colour_opts(cols, 200)
 
   geom_fn <- if (smooth) ggplot2::geom_raster else ggplot2::geom_tile
 
@@ -1131,56 +856,20 @@ scatter_level <- function(
     ggplot2::aes(x = .data$xgrid, y = .data$ygrid, fill = .data[[z]])
   ) +
     geom_fn() +
-    ggplot2::scale_fill_gradientn(
-      colors = myColors,
+    scale_scatter_gradient(
+      cols,
+      key.position,
+      trans,
       limits = z_limits,
-      oob = scales::oob_squish,
-      labels = scale_labs,
-      na.value = "transparent",
-      guide = guide_openair(
-        key.position,
-        type = "colourbar",
-        position = key.position
-      ),
-      transform = get_scale_transform(trans %||% "identity")
+      labels = z_labels,
+      na.value = "transparent"
     )
 
-  if (mod.line) {
-    plt <- plt + gg_mod_lines()
-  }
-
-  plt <- plt +
-    .layer_ref_scatter(ref.x, "x", mydata$xgrid, mydata$ygrid) +
-    .layer_ref_scatter(ref.y, "y", mydata$ygrid, mydata$xgrid) +
-    .scatter_x_scale(log.x, "xgrid", mydata, extra.args) +
-    .scatter_y_scale(log.y, "ygrid", mydata, extra.args) +
-    gg_coord_limits(extra.args) +
-    get_facet(
-      type,
-      extra.args,
-      auto.text = auto.text,
-      drop = FALSE,
-      wd.res = extra.args$wd.res %||% 8
-    ) +
-    theme_openair(
-      theme = theme,
-      coord = "cartesian",
-      key.position = key.position,
-      extra.args = extra.args
-    ) +
-    labs_openair(
-      extra.args,
-      auto.text,
-      x = x,
-      y = y,
-      fill = key.title
-    )
-
-  return(
-    list(
-      plot = plt,
-      data = mydata
-    )
+  list(
+    plot = plt,
+    data = mydata,
+    axes = list(data = mydata, x = "xgrid", y = "ygrid"),
+    labs = list(fill = key.title)
   )
 }
 
@@ -1287,7 +976,7 @@ smooth_level_grid <- function(mydata, z, k, dist) {
   grid
 }
 
-#' Build ggplot for method = "density"
+#' Build the layers for method = "density"
 #' @noRd
 scatter_density <- function(
   mydata,
@@ -1295,179 +984,281 @@ scatter_density <- function(
   y,
   type,
   cols,
-  theme,
-  mod.line,
-  log.x,
-  log.y,
-  ref.x,
-  ref.y,
   key.position,
   key.title,
-  trans,
-  auto.text,
-  extra.args
+  trans
 ) {
-  mydata <- cutData(mydata, type)
-
-  if (identical(cols, "hue")) {
-    cols <- "default"
-  }
-
   grid_data <- map_type(
     mydata,
     type = type,
     fun = function(df) .density_kde_grid(df, x, y)
   )
 
-  myColors <- resolve_colour_opts(cols, 200)
-
   plt <- ggplot2::ggplot(
     grid_data,
     ggplot2::aes(x = .data$x, y = .data$y, fill = .data$z)
   ) +
     ggplot2::geom_tile() +
-    ggplot2::scale_fill_gradientn(
-      colors = myColors,
-      na.value = "transparent",
-      oob = scales::oob_squish,
-      guide = guide_openair(
-        key.position,
-        type = "colourbar",
-        position = key.position
-      ),
-      transform = get_scale_transform(trans %||% "identity")
+    scale_scatter_gradient(
+      cols,
+      key.position,
+      trans,
+      na.value = "transparent"
     )
 
-  if (mod.line) {
-    plt <- plt + gg_mod_lines()
-  }
-
-  plt <- plt +
-    .layer_ref_scatter(ref.x, "x", mydata[["x"]], mydata[["y"]]) +
-    .layer_ref_scatter(ref.y, "y", mydata[["y"]], mydata[["x"]]) +
-    .scatter_x_scale(log.x, "x", grid_data, extra.args) +
-    .scatter_y_scale(log.y, "y", grid_data, extra.args) +
-    gg_coord_limits(extra.args) +
-    get_facet(
-      type,
-      extra.args,
-      auto.text = auto.text,
-
-      drop = FALSE,
-      wd.res = extra.args$wd.res %||% 8
-    ) +
-    theme_openair(
-      theme = theme,
-      coord = "cartesian",
-      key.position = key.position,
-      extra.args = extra.args
-    ) +
-    labs_openair(
-      extra.args,
-      auto.text,
-      x = x,
-      y = y,
-      fill = key.title
-    )
-
-  return(
-    list(
-      plot = plt,
-      data = grid_data
-    )
+  list(
+    plot = plt,
+    data = grid_data,
+    axes = list(data = grid_data, x = "x", y = "y"),
+    labs = list(fill = key.title)
   )
 }
 
 
 # Shared helpers ----------------------------------------------------------
 
-#' Add geom layers based on plot.type
+#' Add the layers common to all scatterPlot methods
+#' @param built The output of one of the `scatter_*()` method functions.
+#' @noRd
+finish_scatter_plot <- function(
+  built,
+  x,
+  y,
+  type,
+  theme,
+  key.position,
+  mod.line,
+  ref.x,
+  ref.y,
+  log.x,
+  log.y,
+  auto.text,
+  extra.args
+) {
+  x_vals <- built$axes$data[[built$axes$x]]
+  y_vals <- built$axes$data[[built$axes$y]]
+
+  plt <- built$plot
+
+  ## model evaluation lines (FAC2)
+  if (mod.line) {
+    plt <- plt + gg_mod_lines()
+  }
+
+  plt +
+    .layer_ref_scatter(ref.x, "x", x_vals, y_vals) +
+    .layer_ref_scatter(ref.y, "y", y_vals, x_vals) +
+    .scatter_axis_scale("x", log.x, x_vals, extra.args) +
+    .scatter_axis_scale("y", log.y, y_vals, extra.args) +
+    gg_coord_limits(extra.args) +
+    get_facet(
+      type,
+      extra.args,
+      auto.text = auto.text,
+      drop = FALSE,
+      wd.res = extra.args$wd.res %||% 8
+    ) +
+    theme_openair(
+      theme = theme,
+      coord = "cartesian",
+      key.position = built$key.position %||% key.position,
+      extra.args = extra.args
+    ) +
+    rlang::inject(labs_openair(
+      extra.args,
+      auto.text,
+      x = x,
+      y = y,
+      !!!built$labs
+    ))
+}
+
+#' Continuous colour scale, used by `z` and the hexbin, level and density
+#' methods
+#' @noRd
+scale_scatter_gradient <- function(
+  cols,
+  key.position,
+  trans,
+  default_trans = "identity",
+  limits = NULL,
+  labels = ggplot2::waiver(),
+  na.value = "grey50",
+  aesthetics = "fill"
+) {
+  ggplot2::scale_fill_gradientn(
+    colours = resolve_colour_opts(cols, 200),
+    limits = limits,
+    oob = scales::oob_squish,
+    labels = labels,
+    na.value = na.value,
+    guide = guide_openair(
+      key.position,
+      type = "colourbar",
+      position = key.position
+    ),
+    transform = get_scale_transform(trans %||% default_trans),
+    aesthetics = aesthetics
+  )
+}
+
+#' Linear model fit lines and their equations
+#'
+#' Fits a linear model for each panel (and `group`, if given), and returns the
+#' plot layers and a tidy table of the fitted coefficients.
+#' @noRd
+layer_scatter_lm <- function(mydata, x, y, group, type, ci, auto.text) {
+  has_group <- !is.null(group)
+
+  lm_labs <- compute_lm_labels(
+    mydata = mydata,
+    x = x,
+    y = y,
+    group_var = group,
+    panel_cols = type,
+    x_nam = x,
+    y_nam = y,
+    auto.text = auto.text
+  )
+
+  ## fit lines: one per group, coloured to match, or a single black line
+  smooth_layer <- if (has_group) {
+    ggplot2::geom_smooth(
+      mapping = ggplot2::aes(colour = .data[[group]], fill = .data[[group]]),
+      method = "lm",
+      formula = y ~ x,
+      se = ci,
+      linewidth = 1,
+      linetype = 5,
+      show.legend = FALSE
+    )
+  } else {
+    ggplot2::geom_smooth(
+      method = "lm",
+      formula = y ~ x,
+      se = ci,
+      colour = "black",
+      fill = "grey80",
+      linewidth = 1,
+      linetype = 5
+    )
+  }
+
+  ## equations in the top left of each panel, one line per group
+  text_layer <- NULL
+  if (!is.null(lm_labs) && nrow(lm_labs) > 0L) {
+    text_mapping <- ggplot2::aes(
+      x = I(0.025),
+      y = I(.data$y),
+      label = .data$label
+    )
+    if (has_group) {
+      text_mapping$colour <- ggplot2::aes(colour = .data[[group]])$colour
+    }
+    text_layer <- rlang::exec(
+      ggplot2::geom_text,
+      data = dplyr::mutate(lm_labs, y = 0.98 - ((.data$g_idx - 1) * 0.05)),
+      mapping = text_mapping,
+      hjust = 0,
+      vjust = 1,
+      inherit.aes = FALSE,
+      parse = TRUE,
+      size = 2.5,
+      show.legend = FALSE,
+      !!!if (has_group) list() else list(colour = "black")
+    )
+  }
+
+  list(
+    layers = purrr::compact(list(smooth_layer, text_layer)),
+    fit = tidy_lm_fit(lm_labs)
+  )
+}
+
+#' Point and/or line layers, depending on `plot.type`
 #' @noRd
 .scatter_geoms <- function(
   plot.type,
   mapping,
-  size,
-  alpha,
-  shape,
-  linewidth,
-  linetype,
-  fixed_color = NULL,
-  extra.args
+  extra.args,
+  shape = NULL,
+  fixed_colour = NULL
 ) {
-  alpha_val <- if (is.na(alpha)) 1 else alpha
-  pt_args <- list(mapping = mapping, size = size, alpha = alpha_val)
-  if (!is.null(shape)) {
-    pt_args$shape <- shape
-  }
-  if (!is.null(fixed_color)) {
-    pt_args$color <- fixed_color
-  }
+  alpha <- if (is.na(extra.args$alpha)) 1 else extra.args$alpha
+  # NB: only pass `shape` and `colour` if set, so mapped aesthetics are used
+  point_fixed <- purrr::compact(list(shape = shape, colour = fixed_colour))
+  line_fixed <- purrr::compact(list(colour = fixed_colour))
 
-  ln_args <- list(
-    mapping = mapping,
-    linewidth = linewidth,
-    linetype = linetype,
-    alpha = alpha_val,
-    lineend = extra.args$lineend %||% "butt",
-    linejoin = extra.args$linejoin %||% "round",
-    linemitre = extra.args$linemitre %||% 10
-  )
-  if (!is.null(fixed_color)) {
-    ln_args$color <- fixed_color
+  # lines can't use a `shape` aesthetic
+  line_mapping <- mapping
+  line_mapping$shape <- NULL
+
+  # NB: functions, so only the layers that are needed are created
+  point <- \() {
+    rlang::exec(
+      ggplot2::geom_point,
+      mapping = mapping,
+      size = extra.args$size,
+      alpha = alpha,
+      !!!point_fixed
+    )
+  }
+  line <- \() {
+    rlang::exec(
+      ggplot2::geom_line,
+      mapping = line_mapping,
+      linewidth = extra.args$linewidth,
+      linetype = extra.args$linetype,
+      alpha = alpha,
+      lineend = extra.args$lineend %||% "butt",
+      linejoin = extra.args$linejoin %||% "round",
+      linemitre = extra.args$linemitre %||% 10,
+      !!!line_fixed
+    )
   }
 
   switch(
     plot.type,
-    "p" = list(do.call(ggplot2::geom_point, pt_args)),
-    "l" = list(do.call(ggplot2::geom_line, ln_args)),
-    "b" = list(
-      do.call(ggplot2::geom_line, ln_args),
-      do.call(ggplot2::geom_point, pt_args)
-    ),
-    ## spline/S/s handled via smooth
-    list(do.call(ggplot2::geom_point, pt_args))
+    "l" = list(line()),
+    "b" = list(line(), point()),
+    # "p", and the smooth fits ("s", "S", "spline") which are added separately
+    list(point())
   )
 }
 
-#' Build x-axis scale (log or linear)
+#' x or y axis scale: log, date, or continuous
 #' @noRd
-.scatter_x_scale <- function(log.x, x_col, mydata, extra.args) {
-  if (log.x) {
-    ggplot2::scale_x_continuous(
-      transform = "log10",
-      expand = ggplot2::expansion(mult = c(0.02, 0.02))
-    )
-  } else {
-    x_vals <- mydata[[x_col]]
-    is_date <- inherits(x_vals, c("Date", "POSIXct", "POSIXlt"))
-    if (is_date) {
-      scale_x_openair_date(
+.scatter_axis_scale <- function(which, log, vals, extra.args) {
+  expand <- ggplot2::expansion(mult = c(0.02, 0.02))
+  continuous <- switch(
+    which,
+    x = ggplot2::scale_x_continuous,
+    y = ggplot2::scale_y_continuous
+  )
+
+  if (log) {
+    return(continuous(transform = "log10", expand = expand))
+  }
+
+  if (inherits(vals, c("Date", "POSIXt"))) {
+    date_type <- if (inherits(vals, "Date")) "date" else "datetime"
+    if (which == "x") {
+      return(scale_x_openair_date(
         date.breaks = extra.args$date.breaks,
         date.format = extra.args$date.format,
-        type = if (inherits(x_vals, "Date")) "date" else "datetime",
-        expand = ggplot2::expansion(mult = c(0.02, 0.02))
-      )
-    } else {
-      ggplot2::scale_x_continuous(
-        expand = ggplot2::expansion(mult = c(0.02, 0.02))
-      )
+        type = date_type,
+        expand = expand
+      ))
     }
+    y_scale <- switch(
+      date_type,
+      date = ggplot2::scale_y_date,
+      datetime = ggplot2::scale_y_datetime
+    )
+    return(y_scale(expand = expand))
   }
-}
 
-#' Build y-axis scale (log or linear)
-#' @noRd
-.scatter_y_scale <- function(log.y, y_col, mydata, extra.args) {
-  if (log.y) {
-    ggplot2::scale_y_continuous(
-      transform = "log10",
-      expand = ggplot2::expansion(mult = c(0.02, 0.02))
-    )
-  } else {
-    ggplot2::scale_y_continuous(
-      expand = ggplot2::expansion(mult = c(0.02, 0.02))
-    )
-  }
+  continuous(expand = expand)
 }
 
 #' Apply xlim/ylim via coord_cartesian so data outside limits is not dropped
