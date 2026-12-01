@@ -1,191 +1,445 @@
-# Examples of {openair} Functionality
+# Getting started with openair
 
-This vignette outlines some core functionality in
-[openair](https://openair-project.github.io/openair/). For further
-examples, please see the [online
-book](https://openair-project.github.io/book/).
+**openair** is a toolkit for analysing air quality and atmospheric
+composition data. It can import data, prepare and summarise it, and
+produce a wide range of plots, from simple time series to directional
+analyses that help identify pollution sources.
+
+This article is a quick tour. It covers the shape your data need to be
+in, the arguments that work the same way across most functions, and a
+sample of what openair can do. Each section ends with a link to the
+relevant chapter of the [openair
+book](https://openair-project.github.io/book/), which covers every
+function in much more depth.
 
 ``` r
 
 library(openair)
 ```
 
-## Import data from the UK Automatic Urban and Rural Network
+## Your data
 
-It is easy to import hourly data from 100s of sites and to import
-several sites at one time and several years of data.
+openair works with a data frame in which each row is a time and each
+column is a variable. A few column names have a special meaning:
+
+- `date`: the date-time of each measurement, as a `POSIXct` (or `Date`)
+  column. This is needed by any function that deals with time.
+- `ws` and `wd`: wind speed and wind direction (in degrees, with 0/360
+  as north). These are needed by the directional functions, such as
+  [`windRose()`](https://openair-project.github.io/openair/reference/windRose.md)
+  and
+  [`polarPlot()`](https://openair-project.github.io/openair/reference/polarPlot.md).
+
+Everything else, such as pollutant concentrations, can have any name,
+and you tell each function which column to use through its `pollutant`
+argument.
+
+openair comes with an example dataset, `mydata`, which contains hourly
+measurements from Marylebone Road in London from 1998 to 2005. It is
+used throughout this article.
 
 ``` r
 
-kc1 <- importAURN(site = "kc1", year = 2020)
-kc1
-#> # A tibble: 8,784 × 15
-#>    source site     code  date                   co   nox   no2    no    o3   so2
-#>    <chr>  <chr>    <chr> <dttm>              <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
-#>  1 aurn   London … KC1   2020-01-01 00:00:00 0.214  64.8  46.2 12.1   1.13    NA
-#>  2 aurn   London … KC1   2020-01-01 01:00:00 0.237  74.1  45.0 19.0   1.20    NA
-#>  3 aurn   London … KC1   2020-01-01 02:00:00 0.204  60.5  41.4 12.4   1.50    NA
-#>  4 aurn   London … KC1   2020-01-01 03:00:00 0.204  53.5  39.8  8.93  1.60    NA
-#>  5 aurn   London … KC1   2020-01-01 04:00:00 0.169  37.7  33.6  2.63  5.79    NA
-#>  6 aurn   London … KC1   2020-01-01 05:00:00 0.160  43.3  36.8  4.25  6.09    NA
-#>  7 aurn   London … KC1   2020-01-01 06:00:00 0.157  48.2  39.4  5.76  2.74    NA
-#>  8 aurn   London … KC1   2020-01-01 07:00:00 0.178  60.5  44.7 10.3   1.20    NA
-#>  9 aurn   London … KC1   2020-01-01 08:00:00 0.233  71.8  47.9 15.6   2.25    NA
-#> 10 aurn   London … KC1   2020-01-01 09:00:00 0.329 128.   46.9 53.2   2.25    NA
-#> # ℹ 8,774 more rows
-#> # ℹ 5 more variables: pm10 <dbl>, pm2.5 <dbl>, ws <dbl>, wd <dbl>,
-#> #   air_temp <dbl>
+head(mydata)
+#>                  date   ws  wd nox no2 o3 pm10    so2      co pm25
+#> 1 1998-01-01 00:00:00 0.60 280 285  39  1   29 4.7225  3.3725   NA
+#> 2 1998-01-01 01:00:00 2.16 230  NA  NA NA   37     NA      NA   NA
+#> 3 1998-01-01 02:00:00 2.76 190  NA  NA  3   34 6.8300  9.6025   NA
+#> 4 1998-01-01 03:00:00 2.16 170 493  52  3   35 7.6625 10.2175   NA
+#> 5 1998-01-01 04:00:00 2.40 180 468  78  2   34 8.0700  8.9125   NA
+#> 6 1998-01-01 05:00:00 3.00 190 264  42  0   16 5.5050  3.0525   NA
 ```
 
-## Utility functions
+### Getting your own data in
 
-Using the
+If you are interested in UK air quality data,
+[`importUKAQ()`](https://openair-project.github.io/openair/reference/importUKAQ.md)
+imports hourly (and other) data from several hundred monitoring sites
+across the UK’s national and regional networks.
+[`importMeta()`](https://openair-project.github.io/openair/reference/importMeta.md)
+shows which sites are available.
+
+``` r
+
+# site metadata for the national network (AURN)
+sites <- importMeta(source = "aurn")
+
+# hourly data for London Marylebone Road for two years
+mary <- importUKAQ(site = "my1", year = 2020:2021)
+```
+
+For your own data, any method of reading a file into R works, as long as
+the result has a properly parsed `date` column. Times are best stored in
+GMT/UTC, which avoids problems with daylight saving time.
+
+``` r
+
+my_data <- readr::read_csv("my_data.csv")
+my_data$date <- as.POSIXct(my_data$date, format = "%d/%m/%Y %H:%M", tz = "GMT")
+```
+
+The [worldmet](https://openair-project.github.io/worldmet/) package can
+provide meteorological data (including `ws` and `wd`) for sites around
+the world, to combine with your own pollution measurements.
+
+> **Learn more:** [Accessing UK air quality
+> data](https://openair-project.github.io/book/sections/data-access/UK-air-quality-data.html)
+> and [Accessing meteorological
+> data](https://openair-project.github.io/book/sections/data-access/access-met-data.html).
+
+## Preparing data
+
+openair includes several functions for preparing data, all of which
+return an ordinary data frame that you can keep working with.
+
 [`selectByDate()`](https://openair-project.github.io/openair/reference/selectByDate.md)
-function it is easy to select quite complex time-based periods. For
-example, to select weekday (Monday to Friday) data from June to
-September for 2012 and for the hours 7am to 7pm inclusive:
+selects data by year, month, day of the week, hour and more. For
+example, weekday mornings in the summer of 2003:
 
 ``` r
 
-sub <- selectByDate(
-  kc1,
+summer_mornings <- selectByDate(
+  mydata,
+  year = 2003,
+  month = 6:8,
   day = "weekday",
-  year = 2020,
-  month = 6:9,
-  hour = 7:19
+  hour = 7:10
 )
-sub
-#> # A tibble: 1,144 × 15
-#>    source site    code  date                    co   nox   no2    no    o3   so2
-#>    <chr>  <chr>   <chr> <dttm>               <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
-#>  1 aurn   London… KC1   2020-06-01 07:00:00 0.125   23.1 16.8  4.14   56.5  2.29
-#>  2 aurn   London… KC1   2020-06-01 08:00:00 0.133   25.2 17.8  4.79   61.7  2.68
-#>  3 aurn   London… KC1   2020-06-01 09:00:00 0.119   15.6 12.2  2.22   75.8  2.35
-#>  4 aurn   London… KC1   2020-06-01 10:00:00 0.104   13.8 11.1  1.79   87.1  1.57
-#>  5 aurn   London… KC1   2020-06-01 11:00:00 0.0956  14.0 11.8  1.46   96.7  1.44
-#>  6 aurn   London… KC1   2020-06-01 12:00:00 0.0985  11.3  9.97 0.893 106.   1.44
-#>  7 aurn   London… KC1   2020-06-01 13:00:00 0.0927  11.0  9.64 0.893 112.   2.03
-#>  8 aurn   London… KC1   2020-06-01 14:00:00 0.0927  12.5 10.8  1.14  114.   2.81
-#>  9 aurn   London… KC1   2020-06-01 15:00:00 0.0811  10.7  9.48 0.822 115.   2.88
-#> 10 aurn   London… KC1   2020-06-01 16:00:00 0.0898  13.9 11.9  1.29  104.   2.22
-#> # ℹ 1,134 more rows
-#> # ℹ 5 more variables: pm10 <dbl>, pm2.5 <dbl>, ws <dbl>, wd <dbl>,
-#> #   air_temp <dbl>
+head(summer_mornings)
+#> # A tibble: 6 × 10
+#>   date                   ws    wd   nox   no2    o3  pm10   so2    co  pm25
+#>   <dttm>              <dbl> <int> <int> <int> <int> <int> <dbl> <dbl> <int>
+#> 1 2003-06-02 07:00:00   3.1   210   261    84     2    50  5.5   1.82    NA
+#> 2 2003-06-02 08:00:00   3.6   220   316    91     2    62  7     1.62    NA
+#> 3 2003-06-02 09:00:00   4.6   210   288    86     3    60  7     1.27    NA
+#> 4 2003-06-02 10:00:00   4.6   200   307    81     3    57  6.5   1.52    NA
+#> 5 2003-06-03 07:00:00   2.6   100   188    75     6    28  5.75  1.08    NA
+#> 6 2003-06-03 08:00:00   3.6   130   205    74     8    50  5.5   1.12    NA
 ```
 
-Similarly it is easy to time-average data in many flexible ways. For
-example, 2-week means can be calculated as
+[`timeAverage()`](https://openair-project.github.io/openair/reference/timeAverage.md)
+averages data to a different time period. Any period can be used (e.g.,
+`"day"`, `"week"`, `"2 month"`, `"year"`), as can other statistics, such
+as the maximum or a percentile, and a minimum data capture can be set
+with `data.thresh`. Wind direction is averaged correctly as a vector.
 
 ``` r
 
-sub2 <- timeAverage(kc1, avg.time = "2 week")
-sub2
-#> # A tibble: 27 × 12
-#>    date                   co   nox   no2    no    o3   so2  pm10 pm2.5    ws
-#>    <dttm>              <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
-#>  1 2019-12-26 00:00:00 0.142  29.6  25.2  2.86  33.0  1.71 14.5  10.2   3.42
-#>  2 2020-01-09 00:00:00 0.192  67.7  32.8 22.7   37.6  2.75 15.0  10.2   3.91
-#>  3 2020-01-23 00:00:00 0.143  35.0  27.1  5.19  43.6  2.23 14.2   9.03  3.75
-#>  4 2020-02-06 00:00:00 0.135  31.6  21.7  6.45  55.4  3.08 12.1   7.26  5.75
-#>  5 2020-02-20 00:00:00 0.124  24.6  20.9  2.44  57.6  2.90  9.30  4.89  5.09
-#>  6 2020-03-05 00:00:00 0.133  25.1  19.7  3.51  58.6  2.40 10.1   6.03  4.59
-#>  7 2020-03-19 00:00:00 0.125  23.3  19.5  2.48  66.4  1.82 19.3  12.4   4.04
-#>  8 2020-04-02 00:00:00 0.122  25.9  23.2  1.78  71.8  2.07 22.4  15.7   2.81
-#>  9 2020-04-16 00:00:00 0.102  19.1  16.9  1.42  77.4  2.14 21.8  13.1   3.38
-#> 10 2020-04-30 00:00:00 0.112  16.2  14.4  1.17  76.5  1.93 13.2   8.13  3.60
-#> # ℹ 17 more rows
-#> # ℹ 2 more variables: wd <dbl>, air_temp <dbl>
+monthly <- timeAverage(mydata, avg.time = "month")
+head(monthly)
+#> # A tibble: 6 × 10
+#>   date                   ws     wd   nox   no2    o3  pm10   so2    co  pm25
+#>   <dttm>              <dbl>  <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
+#> 1 1998-01-01 00:00:00  5.09 201.    168.  42.2  4.35  29.2  5.18  1.95  NA  
+#> 2 1998-02-01 00:00:00  4.26 232.    284.  58.3  2.49  40.2  9.65  2.90  NA  
+#> 3 1998-03-01 00:00:00  4.67 255.    194.  49.7  5.29  32.7  8.98  2.05  NA  
+#> 4 1998-04-01 00:00:00  4.20 223.    177.  47.9  8.81  28.9  6.60  1.78  NA  
+#> 5 1998-05-01 00:00:00  3.46   3.48  122.  43.7  9.46  32.5  5.02  1.25  21.0
+#> 6 1998-06-01 00:00:00  4.93 234.    197.  47.1  5.51  33.0  6.30  2.05  20
 ```
 
-## The `type` option
+> **Learn more:** [Utility
+> functions](https://openair-project.github.io/book/sections/utilities/utility-functions.html).
 
-One of the key aspects of openair is the use of the `type` option, which
-is available for almost all
-[openair](https://openair-project.github.io/openair/) functions. The
-`type` option partitions data by different categories of variable. There
-are many built-in options that `type` can take based on splitting your
-data by different date values. A summary of in-built values of type are:
+## Common arguments
 
-- `"year"` splits data by year
+Most openair functions share a set of arguments that work in the same
+way. Learning these once makes the whole package easier to use.
 
-- `"month"` splits variables by month of the year
+- `pollutant`: the column(s) to analyse. Many functions accept several,
+  e.g., `pollutant = c("nox", "no2")`.
+- `type`: splits the data into panels (see below).
+- `avg.time` and `statistic`: average the data before plotting, as in
+  [`timeAverage()`](https://openair-project.github.io/openair/reference/timeAverage.md).
+- `cols`: the colours to use. This can be a named palette, such as
+  `"viridis"`, `"jet"` or `"greyscale"`, or a vector of your own
+  colours. See
+  [`openColours()`](https://openair-project.github.io/openair/reference/openColours.md)
+  for the options.
+- `key.position`: where to put the legend (`"top"`, `"bottom"`,
+  `"left"`, `"right"` or `"none"`).
+- `auto.text`: when `TRUE` (the default), labels are formatted
+  automatically, so `"nox"` becomes NO_(x) and `"pm25"` becomes
+  PM_(2.5).
 
-- `"monthyear"` splits data by year and month
+### The `type` argument
 
-- `"season"` splits variables by season. Note in this case the user can
-  also supply a `hemisphere` option that can be either `"northern"`
-  (default) or `"southern"`
+`type` is one of the most useful ideas in openair. It splits the data
+into groups and draws one panel for each, which makes it easy to see how
+relationships change over time or with other conditions. Built-in
+options include:
 
-- `"weekday"` splits variables by day of the week
+- Time-based: `"year"`, `"month"`, `"monthyear"`, `"season"`,
+  `"seasonyear"`, `"weekday"`, `"weekend"`, `"hour"`, `"daylight"` and
+  `"dst"`.
+- `"wd"`: splits the data into eight wind direction sectors (N, NE, E,
+  and so on).
+- Any other column in your data: a categorical column (e.g., `"site"`)
+  is used as-is, and a numeric column is split into quantiles (four by
+  default; see `n.levels`).
 
-- `"weekend"` splits variables by Saturday, Sunday, weekday
+For example,
+[`trendLevel()`](https://openair-project.github.io/openair/reference/trendLevel.md)
+shows mean nitrogen oxides (NO_(x)) by hour of the day and day of the
+week. Adding `type = "season"` gives one panel per season:
 
-- `"daylight"` splits variables by nighttime/daytime. Note the user must
-  supply a longitude and latitude
+``` r
 
-- `"dst"` splits variables by daylight saving time and non-daylight
-  saving time
+trendLevel(mydata, pollutant = "nox", x = "hour", y = "weekday", type = "season")
+```
 
-- `"wd"` if wind direction (`wd`) is available. `type = "wd"` will split
-  the data up into 8 sectors: N, NE, E, SE, S, SW, W, NW.
+![](openair_files/figure-html/type-example-1.png)
 
-- `"seasonyear"` (or `"yearseason"`) will split the data into
-  year-season intervals, keeping the months of a season together. For
-  example, December 2010 is considered as part of winter 2011 (with
-  January and February 2011). This makes it easier to consider
-  contiguous seasons. In contrast, `type = "season"` will just split the
-  data into four seasons regardless of the year.
+`type` can take up to two values (only one for some functions), to give
+a grid of panels, e.g., `type = c("season", "weekend")`. The
+[`cutData()`](https://openair-project.github.io/openair/reference/cutData.md)
+function does the same splitting directly on your data, if you want to
+use the groups in your own analysis.
 
-`type` can also use variables already in the data frame:
+## Time series and trends
 
-- If a categorical variable is specified, e.g., `site` then that
-  variables can be used directly e.g. `type = "site"`.
+[`timePlot()`](https://openair-project.github.io/openair/reference/timePlot.md)
+plots one or more variables over time. Here are daily means for 2003,
+with each pollutant in its own panel:
 
-- If a numeric numeric variable is specified it is split up into 4
-  quantiles, i.e., four partitions containing equal numbers of points.
-  Note the user can supply the option `n.levels` to indicate how many
-  quantiles to use.
+``` r
 
-## Example directional analysis
+timePlot(
+  selectByDate(mydata, year = 2003),
+  pollutant = c("nox", "no2", "o3"),
+  avg.time = "day",
+  scales = "free_y"
+)
+```
 
-[openair](https://openair-project.github.io/openair/) can plot basic
-wind roses very easily provided the variables `ws` (wind speed) and `wd`
-(wind direction) are available.
+![](openair_files/figure-html/time-plot-1.png)
+
+[`calendarPlot()`](https://openair-project.github.io/openair/reference/calendarPlot.md)
+shows daily values laid out as a calendar, which is useful for seeing
+patterns across weeks and picking out particular episodes:
+
+``` r
+
+calendarPlot(mydata, pollutant = "o3", year = 2003)
+```
+
+![](openair_files/figure-html/calendar-plot-1.png)
+
+[`timeVariation()`](https://openair-project.github.io/openair/reference/timeVariation.md)
+shows how concentrations vary by hour of the day, day of the week and
+month of the year, with confidence intervals in the mean. These patterns
+often say a lot about where pollution comes from; road traffic, for
+example, gives a clear weekday rush-hour pattern.
+
+``` r
+
+timeVariation(mydata, pollutant = c("nox", "no2"))
+```
+
+![](openair_files/figure-html/time-variation-1.png)
+
+For longer-term trends,
+[`smoothTrend()`](https://openair-project.github.io/openair/reference/smoothTrend.md)
+fits a flexible smooth trend to monthly means, while
+[`TheilSen()`](https://openair-project.github.io/openair/reference/TheilSen.md)
+estimates a linear trend and its significance, optionally after removing
+the seasonal cycle:
+
+``` r
+
+TheilSen(mydata, pollutant = "o3", deseason = TRUE)
+```
+
+![](openair_files/figure-html/theil-sen-1.png)
+
+> **Learn more:** [Time series
+> plots](https://openair-project.github.io/book/sections/trend-analysis/time-plot.html),
+> [Calendar
+> plots](https://openair-project.github.io/book/sections/trend-analysis/calendar-plot.html),
+> [Temporal
+> variations](https://openair-project.github.io/book/sections/trend-analysis/time-variation.html),
+> [Trend heat
+> maps](https://openair-project.github.io/book/sections/trend-analysis/trend-level.html),
+> [Smooth
+> trends](https://openair-project.github.io/book/sections/trend-analysis/smooth-trend.html)
+> and [Theil-Sen
+> trends](https://openair-project.github.io/book/sections/trend-analysis/theil-sen.html).
+
+## Directional analysis
+
+Combining pollution data with wind speed and direction is one of the
+most powerful ways of understanding where pollution comes from, and is
+an area where openair is particularly strong.
+
+[`windRose()`](https://openair-project.github.io/openair/reference/windRose.md)
+summarises wind conditions, and
+[`pollutionRose()`](https://openair-project.github.io/openair/reference/pollutionRose.md)
+does the same for a pollutant, showing which wind directions are
+associated with high concentrations:
 
 ``` r
 
 windRose(mydata)
 ```
 
-![](openair_files/figure-html/windrose-1.png)
-
-However, the real flexibility comes from being able to use the type
-option.
+![](openair_files/figure-html/wind-rose-1.png)
 
 ``` r
 
-windRose(mydata, type = "year", ncol = 4, nrow = 2, width = 0.4)
+pollutionRose(mydata, pollutant = "nox")
 ```
 
-![](openair_files/figure-html/windrose2-1.png)
+![](openair_files/figure-html/pollution-rose-1.png)
 
-Wind roses summarising the wind conditions at a monitoring station per
-year, demonstrating the
-[openair](https://openair-project.github.io/openair/) type option.
-
-There are many flavours of bivariate polar plots, as described
-[here](https://openair-project.github.io/book/sections/directional-analysis/polar-plots.html)
-that are useful for understanding air pollution sources.
+[`polarPlot()`](https://openair-project.github.io/openair/reference/polarPlot.md)
+goes further. It shows how concentrations vary with both wind speed (the
+distance from the centre) and wind direction, as a smooth surface.
+Different sources leave distinctive patterns: a nearby ground-level
+source such as a road shows high concentrations at low wind speeds,
+while a tall stack shows high concentrations at higher wind speeds, when
+the plume is brought down to the ground.
 
 ``` r
 
-polarPlot(
-  mydata,
-  pollutant = "so2",
-  statistic = "cpf",
-  percentile = 90,
-  cols = "YlGnBu"
-)
+polarPlot(mydata, pollutant = "so2")
 ```
 
-![](openair_files/figure-html/polarplot-1.png)
+![](openair_files/figure-html/polar-plot-1.png)
+
+> **Learn more:** [Wind and pollution
+> roses](https://openair-project.github.io/book/sections/directional-analysis/wind-roses.html),
+> [Polar
+> plots](https://openair-project.github.io/book/sections/directional-analysis/polar-plots.html),
+> [Percentile
+> roses](https://openair-project.github.io/book/sections/directional-analysis/percentile-roses.html),
+> [Polar
+> annulus](https://openair-project.github.io/book/sections/directional-analysis/polar-annulus.html)
+> and [Trajectory
+> analysis](https://openair-project.github.io/book/sections/directional-analysis/trajectory-analysis.html).
+> The [openairmaps](https://openair-project.github.io/openairmaps/)
+> package can place these plots on interactive maps.
+
+## Relationships between variables
+
+[`scatterPlot()`](https://openair-project.github.io/openair/reference/scatterPlot.md)
+is a flexible scatter plot, with options for averaging, fitting lines,
+and colouring points by a third variable. It also handles large datasets
+well with `method = "hexbin"`:
+
+``` r
+
+scatterPlot(mydata, x = "nox", y = "no2", method = "hexbin", cols = "viridis")
+```
+
+![](openair_files/figure-html/scatter-plot-1.png)
+
+[`corPlot()`](https://openair-project.github.io/openair/reference/corPlot.md)
+shows the correlation between every pair of variables, grouping those
+that behave similarly:
+
+``` r
+
+corPlot(mydata)
+```
+
+![](openair_files/figure-html/cor-plot-1.png)
+
+> **Learn more:** [Scatter
+> plots](https://openair-project.github.io/book/sections/utilities/scatter-plot.html).
+
+## Model evaluation
+
+openair can also compare model predictions against measurements.
+[`modStats()`](https://openair-project.github.io/openair/reference/modStats.md)
+calculates a range of common statistics (e.g., the fraction of
+predictions within a factor of two, mean bias and correlation), and
+[`TaylorDiagram()`](https://openair-project.github.io/openair/reference/TaylorDiagram.md)
+and
+[`conditionalQuantile()`](https://openair-project.github.io/openair/reference/conditionalQuantile.md)
+summarise model performance graphically. `mydata` does not include model
+output, so these are not shown here.
+
+> **Learn more:** [Model
+> evaluation](https://openair-project.github.io/book/sections/model-evaluation/mod-stats.html),
+> [Taylor
+> diagrams](https://openair-project.github.io/book/sections/model-evaluation/taylor-diagram.html)
+> and [Conditional
+> quantiles](https://openair-project.github.io/book/sections/model-evaluation/conditional-quantiles.html).
+
+## Working with openair output
+
+Every openair plotting function returns an “openair object”: a list
+containing the `plot`, the `data` used to make it, and the `call` that
+created it. Use `plot = FALSE` to create the object without drawing it.
+
+``` r
+
+out <- trendLevel(mydata, pollutant = "nox", plot = FALSE)
+names(out)
+#> [1] "plot" "data" "call"
+head(out$data)
+#> # A tibble: 6 × 4
+#>   month hour    nox     n
+#>   <ord> <ord> <dbl> <int>
+#> 1 Jan   0     152.    246
+#> 2 Jan   1     121.    240
+#> 3 Jan   2     104.    244
+#> 4 Jan   3      98.5   246
+#> 5 Jan   4      93.3   246
+#> 6 Jan   5     106.    246
+```
+
+The data are often useful in their own right, e.g., the averages behind
+[`trendLevel()`](https://openair-project.github.io/openair/reference/trendLevel.md)
+or
+[`timeVariation()`](https://openair-project.github.io/openair/reference/timeVariation.md),
+or the modelled surface from
+[`polarPlot()`](https://openair-project.github.io/openair/reference/polarPlot.md).
+
+The plots are made with [ggplot2](https://ggplot2.tidyverse.org/), so
+you can modify them with ggplot2 functions, and save them with
+[`ggplot2::ggsave()`](https://ggplot2.tidyverse.org/reference/ggsave.html):
+
+``` r
+
+out$plot +
+  ggplot2::labs(title = "NOx at Marylebone Road")
+```
+
+![](openair_files/figure-html/ggplot-1.png)
+
+``` r
+
+ggplot2::ggsave("trend-level.png", out, width = 7, height = 5)
+```
+
+Functions that draw several plots, such as
+[`timeVariation()`](https://openair-project.github.io/openair/reference/timeVariation.md),
+store each one separately, so that you can use
+`plot(out, subset = "hour")` to show a single panel.
+
+> **Learn more:** [Customising openair
+> plots](https://openair-project.github.io/book/sections/appendices/appendix-annotate.html)
+> and [Colour
+> palettes](https://openair-project.github.io/book/sections/appendices/appendix-colours.html).
+
+## Where next?
+
+This article only scratches the surface. To go further:
+
+- The [openair book](https://openair-project.github.io/book/) covers
+  every function in detail, with many more examples and ideas for
+  applying them.
+- The [function
+  reference](https://openair-project.github.io/openair/reference/)
+  documents every function and argument. In R, use `?` (e.g.,
+  [`?polarPlot`](https://openair-project.github.io/openair/reference/polarPlot.md)).
+- The wider openair toolkit includes
+  [worldmet](https://openair-project.github.io/worldmet/) for
+  meteorological data,
+  [openairmaps](https://openair-project.github.io/openairmaps/) for
+  interactive maps, and
+  [deweather](https://openair-project.github.io/deweather/) for removing
+  the effect of the weather from air quality data.
+- If you get stuck, see [Getting
+  help](https://openair-project.github.io/book/sections/appendices/appendix-gethelp.html).

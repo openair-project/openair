@@ -2,5 +2,5 @@
 
 ### All vignettes
 
-- [Examples of {openair}
-  Functionality](https://openair-project.github.io/openair/articles/openair.md):
+- [Getting started with
+  openair](https://openair-project.github.io/openair/articles/openair.md):
