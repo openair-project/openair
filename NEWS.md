@@ -49,6 +49,8 @@
   - The returned `data` now keeps the `pollutant` column.
   - `position = "dodge"` with `method = "freqpoly"` (as already with `"density"`) and any non-identity `position` with `method = "ecdf"` now fall back to `"identity"` with a message, rather than being silently changed or giving a meaningless plot.
 
+- `polarPlot()` with `min.bin` is about twice as fast, as the surface is no longer fitted twice to find which areas `min.bin` removed. Removed areas are now also shown when there are too few data to fit a surface.
+
 - `polarPlot(statistic = "percentile")` works again; previously it always errored when making the legend title. Setting `min.bin` so high that no bins remain now gives an informative error rather than a row-count mismatch.
 
 - `importImperial()` now accepts several `pollutant`s (e.g., `pollutant = c("nox", "no2")`); previously this gave an error.

@@ -821,41 +821,9 @@ polarPlot <-
       )
     }
 
-    # if min.bin >1 show the missing data. Work this out by running twice:
-    # first time with no missings, second with min.bin.
-    # Plot one surface on top of the other.
-    if (!missing(min.bin)) {
-      tmp <- min.bin
-      min.bin <- 0
-      # only used for shading, so any fitting warnings come from the real fit
-      res1 <-
-        suppressWarnings(map_type(
-          mydata,
-          type,
-          prepare.grid
-        ))
-
-      min.bin <- tmp
-
-      res <-
-        map_type(
-          mydata,
-          type,
-          prepare.grid
-        )
-
-      # if either fit fell back to unsmoothed values the grids differ, so
-      # missing bins can't be shaded
-      if (nrow(res1) == nrow(res)) {
-        res$miss <- res1$z
-      }
-    } else {
-      res <- map_type(
-        mydata,
-        type,
-        prepare.grid
-      )
-    }
+    # if min.bin > 1, `res` also flags points near any data (`near_data`) so
+    # bins removed by min.bin can be shown in `col.na`
+    res <- map_type(mydata, type, prepare.grid)
 
     # with CPF make sure not >1 due to surface fitting
     if (any(res$z > 1, na.rm = TRUE) && statistic %in% c("cpf", "cpfi")) {
@@ -865,7 +833,9 @@ polarPlot <-
 
     # remove wind speeds > upper to make a circle
     if (clip) {
-      res$z[(res$u^2 + res$v^2)^0.5 > upper] <- NA
+      outside <- (res$u^2 + res$v^2)^0.5 > upper
+      res$z[outside] <- NA
+      if ("near_data" %in% names(res)) res$near_data[outside] <- FALSE
     }
 
     # normalise by divining by mean conditioning value if needed
@@ -981,14 +951,14 @@ polarPlot <-
       plot_data <- dplyr::filter(plot_data, .data$x <= upper)
     }
 
-    # if using the min.bin arg, just drop missing z that's also missing "miss".
-    # otherwise drop all of missing z
-    if ("miss" %in% names(plot_data)) {
+    # if min.bin removed bins, keep missing z near data (shown in `col.na`);
+    # otherwise drop all missing z
+    if ("near_data" %in% names(plot_data)) {
       plot_data <- dplyr::filter(
         plot_data,
-        !(is.na(.data$z) & is.na(.data$miss))
+        !is.na(.data$z) | .data$near_data
       ) |>
-        dplyr::select(!"miss")
+        dplyr::select(!"near_data")
     } else {
       plot_data <- tidyr::drop_na(plot_data, "z")
     }
@@ -1271,13 +1241,18 @@ polar_prepare_grid <- function(
   ids <- which(binned.len == 3)
   W[ids] <- W[ids] * weights[3]
 
-  # Remove bins with fewer than min.bin observations
+  # Remove bins with fewer than min.bin observations, keeping the counts for
+  # all bins to show where data were removed
+  all.len <- binned.len
   ids <- which(binned.len < min.bin)
   binned[ids] <- NA
   binned.len[ids] <- NA
 
   # GAM power transform: sqrt for positive-only data, identity otherwise
   n <- if (force.positive) 0.5 else 1
+
+  # FALSE if the surface couldn't be fitted and unsmoothed values are returned
+  fitted <- TRUE
 
   if (!uncertainty) {
     # Standard surface fit (no confidence intervals)
@@ -1295,6 +1270,7 @@ polar_prepare_grid <- function(
       }
     } else {
       results <- data.frame(u = u, v = v, z = binned)
+      fitted <- FALSE
       exclude.missing <- FALSE
       cli::cli_warn(
         c(
@@ -1362,6 +1338,27 @@ polar_prepare_grid <- function(
     ind <- with(all.data, mgcv::exclude.too.far(wsp, wdp, u, v, dist = 0.05))
     results$z[ind] <- NA
     results
+  }
+
+  # When min.bin removes bins, flag the points that are near *any* data, so
+  # the removed areas can be shown in `col.na`
+  if (min.bin > 1) {
+    results$near_data <-
+      if (!fitted) {
+        # unsmoothed values are on the bin grid itself
+        !is.na(all.len)
+      } else if (exclude.missing) {
+        near <- stats::na.omit(data.frame(u, v, all.len))
+        !mgcv::exclude.too.far(
+          results$u,
+          results$v,
+          near$u,
+          near$v,
+          dist = 0.05
+        )
+      } else {
+        TRUE
+      }
   }
 
   if (exclude.missing) {

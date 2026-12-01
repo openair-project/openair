@@ -257,3 +257,16 @@ test_that("unusable data give informative errors and warnings", {
     "normalise = TRUE"
   )
 })
+
+test_that("min.bin keeps removed areas near data as missing values", {
+  out <- polarPlot(dat, pollutant = "nox", min.bin = 3, plot = FALSE)
+  # removed bins are kept (shown in col.na) rather than dropped
+  expect_true(any(is.na(out$data$z)))
+  expect_false("near_data" %in% names(out$data))
+
+  # also works when the surface can't be fitted
+  small <- suppressWarnings(
+    polarPlot(dat[1:60, ], pollutant = "nox", min.bin = 2, plot = FALSE)
+  )
+  expect_true(any(is.na(small$data$z)))
+})
