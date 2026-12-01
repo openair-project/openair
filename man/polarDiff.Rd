@@ -97,6 +97,8 @@ dominate the overall mean. Can be:
 \item \code{"mean"} (default), \code{"median"}, \code{"max"}
 (maximum), \code{"frequency"}. \code{"stdev"} (standard deviation),
 \code{"weighted.mean"}.
+\item \code{"percentile"} calculates a percentile of \code{pollutant} in each bin; see
+\code{percentile}.
 \item \code{statistic = "nwr"} Implements the Non-parametric Wind
 Regression approach of Henry et al. (2009) that uses kernel smoothers. The
 \code{openair} implementation is not identical because Gaussian kernels are
@@ -126,10 +128,11 @@ speed). More weight is assigned to values close to a wind speed-direction
 interval. Kernel weighting is used to ensure that all data are used rather
 than relying on the potentially small number of values in a wind
 speed-direction interval.
-\item \code{"robust_slope"} is another option for pair-wise statistics and
-\code{"quantile.slope"}, which uses quantile regression to estimate the
-slope for a particular quantile level (see also \code{tau} for setting the
-quantile level).
+\item \code{"slope"} and \code{"intercept"} are the kernel-weighted least squares
+regression slope and intercept for \emph{two} pollutants, where \code{pollutant = c("y", "x")} fits \code{y = m.x + c}. Robust regression is usually preferable.
+\item \code{"robust_slope"} and \code{"robust_intercept"} use robust (M-estimator)
+regression, and \code{"quantile_slope"} and \code{"quantile_intercept"} use
+quantile regression for a particular quantile level (see \code{tau}).
 \item \code{"york_slope"} is another option for pair-wise statistics which
 uses the \emph{York regression method} to estimate the slope. In this
 method the uncertainties in \code{x} and \code{y} are used in the
@@ -223,10 +226,10 @@ for several pollutants on different scales e.g. NOx and CO. Often useful if
 more than one \code{pollutant} is chosen.}
     \item{\code{ws_spread}}{The value of sigma used for Gaussian kernel weighting of
 wind speed when \code{statistic = "nwr"} or when correlation and regression
-statistics are used such as \emph{r}. Default is \code{0.5}.}
+statistics are used such as \emph{r}. Default is \code{1.5}.}
     \item{\code{wd_spread}}{The value of sigma used for Gaussian kernel weighting of
 wind direction when \code{statistic = "nwr"} or when correlation and regression
-statistics are used such as \emph{r}. Default is \code{4}.}
+statistics are used such as \emph{r}. Default is \code{5}.}
     \item{\code{x_error}}{The \code{x} error / uncertainty used when \code{statistic = "york_slope"}.}
     \item{\code{y_error}}{The \code{y} error / uncertainty used when \code{statistic = "york_slope"}.}
     \item{\code{kernel}}{Type of kernel used for the weighting procedure for when

@@ -108,6 +108,8 @@ dominate the overall mean. Can be:
 \item \code{"mean"} (default), \code{"median"}, \code{"max"}
 (maximum), \code{"frequency"}. \code{"stdev"} (standard deviation),
 \code{"weighted.mean"}.
+\item \code{"percentile"} calculates a percentile of \code{pollutant} in each bin; see
+\code{percentile}.
 \item \code{statistic = "nwr"} Implements the Non-parametric Wind
 Regression approach of Henry et al. (2009) that uses kernel smoothers. The
 \code{openair} implementation is not identical because Gaussian kernels are
@@ -137,10 +139,11 @@ speed). More weight is assigned to values close to a wind speed-direction
 interval. Kernel weighting is used to ensure that all data are used rather
 than relying on the potentially small number of values in a wind
 speed-direction interval.
-\item \code{"robust_slope"} is another option for pair-wise statistics and
-\code{"quantile.slope"}, which uses quantile regression to estimate the
-slope for a particular quantile level (see also \code{tau} for setting the
-quantile level).
+\item \code{"slope"} and \code{"intercept"} are the kernel-weighted least squares
+regression slope and intercept for \emph{two} pollutants, where \code{pollutant = c("y", "x")} fits \code{y = m.x + c}. Robust regression is usually preferable.
+\item \code{"robust_slope"} and \code{"robust_intercept"} use robust (M-estimator)
+regression, and \code{"quantile_slope"} and \code{"quantile_intercept"} use
+quantile regression for a particular quantile level (see \code{tau}).
 \item \code{"york_slope"} is another option for pair-wise statistics which
 uses the \emph{York regression method} to estimate the slope. In this
 method the uncertainties in \code{x} and \code{y} are used in the
@@ -340,11 +343,11 @@ properly, e.g., by subscripting the "2" in "NO2". Passed to \code{\link[=quickTe
 
 \item{ws_spread}{The value of sigma used for Gaussian kernel weighting of
 wind speed when \code{statistic = "nwr"} or when correlation and regression
-statistics are used such as \emph{r}. Default is \code{0.5}.}
+statistics are used such as \emph{r}. Default is \code{1.5}.}
 
 \item{wd_spread}{The value of sigma used for Gaussian kernel weighting of
 wind direction when \code{statistic = "nwr"} or when correlation and regression
-statistics are used such as \emph{r}. Default is \code{4}.}
+statistics are used such as \emph{r}. Default is \code{5}.}
 
 \item{x_error}{The \code{x} error / uncertainty used when \code{statistic = "york_slope"}.}
 
@@ -409,10 +412,21 @@ labels and any other annotations.
 }}
 }
 \value{
-an \link[=openair-package]{openair} object. \code{data} contains four set
-columns: \code{cond}, conditioning based on \code{type}; \code{u} and \code{v}, the
-translational vectors based on \code{ws} and \code{wd}; and the local \code{pollutant}
-estimate.
+an \link[=openair-package]{openair} object. \code{data} contains the predicted
+surface, with columns:
+\itemize{
+\item \code{u} and \code{v}, the Cartesian coordinates of each grid point, on the scale
+of \code{x} shifted to start at zero.
+\item \code{z}, the predicted value of \code{statistic} at that point (a factor if
+\code{breaks} are used).
+\item \code{x} and \code{wd}, the polar coordinates of each grid point, with \code{x} on its
+original scale (whatever the name of the \code{x} variable).
+\item One column per \code{type}, a \code{variable} column when several \code{pollutant}s
+are plotted, or an \code{uncertainty} column when \code{uncertainty = TRUE}.
+}
+
+The range of \code{x} is also returned as the \code{"radial_scale"} attribute of
+\code{data}.
 }
 \description{
 Function for plotting pollutant concentration in polar coordinates showing
