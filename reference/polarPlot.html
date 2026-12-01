@@ -185,6 +185,8 @@ of occurrence and will highlight the wind speed/direction conditions that
 dominate the overall mean. Can be:</p><ul><li><p><code>"mean"</code> (default), <code>"median"</code>, <code>"max"</code>
 (maximum), <code>"frequency"</code>. <code>"stdev"</code> (standard deviation),
 <code>"weighted.mean"</code>.</p></li>
+<li><p><code>"percentile"</code> calculates a percentile of <code>pollutant</code> in each bin; see
+<code>percentile</code>.</p></li>
 <li><p><code>statistic = "nwr"</code> Implements the Non-parametric Wind
 Regression approach of Henry et al. (2009) that uses kernel smoothers. The
 <code>openair</code> implementation is not identical because Gaussian kernels are
@@ -214,10 +216,11 @@ speed). More weight is assigned to values close to a wind speed-direction
 interval. Kernel weighting is used to ensure that all data are used rather
 than relying on the potentially small number of values in a wind
 speed-direction interval.</p></li>
-<li><p><code>"robust_slope"</code> is another option for pair-wise statistics and
-<code>"quantile.slope"</code>, which uses quantile regression to estimate the
-slope for a particular quantile level (see also <code>tau</code> for setting the
-quantile level).</p></li>
+<li><p><code>"slope"</code> and <code>"intercept"</code> are the kernel-weighted least squares
+regression slope and intercept for <em>two</em> pollutants, where <code>pollutant = c("y", "x")</code> fits <code>y = m.x + c</code>. Robust regression is usually preferable.</p></li>
+<li><p><code>"robust_slope"</code> and <code>"robust_intercept"</code> use robust (M-estimator)
+regression, and <code>"quantile_slope"</code> and <code>"quantile_intercept"</code> use
+quantile regression for a particular quantile level (see <code>tau</code>).</p></li>
 <li><p><code>"york_slope"</code> is another option for pair-wise statistics which
 uses the <em>York regression method</em> to estimate the slope. In this
 method the uncertainties in <code>x</code> and <code>y</code> are used in the
@@ -455,13 +458,13 @@ properly, e.g., by subscripting the "2" in "NO2". Passed to <code><a href="quick
 <dt id="arg-ws-spread">ws_spread<a class="anchor" aria-label="anchor" href="#arg-ws-spread"></a></dt>
 <dd><p>The value of sigma used for Gaussian kernel weighting of
 wind speed when <code>statistic = "nwr"</code> or when correlation and regression
-statistics are used such as <em>r</em>. Default is <code>0.5</code>.</p></dd>
+statistics are used such as <em>r</em>. Default is <code>1.5</code>.</p></dd>
 
 
 <dt id="arg-wd-spread">wd_spread<a class="anchor" aria-label="anchor" href="#arg-wd-spread"></a></dt>
 <dd><p>The value of sigma used for Gaussian kernel weighting of
 wind direction when <code>statistic = "nwr"</code> or when correlation and regression
-statistics are used such as <em>r</em>. Default is <code>4</code>.</p></dd>
+statistics are used such as <em>r</em>. Default is <code>5</code>.</p></dd>
 
 
 <dt id="arg-x-error">x_error<a class="anchor" aria-label="anchor" href="#arg-x-error"></a></dt>
@@ -542,10 +545,17 @@ labels and any other annotations.</p></li>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>an <a href="openair-package.html">openair</a> object. <code>data</code> contains four set
-columns: <code>cond</code>, conditioning based on <code>type</code>; <code>u</code> and <code>v</code>, the
-translational vectors based on <code>ws</code> and <code>wd</code>; and the local <code>pollutant</code>
-estimate.</p>
+    <p>an <a href="openair-package.html">openair</a> object. <code>data</code> contains the predicted
+surface, with columns:</p><ul><li><p><code>u</code> and <code>v</code>, the Cartesian coordinates of each grid point, on the scale
+of <code>x</code> shifted to start at zero.</p></li>
+<li><p><code>z</code>, the predicted value of <code>statistic</code> at that point (a factor if
+<code>breaks</code> are used).</p></li>
+<li><p><code>x</code> and <code>wd</code>, the polar coordinates of each grid point, with <code>x</code> on its
+original scale (whatever the name of the <code>x</code> variable).</p></li>
+<li><p>One column per <code>type</code>, a <code>variable</code> column when several <code>pollutant</code>s
+are plotted, or an <code>uncertainty</code> column when <code>uncertainty = TRUE</code>.</p></li>
+</ul><p>The range of <code>x</code> is also returned as the <code>"radial_scale"</code> attribute of
+<code>data</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

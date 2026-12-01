@@ -78,6 +78,13 @@
 <li><p><code><a href="../reference/rollingQuantile.html">rollingQuantile()</a></code> gains <code>new.name</code> to name its quantile columns, e.g., <code>new.name = c("o3_low", "o3_high")</code>.</p></li>
 <li><p>openair objects gain <code><a href="https://rdrr.io/r/grid/grid.draw.html" class="external-link">grid::grid.draw()</a></code>, <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> and <code><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">tibble::as_tibble()</a></code> methods, so they can be saved with <code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggplot2::ggsave()</a></code> and their data extracted directly. Use <code>subset</code> to choose between several data frames (e.g., from <code><a href="../reference/timeVariation.html">timeVariation()</a></code>).</p></li>
 <li><p><code><a href="../reference/variationPlot.html">variationPlot()</a></code> and <code><a href="../reference/timeVariation.html">timeVariation()</a></code> gain <code>windflow</code>, adding arrows showing the vector-averaged wind for each point (separately for each <code>group</code>). The averaged <code>ws</code> and <code>wd</code> are returned in <code>data</code>.</p></li>
+<li>
+<p><code><a href="../reference/polarPlot.html">polarPlot()</a></code> gives more informative errors and warnings:</p>
+<ul><li>Invalid arguments (e.g., an unknown <code>statistic</code>, <code>percentile</code> outside 0-100, a non-positive <code>upper</code>, or <code>"york_slope"</code> without <code>x_error</code>/<code>y_error</code>) now give clear errors rather than obscure failures. A malformed <code>limits</code> now errors rather than being silently ignored.</li>
+<li>A <code>percentile</code> that looks like a proportion (e.g., <code>0.9</code>) gives a warning suggesting <code>90</code>, and a <code>wd</code> that looks like it is in radians gives a warning.</li>
+<li>Data where the radial variable <code>x</code> has only one value, or where no surface could be calculated at all, now give clear errors.</li>
+<li>When there are too few data to fit a surface, the warning now says which panel is affected, how many bins have data, and what to try. With <code>uncertainty = TRUE</code> this is now an informative error, and <code>type</code> being ignored now gives a warning.</li>
+</ul></li>
 <li><p><code><a href="../reference/modStats.html">modStats()</a></code> matches <code>statistic</code> case-insensitively (e.g., <code>"rmse"</code>) and passes <code>method</code> (e.g., <code>"spearman"</code>) to <code><a href="https://rdrr.io/r/stats/cor.test.html" class="external-link">cor.test()</a></code> for <code>r</code>. Its documentation now gives the formula for each statistic.</p></li>
 </ul></div>
 <div class="section level3">
@@ -96,6 +103,7 @@
 <li>
 <code>position = "dodge"</code> with <code>method = "freqpoly"</code> (as already with <code>"density"</code>) and any non-identity <code>position</code> with <code>method = "ecdf"</code> now fall back to <code>"identity"</code> with a message, rather than being silently changed or giving a meaningless plot.</li>
 </ul></li>
+<li><p><code>polarPlot(statistic = "percentile")</code> works again; previously it always errored when making the legend title. Setting <code>min.bin</code> so high that no bins remain now gives an informative error rather than a row-count mismatch.</p></li>
 <li><p><code><a href="../reference/importImperial.html">importImperial()</a></code> now accepts several <code>pollutant</code>s (e.g., <code>pollutant = c("nox", "no2")</code>); previously this gave an error.</p></li>
 <li>
 <p><code><a href="../reference/modStats.html">modStats()</a></code>:</p>

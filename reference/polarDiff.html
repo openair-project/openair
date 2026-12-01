@@ -175,6 +175,8 @@ of occurrence and will highlight the wind speed/direction conditions that
 dominate the overall mean. Can be:</p><ul><li><p><code>"mean"</code> (default), <code>"median"</code>, <code>"max"</code>
 (maximum), <code>"frequency"</code>. <code>"stdev"</code> (standard deviation),
 <code>"weighted.mean"</code>.</p></li>
+<li><p><code>"percentile"</code> calculates a percentile of <code>pollutant</code> in each bin; see
+<code>percentile</code>.</p></li>
 <li><p><code>statistic = "nwr"</code> Implements the Non-parametric Wind
 Regression approach of Henry et al. (2009) that uses kernel smoothers. The
 <code>openair</code> implementation is not identical because Gaussian kernels are
@@ -204,10 +206,11 @@ speed). More weight is assigned to values close to a wind speed-direction
 interval. Kernel weighting is used to ensure that all data are used rather
 than relying on the potentially small number of values in a wind
 speed-direction interval.</p></li>
-<li><p><code>"robust_slope"</code> is another option for pair-wise statistics and
-<code>"quantile.slope"</code>, which uses quantile regression to estimate the
-slope for a particular quantile level (see also <code>tau</code> for setting the
-quantile level).</p></li>
+<li><p><code>"slope"</code> and <code>"intercept"</code> are the kernel-weighted least squares
+regression slope and intercept for <em>two</em> pollutants, where <code>pollutant = c("y", "x")</code> fits <code>y = m.x + c</code>. Robust regression is usually preferable.</p></li>
+<li><p><code>"robust_slope"</code> and <code>"robust_intercept"</code> use robust (M-estimator)
+regression, and <code>"quantile_slope"</code> and <code>"quantile_intercept"</code> use
+quantile regression for a particular quantile level (see <code>tau</code>).</p></li>
 <li><p><code>"york_slope"</code> is another option for pair-wise statistics which
 uses the <em>York regression method</em> to estimate the slope. In this
 method the uncertainties in <code>x</code> and <code>y</code> are used in the
@@ -323,12 +326,12 @@ more than one <code>pollutant</code> is chosen.</p></dd>
     <dt><code>ws_spread</code></dt>
 <dd><p>The value of sigma used for Gaussian kernel weighting of
 wind speed when <code>statistic = "nwr"</code> or when correlation and regression
-statistics are used such as <em>r</em>. Default is <code>0.5</code>.</p></dd>
+statistics are used such as <em>r</em>. Default is <code>1.5</code>.</p></dd>
 
     <dt><code>wd_spread</code></dt>
 <dd><p>The value of sigma used for Gaussian kernel weighting of
 wind direction when <code>statistic = "nwr"</code> or when correlation and regression
-statistics are used such as <em>r</em>. Default is <code>4</code>.</p></dd>
+statistics are used such as <em>r</em>. Default is <code>5</code>.</p></dd>
 
     <dt><code>x_error</code></dt>
 <dd><p>The <code>x</code> error / uncertainty used when <code>statistic = "york_slope"</code>.</p></dd>

@@ -134,6 +134,9 @@ polarDiff(
         `"frequency"`. `"stdev"` (standard deviation),
         `"weighted.mean"`.
 
+      - `"percentile"` calculates a percentile of `pollutant` in each
+        bin; see `percentile`.
+
       - `statistic = "nwr"` Implements the Non-parametric Wind
         Regression approach of Henry et al. (2009) that uses kernel
         smoothers. The `openair` implementation is not identical because
@@ -170,10 +173,15 @@ polarDiff(
         relying on the potentially small number of values in a wind
         speed-direction interval.
 
-      - `"robust_slope"` is another option for pair-wise statistics and
-        `"quantile.slope"`, which uses quantile regression to estimate
-        the slope for a particular quantile level (see also `tau` for
-        setting the quantile level).
+      - `"slope"` and `"intercept"` are the kernel-weighted least
+        squares regression slope and intercept for *two* pollutants,
+        where `pollutant = c("y", "x")` fits `y = m.x + c`. Robust
+        regression is usually preferable.
+
+      - `"robust_slope"` and `"robust_intercept"` use robust
+        (M-estimator) regression, and `"quantile_slope"` and
+        `"quantile_intercept"` use quantile regression for a particular
+        quantile level (see `tau`).
 
       - `"york_slope"` is another option for pair-wise statistics which
         uses the *York regression method* to estimate the slope. In this
@@ -313,13 +321,13 @@ polarDiff(
 
   :   The value of sigma used for Gaussian kernel weighting of wind
       speed when `statistic = "nwr"` or when correlation and regression
-      statistics are used such as *r*. Default is `0.5`.
+      statistics are used such as *r*. Default is `1.5`.
 
   `wd_spread`
 
   :   The value of sigma used for Gaussian kernel weighting of wind
       direction when `statistic = "nwr"` or when correlation and
-      regression statistics are used such as *r*. Default is `4`.
+      regression statistics are used such as *r*. Default is `5`.
 
   `x_error`
 
