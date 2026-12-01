@@ -409,6 +409,12 @@ polarPlot <-
     # no conditioning is NULL ("default" is accepted for compatibility)
     type <- normalise_type(type)
 
+    if (!is.character(statistic) || length(statistic) != 1L) {
+      cli::cli_abort(
+        "{.arg statistic} must be a single string, not {.obj_type_friendly {statistic}}."
+      )
+    }
+
     if (statistic == "percentile" && is.na(percentile[1])) {
       cli::cli_warn("{.arg percentile} value missing, using 50.")
       percentile <- 50
@@ -436,16 +442,59 @@ polarPlot <-
       "york_slope"
     )
 
-    if (statistic %in% correlation_stats && length(pollutant) != 2) {
-      cli::cli_abort(
-        "Correlation {.arg statistic} {.val {statistic}} requires two pollutants."
-      )
+    all_stats <- c(
+      "mean",
+      "median",
+      "frequency",
+      "max",
+      "stdev",
+      "weighted_mean",
+      "percentile",
+      "cpf",
+      "nwr",
+      correlation_stats
+    )
+    if (!statistic %in% all_stats) {
+      cli::cli_abort(c(
+        "{.arg statistic} {.val {statistic}} not recognised.",
+        "i" = "Must be one of {.or {.val {all_stats}}}."
+      ))
     }
+
+    if (statistic %in% correlation_stats && length(pollutant) != 2) {
+      cli::cli_abort(c(
+        "{.code statistic = \"{statistic}\"} needs exactly two pollutants.",
+        "x" = "{length(pollutant)} {cli::qty(length(pollutant))}pollutant{?s} \\
+        given: {.field {pollutant}}."
+      ))
+    }
+
+    if (
+      statistic == "york_slope" &&
+        (length(x_error) != 1L ||
+          length(y_error) != 1L ||
+          is.na(x_error) ||
+          is.na(y_error))
+    ) {
+      cli::cli_abort(c(
+        "{.code statistic = \"york_slope\"} needs {.arg x_error} and \\
+        {.arg y_error}.",
+        "i" = "Set them to the names of the columns holding the \\
+        uncertainties in {.field {pollutant[2]}} and {.field {pollutant[1]}}."
+      ))
+    }
+
+    check_polar_percentile(statistic, percentile)
 
     check_type(type, max = 2)
 
     # can't have conditioning here
     if (uncertainty) {
+      if (!is.null(type)) {
+        cli::cli_warn(
+          "{.arg type} is ignored when {.code uncertainty = TRUE}."
+        )
+      }
       type <- NULL
     }
 
@@ -455,27 +504,47 @@ polarPlot <-
       )
     }
 
-    if (
-      !statistic %in%
-        c(
-          "mean",
-          "median",
-          "frequency",
-          "max",
-          "stdev",
-          "weighted_mean",
-          "percentile",
-          "cpf",
-          "nwr",
-          correlation_stats
-        )
-    ) {
-      cli::cli_abort("{.arg statistic} {.val {statistic}} not recognised.")
+    if (!is.numeric(weights) || length(weights) != 3 || anyNA(weights)) {
+      cli::cli_abort(
+        "{.arg weights} must be three numbers, for bins with 1, 2 and 3 \\
+        observations."
+      )
     }
 
-    if (length(weights) != 3) {
-      cli::cli_abort("{.arg weights} should be of length 3.")
+    if (
+      length(upper) != 1L ||
+        !(is.na(upper) || (is.numeric(upper) && upper > 0))
+    ) {
+      cli::cli_abort(
+        "{.arg upper} must be {.code NA} or a single positive number, not \\
+        {.obj_type_friendly {upper}}."
+      )
     }
+
+    if (
+      !is.numeric(min.bin) ||
+        length(min.bin) != 1L ||
+        is.na(min.bin) ||
+        min.bin < 0
+    ) {
+      cli::cli_abort("{.arg min.bin} must be a single number of 0 or more.")
+    }
+
+    if (!is.numeric(k) || length(k) != 1L || is.na(k) || k < 1) {
+      cli::cli_abort("{.arg k} must be a single positive number.")
+    }
+
+    if (
+      !is.null(limits) &&
+        !(is.numeric(limits) && length(limits) == 2L)
+    ) {
+      cli::cli_abort(
+        "{.arg limits} must be {.code NULL} or two numbers, e.g. \\
+        {.code c(0, 100)}."
+      )
+    }
+
+    kernel <- rlang::arg_match(kernel, "gaussian")
 
     # check key.position
     key.position <- check_key_position(key.position, key)
@@ -528,6 +597,8 @@ polarPlot <-
       check_numeric(vars = setdiff(vars, "date"))
 
     mydata <- stats::na.omit(mydata)
+
+    check_polar_data(mydata, pollutant = pollutant, x = x, wd = wd)
 
     # check to see if a high proportion of the data is negative
     if (
@@ -708,8 +779,17 @@ polarPlot <-
     # Thin wrapper — delegates to polar_prepare_grid() with all dependencies
     # passed explicitly rather than captured from the enclosing scope.
     prepare.grid <- function(mydata) {
+      # label the panel being fitted, for messages
+      panel <- if (!is.null(type)) {
+        paste(
+          vapply(type, \(t) as.character(mydata[[t]][1]), character(1)),
+          collapse = ", "
+        )
+      }
+
       polar_prepare_grid(
         mydata = mydata,
+        panel = panel,
         wd_col = wd,
         x_col = x,
         pollutant = pollutant,
@@ -747,12 +827,13 @@ polarPlot <-
     if (!missing(min.bin)) {
       tmp <- min.bin
       min.bin <- 0
+      # only used for shading, so any fitting warnings come from the real fit
       res1 <-
-        map_type(
+        suppressWarnings(map_type(
           mydata,
           type,
           prepare.grid
-        )
+        ))
 
       min.bin <- tmp
 
@@ -763,7 +844,11 @@ polarPlot <-
           prepare.grid
         )
 
-      res$miss <- res1$z
+      # if either fit fell back to unsmoothed values the grids differ, so
+      # missing bins can't be shaded
+      if (nrow(res1) == nrow(res)) {
+        res$miss <- res1$z
+      }
     } else {
       res <- map_type(
         mydata,
@@ -823,7 +908,7 @@ polarPlot <-
         key_header <- "weighted mean"
       }
       if (key_header == "percentile") {
-        key_header <- c(paste0(percentile, "th"), "percentile")
+        key_header <- paste0(percentile, "th percentile")
       }
 
       if ("cpf" %in% key_header) {
@@ -908,6 +993,17 @@ polarPlot <-
       plot_data <- tidyr::drop_na(plot_data, "z")
     }
 
+    if (all(is.na(plot_data$z))) {
+      cli::cli_abort(c(
+        "No surface values could be calculated, so there is nothing to plot.",
+        "i" = if (normalise) {
+          "{.code normalise = TRUE} divides by the mean, which is zero or \\
+          missing here."
+        },
+        "i" = "See any warnings above for details."
+      ))
+    }
+
     # restore scale pre-normalisation
     plot_data <-
       dplyr::mutate(
@@ -918,11 +1014,6 @@ polarPlot <-
           from = c(0, diff(radial_scale))
         )
       )
-
-    # Normalise limits: must be NULL or a numeric vector of length 2
-    if (!is.null(limits) && !(is.numeric(limits) && length(limits) == 2)) {
-      limits <- NULL
-    }
 
     # handle breaks
     categorical <- !is.null(break_opts$breaks)
@@ -1077,7 +1168,8 @@ polar_prepare_grid <- function(
   tau,
   x_error,
   y_error,
-  cluster = FALSE
+  cluster = FALSE,
+  panel = NULL
 ) {
   # Identify which ws and wd bins the data belong to.
   # Note: local variables 'wd' and 'x' shadow the column-name parameters.
@@ -1206,15 +1298,40 @@ polar_prepare_grid <- function(
       exclude.missing <- FALSE
       cli::cli_warn(
         c(
-          "Not enough data to fit surface. Try:",
-          "i" = "Reducing the value of the smoothing parameter, k to less than {k}, or",
-          "i" = "Using {.arg statistic} {.val nwr}."
+          "Not enough data to fit a surface{panel_text(panel)}; showing \\
+          unsmoothed values instead.",
+          polar_fit_hints(
+            binned = binned,
+            x_col = x_col,
+            n_obs = nrow(mydata),
+            k = k,
+            min.bin = min.bin,
+            statistic = statistic,
+            correlation_stats = correlation_stats
+          )
         )
       )
     }
   } else {
     # Surface fit with 95% confidence intervals
-    Mgam <- mgcv::gam(binned^n ~ s(u, v, k = k), weights = binned.len)
+    Mgam <- try(
+      mgcv::gam(binned^n ~ s(u, v, k = k), weights = binned.len),
+      silent = TRUE
+    )
+    if (inherits(Mgam, "try-error")) {
+      cli::cli_abort(c(
+        "Not enough data to fit a surface with {.code uncertainty = TRUE}.",
+        polar_fit_hints(
+          binned = binned,
+          x_col = x_col,
+          n_obs = nrow(mydata),
+          k = k,
+          min.bin = min.bin,
+          statistic = statistic,
+          correlation_stats = correlation_stats
+        )
+      ))
+    }
     pred_se <- mgcv::predict.gam(Mgam, input.data, se.fit = TRUE)
     uncer <- 2 * as.vector(pred_se[[2]]) # approx 95% CI half-width
 
@@ -1254,6 +1371,174 @@ polar_prepare_grid <- function(
   results
 }
 
+
+# Input checks ------------------------------------------------------------
+
+# Check `percentile` for `statistic = "percentile"` or `"cpf"`
+check_polar_percentile <- function(
+  statistic,
+  percentile,
+  call = rlang::caller_env()
+) {
+  if (!statistic %in% c("percentile", "cpf")) {
+    return(invisible())
+  }
+
+  max_len <- if (statistic == "cpf") 3L else 1L
+  if (
+    !is.numeric(percentile) ||
+      anyNA(percentile) ||
+      !length(percentile) %in% seq_len(max_len)
+  ) {
+    what <- if (max_len == 1L) "a single number" else "one to three numbers"
+    cli::cli_abort(
+      c(
+        "{.arg percentile} must be {what} when \\
+        {.code statistic = \"{statistic}\"}.",
+        "i" = if (statistic == "cpf") {
+          "Use one value for a threshold, two for an interval, or three for \\
+          an interval with a trim value."
+        }
+      ),
+      call = call
+    )
+  }
+
+  # a negative trim value means the interval is in absolute concentrations
+  absolute <- length(percentile) == 3L && percentile[3] < 0
+  if (absolute) {
+    return(invisible())
+  }
+
+  probs <- percentile[seq_len(min(2L, length(percentile)))]
+
+  if (any(probs < 0 | probs > 100)) {
+    cli::cli_abort(
+      "{.arg percentile} must be between 0 and 100, not {probs}.",
+      call = call
+    )
+  }
+
+  if (length(probs) == 2L && probs[1] >= probs[2]) {
+    cli::cli_abort(
+      "The {.arg percentile} interval must be increasing, not \\
+      {.code c({probs[1]}, {probs[2]})}.",
+      call = call
+    )
+  }
+
+  if (all(probs > 0 & probs < 1)) {
+    cli::cli_warn(
+      c(
+        "{.arg percentile} is on a 0-100 scale, so {probs} means the \\
+        {probs}th percentile.",
+        "i" = "Did you mean {.code percentile = {probs * 100}}?"
+      ),
+      call = call
+    )
+  }
+
+  invisible()
+}
+
+# Check the prepared (complete-case) data can be used to fit a surface
+check_polar_data <- function(
+  mydata,
+  pollutant,
+  x,
+  wd,
+  call = rlang::caller_env()
+) {
+  if (nrow(mydata) == 0L) {
+    cli::cli_abort(
+      c(
+        "There are no rows where {.field {unique(c(pollutant, x, wd))}} are \\
+        all present, so there is nothing to plot.",
+        "i" = if (length(pollutant) > 1L) {
+          "Rows missing any one pollutant are removed; try plotting the \\
+          pollutants separately."
+        }
+      ),
+      call = call
+    )
+  }
+
+  if (length(unique(mydata[[x]])) < 2L) {
+    cli::cli_abort(
+      c(
+        "{.field {x}} has only one value ({mydata[[x]][1]}), so a surface \\
+        can't be fitted.",
+        "i" = "The radial variable {.arg x} needs a range of values."
+      ),
+      call = call
+    )
+  }
+
+  # check_prep() sets north to 360, so ignore that when checking the range
+  wd_vals <- mydata[[wd]][mydata[[wd]] != 360]
+  if (
+    length(wd_vals) > 0L &&
+      max(wd_vals) <= 2 * pi + 1e-6 &&
+      any(wd_vals %% 1 != 0)
+  ) {
+    cli::cli_warn(
+      c(
+        "All values of {.field {wd}} are between 0 and {.code 2 * pi}; is it \\
+        in radians?",
+        "i" = "Wind direction should be in degrees (0 to 360)."
+      ),
+      call = call
+    )
+  }
+
+  invisible()
+}
+
+# " for panel X" for messages, or "" when there is no conditioning
+panel_text <- function(panel) {
+  if (is.null(panel)) "" else paste0(" for panel \"", panel, "\"")
+}
+
+# Bullet points explaining why a surface couldn't be fitted
+polar_fit_hints <- function(
+  binned,
+  x_col,
+  n_obs,
+  k,
+  min.bin,
+  statistic,
+  correlation_stats
+) {
+  n_bins <- sum(!is.na(binned))
+  fmt <- function(x) cli::format_inline(x, .envir = parent.frame())
+
+  if (statistic %in% correlation_stats) {
+    return(c(
+      "i" = fmt(
+        "{n_bins} grid point{?s} had enough nearby data (100 weighted \\
+        observations are needed at each point)."
+      ),
+      "i" = fmt(
+        "Try using more data, or increasing {.arg ws_spread} or \\
+        {.arg wd_spread} to use more data at each point."
+      )
+    ))
+  }
+
+  c(
+    "i" = fmt(
+      "Only {n_bins} {.field {x_col}}/wind direction \\
+      {cli::qty(n_bins)}bin{?s} {?has/have} data ({n_obs} observation{?s})."
+    ),
+    "i" = if (min.bin > 1) {
+      fmt("{.arg min.bin} = {min.bin} removes bins with fewer observations.")
+    },
+    "i" = fmt(
+      "Try reducing {.arg k} (currently {k}), using more data, or \\
+      {.code statistic = \"nwr\"}."
+    )
+  )
+}
 
 # Gaussian bivariate density function
 gauss_dens <- function(x, y, mx, my, sx, sy) {

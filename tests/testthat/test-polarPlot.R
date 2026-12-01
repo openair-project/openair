@@ -172,3 +172,88 @@ test_that("weights of wrong length raises an error", {
     regexp = "weights"
   )
 })
+
+# input checks ------------------------------------------------------------
+
+test_that("invalid arguments give informative errors", {
+  d <- selectByDate(mydata, year = 2003, month = 1)
+  pp <- function(...) polarPlot(d, plot = FALSE, ...)
+
+  expect_error(pp(statistic = c("mean", "max")), "single string")
+  expect_error(pp(statistic = "meen"), "Must be one of")
+  expect_error(
+    pp(pollutant = c("nox", "no2", "o3"), statistic = "r"),
+    "exactly two pollutants"
+  )
+  expect_error(
+    pp(pollutant = c("nox", "no2"), statistic = "york_slope"),
+    "needs `x_error` and `y_error`"
+  )
+  expect_error(pp(statistic = "percentile", percentile = 150), "between 0")
+  expect_error(
+    pp(statistic = "percentile", percentile = c(10, 90)),
+    "single number"
+  )
+  expect_error(
+    pp(statistic = "cpf", percentile = c(90, 10)),
+    "must be increasing"
+  )
+  expect_warning(
+    pp(statistic = "percentile", percentile = 0.9),
+    "percentile = 90"
+  )
+  expect_error(pp(upper = -1), "`upper` must be")
+  expect_error(pp(min.bin = -1), "`min.bin` must be")
+  expect_error(pp(weights = c("a", "b", "c")), "`weights` must be")
+  expect_error(pp(limits = 100), "`limits` must be")
+  expect_error(
+    pp(pollutant = c("nox", "no2"), statistic = "r", kernel = "epan"),
+    "must be one of"
+  )
+  expect_warning(pp(uncertainty = TRUE, type = "season"), "ignored")
+})
+
+test_that("statistic = 'percentile' works", {
+  d <- selectByDate(mydata, year = 2003, month = 1)
+  out <- polarPlot(
+    d,
+    statistic = "percentile",
+    percentile = 90,
+    plot = FALSE
+  )
+  expect_s3_class(out, "openair")
+})
+
+test_that("unusable data give informative errors and warnings", {
+  d <- selectByDate(mydata, year = 2003, month = 1)
+
+  x <- d
+  x$ws <- 3
+  expect_error(polarPlot(x, plot = FALSE), "only one value")
+
+  x <- d
+  x$wd <- x$wd * pi / 180
+  w <- testthat::capture_warnings(polarPlot(x, plot = FALSE))
+  expect_match(w, "radians", all = FALSE)
+
+  expect_warning(
+    polarPlot(d[1:50, ], plot = FALSE),
+    "Not enough data to fit a surface"
+  )
+  w <- testthat::capture_warnings(
+    polarPlot(d[1:100, ], type = "weekday", plot = FALSE)
+  )
+  expect_match(w, "for panel \"Wednesday\"", all = FALSE)
+  expect_error(
+    polarPlot(d[1:50, ], uncertainty = TRUE, plot = FALSE),
+    "uncertainty = TRUE"
+  )
+  expect_error(
+    suppressWarnings(polarPlot(d, min.bin = 1000, plot = FALSE)),
+    "No surface values"
+  )
+  expect_error(
+    polarPlot(transform(d, nox = 0), normalise = TRUE, plot = FALSE),
+    "normalise = TRUE"
+  )
+})

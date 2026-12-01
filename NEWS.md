@@ -28,6 +28,12 @@
 
 - `variationPlot()` and `timeVariation()` gain `windflow`, adding arrows showing the vector-averaged wind for each point (separately for each `group`). The averaged `ws` and `wd` are returned in `data`.
 
+- `polarPlot()` gives more informative errors and warnings:
+  - Invalid arguments (e.g., an unknown `statistic`, `percentile` outside 0-100, a non-positive `upper`, or `"york_slope"` without `x_error`/`y_error`) now give clear errors rather than obscure failures. A malformed `limits` now errors rather than being silently ignored.
+  - A `percentile` that looks like a proportion (e.g., `0.9`) gives a warning suggesting `90`, and a `wd` that looks like it is in radians gives a warning.
+  - Data where the radial variable `x` has only one value, or where no surface could be calculated at all, now give clear errors.
+  - When there are too few data to fit a surface, the warning now says which panel is affected, how many bins have data, and what to try. With `uncertainty = TRUE` this is now an informative error, and `type` being ignored now gives a warning.
+
 - `modStats()` matches `statistic` case-insensitively (e.g., `"rmse"`) and passes `method` (e.g., `"spearman"`) to `cor.test()` for `r`. Its documentation now gives the formula for each statistic.
 
 ## Bug Fixes
@@ -42,6 +48,8 @@
   - `group = "pollutant"` (or `type = "pollutant"`) now works, e.g., to overlay several pollutants in one panel; previously it errored.
   - The returned `data` now keeps the `pollutant` column.
   - `position = "dodge"` with `method = "freqpoly"` (as already with `"density"`) and any non-identity `position` with `method = "ecdf"` now fall back to `"identity"` with a message, rather than being silently changed or giving a meaningless plot.
+
+- `polarPlot(statistic = "percentile")` works again; previously it always errored when making the legend title. Setting `min.bin` so high that no bins remain now gives an informative error rather than a row-count mismatch.
 
 - `importImperial()` now accepts several `pollutant`s (e.g., `pollutant = c("nox", "no2")`); previously this gave an error.
 
