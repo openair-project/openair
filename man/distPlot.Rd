@@ -38,24 +38,30 @@ histogram, and may appear less cluttered with many groups.}
 
 \item{binwidth, bins}{Used when \code{method = "histogram"} or \code{"freqpoly"}.
 \code{binwidth} sets the width of the bins. \code{bins} sets the number of bins,
-defaulting to \code{30}. \code{bins} is overridden by \code{binwidth}.}
+defaulting to \code{30}. \code{bins} is overridden by \code{binwidth}. When \code{log = TRUE},
+\code{binwidth} is in log10 units (e.g., \code{binwidth = 0.1} gives 10 bins per
+order of magnitude).}
 
 \item{position}{A string representing a \code{ggplot2} "position" - see
 \code{\link[ggplot2:position_identity]{ggplot2::position_identity()}} and similar functions. When \code{NULL}, will use
 \code{"stack"} for histograms and \code{"identity"} for other methods. Also useful is
 \code{"fill"} in conjunction with the \code{group} argument which will 'normalise'
 the y-axis to show a percentage rather than an absolute count or density
-estimate. Not used when \code{method = "ecdf"}, which must be \code{"identity"}. Note
-that density functions will use 'count' over 'density' for non-identity
-\code{position}s.}
+estimate. Not used when \code{method = "ecdf"}, which must be \code{"identity"}, and
+\code{"dodge"} is only used when \code{method = "histogram"}. Note that density
+functions will use 'count' over 'density' for non-identity \code{position}s.}
 
 \item{log}{Should the x-axis appear on a log scale? The default is \code{FALSE}.
-If \code{TRUE} a well-formatted log10 scale is used.}
+If \code{TRUE} a well-formatted log10 scale is used, and values \verb{<= 0} are
+removed with a message.}
 
 \item{group}{This sets the grouping variable to be used. For example, if a
 data frame had a column \code{site} setting \code{group = "site"} will plot all sites
 together in each panel. Passed to \code{\link[=cutData]{cutData()}}. If \code{NULL} (the default),
-each \code{pollutant} is shown in a different colour.}
+each \code{pollutant} is shown in a different colour. With several
+\code{pollutant}s, each is shown in its own panel unless \code{"pollutant"} is used
+in \code{group} or \code{type}; e.g., \code{group = "pollutant"} overlays them in one
+panel.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
 before plotting. \code{NULL} (the default) produces a single panel using the

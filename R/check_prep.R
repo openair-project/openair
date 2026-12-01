@@ -53,7 +53,7 @@ check_prep <- function(
   all_vars <- unique(c(names(mydata), conds))
 
   # names we want to be there
-  var_names <- c(vars, type)
+  var_names <- unique(c(vars, type))
   matching <- var_names %in% all_vars
 
   if (!all(matching)) {

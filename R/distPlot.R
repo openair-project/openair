@@ -17,10 +17,14 @@
 #' @param group This sets the grouping variable to be used. For example, if a
 #'   data frame had a column `site` setting `group = "site"` will plot all sites
 #'   together in each panel. Passed to [cutData()]. If `NULL` (the default),
-#'   each `pollutant` is shown in a different colour.
+#'   each `pollutant` is shown in a different colour. With several
+#'   `pollutant`s, each is shown in its own panel unless `"pollutant"` is used
+#'   in `group` or `type`; e.g., `group = "pollutant"` overlays them in one
+#'   panel.
 #'
 #' @param log Should the x-axis appear on a log scale? The default is `FALSE`.
-#'   If `TRUE` a well-formatted log10 scale is used.
+#'   If `TRUE` a well-formatted log10 scale is used, and values `<= 0` are
+#'   removed with a message.
 #'
 #' @param method One of: `"histogram"`, `"freqpoly"`, `"density"`, or `"ecdf"`.
 #'   Note that `"freqpoly"` is effectively a line chart equivalent of a
@@ -28,16 +32,18 @@
 #'
 #' @param binwidth,bins Used when `method = "histogram"` or `"freqpoly"`.
 #'   `binwidth` sets the width of the bins. `bins` sets the number of bins,
-#'   defaulting to `30`. `bins` is overridden by `binwidth`.
+#'   defaulting to `30`. `bins` is overridden by `binwidth`. When `log = TRUE`,
+#'   `binwidth` is in log10 units (e.g., `binwidth = 0.1` gives 10 bins per
+#'   order of magnitude).
 #'
 #' @param position A string representing a `ggplot2` "position" - see
 #'   [ggplot2::position_identity()] and similar functions. When `NULL`, will use
 #'   `"stack"` for histograms and `"identity"` for other methods. Also useful is
 #'   `"fill"` in conjunction with the `group` argument which will 'normalise'
 #'   the y-axis to show a percentage rather than an absolute count or density
-#'   estimate. Not used when `method = "ecdf"`, which must be `"identity"`. Note
-#'   that density functions will use 'count' over 'density' for non-identity
-#'   `position`s.
+#'   estimate. Not used when `method = "ecdf"`, which must be `"identity"`, and
+#'   `"dodge"` is only used when `method = "histogram"`. Note that density
+#'   functions will use 'count' over 'density' for non-identity `position`s.
 #'
 #' @export
 #' @return an [openair][openair-package] object
@@ -102,7 +108,12 @@ distPlot <- function(
     )
   }
 
-  if (length(pollutant) > 1 && length(type) > 1) {
+  # with several pollutants, they are faceted unless already used in
+  # `type`/`group`
+  facet_pollutant <- length(pollutant) > 1L &&
+    !"pollutant" %in% c(type, group)
+
+  if (facet_pollutant && length(type) > 1) {
     cli::cli_abort(
       "In {.fun openair::distPlot}, cannot have more than one \
       {.arg pollutant} and have two {.arg type}s."
@@ -110,10 +121,17 @@ distPlot <- function(
   }
 
   # restrictions to certain parameters
-  if (method == "ecdf") {
+  if (method == "ecdf" && !is.null(position) && position != "identity") {
+    cli::cli_inform(
+      "{.code position = \"{position}\"} isn't used when {.code method = \"ecdf\"}."
+    )
     position <- "identity"
   }
-  if (method == "density" && (position %||% "identity") == "dodge") {
+  if (method %in% c("density", "freqpoly") && identical(position, "dodge")) {
+    cli::cli_inform(
+      "{.code position = \"dodge\"} isn't used when \\
+      {.code method = \"{method}\"}; using {.code position = \"identity\"}."
+    )
     position <- "identity"
   }
 
@@ -157,10 +175,11 @@ distPlot <- function(
 
   # data checks
   # need special handling of cutData as `drop` needs to be passed separately
+  # "pollutant" is created below when the data are made long
   mydata <- check_prep(
     mydata,
-    vars,
-    c(type, group),
+    setdiff(vars, "pollutant"),
+    setdiff(c(type, group), "pollutant"),
     require_data = TRUE
   ) |>
     check_numeric(vars = pollutant) |>
@@ -171,8 +190,19 @@ distPlot <- function(
     ) |>
     dplyr::mutate(pollutant = factor(.data$pollutant, levels = {{ pollutant }}))
 
+  # values <= 0 can't be shown on a log scale
+  if (log) {
+    n_nonpos <- sum(mydata$x <= 0, na.rm = TRUE)
+    if (n_nonpos > 0) {
+      cli::cli_inform(
+        "Removing {n_nonpos} value{?s} {.strong <= 0}, which can't be shown on a log scale."
+      )
+      mydata <- dplyr::filter(mydata, is.na(.data$x) | .data$x > 0)
+    }
+  }
+
   # if there's more than one pollutant, it needs adding to 'type'
-  if (length(pollutant) > 1L) {
+  if (facet_pollutant) {
     type <- c("pollutant", type)
   }
 
@@ -195,8 +225,7 @@ distPlot <- function(
   mydata <-
     mydata |>
     cutData(type = type, names = type_cols, ...) |>
-    cutData(type = group, names = "group", ...) |>
-    dplyr::select(-"pollutant")
+    cutData(type = group, names = "group", ...)
 
   # geometries
   if (method == "histogram") {
@@ -240,7 +269,7 @@ distPlot <- function(
       geom_dist <- ggplot2::geom_density(
         mapping = ggplot2::aes(
           y = ggplot2::after_stat(.data[[ifelse(
-            position %in% c("stack", "fill"),
+            position == "identity",
             "density",
             "count"
           )]]),
@@ -259,7 +288,7 @@ distPlot <- function(
       geom_dist <- ggplot2::geom_density(
         mapping = ggplot2::aes(
           y = ggplot2::after_stat(.data[[ifelse(
-            position %in% c("stack", "fill"),
+            position == "identity",
             "density",
             "count"
           )]]),
