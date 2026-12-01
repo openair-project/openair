@@ -32,6 +32,7 @@
   - Invalid arguments (e.g., an unknown `statistic`, `percentile` outside 0-100, a non-positive `upper`, or `"york_slope"` without `x_error`/`y_error`) now give clear errors rather than obscure failures. A malformed `limits` now errors rather than being silently ignored.
   - A `percentile` that looks like a proportion (e.g., `0.9`) gives a warning suggesting `90`, and a `wd` that looks like it is in radians gives a warning.
   - Data where the radial variable `x` has only one value, or where no surface could be calculated at all, now give clear errors.
+  - The warning about negative data is now checked for each pollutant and names those affected; previously, with several pollutants, it could miscount.
   - When there are too few data to fit a surface, the warning now says which panel is affected, how many bins have data, and what to try. With `uncertainty = TRUE` this is now an informative error, and `type` being ignored now gives a warning.
 
 - `modStats()` matches `statistic` case-insensitively (e.g., `"rmse"`) and passes `method` (e.g., `"spearman"`) to `cor.test()` for `r`. Its documentation now gives the formula for each statistic.

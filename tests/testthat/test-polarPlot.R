@@ -377,3 +377,19 @@ test_that("cluster = FALSE does not switch on clustering resolution", {
   expect_equal(nrow(off$data), nrow(pp$data))
   expect_lt(nrow(on$data), nrow(off$data))
 })
+
+test_that("the negative data warning names the pollutants concerned", {
+  d <- dat
+  d$neg <- d$nox - 200
+  w <- testthat::capture_warnings(
+    polarPlot(d, pollutant = c("nox", "neg"), plot = FALSE)
+  )
+  expect_match(w, "More than 10% of neg is negative", all = FALSE)
+  expect_no_match(w, "nox", all = TRUE)
+  expect_length(
+    testthat::capture_warnings(
+      polarPlot(d, pollutant = c("nox", "no2"), plot = FALSE)
+    ),
+    0
+  )
+})

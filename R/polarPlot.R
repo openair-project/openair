@@ -601,35 +601,37 @@ polarPlot <-
 
     check_polar_data(mydata, pollutant = pollutant, x = x, wd = wd)
 
-    # check to see if a high proportion of the data is negative
-    if (
-      length(which(mydata[pollutant] < 0)) / nrow(mydata) > 0.1 &&
-        force.positive
-    ) {
-      cli::cli_warn(
-        ">10% negative data detected, set {.code force.positive = FALSE}?"
-      )
+    # warn if a high proportion of any pollutant is negative
+    if (force.positive) {
+      mostly_negative <- pollutant[purrr::map_lgl(
+        pollutant,
+        \(p) mean(mydata[[p]] < 0) > 0.1
+      )]
+      if (length(mostly_negative) > 0) {
+        cli::cli_warn(
+          "More than 10% of {.field {mostly_negative}} {?is/are} negative; \\
+          set {.code force.positive = FALSE}?"
+        )
+      }
     }
 
-    # scale data by subtracting the min value this helps with dealing
-    # with negative data on radial axis (starts from zero, always
-    # positive)
-
-    # return radial scale as attribute "radial_scale" on returned data for external plotting
+    # shift `x` to start at zero, so the radial axis starts at zero even for
+    # variables that can be negative (e.g., temperature). The original range
+    # is restored for plotting, and returned as the "radial_scale" attribute
     radial_scale <- range(mydata[[x]])
+    mydata[[x]] <- mydata[[x]] - radial_scale[1]
 
-    mydata[[x]] <- mydata[[x]] - min(mydata[[x]], na.rm = TRUE)
-
-    # if more than one pollutant, need to stack the data and set type =
-    # "variable" this case is most relevent for model-measurement
-    # compasrions where data are in columns Can also do more than one
-    # pollutant and a single type, in which case
-    # pollutant becomes a conditioning variable
-
-    # if statistic is 'r' we need the data for two pollutants in columns
+    # several pollutants (e.g., c("obs", "mod")) are stacked and shown in
+    # separate panels, as an extra `type` called "variable". Pair-wise
+    # statistics instead need the two pollutants side by side.
     if (length(pollutant) > 1 && !statistic %in% polar_pair_stats) {
       if (length(type) > 1) {
-        cli::cli_warn("Only {.arg type} {.val {type[1]}} will be used.")
+        cli::cli_warn(c(
+          "Only one {.arg type} can be used with several pollutants; using \\
+          {.val {type[1]}}.",
+          "i" = "The pollutants are shown in separate panels, as a second \\
+          {.arg type}."
+        ))
         type <- type[1]
       }
 
@@ -796,15 +798,14 @@ polarPlot <-
       )
     }
 
-    # special handling of nrow/ncol for uncertainty
-    if (uncertainty && is.null(extra.args$nrow) && is.null(extra.args$ncol)) {
-      extra.args$ncol <- 3L
-      extra.args$nrow <- 1L
-    }
-
-    # if uncertainty = TRUE, change type for plotting (3 panels)
+    # uncertainty: show the prediction and its lower and upper intervals as
+    # three panels, in a row unless the user set the layout
     if (uncertainty) {
       type <- "uncertainty"
+      if (is.null(extra.args$nrow) && is.null(extra.args$ncol)) {
+        extra.args$ncol <- 3L
+        extra.args$nrow <- 1L
+      }
     }
 
     # restore to polar coordinates
@@ -844,7 +845,7 @@ polarPlot <-
       ))
     }
 
-    # restore scale pre-normalisation
+    # undo the shift of `x` to start at zero
     plot_data <-
       dplyr::mutate(
         plot_data,
@@ -928,11 +929,11 @@ polarPlot <-
       ) +
       annotate_compass_points(
         points = compass.points,
-        size = ifelse(
-          extra.args$annotate,
-          if (is.null(extra.args$fontsize)) 3 else extra.args$fontsize / 3,
+        size = if (extra.args$annotate) {
+          if (is.null(extra.args$fontsize)) 3 else extra.args$fontsize / 3
+        } else {
           0
-        ),
+        },
         theme = theme
       ) +
       labs_openair(
@@ -953,18 +954,16 @@ polarPlot <-
       plot(thePlot)
     }
 
-    newdata <- plot_data
+    # the original range of `x`, useful for re-plotting variables that can be
+    # negative, such as temperature
+    attr(plot_data, "radial_scale") <- radial_scale
 
-    # return attribute of scale used - useful for data with negative scales such as air_temp
-    attr(newdata, "radial_scale") <- range(radial_scale)
     output <- list(
       plot = thePlot,
-      data = dplyr::tibble(newdata),
+      data = dplyr::tibble(plot_data),
       call = match.call()
     )
     class(output) <- "openair"
-
-    # Final return
     invisible(output)
   }
 
