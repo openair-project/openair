@@ -131,6 +131,27 @@
   now works with `Date` columns at intervals other than daily (e.g.,
   weekly).
 
+- [`distPlot()`](https://openair-project.github.io/openair/reference/distPlot.md):
+
+  - `method = "density"` now shows density for the default
+    `position = "identity"` and counts for other positions, as
+    documented; these were the wrong way round, so the y values didn’t
+    match the axis label.
+  - `log = TRUE` now removes values `<= 0` with a message rather than
+    warning about infinite values. The docs also now note that
+    `binwidth` is in log10 units when `log = TRUE`.
+  - `group = "pollutant"` (or `type = "pollutant"`) now works, e.g., to
+    overlay several pollutants in one panel; previously it errored.
+  - The returned `data` now keeps the `pollutant` column.
+  - `position = "dodge"` with `method = "freqpoly"` (as already with
+    `"density"`) and any non-identity `position` with `method = "ecdf"`
+    now fall back to `"identity"` with a message, rather than being
+    silently changed or giving a meaningless plot.
+
+- [`importImperial()`](https://openair-project.github.io/openair/reference/importImperial.md)
+  now accepts several `pollutant`s (e.g.,
+  `pollutant = c("nox", "no2")`); previously this gave an error.
+
 - [`modStats()`](https://openair-project.github.io/openair/reference/modStats.md):
 
   - Groups with fewer than 3 complete pairs give `NA` for `r` and `P`

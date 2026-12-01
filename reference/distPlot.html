@@ -123,7 +123,9 @@ histogram, and may appear less cluttered with many groups.</p></dd>
 <dt id="arg-binwidth-bins">binwidth, bins<a class="anchor" aria-label="anchor" href="#arg-binwidth-bins"></a></dt>
 <dd><p>Used when <code>method = "histogram"</code> or <code>"freqpoly"</code>.
 <code>binwidth</code> sets the width of the bins. <code>bins</code> sets the number of bins,
-defaulting to <code>30</code>. <code>bins</code> is overridden by <code>binwidth</code>.</p></dd>
+defaulting to <code>30</code>. <code>bins</code> is overridden by <code>binwidth</code>. When <code>log = TRUE</code>,
+<code>binwidth</code> is in log10 units (e.g., <code>binwidth = 0.1</code> gives 10 bins per
+order of magnitude).</p></dd>
 
 
 <dt id="arg-position">position<a class="anchor" aria-label="anchor" href="#arg-position"></a></dt>
@@ -132,21 +134,25 @@ defaulting to <code>30</code>. <code>bins</code> is overridden by <code>binwidth
 <code>"stack"</code> for histograms and <code>"identity"</code> for other methods. Also useful is
 <code>"fill"</code> in conjunction with the <code>group</code> argument which will 'normalise'
 the y-axis to show a percentage rather than an absolute count or density
-estimate. Not used when <code>method = "ecdf"</code>, which must be <code>"identity"</code>. Note
-that density functions will use 'count' over 'density' for non-identity
-<code>position</code>s.</p></dd>
+estimate. Not used when <code>method = "ecdf"</code>, which must be <code>"identity"</code>, and
+<code>"dodge"</code> is only used when <code>method = "histogram"</code>. Note that density
+functions will use 'count' over 'density' for non-identity <code>position</code>s.</p></dd>
 
 
 <dt id="arg-log">log<a class="anchor" aria-label="anchor" href="#arg-log"></a></dt>
 <dd><p>Should the x-axis appear on a log scale? The default is <code>FALSE</code>.
-If <code>TRUE</code> a well-formatted log10 scale is used.</p></dd>
+If <code>TRUE</code> a well-formatted log10 scale is used, and values <code>&lt;= 0</code> are
+removed with a message.</p></dd>
 
 
 <dt id="arg-group">group<a class="anchor" aria-label="anchor" href="#arg-group"></a></dt>
 <dd><p>This sets the grouping variable to be used. For example, if a
 data frame had a column <code>site</code> setting <code>group = "site"</code> will plot all sites
 together in each panel. Passed to <code><a href="cutData.html">cutData()</a></code>. If <code>NULL</code> (the default),
-each <code>pollutant</code> is shown in a different colour.</p></dd>
+each <code>pollutant</code> is shown in a different colour. With several
+<code>pollutant</code>s, each is shown in its own panel unless <code>"pollutant"</code> is used
+in <code>group</code> or <code>type</code>; e.g., <code>group = "pollutant"</code> overlays them in one
+panel.</p></dd>
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>

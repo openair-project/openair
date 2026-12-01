@@ -55,7 +55,9 @@ distPlot(
 
   Used when `method = "histogram"` or `"freqpoly"`. `binwidth` sets the
   width of the bins. `bins` sets the number of bins, defaulting to `30`.
-  `bins` is overridden by `binwidth`.
+  `bins` is overridden by `binwidth`. When `log = TRUE`, `binwidth` is
+  in log10 units (e.g., `binwidth = 0.1` gives 10 bins per order of
+  magnitude).
 
 - position:
 
@@ -65,14 +67,16 @@ distPlot(
   and `"identity"` for other methods. Also useful is `"fill"` in
   conjunction with the `group` argument which will 'normalise' the
   y-axis to show a percentage rather than an absolute count or density
-  estimate. Not used when `method = "ecdf"`, which must be `"identity"`.
-  Note that density functions will use 'count' over 'density' for
-  non-identity `position`s.
+  estimate. Not used when `method = "ecdf"`, which must be `"identity"`,
+  and `"dodge"` is only used when `method = "histogram"`. Note that
+  density functions will use 'count' over 'density' for non-identity
+  `position`s.
 
 - log:
 
   Should the x-axis appear on a log scale? The default is `FALSE`. If
-  `TRUE` a well-formatted log10 scale is used.
+  `TRUE` a well-formatted log10 scale is used, and values `<= 0` are
+  removed with a message.
 
 - group:
 
@@ -81,7 +85,9 @@ distPlot(
   together in each panel. Passed to
   [`cutData()`](https://openair-project.github.io/openair/reference/cutData.md).
   If `NULL` (the default), each `pollutant` is shown in a different
-  colour.
+  colour. With several `pollutant`s, each is shown in its own panel
+  unless `"pollutant"` is used in `group` or `type`; e.g.,
+  `group = "pollutant"` overlays them in one panel.
 
 - type:
 

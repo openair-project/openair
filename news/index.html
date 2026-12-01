@@ -85,6 +85,19 @@
 <ul><li><p><code><a href="../reference/timeAverage.html">timeAverage()</a></code> and <code><a href="../reference/datePad.html">datePad()</a></code> (and so <code><a href="../reference/aqStats.html">aqStats()</a></code> and <code><a href="../reference/calcPercentile.html">calcPercentile()</a></code>) now read <code>start.date</code> and <code>end.date</code> like <code><a href="../reference/selectByDate.html">selectByDate()</a></code>. Previously dd/mm/yyyy dates were misread, e.g., <code>"1/1/1998"</code> as 19 January in year 1.</p></li>
 <li><p><code><a href="../reference/datePad.html">datePad()</a></code> now works with <code>Date</code> columns at intervals other than daily (e.g., weekly).</p></li>
 <li>
+<p><code><a href="../reference/distPlot.html">distPlot()</a></code>:</p>
+<ul><li>
+<code>method = "density"</code> now shows density for the default <code>position = "identity"</code> and counts for other positions, as documented; these were the wrong way round, so the y values didn’t match the axis label.</li>
+<li>
+<code>log = TRUE</code> now removes values <code>&lt;= 0</code> with a message rather than warning about infinite values. The docs also now note that <code>binwidth</code> is in log10 units when <code>log = TRUE</code>.</li>
+<li>
+<code>group = "pollutant"</code> (or <code>type = "pollutant"</code>) now works, e.g., to overlay several pollutants in one panel; previously it errored.</li>
+<li>The returned <code>data</code> now keeps the <code>pollutant</code> column.</li>
+<li>
+<code>position = "dodge"</code> with <code>method = "freqpoly"</code> (as already with <code>"density"</code>) and any non-identity <code>position</code> with <code>method = "ecdf"</code> now fall back to <code>"identity"</code> with a message, rather than being silently changed or giving a meaningless plot.</li>
+</ul></li>
+<li><p><code><a href="../reference/importImperial.html">importImperial()</a></code> now accepts several <code>pollutant</code>s (e.g., <code>pollutant = c("nox", "no2")</code>); previously this gave an error.</p></li>
+<li>
 <p><code><a href="../reference/modStats.html">modStats()</a></code>:</p>
 <ul><li>Groups with fewer than 3 complete pairs give <code>NA</code> for <code>r</code> and <code>P</code> rather than an error.</li>
 <li>Statistics that can’t be calculated (e.g., <code>COE</code> for constant observations) are now <code>NA</code> rather than <code>-Inf</code>, <code>Inf</code> or <code>-1</code>.</li>
