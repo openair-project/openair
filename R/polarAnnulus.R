@@ -43,10 +43,12 @@
 #'   user stacking the data and it is possible to work with columns of data
 #'   directly. A typical use would be `pollutant = c("obs", "mod")` to compare
 #'   two columns `"obs"` (the observations) and `"mod"` (modelled
-#'   values).
+#'   values). Each pollutant is shown in a separate panel, so only one `type`
+#'   can be used alongside several pollutants.
 #'
-#' @param resolution Two plot resolutions can be set: `"normal"` and
-#'   `"fine"` (the default).
+#' @param resolution The resolution of the plotted surface: `"normal"`,
+#'   `"fine"` (the default) or `"ultra.fine"`. Finer resolutions give larger
+#'   outputs.
 #'
 #' @param local.tz Should the results be calculated in local time that includes
 #'   a treatment of daylight savings time (DST)? The default is not to consider
@@ -85,16 +87,18 @@
 #'   overall mean.
 #'
 #' @param percentile If `statistic = "percentile"` or `statistic = "cpf"` then
-#'   `percentile` is used, expressed from 0 to 100. Note that the percentile
-#'   value is calculated in the wind speed, wind direction "bins". For
-#'   this reason it can also be useful to set `min.bin` to ensure there are a
-#'   sufficient number of points available to estimate a percentile. See
-#'   `quantile` for more details of how percentiles are calculated.
+#'   `percentile` is used, expressed from 0 to 100. If it isn't given, a
+#'   warning is given and 50 (for `"percentile"`) or 75 (for `"cpf"`) is used.
+#'   Note that the percentile value is calculated in the time and wind
+#'   direction "bins". For this reason it can also be useful to set `min.bin` to
+#'   ensure there are a sufficient number of points available to estimate a
+#'   percentile. See `quantile` for more details of how percentiles are
+#'   calculated.
 #'
-#' @param date.pad For `type = "trend"` (default), `date.pad = TRUE` will
-#'   pad-out missing data to the beginning of the first year and the end of the
-#'   last year. The purpose is to ensure that the trend plot begins and ends at
-#'   the beginning or end of year.
+#' @param date.pad For `period = "trend"`, `date.pad = TRUE` will pad-out
+#'   missing data to the beginning of the first year and the end of the last
+#'   year. The purpose is to ensure that the trend plot begins and ends at the
+#'   beginning or end of year. The default is `FALSE`.
 #'
 #' @param k The smoothing value supplied to `gam` for the temporal and wind
 #'   direction components, respectively. In some cases e.g. a trend plot with
@@ -118,7 +122,7 @@
 #'
 #' # seasonal plot for PM10 at Marylebone Rd
 #' \dontrun{
-#' polarAnnulus(mydata, poll = "pm10", period = "season")
+#' polarAnnulus(mydata, pollutant = "pm10", period = "season")
 #' }
 #'
 #' # trend in coarse particles (PMc = PM10 - PM2.5), calculate PMc first
@@ -126,7 +130,7 @@
 #' mydata$pmc <- mydata$pm10 - mydata$pm25
 #' \dontrun{
 #' polarAnnulus(mydata,
-#'   poll = "pmc", period = "trend",
+#'   pollutant = "pmc", period = "trend",
 #'   title = "trend in pmc at Marylebone Road"
 #' )
 #' }
@@ -205,6 +209,27 @@ polarAnnulus <-
       percentile <- 50
     }
 
+    # as in polarPlot(); otherwise CPF is silently zero everywhere
+    if (statistic == "cpf" && is.na(percentile)) {
+      cli::cli_warn("{.arg percentile} value missing, using 75.")
+      percentile <- 75
+    }
+
+    resolution <- rlang::arg_match(
+      resolution,
+      c("normal", "fine", "ultra.fine")
+    )
+
+    # with several pollutants, each is shown in its own panel
+    if (length(pollutant) > 1 && length(type) > 1) {
+      cli::cli_abort(
+        c(
+          "x" = "Only one {.arg type} can be used with more than one {.arg pollutant}.",
+          "i" = "Each pollutant is shown in a separate panel."
+        )
+      )
+    }
+
     # extract variables of interest
     vars <- c(wd, "date", pollutant)
 
@@ -240,9 +265,10 @@ polarAnnulus <-
         values_to = "value"
       )
       mydata$variable <- factor(mydata$variable, levels = pollutant)
-      # now set pollutant to "value"
+      # now set pollutant to "value", and split by pollutant as well as any
+      # `type` the user gave
       pollutant <- "value"
-      type <- "variable"
+      type <- c(type, "variable")
     }
 
     # add extra wds - reduces discontinuity at 0/360
@@ -262,16 +288,13 @@ polarAnnulus <-
       attr(mydata$date, "tzone") <- local.tz
     }
 
-    # for resolution of grid plotting (default = 0.2; fine = 0.1)
-    if (resolution == "normal") {
-      int <- 0.2
-    }
-    if (resolution == "fine") {
-      int <- 0.1
-    }
-    if (resolution == "ultra.fine") {
-      int <- 0.05
-    } # very large files!
+    # resolution of the plotting grid
+    int <- switch(
+      resolution,
+      normal = 0.2,
+      fine = 0.1,
+      ultra.fine = 0.05 # very large outputs!
+    )
 
     len.int <- 20 / int + 1 # number of x and y points to make up surfacexb
 
@@ -352,7 +375,8 @@ polarAnnulus <-
       if (period == "weekday") {
         hour <- as.numeric(format(mydata$date, "%H"))
         weekday <- as.numeric(format(mydata$date, "%w"))
-        trend <- weekday + hour / 23
+        # NB: hour / 24, so 23:00 on one day isn't 00:00 on the next
+        trend <- weekday + hour / 24
         min.trend <- 0
         max.trend <- 7
       }
@@ -508,12 +532,14 @@ polarAnnulus <-
         (input.data$time.seq / 10) * (max.trend - min.trend)
 
       if (period == "trend") {
+        # time is "year + day of year / 366"; convert back by counting days from
+        # the start of the year (formatting day 0, or day 366 in a non-leap
+        # year, as a date gives NA)
         year_part <- floor(input.data$time.seq)
         day_part <- round((input.data$time.seq - year_part) * 366)
-        input.data$time.seq <- as.Date(
-          paste(year_part, day_part, sep = "-"),
-          format = "%Y-%j"
-        )
+        input.data$time.seq <- as.Date(paste0(year_part, "-01-01")) +
+          day_part -
+          1
       }
 
       names(input.data)[names(input.data) == "time.seq"] <- period

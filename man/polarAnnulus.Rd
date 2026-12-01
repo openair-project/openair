@@ -51,14 +51,16 @@ species would be expected to have similar concentrations. This saves the
 user stacking the data and it is possible to work with columns of data
 directly. A typical use would be \code{pollutant = c("obs", "mod")} to compare
 two columns \code{"obs"} (the observations) and \code{"mod"} (modelled
-values).}
+values). Each pollutant is shown in a separate panel, so only one \code{type}
+can be used alongside several pollutants.}
 
 \item{wd}{The name of the column in \code{mydata} representing the decimal wind
 direction, 0 to 360 where 0/360 are North and 180 is South. Defaults to
 \code{"wd"}.}
 
-\item{resolution}{Two plot resolutions can be set: \code{"normal"} and
-\code{"fine"} (the default).}
+\item{resolution}{The resolution of the plotted surface: \code{"normal"},
+\code{"fine"} (the default) or \code{"ultra.fine"}. Finer resolutions give larger
+outputs.}
 
 \item{local.tz}{Should the results be calculated in local time that includes
 a treatment of daylight savings time (DST)? The default is not to consider
@@ -115,11 +117,13 @@ will highlight the wind speed/direction conditions that dominate the
 overall mean.}
 
 \item{percentile}{If \code{statistic = "percentile"} or \code{statistic = "cpf"} then
-\code{percentile} is used, expressed from 0 to 100. Note that the percentile
-value is calculated in the wind speed, wind direction "bins". For
-this reason it can also be useful to set \code{min.bin} to ensure there are a
-sufficient number of points available to estimate a percentile. See
-\code{quantile} for more details of how percentiles are calculated.}
+\code{percentile} is used, expressed from 0 to 100. If it isn't given, a
+warning is given and 50 (for \code{"percentile"}) or 75 (for \code{"cpf"}) is used.
+Note that the percentile value is calculated in the time and wind
+direction "bins". For this reason it can also be useful to set \code{min.bin} to
+ensure there are a sufficient number of points available to estimate a
+percentile. See \code{quantile} for more details of how percentiles are
+calculated.}
 
 \item{limits}{The limits of the colour scale, in the form \code{c(lower, upper)}.
 For example, \code{limits = c(0, 100)} will set the colour scale to be between
@@ -219,10 +223,10 @@ predict. By removing the points too far from the original data produces a
 plot where it is clear where the original data lie. If set to \code{FALSE}
 missing data will be interpolated.}
 
-\item{date.pad}{For \code{type = "trend"} (default), \code{date.pad = TRUE} will
-pad-out missing data to the beginning of the first year and the end of the
-last year. The purpose is to ensure that the trend plot begins and ends at
-the beginning or end of year.}
+\item{date.pad}{For \code{period = "trend"}, \code{date.pad = TRUE} will pad-out
+missing data to the beginning of the first year and the end of the last
+year. The purpose is to ensure that the trend plot begins and ends at the
+beginning or end of year. The default is \code{FALSE}.}
 
 \item{force.positive}{The default is \code{TRUE}. Sometimes if smoothing data with
 steep gradients it is possible for predicted values to be negative.
@@ -355,7 +359,7 @@ polarAnnulus(mydata,
 
 # seasonal plot for PM10 at Marylebone Rd
 \dontrun{
-polarAnnulus(mydata, poll = "pm10", period = "season")
+polarAnnulus(mydata, pollutant = "pm10", period = "season")
 }
 
 # trend in coarse particles (PMc = PM10 - PM2.5), calculate PMc first
@@ -363,7 +367,7 @@ polarAnnulus(mydata, poll = "pm10", period = "season")
 mydata$pmc <- mydata$pm10 - mydata$pm25
 \dontrun{
 polarAnnulus(mydata,
-  poll = "pmc", period = "trend",
+  pollutant = "pmc", period = "trend",
   title = "trend in pmc at Marylebone Road"
 )
 }
