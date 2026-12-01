@@ -1041,16 +1041,180 @@ polarPlot <-
   }
 
 
-# Top-level surface-fitting worker for polarPlot().
-#
-# In the original code this was a nested closure (prepare.grid) that implicitly
-# captured ~25 variables from the enclosing polarPlot() scope.  Lifting it to a
-# top-level function makes every dependency explicit, improves readability, and
-# allows independent testing.
-#
-# Parameters mirror the variables previously captured from polarPlot():
-#   wd_col / x_col  — column names for wind direction and the radial variable
-#                     (renamed to avoid shadowing the local cut() results)
+# Input checks ------------------------------------------------------------
+
+# Check `percentile` for `statistic = "percentile"` or `"cpf"`
+check_polar_percentile <- function(
+  statistic,
+  percentile,
+  call = rlang::caller_env()
+) {
+  if (!statistic %in% c("percentile", "cpf")) {
+    return(invisible())
+  }
+
+  max_len <- if (statistic == "cpf") 3L else 1L
+  if (
+    !is.numeric(percentile) ||
+      anyNA(percentile) ||
+      !length(percentile) %in% seq_len(max_len)
+  ) {
+    what <- if (max_len == 1L) "a single number" else "one to three numbers"
+    cli::cli_abort(
+      c(
+        "{.arg percentile} must be {what} when \\
+        {.code statistic = \"{statistic}\"}.",
+        "i" = if (statistic == "cpf") {
+          "Use one value for a threshold, two for an interval, or three for \\
+          an interval with a trim value."
+        }
+      ),
+      call = call
+    )
+  }
+
+  # a negative trim value means the interval is in absolute concentrations
+  absolute <- length(percentile) == 3L && percentile[3] < 0
+  if (absolute) {
+    return(invisible())
+  }
+
+  probs <- percentile[seq_len(min(2L, length(percentile)))]
+
+  if (any(probs < 0 | probs > 100)) {
+    cli::cli_abort(
+      "{.arg percentile} must be between 0 and 100, not {probs}.",
+      call = call
+    )
+  }
+
+  if (length(probs) == 2L && probs[1] >= probs[2]) {
+    cli::cli_abort(
+      "The {.arg percentile} interval must be increasing, not \\
+      {.code c({probs[1]}, {probs[2]})}.",
+      call = call
+    )
+  }
+
+  if (all(probs > 0 & probs < 1)) {
+    cli::cli_warn(
+      c(
+        "{.arg percentile} is on a 0-100 scale, so {probs} means the \\
+        {probs}th percentile.",
+        "i" = "Did you mean {.code percentile = {probs * 100}}?"
+      ),
+      call = call
+    )
+  }
+
+  invisible()
+}
+
+# Check the prepared (complete-case) data can be used to fit a surface
+check_polar_data <- function(
+  mydata,
+  pollutant,
+  x,
+  wd,
+  call = rlang::caller_env()
+) {
+  if (nrow(mydata) == 0L) {
+    cli::cli_abort(
+      c(
+        "There are no rows where {.field {unique(c(pollutant, x, wd))}} are \\
+        all present, so there is nothing to plot.",
+        "i" = if (length(pollutant) > 1L) {
+          "Rows missing any one pollutant are removed; try plotting the \\
+          pollutants separately."
+        }
+      ),
+      call = call
+    )
+  }
+
+  if (length(unique(mydata[[x]])) < 2L) {
+    cli::cli_abort(
+      c(
+        "{.field {x}} has only one value ({mydata[[x]][1]}), so a surface \\
+        can't be fitted.",
+        "i" = "The radial variable {.arg x} needs a range of values."
+      ),
+      call = call
+    )
+  }
+
+  # check_prep() sets north to 360, so ignore that when checking the range
+  wd_vals <- mydata[[wd]][mydata[[wd]] != 360]
+  if (
+    length(wd_vals) > 0L &&
+      max(wd_vals) <= 2 * pi + 1e-6 &&
+      any(wd_vals %% 1 != 0)
+  ) {
+    cli::cli_warn(
+      c(
+        "All values of {.field {wd}} are between 0 and {.code 2 * pi}; is it \\
+        in radians?",
+        "i" = "Wind direction should be in degrees (0 to 360)."
+      ),
+      call = call
+    )
+  }
+
+  invisible()
+}
+
+
+# Legend title ------------------------------------------------------------
+
+# Default legend title: the statistic, then what it is of (e.g., "mean" and
+# "nox"), separated by `sep`
+polar_key_title <- function(
+  statistic,
+  pollutant,
+  percentile,
+  tau,
+  normalise,
+  sep
+) {
+  what <- switch(
+    statistic,
+    nwr = "NWR",
+    weighted_mean = "weighted mean",
+    percentile = paste(ordinal(percentile), "percentile"),
+    cpf = "CPF probability",
+    r = ,
+    Pearson = "Pearson correlation",
+    Spearman = "Spearman correlation",
+    robust_slope = "robust slope",
+    robust_intercept = "robust intercept",
+    york_slope = "York regression slope",
+    quantile_slope = paste0("quantile slope (tau: ", tau, ")"),
+    quantile_intercept = paste0("quantile intercept (tau: ", tau, ")"),
+    statistic
+  )
+
+  # regression terms follow the caption's formula, y = m.x + c
+  of <- if (statistic %in% c("r", "Pearson", "Spearman")) {
+    paste0("corr(", pollutant[1], ", ", pollutant[2], ")")
+  } else if (grepl("slope", statistic)) {
+    "m"
+  } else if (grepl("intercept", statistic)) {
+    "c"
+  } else if (normalise) {
+    "normalised level"
+  } else {
+    paste(pollutant, collapse = ", ")
+  }
+
+  paste(what, of, sep = sep)
+}
+
+
+# Surface fitting ---------------------------------------------------------
+
+# Fit the polarPlot() surface for one panel of data: calculate `statistic` on
+# the x/wd grid, smooth it with a GAM, and predict it on a fine u/v grid.
+# `wd_col` and `x_col` are the names of the wind direction and radial columns.
 polar_prepare_grid <- function(
   mydata,
   wd_col,
@@ -1292,174 +1456,6 @@ polar_prepare_grid <- function(
   results
 }
 
-
-# Legend title ------------------------------------------------------------
-
-# Default legend title: the statistic, then what it is of (e.g., "mean" and
-# "nox"), separated by `sep`
-polar_key_title <- function(
-  statistic,
-  pollutant,
-  percentile,
-  tau,
-  normalise,
-  sep
-) {
-  what <- switch(
-    statistic,
-    nwr = "NWR",
-    weighted_mean = "weighted mean",
-    percentile = paste(ordinal(percentile), "percentile"),
-    cpf = "CPF probability",
-    r = ,
-    Pearson = "Pearson correlation",
-    Spearman = "Spearman correlation",
-    robust_slope = "robust slope",
-    robust_intercept = "robust intercept",
-    york_slope = "York regression slope",
-    quantile_slope = paste0("quantile slope (tau: ", tau, ")"),
-    quantile_intercept = paste0("quantile intercept (tau: ", tau, ")"),
-    statistic
-  )
-
-  # regression terms follow the caption's formula, y = m.x + c
-  of <- if (statistic %in% c("r", "Pearson", "Spearman")) {
-    paste0("corr(", pollutant[1], ", ", pollutant[2], ")")
-  } else if (grepl("slope", statistic)) {
-    "m"
-  } else if (grepl("intercept", statistic)) {
-    "c"
-  } else if (normalise) {
-    "normalised level"
-  } else {
-    paste(pollutant, collapse = ", ")
-  }
-
-  paste(what, of, sep = sep)
-}
-
-# Input checks ------------------------------------------------------------
-
-# Check `percentile` for `statistic = "percentile"` or `"cpf"`
-check_polar_percentile <- function(
-  statistic,
-  percentile,
-  call = rlang::caller_env()
-) {
-  if (!statistic %in% c("percentile", "cpf")) {
-    return(invisible())
-  }
-
-  max_len <- if (statistic == "cpf") 3L else 1L
-  if (
-    !is.numeric(percentile) ||
-      anyNA(percentile) ||
-      !length(percentile) %in% seq_len(max_len)
-  ) {
-    what <- if (max_len == 1L) "a single number" else "one to three numbers"
-    cli::cli_abort(
-      c(
-        "{.arg percentile} must be {what} when \\
-        {.code statistic = \"{statistic}\"}.",
-        "i" = if (statistic == "cpf") {
-          "Use one value for a threshold, two for an interval, or three for \\
-          an interval with a trim value."
-        }
-      ),
-      call = call
-    )
-  }
-
-  # a negative trim value means the interval is in absolute concentrations
-  absolute <- length(percentile) == 3L && percentile[3] < 0
-  if (absolute) {
-    return(invisible())
-  }
-
-  probs <- percentile[seq_len(min(2L, length(percentile)))]
-
-  if (any(probs < 0 | probs > 100)) {
-    cli::cli_abort(
-      "{.arg percentile} must be between 0 and 100, not {probs}.",
-      call = call
-    )
-  }
-
-  if (length(probs) == 2L && probs[1] >= probs[2]) {
-    cli::cli_abort(
-      "The {.arg percentile} interval must be increasing, not \\
-      {.code c({probs[1]}, {probs[2]})}.",
-      call = call
-    )
-  }
-
-  if (all(probs > 0 & probs < 1)) {
-    cli::cli_warn(
-      c(
-        "{.arg percentile} is on a 0-100 scale, so {probs} means the \\
-        {probs}th percentile.",
-        "i" = "Did you mean {.code percentile = {probs * 100}}?"
-      ),
-      call = call
-    )
-  }
-
-  invisible()
-}
-
-# Check the prepared (complete-case) data can be used to fit a surface
-check_polar_data <- function(
-  mydata,
-  pollutant,
-  x,
-  wd,
-  call = rlang::caller_env()
-) {
-  if (nrow(mydata) == 0L) {
-    cli::cli_abort(
-      c(
-        "There are no rows where {.field {unique(c(pollutant, x, wd))}} are \\
-        all present, so there is nothing to plot.",
-        "i" = if (length(pollutant) > 1L) {
-          "Rows missing any one pollutant are removed; try plotting the \\
-          pollutants separately."
-        }
-      ),
-      call = call
-    )
-  }
-
-  if (length(unique(mydata[[x]])) < 2L) {
-    cli::cli_abort(
-      c(
-        "{.field {x}} has only one value ({mydata[[x]][1]}), so a surface \\
-        can't be fitted.",
-        "i" = "The radial variable {.arg x} needs a range of values."
-      ),
-      call = call
-    )
-  }
-
-  # check_prep() sets north to 360, so ignore that when checking the range
-  wd_vals <- mydata[[wd]][mydata[[wd]] != 360]
-  if (
-    length(wd_vals) > 0L &&
-      max(wd_vals) <= 2 * pi + 1e-6 &&
-      any(wd_vals %% 1 != 0)
-  ) {
-    cli::cli_warn(
-      c(
-        "All values of {.field {wd}} are between 0 and {.code 2 * pi}; is it \\
-        in radians?",
-        "i" = "Wind direction should be in degrees (0 to 360)."
-      ),
-      call = call
-    )
-  }
-
-  invisible()
-}
-
 # " for panel X" for messages, or "" when there is no conditioning
 panel_text <- function(panel) {
   if (is.null(panel)) "" else paste0(" for panel \"", panel, "\"")
@@ -1506,19 +1502,83 @@ polar_fit_hints <- function(
   )
 }
 
+# Bilinear interpolation from a coarse GAM prediction grid to a fine output grid
+interp_grid <- function(input.data, x = "u", y = "v", z, n = 201) {
+  # current number of points
+  int <- length(unique(input.data[[x]]))
+
+  obj <- list(
+    x = seq(min(input.data[[x]]), max(input.data[[x]]), length.out = int),
+    y = seq(min(input.data[[y]]), max(input.data[[y]]), length.out = int),
+    z = matrix(z, nrow = int)
+  )
+
+  loc <- expand.grid(
+    x = seq(min(input.data[[x]]), max(input.data[[x]]), length.out = n),
+    y = seq(min(input.data[[y]]), max(input.data[[y]]), length.out = n)
+  )
+
+  res.interp <- interp_surface(obj, loc)
+
+  out <- expand.grid(
+    u = seq(min(input.data[[x]]), max(input.data[[x]]), length.out = n),
+    v = seq(min(input.data[[y]]), max(input.data[[y]]), length.out = n)
+  )
+
+  data.frame(out, z = res.interp)
+}
+
+# Bi-linear interpolation on a regular grid.
+# Allows surface predictions at a low resolution to be interpolated rather than
+# using a high-k GAM directly.
+interp_surface <- function(obj, loc) {
+  # obj is a surface or image object like the list for contour, persp or image.
+  # loc a matrix of 2-d locations -- new points to evaluate the surface.
+  x <- obj$x
+  y <- obj$y
+  z <- obj$z
+  nx <- length(x)
+  ny <- length(y)
+  # this clever idea for finding the intermediate coordinates at the new points
+  # is from J-O Irisson
+  lx <- stats::approx(x, 1:nx, loc[, 1])$y
+  ly <- stats::approx(y, 1:ny, loc[, 2])$y
+  lx1 <- floor(lx)
+  ly1 <- floor(ly)
+  # x and y distances between each new point and the closest grid point in the lower left hand corner.
+  ex <- lx - lx1
+  ey <- ly - ly1
+  # fix up weights to handle the case when loc are equal to
+  # last grid point.  These have been set to NA above.
+  ex[lx1 == nx] <- 1
+  ey[ly1 == ny] <- 1
+  lx1[lx1 == nx] <- nx - 1
+  ly1[ly1 == ny] <- ny - 1
+  # bilinear interpolation finds simple weights based on the
+  # the four corners of the grid box containing the new points.
+  return(
+    z[cbind(lx1, ly1)] *
+      (1 - ex) *
+      (1 - ey) +
+      z[cbind(lx1 + 1, ly1)] * ex * (1 - ey) +
+      z[cbind(lx1, ly1 + 1)] * (1 - ex) * ey +
+      z[cbind(lx1 + 1, ly1 + 1)] * ex * ey
+  )
+}
+
+
+# Kernel-weighted pair-wise statistics ------------------------------------
+
 # Gaussian bivariate density function
 gauss_dens <- function(x, y, mx, my, sx, sy) {
   (1 / (2 * pi * sx * sy)) *
     exp((-1 / 2) * ((x - mx)^2 / sx^2 + (y - my)^2 / sy^2))
 }
 
-
-# Kernel-weighted pair-wise statistics dispatcher.
-#
-# Takes the grid centre (ws1, wd1) directly — no more data[[1]] / across()
-# indirection.  Computes Gaussian kernel weights, filters low-weight rows, then
-# delegates to the appropriate sub-function.  Returns a scalar suitable for
-# direct use with purrr::map2_dbl().
+# Kernel-weighted pair-wise statistic at one grid point (ws1, wd1). Computes
+# Gaussian kernel weights centred on the point, drops low-weight rows, then
+# calls the sub-function for `statistic`. Returns a single number (NA if there
+# are too few data).
 calculate_weighted_statistics <- function(
   ws1,
   wd1,
@@ -1555,7 +1615,7 @@ calculate_weighted_statistics <- function(
   thedata <- mydata[vars]
   thedata <- thedata[which(thedata$weight > 0.001), ]
 
-  # Insufficient data — return NA
+  # Insufficient data - return NA
   if (nrow(thedata) < 100) {
     return(NA)
   }
@@ -1578,7 +1638,6 @@ calculate_weighted_statistics <- function(
   stat_weighted
 }
 
-
 # Weighted Pearson or Spearman correlation
 calc_corr_stat <- function(thedata, pol_1, pol_2, statistic) {
   if (statistic == "r") {
@@ -1592,7 +1651,6 @@ calc_corr_stat <- function(thedata, pol_1, pol_2, statistic) {
   )
 }
 
-
 # Weighted OLS slope or intercept
 calc_lm_stat <- function(thedata, pol_1, pol_2, statistic) {
   thedata <- data.frame(thedata)
@@ -1602,7 +1660,6 @@ calc_lm_stat <- function(thedata, pol_1, pol_2, statistic) {
   )
   if (statistic == "slope") fit$coefficients[2] else fit$coefficients[1]
 }
-
 
 # York regression slope (errors-in-variables)
 calc_york_stat <- function(thedata, pol_1, pol_2, x_error, y_error) {
@@ -1620,7 +1677,6 @@ calc_york_stat <- function(thedata, pol_1, pol_2, x_error, y_error) {
   )
   if (!inherits(result, "try-error")) result$Slope else NA
 }
-
 
 # Weighted robust (M-estimator) regression slope or intercept
 calc_robust_stat <- function(thedata, pol_1, pol_2, statistic) {
@@ -1641,7 +1697,6 @@ calc_robust_stat <- function(thedata, pol_1, pol_2, statistic) {
   }
   if (statistic == "robust_slope") fit$coefficients[2] else fit$coefficients[1]
 }
-
 
 # Weighted quantile regression slope or intercept
 calc_quantile_stat <- function(thedata, pol_1, pol_2, statistic, tau) {
@@ -1669,6 +1724,8 @@ calc_quantile_stat <- function(thedata, pol_1, pol_2, statistic, tau) {
 }
 
 
+# Weighted correlation and regression -------------------------------------
+
 # Weighted Pearson and Spearman correlations, based on wCorr package
 cont_corr <- function(x, y, w, method = c("Pearson", "Spearman")) {
   if (!is.numeric(x)) {
@@ -1691,7 +1748,6 @@ cont_corr <- function(x, y, w, method = c("Pearson", "Spearman")) {
   denom <- sqrt(sum(w * (x - xb)^2) * sum(w * (y - yb)^2))
   numerator / denom
 }
-
 
 wrank <- function(x, w = rep(1, length(x))) {
   # sort by x so we can just traverse once
@@ -1734,7 +1790,6 @@ wrank <- function(x, w = rep(1, length(x))) {
   # order by incoming index, so put in the original order
   rnk[rord]
 }
-
 
 york_fit <- function(
   input_data,
@@ -1850,70 +1905,4 @@ york_fit <- function(
   )
 
   return(ans)
-}
-
-
-# Bi-linear interpolation on a regular grid.
-# Allows surface predictions at a low resolution to be interpolated rather than
-# using a high-k GAM directly.
-interp_surface <- function(obj, loc) {
-  # obj is a surface or image object like the list for contour, persp or image.
-  # loc a matrix of 2-d locations -- new points to evaluate the surface.
-  x <- obj$x
-  y <- obj$y
-  z <- obj$z
-  nx <- length(x)
-  ny <- length(y)
-  # this clever idea for finding the intermediate coordinates at the new points
-  # is from J-O Irisson
-  lx <- stats::approx(x, 1:nx, loc[, 1])$y
-  ly <- stats::approx(y, 1:ny, loc[, 2])$y
-  lx1 <- floor(lx)
-  ly1 <- floor(ly)
-  # x and y distances between each new point and the closest grid point in the lower left hand corner.
-  ex <- lx - lx1
-  ey <- ly - ly1
-  # fix up weights to handle the case when loc are equal to
-  # last grid point.  These have been set to NA above.
-  ex[lx1 == nx] <- 1
-  ey[ly1 == ny] <- 1
-  lx1[lx1 == nx] <- nx - 1
-  ly1[ly1 == ny] <- ny - 1
-  # bilinear interpolation finds simple weights based on the
-  # the four corners of the grid box containing the new points.
-  return(
-    z[cbind(lx1, ly1)] *
-      (1 - ex) *
-      (1 - ey) +
-      z[cbind(lx1 + 1, ly1)] * ex * (1 - ey) +
-      z[cbind(lx1, ly1 + 1)] * (1 - ex) * ey +
-      z[cbind(lx1 + 1, ly1 + 1)] * ex * ey
-  )
-}
-
-
-# Bilinear interpolation from a coarse GAM prediction grid to a fine output grid
-interp_grid <- function(input.data, x = "u", y = "v", z, n = 201) {
-  # current number of points
-  int <- length(unique(input.data[[x]]))
-
-  obj <- list(
-    x = seq(min(input.data[[x]]), max(input.data[[x]]), length.out = int),
-    y = seq(min(input.data[[y]]), max(input.data[[y]]), length.out = int),
-    z = matrix(z, nrow = int)
-  )
-
-  loc <- expand.grid(
-    x = seq(min(input.data[[x]]), max(input.data[[x]]), length.out = n),
-    y = seq(min(input.data[[y]]), max(input.data[[y]]), length.out = n)
-  )
-
-  res.interp <- interp_surface(obj, loc)
-
-  out <- expand.grid(
-    u = seq(min(input.data[[x]]), max(input.data[[x]]), length.out = n),
-    v = seq(min(input.data[[y]]), max(input.data[[y]]), length.out = n)
-  )
-
-  data.frame(out, z = res.interp)
 }
