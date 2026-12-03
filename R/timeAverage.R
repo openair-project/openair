@@ -233,9 +233,6 @@ timeAverage <- function(
 
   avg <- parse_avg_time(avg.time)
 
-  # flag whether a time series has already been padded to fill time gaps
-  padded <- FALSE
-
   # extract variables of interest
   vars <- unique(c("date", names(mydata)))
   mydata <- check_prep(mydata, vars, type = NULL)
@@ -249,106 +246,6 @@ timeAverage <- function(
   }
   if (!is.null(end.date) && !all(is.na(end.date))) {
     end.date <- as_strict_datetime(end.date, formats = date_formats, tz = TZ)
-  }
-
-  # get an appropriate function for the statistic
-  # FUN <- get_statistic_function(statistic = statistic, percentile = percentile)
-
-  # function to calculate means
-  #
-  # need to check whether avg.time is > or < actual time gap of data
-  # then data will be expanded or aggregated accordingly
-  calc.mean <- function(mydata, start.date, end.date) {
-    # deal with start/end date arguments
-    mydata <- bind_start_and_end_dates(
-      mydata = mydata,
-      type = type,
-      start.date = start.date,
-      end.date = end.date,
-      TZ = TZ
-    )
-
-    # obtain time parameters; seconds in the avg.time interval and seconds in
-    # the data interval
-    # expand rather than aggregate if avg.time is shorter than the data interval
-    seconds_data_interval <- find_time_interval(mydata$date, return_seconds = TRUE)
-    if (is.na(seconds_data_interval)) {
-      seconds_data_interval <- avg$seconds # only one distinct date
-    }
-
-    if (avg$seconds < seconds_data_interval) {
-      mydata <- datePad(mydata, type = type, interval = avg.time, fill = fill)
-      return(mydata)
-    }
-
-    # if interval specified, then use it to pad the data
-    if (!is.na(interval)) {
-      mydata <-
-        map_type(
-          mydata,
-          type = type,
-          fun = \(df) pad_dates_timeavg(df, type = type, interval = interval)
-        )
-
-      padded <- TRUE
-    }
-
-    # calculate Uu & Vv if "wd" (& "ws") are in mydata
-    mydata <- calculate_wind_components(mydata = mydata, vector.ws)
-
-    # if a data threshold has been set and data hasn't already been padded,
-    # pad the data to ensure that DC% calculation is accurate
-    if (data.thresh != 0 && !padded) {
-      mydata <- datePad(mydata, type = type)
-    }
-
-    ## variables to split by
-    vars <- c(type, "date")
-
-    # bin date column into periods
-
-    mydata$date <- bin_dates(mydata$date, avg = avg, avg.time = avg.time, tz = TZ)
-
-    avmet <- aggregate_by_date(
-      mydata,
-      statistic = statistic,
-      threshold = data.thresh,
-      probs = percentile,
-      tz = TZ
-    )
-
-    # need to add season back in if used - FIX ME
-
-    #  if (avg.time == "season") {
-    #   avmet <- cutData(avmet, type = "season")
-    #  }
-
-    if ("wd" %in% names(mydata)) {
-      # vector avergaing is only need for some statistics
-      if (!statistic %in% c("data.cap", "max", "min", "sum", "frequency")) {
-        if (is.numeric(mydata$wd)) {
-          ## mean wd
-          avmet <-
-            avmet |>
-            dplyr::mutate(
-              wd = (atan2(.data$Uu, .data$Vv) * 180 / pi) %% 360
-            )
-
-          ## vector average ws
-          if ("ws" %in% names(mydata) && vector.ws) {
-            avmet <- dplyr::mutate(avmet, ws = (.data$Uu^2 + .data$Vv^2)^0.5)
-          }
-        }
-      }
-      avmet <- dplyr::select(avmet, -dplyr::any_of(c("Uu", "Vv")))
-    }
-
-    ## fill missing gaps - but only for non-dst data
-    if (avg.time != "season" && !any(lubridate::dst(avmet$date))) {
-      avmet <- pad_dates_timeavg(avmet, type = type, interval = avg.time)
-    }
-
-    avmet
   }
 
   # cut data into intervals
@@ -367,29 +264,119 @@ timeAverage <- function(
       })
     )
 
-  # calculate stats split by type
   if (progress) {
     progress <- "Calculating Time Averages"
   }
 
-  # calculate averages
-  mydata <-
-    map_type(
-      mydata,
-      type = type,
-      fun = \(df) {
-        calc.mean(
-          df,
-          start.date = start.date,
-          end.date = end.date
-        )
-      },
-      .progress = progress
-    )
+  map_type(
+    mydata,
+    type = type,
+    fun = \(df) {
+      time_average_group(
+        df,
+        avg = avg,
+        avg.time = avg.time,
+        type = type,
+        statistic = statistic,
+        data.thresh = data.thresh,
+        percentile = percentile,
+        start.date = start.date,
+        end.date = end.date,
+        interval = interval,
+        vector.ws = vector.ws,
+        fill = fill,
+        tz = TZ
+      )
+    },
+    .progress = progress
+  )
+}
 
+#' Average (or expand) the data for a single `type` group
+#'
+#' Arguments are as for [timeAverage()], after validation: `avg` is the output
+#' of `parse_avg_time()`, `data.thresh` and `percentile` are proportions (0-1),
+#' and `tz` is the time zone of `mydata$date`.
+#' @noRd
+time_average_group <- function(
+  mydata,
+  avg,
+  avg.time,
+  type,
+  statistic,
+  data.thresh,
+  percentile,
+  start.date,
+  end.date,
+  interval,
+  vector.ws,
+  fill,
+  tz
+) {
+  mydata <- bind_start_and_end_dates(
+    mydata,
+    type = type,
+    start.date = start.date,
+    end.date = end.date,
+    tz = tz
+  )
 
-  # return
-  return(mydata)
+  # expand rather than aggregate if avg.time is shorter than the data interval
+  seconds_data_interval <- find_time_interval(mydata$date, return_seconds = TRUE)
+  if (is.na(seconds_data_interval)) {
+    seconds_data_interval <- avg$seconds # only one distinct date
+  }
+  if (avg$seconds < seconds_data_interval) {
+    return(datePad(mydata, type = type, interval = avg.time, fill = fill))
+  }
+
+  # pad to a regular series so data capture is calculated correctly, using
+  # `interval` if given, otherwise the detected interval of the data
+  if (!is.na(interval)) {
+    mydata <- pad_dates_timeavg(mydata, type = type, interval = interval)
+  }
+  mydata <- calculate_wind_components(mydata, vector.ws)
+  if (is.na(interval) && data.thresh != 0) {
+    mydata <- datePad(mydata, type = type)
+  }
+
+  mydata$date <- bin_dates(mydata$date, avg = avg, avg.time = avg.time, tz = tz)
+
+  avmet <- aggregate_by_date(
+    mydata,
+    statistic = statistic,
+    threshold = data.thresh,
+    probs = percentile,
+    tz = tz
+  )
+
+  avmet <- average_wind_direction(
+    avmet,
+    has_wd = "wd" %in% names(mydata) && is.numeric(mydata$wd),
+    has_ws = "ws" %in% names(mydata),
+    statistic = statistic,
+    vector.ws = vector.ws
+  )
+
+  # fill missing periods - but only for non-dst data
+  if (avg.time != "season" && !any(lubridate::dst(avmet$date))) {
+    avmet <- pad_dates_timeavg(avmet, type = type, interval = avg.time)
+  }
+
+  avmet
+}
+
+#' Replace aggregated `wd` (and optionally `ws`) with values from the
+#' aggregated wind components `Uu` and `Vv`, then drop the components
+#' @noRd
+average_wind_direction <- function(avmet, has_wd, has_ws, statistic, vector.ws) {
+  if (has_wd && !statistic %in% c("data.cap", "max", "min", "sum", "frequency")) {
+    avmet$wd <- (atan2(avmet$Uu, avmet$Vv) * 180 / pi) %% 360
+    if (has_ws && vector.ws) {
+      avmet$ws <- (avmet$Uu^2 + avmet$Vv^2)^0.5
+    }
+  }
+  dplyr::select(avmet, -dplyr::any_of(c("Uu", "Vv")))
 }
 
 #' Checks relevant timeAverage inputs
@@ -427,45 +414,25 @@ validate_timeaverage_inputs <- function(data.thresh, percentile, statistic) {
   return(list(data.thresh = data.thresh, percentile = percentile))
 }
 
-#' Add start.date and end.date, if they exist
+#' Add rows for `start.date` and `end.date` (if given and not already present)
+#' to a single `type` group, so that padding covers the full period
 #' @noRd
-bind_start_and_end_dates <- function(mydata, type, start.date, end.date, TZ) {
-  if (!is.na(start.date)) {
-    firstLine <- data.frame(date = lubridate::with_tz(start.date, TZ))
-    mydata <- map_type(
-      mydata,
-      type = type,
-      fun = \(df) {
-        newline <- firstLine
-        newline[type] <- df[1, type]
-        if (!any(df$date == newline$date)) {
-          df <- dplyr::bind_rows(newline, df)
-        }
-        df
-      }
-    )
+bind_start_and_end_dates <- function(mydata, type, start.date, end.date, tz) {
+  add_row <- function(df, date, at_start) {
+    if (is.na(date) || any(df$date == date)) {
+      return(df)
+    }
+    newline <- data.frame(date = lubridate::with_tz(date, tz))
+    newline[type] <- df[1, type]
+    if (at_start) dplyr::bind_rows(newline, df) else dplyr::bind_rows(df, newline)
   }
 
-  if (!is.na(end.date)) {
-    lastLine <- data.frame(date = lubridate::with_tz(end.date, TZ))
-    mydata <- map_type(
-      mydata,
-      type = type,
-      fun = \(df) {
-        newline <- lastLine
-        newline[type] <- df[1, type]
-        if (!any(df$date == newline$date)) {
-          df <- dplyr::bind_rows(df, newline)
-        }
-        df
-      }
-    )
-  }
+  mydata <- add_row(mydata, start.date, at_start = TRUE)
+  mydata <- add_row(mydata, end.date, at_start = FALSE)
 
-  # check this is necessary
-  mydata$date <- lubridate::as_datetime(mydata$date, tz = TZ)
-
-  return(mydata)
+  # bind_rows() can drop the time zone if `mydata` was empty
+  mydata$date <- lubridate::as_datetime(mydata$date, tz = tz)
+  mydata
 }
 
 #' Pad the data
