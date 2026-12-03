@@ -44,6 +44,8 @@
 
 ## Bug Fixes
 
+- `timeAverage()` now returns `NA` for wind direction when `statistic` is `"sd"`, `"percentile"` or `"sum"`. These were previously applied to the wind components (or, for `"sum"`, to the directions themselves), giving meaningless values, e.g., `"sd"` directions were always between 0 and 90 degrees. `"mean"` and `"median"` are unchanged.
+
 - `polarAnnulus()` fixes:
   - `statistic = "cpf"` without a `percentile` now warns and uses the 75th percentile, as `polarPlot()` does. Previously, the CPF was silently zero everywhere.
   - With more than one `pollutant`, a `type` is no longer silently ignored; the plot is split by both. Only one `type` can be used alongside several pollutants.

@@ -97,6 +97,12 @@
 #'   using the `"percentile"` option --- see below. Not used if `avg.time =
 #'   "default"`.
 #'
+#'   Wind direction (`wd`) is vector-averaged for `"mean"` and `"median"`, i.e.,
+#'   calculated from the averaged wind components. It is returned as `NA` for
+#'   `"sd"`, `"percentile"` and `"sum"`, which have no meaningful equivalent
+#'   for a circular variable. For other statistics `wd` is treated like any
+#'   other variable.
+#'
 #' @param type `type` allows [timeAverage()] to be applied to cases where there
 #'   are groups of data that need to be split and the function applied to each
 #'   group. The most common example is data with multiple sites identified with
@@ -148,7 +154,7 @@
 #'   and 2m/s for the second hour. The scalar average of the wind speed is
 #'   simply the arithmetic average = 2m/s and the vector average is 0m/s.
 #'   Vector-averaged wind speeds will always be lower than scalar-averaged
-#'   values.
+#'   values. Only used when `statistic` is `"mean"` or `"median"`.
 #'
 #' @param fill When time series are expanded, i.e., when a time interval is less
 #'   than the original time series, data are 'padded out' with `NA`. To
@@ -366,14 +372,27 @@ time_average_group <- function(
   avmet
 }
 
-#' Replace aggregated `wd` (and optionally `ws`) with values from the
-#' aggregated wind components `Uu` and `Vv`, then drop the components
+#' Post-process aggregated wind direction (and optionally wind speed)
+#'
+#' - `"mean"` and `"median"`: `wd` (and `ws` if `vector.ws = TRUE`) are
+#' recalculated from the aggregated wind components `Uu` and `Vv`.
+#' - `"sd"`, `"percentile"` and `"sum"` have no meaningful equivalent for a
+#' circular variable, so `wd` is `NA`. (Applying them to the components gave,
+#' e.g., `sd` directions that were always between 0 and 90 degrees.)
+#' - `"max"`, `"min"`, `"frequency"` and `"data.cap"` are left as the statistic
+#' of `wd` itself.
+#'
+#' `Uu` and `Vv` are then dropped.
 #' @noRd
 average_wind_direction <- function(avmet, has_wd, has_ws, statistic, vector.ws) {
-  if (has_wd && !statistic %in% c("data.cap", "max", "min", "sum", "frequency")) {
-    avmet$wd <- (atan2(avmet$Uu, avmet$Vv) * 180 / pi) %% 360
-    if (has_ws && vector.ws) {
-      avmet$ws <- (avmet$Uu^2 + avmet$Vv^2)^0.5
+  if (has_wd) {
+    if (statistic %in% c("mean", "median")) {
+      avmet$wd <- (atan2(avmet$Uu, avmet$Vv) * 180 / pi) %% 360
+      if (has_ws && vector.ws) {
+        avmet$ws <- (avmet$Uu^2 + avmet$Vv^2)^0.5
+      }
+    } else if (statistic %in% c("sd", "percentile", "sum")) {
+      avmet$wd <- NA_real_
     }
   }
   dplyr::select(avmet, -dplyr::any_of(c("Uu", "Vv")))

@@ -121,7 +121,13 @@ the mean. Can be one of \code{"mean"}, \code{"max"}, \code{"min"}, \code{"median
 standard deviation, \code{"frequency"} is the number (frequency) of valid
 records in the period and \code{"data.cap"} is the percentage data capture.
 \code{"percentile"} is the percentile level (\%) between 0-100, which can be set
-using the \code{"percentile"} option --- see below. Not used if \code{avg.time = "default"}.}
+using the \code{"percentile"} option --- see below. Not used if \code{avg.time = "default"}.
+
+Wind direction (\code{wd}) is vector-averaged for \code{"mean"} and \code{"median"}, i.e.,
+calculated from the averaged wind components. It is returned as \code{NA} for
+\code{"sd"}, \code{"percentile"} and \code{"sum"}, which have no meaningful equivalent
+for a circular variable. For other statistics \code{wd} is treated like any
+other variable.}
 
 \item{percentile}{The percentile level used when \code{statistic = "percentile"}.
 The default is 95\%.}

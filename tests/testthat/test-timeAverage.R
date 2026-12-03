@@ -287,3 +287,26 @@ test_that("percentile of a single value is that value", {
   out <- timeAverage(x, "day", statistic = "percentile", percentile = 90, progress = FALSE)
   expect_equal(out$val, c(5, 7))
 })
+
+test_that("wind direction is NA for statistics with no circular equivalent", {
+  for (stat in c("sd", "percentile", "sum")) {
+    out <- timeAverage(
+      mydata[1:240, ],
+      "day",
+      statistic = stat,
+      percentile = 95,
+      progress = FALSE
+    )
+    expect_true(all(is.na(out$wd)), label = stat)
+  }
+})
+
+test_that("median wind direction is calculated from wind components", {
+  x <- data.frame(
+    date = as.POSIXct("2020-01-01", tz = "UTC") + 3600 * 0:2,
+    ws = 1,
+    wd = c(350, 10, 20)
+  )
+  out <- timeAverage(x, "day", statistic = "median", progress = FALSE)
+  expect_equal(out$wd, 10)
+})
