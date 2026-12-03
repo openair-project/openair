@@ -16,6 +16,8 @@
 
 ## New Features
 
+- `timeAverage()` is substantially faster, particularly for large datasets with many sites: around 18x for hourly data from 20 sites with `data.thresh`. The duplicate date check used by several functions is also much faster.
+
 - Polar plots (`windRose()`, `pollutionRose()`, `polarPlot()`, `polarFreq()`, `percentileRose()`, `polarAnnulus()`, `polarCluster()`, `polarDiff()`) gain `compass.points`: `8` adds NE/SE/SW/NW, `16` adds NNE/ENE/etc., and `0` removes all compass labels (#398).
 
 - `selectByDate()` gains `format` to control how `start` and `end` are read. A character `end` includes the whole period its format specifies, e.g., `start = "2003-06", end = "2003-08", format = "%Y-%m"` selects June to August.
@@ -43,6 +45,8 @@
 - `runRegression()` gains `type`, so rolling regressions can be calculated separately for each site (e.g., `type = "site"`) or any other `cutData()` option, without windows spanning groups. Previously, data from several sites gave an error.
 
 ## Bug Fixes
+
+- `timeAverage()` no longer merges repeated clock times when the clocks go back, e.g., 01:00 BST and 01:00 GMT in data in `"Europe/London"` time, which were previously averaged as one period. Output is now always sorted by date.
 
 - `timeAverage()` now adds `NA` rows for missing periods in data with daylight saving time, as it already did for data in UTC/GMT.
 
