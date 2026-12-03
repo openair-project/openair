@@ -260,3 +260,30 @@ test_that("unparseable start.date/end.date give an informative error", {
   expect_error(timeAverage(dat1, start.date = "foo"), "start.date")
   expect_error(timeAverage(dat1, end.date = "12/31/2003"), "end.date")
 })
+
+test_that("repeated clock times at the end of BST are not merged", {
+  d <- seq(
+    as.POSIXct("2020-10-24 22:00", tz = "Europe/London"),
+    by = "15 min",
+    length.out = 24
+  )
+  x <- data.frame(date = d, val = seq_along(d))
+  out <- suppressMessages(timeAverage(x, "hour", progress = FALSE))
+  expect_equal(nrow(out), 6L)
+  expect_equal(out$val, c(2.5, 6.5, 10.5, 14.5, 18.5, 22.5))
+})
+
+test_that("output is sorted by date for unsorted input", {
+  set.seed(1)
+  out <- timeAverage(mydata[sample(2000), ], "day", progress = FALSE)
+  expect_false(is.unsorted(out$date))
+})
+
+test_that("percentile of a single value is that value", {
+  x <- data.frame(
+    date = as.POSIXct(c("2020-01-01 00:00", "2020-01-02 00:00"), tz = "UTC"),
+    val = c(5, 7)
+  )
+  out <- timeAverage(x, "day", statistic = "percentile", percentile = 90, progress = FALSE)
+  expect_equal(out$val, c(5, 7))
+})

@@ -332,16 +332,13 @@ timeAverage <- function(
       mydata$date <- lubridate::floor_date(mydata$date, unit = avg.time)
     }
 
-    # cpp version
-    avmet <- dateAggregate(
+    avmet <- aggregate_by_date(
       mydata,
-      date_col = "date",
       statistic = statistic,
       threshold = data.thresh,
-      probs = percentile
-    ) |>
-      dplyr::mutate(date = lubridate::as_datetime(date, tz = TZ)) |>
-      dplyr::as_tibble()
+      probs = percentile,
+      tz = TZ
+    )
 
     # need to add season back in if used - FIX ME
 
@@ -588,6 +585,35 @@ get_time_parameters <- function(mydata, avg.time) {
       seconds_avgtime_interval = seconds_avgtime_interval
     )
   )
+}
+
+#' Aggregate all numeric columns of `mydata` by its (already binned) `date`
+#'
+#' Groups on the numeric value of `date`, not its printed form, so that
+#' repeated clock times (e.g., 01:00 BST and 01:00 GMT when clocks go back)
+#' stay separate. Output is sorted by date.
+#' @noRd
+aggregate_by_date <- function(mydata, statistic, threshold, probs, tz) {
+  date_num <- as.numeric(mydata$date)
+  bins <- sort(unique(date_num))
+  group <- match(date_num, bins)
+
+  # double and integer columns, matching what the C++ code accepts
+  is_value <- vapply(mydata, typeof, character(1)) %in% c("double", "integer")
+  is_value[names(mydata) == "date"] <- FALSE
+
+  stats <- groupAggregate(
+    as.list(mydata[is_value]),
+    group = group,
+    n_groups = length(bins),
+    statistic = statistic,
+    threshold = threshold,
+    probs = probs
+  )
+
+  # one original date per bin keeps its class (Date or POSIXct)
+  dates <- mydata$date[match(bins, date_num)]
+  dplyr::as_tibble(c(list(date = lubridate::as_datetime(dates, tz = tz)), stats))
 }
 
 #' Calculate Uu and Vv if wd & ws are in the data
