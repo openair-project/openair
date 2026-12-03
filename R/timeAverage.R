@@ -231,6 +231,8 @@ timeAverage <- function(
     )
   }
 
+  avg <- parse_avg_time(avg.time)
+
   # flag whether a time series has already been padded to fill time gaps
   padded <- FALSE
 
@@ -268,14 +270,13 @@ timeAverage <- function(
 
     # obtain time parameters; seconds in the avg.time interval and seconds in
     # the data interval
-    time_params <- get_time_parameters(mydata = mydata, avg.time = avg.time)
-    seconds_data_interval <- time_params$seconds_data_interval
-    seconds_avgtime_interval <- time_params$seconds_avgtime_interval
+    # expand rather than aggregate if avg.time is shorter than the data interval
+    seconds_data_interval <- find_time_interval(mydata$date, return_seconds = TRUE)
+    if (is.na(seconds_data_interval)) {
+      seconds_data_interval <- avg$seconds # only one distinct date
+    }
 
-    # check to see if we need to expand data rather than aggregate it
-    # i.e., chosen time interval less than that of data
-
-    if (seconds_avgtime_interval < seconds_data_interval) {
+    if (avg$seconds < seconds_data_interval) {
       mydata <- datePad(mydata, type = type, interval = avg.time, fill = fill)
       return(mydata)
     }
@@ -306,31 +307,7 @@ timeAverage <- function(
 
     # bin date column into periods
 
-    by2 <- strsplit(avg.time, " ", fixed = TRUE)[[1]]
-    n_units <- if (length(by2) > 1L) as.numeric(by2[1L]) else 1L
-    unit_name <- by2[length(by2)]
-    secs_per_unit <- switch(
-      unit_name,
-      "sec" = 1,
-      "min" = 60,
-      "hour" = 3600,
-      "day" = 86400,
-      "DSTday" = 86400,
-      "week" = 604800,
-      NULL
-    )
-    if (!is.null(secs_per_unit) && n_units > 1L) {
-      # Multi-unit fixed-length period: use epoch-aligned arithmetic so bins
-      # run continuously across month boundaries (floor_date resets monthly)
-      period_secs <- n_units * secs_per_unit
-      mydata$date <- lubridate::as_datetime(
-        floor(as.numeric(mydata$date) / period_secs) * period_secs,
-        tz = TZ
-      )
-    } else {
-      # Single-unit or calendar period (month, quarter, year): floor_date is correct
-      mydata$date <- lubridate::floor_date(mydata$date, unit = avg.time)
-    }
+    mydata$date <- bin_dates(mydata$date, avg = avg, avg.time = avg.time, tz = TZ)
 
     avmet <- aggregate_by_date(
       mydata,
@@ -523,68 +500,65 @@ pad_dates_timeavg <- function(mydata, type = NULL, interval = "month") {
   return(mydata)
 }
 
-#' Get the intervals in the original data and in the avg.time period
+# Length of each `avg.time` unit in seconds. Fixed-length units are exact and
+# are used for epoch-aligned binning of multi-unit periods (e.g., "3 day").
+# Calendar units use their longest length (31-day month, 366-day year); for
+# these the value is only used to decide whether `avg.time` is shorter than the
+# interval of the data, i.e., whether to expand rather than aggregate.
+avg_time_unit_seconds <- c(
+  sec = 1,
+  min = 60,
+  hour = 3600,
+  day = 86400,
+  week = 7 * 86400,
+  month = 31 * 86400,
+  quarter = 3 * 31 * 86400,
+  season = 3 * 31 * 86400,
+  year = 366 * 86400
+)
+
+#' Parse and validate `avg.time`, e.g., "day" or "3 day"
+#' @return A list with `n` (number of units), `unit`, `seconds` (see
+#'   `avg_time_unit_seconds`) and `fixed_length` (`TRUE` for sec to week).
 #' @noRd
-get_time_parameters <- function(mydata, avg.time) {
-  # Time diff in seconds of original data
-  seconds_data_interval <- find_time_interval(
-    mydata$date,
-    return_seconds = TRUE
-  )
+parse_avg_time <- function(avg.time, call = rlang::caller_env()) {
+  parts <- strsplit(avg.time, " ", fixed = TRUE)[[1]]
+  n <- if (length(parts) > 1L) as.numeric(parts[1L]) else 1
+  unit <- parts[length(parts)]
 
-  # Parse time diff of new interval
-  by2 <- strsplit(avg.time, " ", fixed = TRUE)[[1]]
-
-  seconds_avgtime_interval <- 1
-  if (length(by2) > 1) {
-    seconds_avgtime_interval <- as.numeric(by2[1])
-  }
-  units <- by2[length(by2)]
-
-  # Convert units to seconds
-  int <- switch(
-    units,
-    "sec" = 1,
-    "min" = 60,
-    "hour" = 3600,
-    "day" = 3600 * 24,
-    "week" = 3600 * 24 * 7,
-    "month" = 3600 * 24 * 31,
-    "quarter" = 3600 * 24 * 31 * 3,
-    "season" = 3600 * 24 * 31 * 3,
-    "year" = 3600 * 8784
-  )
-
-  if (length(int) == 0L) {
-    opts <-
+  if (!unit %in% names(avg_time_unit_seconds)) {
+    cli::cli_abort(
       c(
-        "sec",
-        "min",
-        "hour",
-        "day",
-        "week",
-        "month",
-        "quarter",
-        "season",
-        "year"
-      )
-    cli::cli_abort(c(
-      "x" = "Date unit {.val {units}} not recognised.",
-      "i" = "Possible options: {.code {opts}}."
-    ))
-  }
-
-  seconds_avgtime_interval <- seconds_avgtime_interval * int # interval in seconds
-  if (is.na(seconds_data_interval)) {
-    seconds_data_interval <- seconds_avgtime_interval # when only one row
-  }
-
-  return(
-    list(
-      seconds_data_interval = seconds_data_interval,
-      seconds_avgtime_interval = seconds_avgtime_interval
+        "x" = "Date unit {.val {unit}} not recognised.",
+        "i" = "Possible options: {.code {names(avg_time_unit_seconds)}}."
+      ),
+      call = call
     )
+  }
+
+  list(
+    n = n,
+    unit = unit,
+    seconds = n * avg_time_unit_seconds[[unit]],
+    fixed_length = unit %in% c("sec", "min", "hour", "day", "week")
   )
+}
+
+#' Assign each date to the start of its `avg.time` period
+#'
+#' Multi-unit fixed-length periods (e.g., "3 day") are aligned to the epoch so
+#' that bins run continuously across month boundaries; everything else is
+#' floored to the enclosing unit in the data's time zone.
+#' @noRd
+bin_dates <- function(date, avg, avg.time, tz) {
+  if (avg$fixed_length && avg$n > 1) {
+    lubridate::as_datetime(
+      floor(as.numeric(date) / avg$seconds) * avg$seconds,
+      tz = tz
+    )
+  } else {
+    lubridate::floor_date(date, unit = avg.time)
+  }
 }
 
 #' Aggregate all numeric columns of `mydata` by its (already binned) `date`
