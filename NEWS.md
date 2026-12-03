@@ -44,6 +44,8 @@
 
 ## Bug Fixes
 
+- `timeAverage()` now adds `NA` rows for missing periods in data with daylight saving time, as it already did for data in UTC/GMT.
+
 - `timeAverage()` now returns `NA` for wind direction when `statistic` is `"sd"`, `"percentile"` or `"sum"`. These were previously applied to the wind components (or, for `"sum"`, to the directions themselves), giving meaningless values, e.g., `"sd"` directions were always between 0 and 90 degrees. `"mean"` and `"median"` are unchanged.
 
 - `polarAnnulus()` fixes:

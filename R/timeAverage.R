@@ -364,9 +364,9 @@ time_average_group <- function(
     vector.ws = vector.ws
   )
 
-  # fill missing periods - but only for non-dst data
-  if (avg.time != "season" && !any(lubridate::dst(avmet$date))) {
-    avmet <- pad_dates_timeavg(avmet, type = type, interval = avg.time)
+  # add NA rows for missing periods, stepping in the same way as the bins
+  if (avg.time != "season") {
+    avmet <- pad_dates_timeavg(avmet, type = type, interval = pad_step(avg, avg.time))
   }
 
   avmet
@@ -465,7 +465,7 @@ pad_dates_timeavg <- function(mydata, type = NULL, interval = "month") {
   end.date <- max(mydata$date, na.rm = TRUE)
 
   # interval is in seconds, so convert to days if Date class and not POSIXct
-  if (class(mydata$date)[1] == "Date") {
+  if (class(mydata$date)[1] == "Date" && is.character(interval)) {
     interval <- paste(
       as.numeric(strsplit(interval, " ")[[1]][1]) / 3600 / 24,
       "days"
@@ -545,6 +545,20 @@ bin_dates <- function(date, avg, avg.time, tz) {
   } else {
     lubridate::floor_date(date, unit = avg.time)
   }
+}
+
+#' The `seq()` step that generates every period start made by `bin_dates()`
+#'
+#' Multi-unit fixed-length periods are epoch-aligned, so step in seconds. Days
+#' and weeks are floored to local midnight, so step in local days ("DSTday";
+#' `seq()` treats "day" and "week" as fixed numbers of seconds, which drift by
+#' an hour across a DST change). Other units step by `avg.time` itself.
+#' @noRd
+pad_step <- function(avg, avg.time) {
+  if (avg$fixed_length && avg$n > 1) {
+    return(avg$seconds)
+  }
+  switch(avg$unit, day = "DSTday", week = "7 DSTday", avg.time)
 }
 
 #' Aggregate all numeric columns of `mydata` by its (already binned) `date`

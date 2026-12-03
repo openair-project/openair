@@ -310,3 +310,15 @@ test_that("median wind direction is calculated from wind components", {
   out <- timeAverage(x, "day", statistic = "median", progress = FALSE)
   expect_equal(out$wd, 10)
 })
+
+test_that("missing periods are padded for data with daylight saving time", {
+  x <- mydata[mydata$date >= as.POSIXct("1998-03-20", tz = "GMT") &
+    mydata$date < as.POSIXct("1998-04-10", tz = "GMT"), ]
+  x$date <- lubridate::force_tz(x$date, "Europe/London")
+  x <- x[!is.na(x$date) & !format(x$date, "%d") %in% c("01", "02"), ]
+
+  out <- suppressMessages(timeAverage(x, "day", progress = FALSE))
+  expect_equal(nrow(out), 21L)
+  expect_true(all(format(out$date, "%H:%M") == "00:00"))
+  expect_true(all(is.na(out$nox[format(out$date, "%d") %in% c("01", "02")])))
+})
