@@ -237,6 +237,8 @@ timeAverage <- function(
     )
   }
 
+  # "DSTday" is the same as "day", which is already floored to local midnight
+  avg.time <- sub("DSTday", "day", avg.time, fixed = TRUE)
   avg <- parse_avg_time(avg.time)
 
   # extract variables of interest
