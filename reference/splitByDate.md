@@ -68,6 +68,11 @@ splitByDate(
   dd/mm/yyyy dates, optionally followed by HH:MM or HH:MM:SS. For
   example, use `format = "%m/%d/%Y"` for US-style dates.
 
+## Value
+
+`mydata` with an additional factor column, named using `name`,
+identifying the time period each row falls into.
+
 ## Author
 
 David Carslaw

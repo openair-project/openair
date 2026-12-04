@@ -202,6 +202,12 @@ conditionalEval(
   - `lineend`, `linejoin` and `linemitre` control how lines are drawn in
     the right-hand panel.
 
+## Value
+
+an
+[openair](https://openair-project.github.io/openair/reference/openair-package.md)
+object
+
 ## Details
 
 The `conditionalEval` function provides information on how other

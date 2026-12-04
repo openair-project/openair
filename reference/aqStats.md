@@ -78,6 +78,12 @@ aqStats(
   [`cutData()`](https://openair-project.github.io/openair/reference/cutData.md)
   for use with `type`.
 
+## Value
+
+A data frame with one row per `pollutant`, year and `type`, and one
+column per statistic. If `transpose = TRUE`, there is one row per year
+and statistic, and one column per pollutant-`type` combination.
+
 ## Details
 
 The following statistics are calculated:

@@ -329,6 +329,12 @@ trajPlot(
   - In polar coordinate plots, `annotate = FALSE` will remove the
     N/E/S/W labels and any other annotations.
 
+## Value
+
+an
+[openair](https://openair-project.github.io/openair/reference/openair-package.md)
+object
+
 ## Details
 
 Several types of trajectory plot are available:

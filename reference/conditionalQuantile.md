@@ -230,6 +230,12 @@ conditionalQuantile(
   - In polar coordinate plots, `annotate = FALSE` will remove the
     N/E/S/W labels and any other annotations.
 
+## Value
+
+an
+[openair](https://openair-project.github.io/openair/reference/openair-package.md)
+object
+
 ## Details
 
 Conditional quantiles are a very useful way of considering model

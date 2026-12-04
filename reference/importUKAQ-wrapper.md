@@ -207,6 +207,10 @@ importLocal(
   Show a progress bar when many sites/years are being imported? Defaults
   to `TRUE`.
 
+## Value
+
+a `tibble`
+
 ## Details
 
 Not every argument is available in every wrapper, as not all data are

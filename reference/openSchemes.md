@@ -30,6 +30,13 @@ openSchemes(palette_type = c("seq", "div", "qual"), n = NULL)
   sequential and diverging schemes can be interpolated to any number of
   colours.
 
+## Value
+
+A `tibble` with one row per colour scheme and columns `palette` (the
+scheme name), `type` (`"sequential"`, `"diverging"` or `"qualitative"`)
+and `max_n` (the maximum number of colours a qualitative scheme
+supports; `NA` otherwise).
+
 ## See also
 
 Other colour functions:

@@ -90,3 +90,9 @@ breakOpts(
   number of digits used in formatting the break numbers. If `NULL`, the
   labels will use the minimum number of decimal places possible to
   ensure the breakpoints are unique, dropping all trailing zeroes.
+
+## Value
+
+A list of options that can be passed to the `breaks` argument of
+plotting functions like
+[`polarPlot()`](https://openair-project.github.io/openair/reference/polarPlot.md).
