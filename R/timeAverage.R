@@ -55,7 +55,7 @@
 #'
 #'   - *Single-unit periods* (`"hour"`, `"day"`, `"week"`, etc.) are floored to
 #'   the start of the enclosing unit in the data's timezone (e.g. `"day"`
-#'   floors to midnight).
+#'   floors to midnight). `"DSTday"` is treated as `"day"`.
 #'
 #'   - *Multi-unit fixed-length periods* (`"3 day"`, `"6 hour"`, `"2 week"`,
 #'   etc.) use epoch-aligned arithmetic: bin boundaries are fixed multiples of
@@ -92,7 +92,8 @@
 #'   the mean. Can be one of `"mean"`, `"max"`, `"min"`, `"median"`,
 #'   `"frequency"`, `"sum"`, `"sd"`, `"percentile"`. Note that `"sd"` is the
 #'   standard deviation, `"frequency"` is the number (frequency) of valid
-#'   records in the period and `"data.cap"` is the percentage data capture.
+#'   records in the period and `"data.cap"` is the proportion (0-1) of valid
+#'   records in the period.
 #'   `"percentile"` is the percentile level (%) between 0-100, which can be set
 #'   using the `"percentile"` option --- see below. Not used if `avg.time =
 #'   "default"`.

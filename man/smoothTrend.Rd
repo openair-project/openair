@@ -56,7 +56,7 @@ the type of period:
 \itemize{
 \item \emph{Single-unit periods} (\code{"hour"}, \code{"day"}, \code{"week"}, etc.) are floored to
 the start of the enclosing unit in the data's timezone (e.g. \code{"day"}
-floors to midnight).
+floors to midnight). \code{"DSTday"} is treated as \code{"day"}.
 \item \emph{Multi-unit fixed-length periods} (\code{"3 day"}, \code{"6 hour"}, \code{"2 week"},
 etc.) use epoch-aligned arithmetic: bin boundaries are fixed multiples of
 the period length counted from 1970-01-01, so the same calendar dates

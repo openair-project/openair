@@ -322,3 +322,17 @@ test_that("missing periods are padded for data with daylight saving time", {
   expect_true(all(format(out$date, "%H:%M") == "00:00"))
   expect_true(all(is.na(out$nox[format(out$date, "%d") %in% c("01", "02")])))
 })
+
+test_that("avg.time = 'DSTday' is treated as 'day'", {
+  expect_equal(
+    timeAverage(mydata[1:240, ], "DSTday", progress = FALSE),
+    timeAverage(mydata[1:240, ], "day", progress = FALSE)
+  )
+})
+
+test_that("NULL start.date and end.date are ignored", {
+  expect_equal(
+    timeAverage(mydata[1:240, ], "day", start.date = NULL, end.date = NULL, progress = FALSE),
+    timeAverage(mydata[1:240, ], "day", progress = FALSE)
+  )
+})
