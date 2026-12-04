@@ -305,6 +305,85 @@ timeAverage <- function(
   )
 }
 
+#' Checks relevant timeAverage inputs
+#' @noRd
+validate_timeaverage_inputs <- function(data.thresh, percentile, statistic) {
+  # Percentile
+  if (!is.na(percentile)) {
+    if (percentile < 0 || percentile > 100) {
+      cli::cli_abort("Percentile range, {percentile}, outside {0L}-{100L}")
+    }
+    percentile <- percentile / 100
+  }
+
+  # Data Threshold
+  if (data.thresh < 0 || data.thresh > 100) {
+    cli::cli_abort("Data capture range, {data.thresh}, outside {0L}-{100L}")
+  }
+  data.thresh <- data.thresh / 100
+
+  # Statistic
+  valid_stats <-
+    c(
+      "mean",
+      "median",
+      "frequency",
+      "max",
+      "min",
+      "sum",
+      "sd",
+      "percentile",
+      "data.cap"
+    )
+  statistic <- rlang::arg_match(statistic, valid_stats)
+
+  return(list(data.thresh = data.thresh, percentile = percentile))
+}
+
+# Length of each `avg.time` unit in seconds. Fixed-length units are exact and
+# are used for epoch-aligned binning of multi-unit periods (e.g., "3 day").
+# Calendar units use their longest length (31-day month, 366-day year); for
+# these the value is only used to decide whether `avg.time` is shorter than the
+# interval of the data, i.e., whether to expand rather than aggregate.
+avg_time_unit_seconds <- c(
+  sec = 1,
+  min = 60,
+  hour = 3600,
+  day = 86400,
+  week = 7 * 86400,
+  month = 31 * 86400,
+  quarter = 3 * 31 * 86400,
+  season = 3 * 31 * 86400,
+  year = 366 * 86400
+)
+
+#' Parse and validate `avg.time`, e.g., "day" or "3 day"
+#' @return A list with `n` (number of units), `unit`, `seconds` (see
+#'   `avg_time_unit_seconds`) and `fixed_length` (`TRUE` for sec to week).
+#' @noRd
+parse_avg_time <- function(avg.time, call = rlang::caller_env()) {
+  parts <- strsplit(avg.time, " ", fixed = TRUE)[[1]]
+  n <- if (length(parts) > 1L) as.numeric(parts[1L]) else 1
+  unit <- parts[length(parts)]
+
+  if (!unit %in% names(avg_time_unit_seconds)) {
+    cli::cli_abort(
+      c(
+        "x" = "Date unit {.val {unit}} not recognised.",
+        "i" = "Possible options: {.code {names(avg_time_unit_seconds)}}."
+      ),
+      call = call
+    )
+  }
+
+  list(
+    n = n,
+    unit = unit,
+    seconds = n * avg_time_unit_seconds[[unit]],
+    fixed_length = unit %in% c("sec", "min", "hour", "day", "week")
+  )
+}
+
 #' Average (or expand) the data for a single `type` group
 #'
 #' Arguments are as for [timeAverage()], after validation: `avg` is the output
@@ -386,73 +465,6 @@ time_average_group <- function(
   avmet
 }
 
-#' Post-process aggregated wind direction (and optionally wind speed)
-#'
-#' - `"mean"` and `"median"`: `wd` (and `ws` if `vector.ws = TRUE`) are
-#' recalculated from the aggregated wind components `Uu` and `Vv`.
-#' - `"sd"`, `"percentile"` and `"sum"` have no meaningful equivalent for a
-#' circular variable, so `wd` is `NA`. (Applying them to the components gave,
-#' e.g., `sd` directions that were always between 0 and 90 degrees.)
-#' - `"max"`, `"min"`, `"frequency"` and `"data.cap"` are left as the statistic
-#' of `wd` itself.
-#'
-#' `Uu` and `Vv` are then dropped.
-#' @noRd
-average_wind_direction <- function(
-  avmet,
-  has_wd,
-  has_ws,
-  statistic,
-  vector.ws
-) {
-  if (has_wd) {
-    if (statistic %in% c("mean", "median")) {
-      avmet$wd <- (atan2(avmet$Uu, avmet$Vv) * 180 / pi) %% 360
-      if (has_ws && vector.ws) {
-        avmet$ws <- (avmet$Uu^2 + avmet$Vv^2)^0.5
-      }
-    } else if (statistic %in% c("sd", "percentile", "sum")) {
-      avmet$wd <- NA_real_
-    }
-  }
-  dplyr::select(avmet, -dplyr::any_of(c("Uu", "Vv")))
-}
-
-#' Checks relevant timeAverage inputs
-#' @noRd
-validate_timeaverage_inputs <- function(data.thresh, percentile, statistic) {
-  # Percentile
-  if (!is.na(percentile)) {
-    if (percentile < 0 || percentile > 100) {
-      cli::cli_abort("Percentile range, {percentile}, outside {0L}-{100L}")
-    }
-    percentile <- percentile / 100
-  }
-
-  # Data Threshold
-  if (data.thresh < 0 || data.thresh > 100) {
-    cli::cli_abort("Data capture range, {data.thresh}, outside {0L}-{100L}")
-  }
-  data.thresh <- data.thresh / 100
-
-  # Statistic
-  valid_stats <-
-    c(
-      "mean",
-      "median",
-      "frequency",
-      "max",
-      "min",
-      "sum",
-      "sd",
-      "percentile",
-      "data.cap"
-    )
-  statistic <- rlang::arg_match(statistic, valid_stats)
-
-  return(list(data.thresh = data.thresh, percentile = percentile))
-}
-
 #' Add rows for `start.date` and `end.date` (if given and not already present)
 #' to a single `type` group, so that padding covers the full period
 #' @noRd
@@ -510,48 +522,42 @@ pad_dates_timeavg <- function(mydata, type = NULL, interval = "month") {
   return(mydata)
 }
 
-# Length of each `avg.time` unit in seconds. Fixed-length units are exact and
-# are used for epoch-aligned binning of multi-unit periods (e.g., "3 day").
-# Calendar units use their longest length (31-day month, 366-day year); for
-# these the value is only used to decide whether `avg.time` is shorter than the
-# interval of the data, i.e., whether to expand rather than aggregate.
-avg_time_unit_seconds <- c(
-  sec = 1,
-  min = 60,
-  hour = 3600,
-  day = 86400,
-  week = 7 * 86400,
-  month = 31 * 86400,
-  quarter = 3 * 31 * 86400,
-  season = 3 * 31 * 86400,
-  year = 366 * 86400
-)
-
-#' Parse and validate `avg.time`, e.g., "day" or "3 day"
-#' @return A list with `n` (number of units), `unit`, `seconds` (see
-#'   `avg_time_unit_seconds`) and `fixed_length` (`TRUE` for sec to week).
+#' The `seq()` step that generates every period start made by `bin_dates()`
+#'
+#' Multi-unit fixed-length periods are epoch-aligned, so step in seconds. Days
+#' and weeks are floored to local midnight, so step in local days ("DSTday";
+#' `seq()` treats "day" and "week" as fixed numbers of seconds, which drift by
+#' an hour across a DST change). Other units step by `avg.time` itself.
 #' @noRd
-parse_avg_time <- function(avg.time, call = rlang::caller_env()) {
-  parts <- strsplit(avg.time, " ", fixed = TRUE)[[1]]
-  n <- if (length(parts) > 1L) as.numeric(parts[1L]) else 1
-  unit <- parts[length(parts)]
+pad_step <- function(avg, avg.time) {
+  if (avg$fixed_length && avg$n > 1) {
+    return(avg$seconds)
+  }
+  switch(avg$unit, day = "DSTday", week = "7 DSTday", avg.time)
+}
 
-  if (!unit %in% names(avg_time_unit_seconds)) {
-    cli::cli_abort(
-      c(
-        "x" = "Date unit {.val {unit}} not recognised.",
-        "i" = "Possible options: {.code {names(avg_time_unit_seconds)}}."
-      ),
-      call = call
-    )
+#' Calculate Uu and Vv if wd & ws are in the data
+#' @noRd
+calculate_wind_components <- function(mydata, vector.ws) {
+  if ("wd" %in% names(mydata)) {
+    if (is.numeric(mydata$wd)) {
+      if ("ws" %in% names(mydata) && vector.ws) {
+        mydata <- dplyr::mutate(
+          mydata,
+          Uu = .data$ws * sin(2 * pi * .data$wd / 360),
+          Vv = .data$ws * cos(2 * pi * .data$wd / 360)
+        )
+      } else {
+        mydata <- dplyr::mutate(
+          mydata,
+          Uu = sin(2 * pi * .data$wd / 360),
+          Vv = cos(2 * pi * .data$wd / 360)
+        )
+      }
+    }
   }
 
-  list(
-    n = n,
-    unit = unit,
-    seconds = n * avg_time_unit_seconds[[unit]],
-    fixed_length = unit %in% c("sec", "min", "hour", "day", "week")
-  )
+  return(mydata)
 }
 
 #' Assign each date to the start of its `avg.time` period
@@ -569,20 +575,6 @@ bin_dates <- function(date, avg, avg.time, tz) {
   } else {
     lubridate::floor_date(date, unit = avg.time)
   }
-}
-
-#' The `seq()` step that generates every period start made by `bin_dates()`
-#'
-#' Multi-unit fixed-length periods are epoch-aligned, so step in seconds. Days
-#' and weeks are floored to local midnight, so step in local days ("DSTday";
-#' `seq()` treats "day" and "week" as fixed numbers of seconds, which drift by
-#' an hour across a DST change). Other units step by `avg.time` itself.
-#' @noRd
-pad_step <- function(avg, avg.time) {
-  if (avg$fixed_length && avg$n > 1) {
-    return(avg$seconds)
-  }
-  switch(avg$unit, day = "DSTday", week = "7 DSTday", avg.time)
 }
 
 #' Aggregate all numeric columns of `mydata` by its (already binned) `date`
@@ -617,26 +609,34 @@ aggregate_by_date <- function(mydata, statistic, threshold, probs, tz) {
   ))
 }
 
-#' Calculate Uu and Vv if wd & ws are in the data
+#' Post-process aggregated wind direction (and optionally wind speed)
+#'
+#' - `"mean"` and `"median"`: `wd` (and `ws` if `vector.ws = TRUE`) are
+#' recalculated from the aggregated wind components `Uu` and `Vv`.
+#' - `"sd"`, `"percentile"` and `"sum"` have no meaningful equivalent for a
+#' circular variable, so `wd` is `NA`. (Applying them to the components gave,
+#' e.g., `sd` directions that were always between 0 and 90 degrees.)
+#' - `"max"`, `"min"`, `"frequency"` and `"data.cap"` are left as the statistic
+#' of `wd` itself.
+#'
+#' `Uu` and `Vv` are then dropped.
 #' @noRd
-calculate_wind_components <- function(mydata, vector.ws) {
-  if ("wd" %in% names(mydata)) {
-    if (is.numeric(mydata$wd)) {
-      if ("ws" %in% names(mydata) && vector.ws) {
-        mydata <- dplyr::mutate(
-          mydata,
-          Uu = .data$ws * sin(2 * pi * .data$wd / 360),
-          Vv = .data$ws * cos(2 * pi * .data$wd / 360)
-        )
-      } else {
-        mydata <- dplyr::mutate(
-          mydata,
-          Uu = sin(2 * pi * .data$wd / 360),
-          Vv = cos(2 * pi * .data$wd / 360)
-        )
+average_wind_direction <- function(
+  avmet,
+  has_wd,
+  has_ws,
+  statistic,
+  vector.ws
+) {
+  if (has_wd) {
+    if (statistic %in% c("mean", "median")) {
+      avmet$wd <- (atan2(avmet$Uu, avmet$Vv) * 180 / pi) %% 360
+      if (has_ws && vector.ws) {
+        avmet$ws <- (avmet$Uu^2 + avmet$Vv^2)^0.5
       }
+    } else if (statistic %in% c("sd", "percentile", "sum")) {
+      avmet$wd <- NA_real_
     }
   }
-
-  return(mydata)
+  dplyr::select(avmet, -dplyr::any_of(c("Uu", "Vv")))
 }
