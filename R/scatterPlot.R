@@ -742,6 +742,9 @@ scatter_hexbin <- function(
   auto.text,
   extra.args
 ) {
+  # without hexbin, ggplot2 drops the layer with a warning, leaving a blank plot
+  rlang::check_installed("hexbin", reason = "to use `method = \"hexbin\"`.")
+
   plt <- ggplot2::ggplot(mydata, ggplot2::aes(x = .data[[x]], y = .data[[y]])) +
     ggplot2::geom_hex(
       bins = extra.args$bins %||% 30,

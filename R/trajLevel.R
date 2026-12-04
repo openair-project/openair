@@ -289,6 +289,11 @@ trajLevel <- function(
     }
   }
 
+  # without hexbin, ggplot2 drops the layer with a warning, leaving a blank plot
+  if (statistic == "hexbin") {
+    rlang::check_installed("hexbin", reason = "to use `statistic = \"hexbin\"`.")
+  }
+
   if (missing(key.title)) {
     header <- switch(
       statistic,

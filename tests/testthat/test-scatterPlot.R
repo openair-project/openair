@@ -90,6 +90,7 @@ test_that("avg.time = 'day' reduces row count to number of days", {
 # --- method variants ---------------------------------------------------------
 
 test_that("method = 'hexbin' returns an openair object with a ggplot", {
+  skip_if_not_installed("hexbin")
   result <- scatterPlot(
     dat,
     x = "nox",
@@ -243,6 +244,7 @@ test_that("dates can be on the y axis as well as the x axis", {
 })
 
 test_that("hexbin linear fits don't message about the formula", {
+  skip_if_not_installed("hexbin")
   result <- scatterPlot(
     dat,
     x = "nox",
@@ -269,6 +271,7 @@ test_that("reference lines work with the density method", {
 })
 
 test_that("continuous colour scales don't use the qualitative 'hue' palette", {
+  skip_if_not_installed("hexbin")
   for (method in c("hexbin", "density")) {
     result <- scatterPlot(dat, x = "nox", y = "no2", method = method, plot = FALSE)
     built <- suppressWarnings(ggplot2::ggplot_build(result$plot))

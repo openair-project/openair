@@ -43,6 +43,7 @@ Imports:
     utils
 Suggests:
     geomtextpath,
+    hexbin,
     KernSmooth,
     knitr,
     legendry (>= 0.3.0),
