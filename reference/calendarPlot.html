@@ -77,7 +77,7 @@ if wind speed and direction are available.</p>
 <span>  type <span class="op">=</span> <span class="st">"month"</span>,</span>
 <span>  statistic <span class="op">=</span> <span class="st">"mean"</span>,</span>
 <span>  data.thresh <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>  percentile <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  percentile <span class="op">=</span> <span class="fl">95</span>,</span>
 <span>  annotate <span class="op">=</span> <span class="st">"date"</span>,</span>
 <span>  windflow <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  cols <span class="op">=</span> <span class="st">"heat"</span>,</span>
@@ -123,14 +123,13 @@ data frame should be supplied e.g. <code>pollutant = "nox"</code>.</p></dd>
 
 <dt id="arg-year">year<a class="anchor" aria-label="anchor" href="#arg-year"></a></dt>
 <dd><p>Year to plot e.g. <code>year = 2003</code>. If not supplied and <code>mydata</code>
-contains more than one year, the first year of the data will be
+contains more than one year, the earliest year of the data will be
 automatically selected. Manually setting <code>year</code> to <code>NULL</code> will use all
 available years.</p></dd>
 
 
 <dt id="arg-month">month<a class="anchor" aria-label="anchor" href="#arg-month"></a></dt>
-<dd><p>If only certain month are required. By default the function will
-plot an entire year even if months are missing. To only plot certain months
+<dd><p>If only certain months are required. To only plot certain months
 use the <code>month</code> option where month is a numeric 1:12 e.g. <code>month = c(1, 12)</code> to only plot January and December.</p></dd>
 
 
@@ -138,19 +137,18 @@ use the <code>month</code> option where month is a numeric 1:12 e.g. <code>month
 <dd><p><code>type</code> determines how the data are split, i.e., conditioned, and
 then plotted. Only one type can be used with this function, as one faceting
 'direction' is reserved by the month of the year. If a single <code>type</code> is
-given, it will form the "rows" of the resulting grid. Alternatively,
-<code>c(type, "month")</code> can be used can be specified for <code>type</code> to be used as
-the "columns" instead.</p>
+given, its levels will form the columns of the resulting grid, with the
+months as rows. Alternatively, <code>c("month", type)</code> can be specified to swap
+these, so the months form the columns and <code>type</code> the rows.</p>
 <p><code>type = "year"</code> is a special case for <code>calendarPlot()</code> and will
 automatically prevent a single year from being selected (unless specified
 using the <code>year</code> argument) and set <code>show.year</code> to <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-statistic">statistic<a class="anchor" aria-label="anchor" href="#arg-statistic"></a></dt>
-<dd><p>Statistic passed to <code><a href="timeAverage.html">timeAverage()</a></code>. Note that if <code>statistic %in% c("max", "min")</code> and <code>annotate</code> is "ws" or "wd", the hour
-corresponding to the maximum/minimum concentration of <code>polluant</code> is used to
-provide the associated <code>ws</code> or <code>wd</code> and not the maximum/minimum daily <code>ws</code>
-or <code>wd</code>.</p></dd>
+<dd><p>Statistic passed to <code><a href="timeAverage.html">timeAverage()</a></code>. Note that if <code>statistic %in% c("max", "min")</code> and <code>windflow</code> is used, the hour corresponding to
+the maximum/minimum concentration of <code>pollutant</code> is used to provide the
+associated <code>ws</code> and <code>wd</code>, and not the maximum/minimum daily <code>ws</code> or <code>wd</code>.</p></dd>
 
 
 <dt id="arg-data-thresh">data.thresh<a class="anchor" aria-label="anchor" href="#arg-data-thresh"></a></dt>
@@ -163,16 +161,16 @@ and <code>end.date</code> to see whether it is advisable to set these other opti
 
 
 <dt id="arg-percentile">percentile<a class="anchor" aria-label="anchor" href="#arg-percentile"></a></dt>
-<dd><p>The percentile level in percent used when <code>statistic = "percentile"</code> and when aggregating the data with <code>avg.time</code>. More than one
-percentile level is allowed for <code>type = NULL</code> e.g. <code>percentile = c(50, 95)</code>. Not used if <code>avg.time = "default"</code>.</p></dd>
+<dd><p>The percentile level (0-100) used when <code>statistic = "percentile"</code>. Defaults to <code>95</code>.</p></dd>
 
 
 <dt id="arg-annotate">annotate<a class="anchor" aria-label="anchor" href="#arg-annotate"></a></dt>
 <dd><p>This option controls what appears on each day of the
 calendar. Can be:</p><ul><li><p><code>"date"</code> — shows day of the month</p></li>
-<li><p><code>"value"</code> — shows the daily mean value</p></li>
+<li><p><code>"value"</code> — shows the daily value of <code>statistic</code></p></li>
 <li><p><code>"none"</code> — shows no label</p></li>
-</ul></dd>
+</ul><p>Labels can't be shown alongside wind vectors, so <code>annotate</code> is ignored
+(with a warning, if set) when <code>windflow</code> is used.</p></dd>
 
 
 <dt id="arg-windflow">windflow<a class="anchor" aria-label="anchor" href="#arg-windflow"></a></dt>
@@ -253,8 +251,8 @@ and <code>"reverse"</code>.</p></li>
 
 <dt id="arg-lim">lim<a class="anchor" aria-label="anchor" href="#arg-lim"></a></dt>
 <dd><p>A threshold value to help differentiate values above and below
-<code>lim</code>. It is used when <code>annotate = "value"</code>. See next few options for
-control over the labels used.</p></dd>
+<code>lim</code>. It is used when <code>annotate = "value"</code>. See <code>col.lim</code>, <code>font.lim</code> and
+<code>cex.lim</code> for control over the labels used.</p></dd>
 
 
 <dt id="arg-col-lim">col.lim<a class="anchor" aria-label="anchor" href="#arg-col-lim"></a></dt>
@@ -304,7 +302,8 @@ abbreviate "Monday" to "Mon".</p></dd>
 
 <dt id="arg-remove-empty">remove.empty<a class="anchor" aria-label="anchor" href="#arg-remove-empty"></a></dt>
 <dd><p>Should months with no data present be removed? Default is
-<code>TRUE</code>.</p></dd>
+<code>TRUE</code>. If <code>FALSE</code>, every month of each year in the data is shown (or only
+those in <code>month</code>, if given), including months with no data at all.</p></dd>
 
 
 <dt id="arg-show-year">show.year<a class="anchor" aria-label="anchor" href="#arg-show-year"></a></dt>
@@ -409,7 +408,7 @@ on the daily mean wind speed and direction are available.</p>
 <p>It is also possible to plot categorical scales. This is useful where, for
 example, an air quality index defines concentrations as bands, e.g., "good",
 "poor". In these cases users must supply <code>labels</code> and corresponding <code>breaks</code>.</p>
-<p>Note that is is possible to pre-calculate concentrations in some way before
+<p>Note that it is possible to pre-calculate concentrations in some way before
 passing the data to <code>calendarPlot()</code>. For example <code><a href="rollingMean.html">rollingMean()</a></code> could be
 used to calculate rolling 8-hour mean concentrations. The data can then be
 passed to <code>calendarPlot()</code> and <code>statistic = "max"</code> chosen, which will plot

@@ -187,6 +187,24 @@
 <li>
 <code><a href="https://rdrr.io/r/utils/head.html" class="external-link">head()</a></code>, <code><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail()</a></code> and <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> return their results without printing, and warn about (rather than error on) missing <code>subset</code>s.</li>
 </ul></li>
+<li><p>Percentile labels now use the correct ordinal suffix for every value: <code><a href="../reference/trendLevel.html">trendLevel()</a></code> and <code><a href="../reference/polarAnnulus.html">polarAnnulus()</a></code> previously gave, e.g., “11st”, “12nd” and “13rd”, and <code><a href="../reference/polarPlot.html">polarPlot()</a></code> gave, e.g., “1th” and “2th”.</p></li>
+<li>
+<p><code><a href="../reference/calendarPlot.html">calendarPlot()</a></code> fixes:</p>
+<ul><li>
+<code>cex.date</code> now sets the size of the day-of-month labels. Previously it was ignored and <code>cex.lim</code> was used instead.</li>
+<li>A month that starts on the first day of the week (e.g., a Saturday with the default <code>w.shift = 0</code>) no longer has a whole row of the previous month’s dates above it.</li>
+<li>When <code>year</code> isn’t given and the data cover several years, the earliest year is now selected, rather than the year of the first row (which differed for unsorted data). Missing dates no longer count as a separate year.</li>
+<li>
+<code>w.shift</code> must now be a whole number; values like <code>1.5</code> previously gave a garbled calendar and a stream of warnings.</li>
+<li>
+<code>percentile</code> now defaults to <code>95</code>, so <code>statistic = "percentile"</code> works without also setting <code>percentile</code>.</li>
+<li>Setting <code>annotate</code> alongside <code>windflow</code> now warns that the labels can’t be shown, rather than silently dropping them.</li>
+<li>The <code>type</code> documentation now correctly describes the layout: a single <code>type</code> forms the columns, and <code>c("month", type)</code> makes the months the columns.</li>
+<li>With <code>statistic = "percentile"</code>, the default key title now reads, e.g., “95th percentile o3” rather than “percentile o3”.</li>
+<li>The returned <code>data</code> no longer includes the unused <code>dateColour</code> column.</li>
+<li>
+<code>remove.empty = FALSE</code> now shows every month of each year, as intended. Previously, months before the first data or after the last were never shown, e.g., data from March to October gave no January, February, November or December panels.</li>
+</ul></li>
 </ul></div>
 </div>
     <div class="section level2">

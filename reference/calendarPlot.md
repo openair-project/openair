@@ -16,7 +16,7 @@ calendarPlot(
   type = "month",
   statistic = "mean",
   data.thresh = 0,
-  percentile = NA,
+  percentile = 95,
   annotate = "date",
   windflow = NULL,
   cols = "heat",
@@ -61,15 +61,14 @@ calendarPlot(
 - year:
 
   Year to plot e.g. `year = 2003`. If not supplied and `mydata` contains
-  more than one year, the first year of the data will be automatically
-  selected. Manually setting `year` to `NULL` will use all available
-  years.
+  more than one year, the earliest year of the data will be
+  automatically selected. Manually setting `year` to `NULL` will use all
+  available years.
 
 - month:
 
-  If only certain month are required. By default the function will plot
-  an entire year even if months are missing. To only plot certain months
-  use the `month` option where month is a numeric 1:12 e.g.
+  If only certain months are required. To only plot certain months use
+  the `month` option where month is a numeric 1:12 e.g.
   `month = c(1, 12)` to only plot January and December.
 
 - type:
@@ -77,9 +76,9 @@ calendarPlot(
   `type` determines how the data are split, i.e., conditioned, and then
   plotted. Only one type can be used with this function, as one faceting
   'direction' is reserved by the month of the year. If a single `type`
-  is given, it will form the "rows" of the resulting grid.
-  Alternatively, `c(type, "month")` can be used can be specified for
-  `type` to be used as the "columns" instead.
+  is given, its levels will form the columns of the resulting grid, with
+  the months as rows. Alternatively, `c("month", type)` can be specified
+  to swap these, so the months form the columns and `type` the rows.
 
   `type = "year"` is a special case for `calendarPlot()` and will
   automatically prevent a single year from being selected (unless
@@ -89,9 +88,9 @@ calendarPlot(
 
   Statistic passed to
   [`timeAverage()`](https://openair-project.github.io/openair/reference/timeAverage.md).
-  Note that if `statistic %in% c("max", "min")` and `annotate` is "ws"
-  or "wd", the hour corresponding to the maximum/minimum concentration
-  of `polluant` is used to provide the associated `ws` or `wd` and not
+  Note that if `statistic %in% c("max", "min")` and `windflow` is used,
+  the hour corresponding to the maximum/minimum concentration of
+  `pollutant` is used to provide the associated `ws` and `wd`, and not
   the maximum/minimum daily `ws` or `wd`.
 
 - data.thresh:
@@ -106,10 +105,8 @@ calendarPlot(
 
 - percentile:
 
-  The percentile level in percent used when `statistic = "percentile"`
-  and when aggregating the data with `avg.time`. More than one
-  percentile level is allowed for `type = NULL` e.g.
-  `percentile = c(50, 95)`. Not used if `avg.time = "default"`.
+  The percentile level (0-100) used when `statistic = "percentile"`.
+  Defaults to `95`.
 
 - annotate:
 
@@ -117,9 +114,12 @@ calendarPlot(
 
   - `"date"` — shows day of the month
 
-  - `"value"` — shows the daily mean value
+  - `"value"` — shows the daily value of `statistic`
 
   - `"none"` — shows no label
+
+  Labels can't be shown alongside wind vectors, so `annotate` is ignored
+  (with a warning, if set) when `windflow` is used.
 
 - windflow:
 
@@ -226,8 +226,8 @@ calendarPlot(
 - lim:
 
   A threshold value to help differentiate values above and below `lim`.
-  It is used when `annotate = "value"`. See next few options for control
-  over the labels used.
+  It is used when `annotate = "value"`. See `col.lim`, `font.lim` and
+  `cex.lim` for control over the labels used.
 
 - col.lim:
 
@@ -276,7 +276,9 @@ calendarPlot(
 
 - remove.empty:
 
-  Should months with no data present be removed? Default is `TRUE`.
+  Should months with no data present be removed? Default is `TRUE`. If
+  `FALSE`, every month of each year in the data is shown (or only those
+  in `month`, if given), including months with no data at all.
 
 - show.year:
 
@@ -413,7 +415,7 @@ for example, an air quality index defines concentrations as bands, e.g.,
 "good", "poor". In these cases users must supply `labels` and
 corresponding `breaks`.
 
-Note that is is possible to pre-calculate concentrations in some way
+Note that it is possible to pre-calculate concentrations in some way
 before passing the data to `calendarPlot()`. For example
 [`rollingMean()`](https://openair-project.github.io/openair/reference/rollingMean.md)
 could be used to calculate rolling 8-hour mean concentrations. The data
