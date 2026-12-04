@@ -49,6 +49,10 @@ the first that matches the whole string is used. The defaults accept
 yyyy-mm-dd and dd/mm/yyyy dates, optionally followed by HH:MM or HH:MM:SS.
 For example, use \code{format = "\%m/\%d/\%Y"} for US-style dates, or \code{format = "\%Y-\%m"} to give \code{start} and \code{end} as months.}
 }
+\value{
+A data frame: \code{mydata} filtered to the rows that match all of the
+selected dates and periods.
+}
 \description{
 Utility function to filter a data frame by a date range or specific date
 periods (month, year, etc.). All options are applied in turn, meaning this

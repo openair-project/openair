@@ -99,6 +99,7 @@
 #'   - `lineend`, `linejoin` and `linemitre` control how lines are drawn in the
 #'   right-hand panel.
 #'
+#' @return an [openair][openair-package] object
 #' @export
 #' @author David Carslaw
 #' @family model evaluation functions

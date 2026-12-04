@@ -47,6 +47,10 @@ the first that matches the whole string is used. The defaults accept
 yyyy-mm-dd, yyyy/mm/dd and dd/mm/yyyy dates, optionally followed by HH:MM
 or HH:MM:SS. For example, use \code{format = "\%m/\%d/\%Y"} for US-style dates.}
 }
+\value{
+\code{mydata} with an additional factor column, named using \code{name},
+identifying the time period each row falls into.
+}
 \description{
 This function partitions a data frame up into different time segments. It
 produces a new column, named using \code{name}, that can be used in many

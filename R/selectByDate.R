@@ -40,6 +40,8 @@
 #'   For example, use `format = "%m/%d/%Y"` for US-style dates, or `format =
 #'   "%Y-%m"` to give `start` and `end` as months.
 #'
+#' @return A data frame: `mydata` filtered to the rows that match all of the
+#'   selected dates and periods.
 #' @export
 #' @author David Carslaw
 #' @examples

@@ -57,6 +57,9 @@
 #'   labels will use the minimum number of decimal places possible to ensure the
 #'   breakpoints are unique, dropping all trailing zeroes.
 #'
+#' @return A list of options that can be passed to the `breaks` argument of
+#'   plotting functions like [polarPlot()].
+#'
 #' @export
 breakOpts <- function(
   breaks = NULL,

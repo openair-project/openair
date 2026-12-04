@@ -430,6 +430,11 @@ openColors <- openColours
 #'   sequential and diverging schemes can be interpolated to any number of
 #'   colours.
 #'
+#' @return A `tibble` with one row per colour scheme and columns `palette`
+#'   (the scheme name), `type` (`"sequential"`, `"diverging"` or
+#'   `"qualitative"`) and `max_n` (the maximum number of colours a qualitative
+#'   scheme supports; `NA` otherwise).
+#'
 #' @family colour functions
 #' @author Jack Davison
 #'

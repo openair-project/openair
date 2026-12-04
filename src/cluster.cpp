@@ -5,6 +5,10 @@
 using namespace Rcpp;
 
 //' Optimized Euclidean distance for trajectories
+//' @param Am,Bm Matrices of trajectory coordinates, with one column per
+//'   trajectory and one row per time step. Used by [trajCluster()].
+//' @return A lower-triangular matrix of distances between each pair of
+//'   trajectories.
 //' @export
 //' @keywords internal
 // [[Rcpp::export]]
@@ -66,6 +70,12 @@ NumericMatrix distEuclid(NumericMatrix Am, NumericMatrix Bm) {
 using namespace Rcpp;
 
 //' Optimized Distance matrix based on similarity of trajectory angles
+//' @param Lonm,Latm Matrices of trajectory longitudes and latitudes
+//'   respectively, with one column per trajectory and one row per time step.
+//'   The last row of the first column is taken as the origin. Used by
+//'   [trajCluster()].
+//' @return A lower-triangular matrix of angle-based distances between each
+//'   pair of trajectories.
 //' @export
 //' @keywords internal
 // [[Rcpp::export]]

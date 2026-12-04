@@ -70,6 +70,9 @@
 #'   representing the statistics. If `transpose = TRUE` then the results have
 #'   columns for each pollutant-type combination.
 #' @param ... Passed to [cutData()] for use with `type`.
+#' @return A data frame with one row per `pollutant`, year and `type`, and one
+#'   column per statistic. If `transpose = TRUE`, there is one row per year and
+#'   statistic, and one column per pollutant-`type` combination.
 #' @export
 #' @author David Carslaw
 #' @examples

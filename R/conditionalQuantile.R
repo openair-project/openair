@@ -64,6 +64,7 @@
 #' @param min.bin The minimum number of points required for the estimates of the
 #'   25/75th and 10/90th percentiles.
 #'
+#' @return an [openair][openair-package] object
 #' @export
 #'
 #' @author David Carslaw

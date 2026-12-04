@@ -6,6 +6,14 @@
 \usage{
 distEuclid(Am, Bm)
 }
+\arguments{
+\item{Am, Bm}{Matrices of trajectory coordinates, with one column per
+trajectory and one row per time step. Used by \code{\link[=trajCluster]{trajCluster()}}.}
+}
+\value{
+A lower-triangular matrix of distances between each pair of
+trajectories.
+}
 \description{
 Optimized Euclidean distance for trajectories
 }

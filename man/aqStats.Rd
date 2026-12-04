@@ -47,6 +47,11 @@ to \code{TRUE}.}
 
 \item{...}{Passed to \code{\link[=cutData]{cutData()}} for use with \code{type}.}
 }
+\value{
+A data frame with one row per \code{pollutant}, year and \code{type}, and one
+column per statistic. If \code{transpose = TRUE}, there is one row per year and
+statistic, and one column per pollutant-\code{type} combination.
+}
 \description{
 This function calculates a range of common and air pollution-specific
 statistics from a data frame. The statistics are calculated on an annual

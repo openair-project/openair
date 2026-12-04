@@ -5,12 +5,16 @@
 #' @param x Numeric vector to smooth
 #' @param sigma Standard deviation of the Gaussian kernel
 #' @param threshold Min fraction of valid data in window (0-1)
-#' @keywords internal
+#' @noRd
 rolling_gaussian_cpp <- function(x, sigma, threshold = 0.5) {
     .Call(`_openair_rolling_gaussian_cpp`, x, sigma, threshold)
 }
 
 #' Optimized Euclidean distance for trajectories
+#' @param Am,Bm Matrices of trajectory coordinates, with one column per
+#'   trajectory and one row per time step. Used by [trajCluster()].
+#' @return A lower-triangular matrix of distances between each pair of
+#'   trajectories.
 #' @export
 #' @keywords internal
 distEuclid <- function(Am, Bm) {
@@ -18,6 +22,12 @@ distEuclid <- function(Am, Bm) {
 }
 
 #' Optimized Distance matrix based on similarity of trajectory angles
+#' @param Lonm,Latm Matrices of trajectory longitudes and latitudes
+#'   respectively, with one column per trajectory and one row per time step.
+#'   The last row of the first column is taken as the origin. Used by
+#'   [trajCluster()].
+#' @return A lower-triangular matrix of angle-based distances between each
+#'   pair of trajectories.
 #' @export
 #' @keywords internal
 distAngle <- function(Lonm, Latm) {

@@ -135,6 +135,9 @@ when using \code{type}.
 right-hand panel.
 }}
 }
+\value{
+an \link[=openair-package]{openair} object
+}
 \description{
 This function enhances \code{\link[=conditionalQuantile]{conditionalQuantile()}} by also considering how other
 variables vary over the same intervals. Conditional quantiles are very useful

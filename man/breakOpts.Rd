@@ -64,6 +64,10 @@ the number of digits used in formatting the break numbers. If \code{NULL}, the
 labels will use the minimum number of decimal places possible to ensure the
 breakpoints are unique, dropping all trailing zeroes.}
 }
+\value{
+A list of options that can be passed to the \code{breaks} argument of
+plotting functions like \code{\link[=polarPlot]{polarPlot()}}.
+}
 \description{
 This function provides a convenient way to set default options for \code{breaks}
 arguments in \code{openair} plots, which cut continuous colour scales into

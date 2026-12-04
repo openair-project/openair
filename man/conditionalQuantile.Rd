@@ -154,6 +154,9 @@ plots; see \code{\link[ggplot2:geom_line]{ggplot2::geom_line()}} for more inform
 labels and any other annotations.
 }}
 }
+\value{
+an \link[=openair-package]{openair} object
+}
 \description{
 Function to calculate conditional quantiles with flexible conditioning. The
 function is for use in model evaluation and more generally to help better

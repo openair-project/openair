@@ -37,6 +37,8 @@
 #'   the partition *after* the split date, which is consistent with how `start`
 #'   is treated in [selectByDate()].
 #'
+#' @return `mydata` with an additional factor column, named using `name`,
+#'   identifying the time period each row falls into.
 #' @export
 #' @author David Carslaw
 #' @examples

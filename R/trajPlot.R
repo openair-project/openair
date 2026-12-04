@@ -87,6 +87,7 @@
 #' @param origin If true a filled circle dot is shown to mark the receptor
 #'   point.
 #'
+#' @return an [openair][openair-package] object
 #' @export
 #' @family trajectory analysis functions
 #' @author David Carslaw

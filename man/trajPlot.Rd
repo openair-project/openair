@@ -223,6 +223,9 @@ plots; see \code{\link[ggplot2:geom_line]{ggplot2::geom_line()}} for more inform
 labels and any other annotations.
 }}
 }
+\value{
+an \link[=openair-package]{openair} object
+}
 \description{
 This function plots back trajectories. This function requires that data are
 imported using the \code{\link[=importTraj]{importTraj()}} function, or matches that structure.
