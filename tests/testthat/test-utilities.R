@@ -1,5 +1,16 @@
 # Tests for internal helpers in R/utilities.R
 
+test_that("ordinal() gives the right English suffixes", {
+  expect_equal(
+    ordinal(c(1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 50, 95, 99, 101, 111, 112)),
+    c(
+      "1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd",
+      "23rd", "50th", "95th", "99th", "101st", "111th", "112th"
+    )
+  )
+  expect_equal(ordinal(99.5), "99.5th")
+})
+
 test_that("map_type() handles zero-row and non-data-frame results", {
   df <- data.frame(g = c("a", "b"), x = 1:2)
 

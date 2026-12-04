@@ -908,7 +908,7 @@ polarPlot <-
         key_header <- "weighted mean"
       }
       if (key_header == "percentile") {
-        key_header <- paste0(percentile, "th percentile")
+        key_header <- paste(ordinal(percentile), "percentile")
       }
 
       if ("cpf" %in% key_header) {

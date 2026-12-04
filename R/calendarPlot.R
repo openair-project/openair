@@ -25,7 +25,7 @@
 #' example, an air quality index defines concentrations as bands, e.g., "good",
 #' "poor". In these cases users must supply `labels` and corresponding `breaks`.
 #'
-#' Note that is is possible to pre-calculate concentrations in some way before
+#' Note that it is possible to pre-calculate concentrations in some way before
 #' passing the data to [calendarPlot()]. For example [rollingMean()] could be
 #' used to calculate rolling 8-hour mean concentrations. The data can then be
 #' passed to [calendarPlot()] and `statistic = "max"` chosen, which will plot
@@ -38,41 +38,45 @@
 #'   data frame should be supplied e.g. `pollutant = "nox"`.
 #'
 #' @param year Year to plot e.g. `year = 2003`. If not supplied and `mydata`
-#'   contains more than one year, the first year of the data will be
+#'   contains more than one year, the earliest year of the data will be
 #'   automatically selected. Manually setting `year` to `NULL` will use all
 #'   available years.
 #'
-#' @param month If only certain month are required. By default the function will
-#'   plot an entire year even if months are missing. To only plot certain months
+#' @param month If only certain months are required. To only plot certain months
 #'   use the `month` option where month is a numeric 1:12 e.g. `month = c(1,
 #'   12)` to only plot January and December.
 #'
 #' @param annotate This option controls what appears on each day of the
 #'   calendar. Can be:
 #'   - `"date"` --- shows day of the month
-#'   - `"value"` --- shows the daily mean value
+#'   - `"value"` --- shows the daily value of `statistic`
 #'   - `"none"` --- shows no label
+#'
+#'   Labels can't be shown alongside wind vectors, so `annotate` is ignored
+#'   (with a warning, if set) when `windflow` is used.
 #'
 #' @param type `type` determines how the data are split, i.e., conditioned, and
 #'   then plotted. Only one type can be used with this function, as one faceting
 #'   'direction' is reserved by the month of the year. If a single `type` is
-#'   given, it will form the "rows" of the resulting grid. Alternatively,
-#'   `c(type, "month")` can be used can be specified for `type` to be used as
-#'   the "columns" instead.
+#'   given, its levels will form the columns of the resulting grid, with the
+#'   months as rows. Alternatively, `c("month", type)` can be specified to swap
+#'   these, so the months form the columns and `type` the rows.
 #'
 #'   `type = "year"` is a special case for [calendarPlot()] and will
 #'   automatically prevent a single year from being selected (unless specified
 #'   using the `year` argument) and set `show.year` to `FALSE`.
 #'
 #' @param statistic Statistic passed to [timeAverage()]. Note that if `statistic
-#'   %in% c("max", "min")` and `annotate` is "ws" or "wd", the hour
-#'   corresponding to the maximum/minimum concentration of `polluant` is used to
-#'   provide the associated `ws` or `wd` and not the maximum/minimum daily `ws`
-#'   or `wd`.
+#'   %in% c("max", "min")` and `windflow` is used, the hour corresponding to
+#'   the maximum/minimum concentration of `pollutant` is used to provide the
+#'   associated `ws` and `wd`, and not the maximum/minimum daily `ws` or `wd`.
+#'
+#' @param percentile The percentile level (0-100) used when `statistic =
+#'   "percentile"`. Defaults to `95`.
 #'
 #' @param lim A threshold value to help differentiate values above and below
-#'   `lim`. It is used when `annotate = "value"`. See next few options for
-#'   control over the labels used.
+#'   `lim`. It is used when `annotate = "value"`. See `col.lim`, `font.lim` and
+#'   `cex.lim` for control over the labels used.
 #'
 #' @param col.lim For the annotation of concentration labels on each day. The
 #'   first sets the colour of the text below `lim` and the second sets the
@@ -104,7 +108,8 @@
 #'   abbreviate "Monday" to "Mon".
 #'
 #' @param remove.empty Should months with no data present be removed? Default is
-#'   `TRUE`.
+#'   `TRUE`. If `FALSE`, every month of each year in the data is shown (or only
+#'   those in `month`, if given), including months with no data at all.
 #'
 #' @param show.year If only a single year is being plotted, should the calendar
 #'   labels include the year label? `TRUE` creates labels like "January-2000",
@@ -176,7 +181,7 @@ calendarPlot <-
     type = "month",
     statistic = "mean",
     data.thresh = 0,
-    percentile = NA,
+    percentile = 95,
     annotate = "date",
     windflow = NULL,
     cols = "heat",
@@ -204,6 +209,9 @@ calendarPlot <-
     key = NULL,
     ...
   ) {
+    # record before `annotate` is reassigned, which makes missing() FALSE
+    annotate_set <- !missing(annotate)
+
     # correct use of annotate
     if (annotate %in% c("ws", "wd")) {
       cli::cli_warn(
@@ -228,14 +236,14 @@ calendarPlot <-
         )
       }
 
-      months_as_rows <- which(type == "month") == 1
+      # c("month", type) puts the months in the columns
+      months_as_cols <- which(type == "month") == 1
 
       type <- unique(type[type != "month"])
     } else {
-      # if one type, it must be "month", so there is no other type; assume
-      # months as rows
+      # one type, so months form the rows and any other type the columns
       type <- normalise_type(setdiff(type, "month"))
-      months_as_rows <- FALSE
+      months_as_cols <- FALSE
     }
 
     annotate <- rlang::arg_match(annotate, c("date", "value", "none"))
@@ -248,6 +256,12 @@ calendarPlot <-
     )
     # can't annotate with windflow
     if (windflow$windflow) {
+      if (annotate_set && annotate != "none") {
+        cli::cli_warn(c(
+          "!" = "{.arg annotate} can't be used with {.arg windflow}, so {.code annotate = {.val {annotate}}} has been ignored.",
+          "i" = "Set {.arg windflow} to {.val {FALSE}} to show labels."
+        ))
+      }
       annotate <- "none"
     }
 
@@ -263,10 +277,19 @@ calendarPlot <-
     }
 
     # check w.shift
-    if (w.shift < 0 || w.shift > 6) {
+    if (
+      !rlang::is_integerish(w.shift, n = 1, finite = TRUE) ||
+        w.shift < 0 ||
+        w.shift > 6
+    ) {
       cli::cli_abort(
-        "{.arg w.shift} should be between {.val {0}} and {.val {6}}."
+        "{.arg w.shift} should be a whole number between {.val {0}} and {.val {6}}."
       )
+    }
+
+    # default key title, e.g. "95th percentile o3"
+    if (missing(key.title) && statistic == "percentile") {
+      key.title <- paste(ordinal(percentile), "percentile", pollutant)
     }
 
     # extra args
@@ -294,9 +317,9 @@ calendarPlot <-
 
     # check a single year
     if (missing(year) && !identical(type, "year")) {
-      unique_years <- unique(lubridate::year(mydata$date))
-      if (dplyr::n_distinct(unique_years) > 1) {
-        year <- unique_years[1]
+      unique_years <- unique(stats::na.omit(lubridate::year(mydata$date)))
+      if (length(unique_years) > 1) {
+        year <- min(unique_years)
         cli::cli_warn(
           c(
             "!" = "Multiple years of data detected. Setting {.arg year} to {year}.",
@@ -327,11 +350,13 @@ calendarPlot <-
       type <- "wd_cuts"
     }
 
-    # all the days in the period - to be bound later
+    # every day of every year in the data - to be bound later. Whole years are
+    # used so that `remove.empty = FALSE` shows all twelve months; empty months
+    # are otherwise dropped below
+    date_range <- range(lubridate::as_date(mydata$date), na.rm = TRUE)
     all_dates <- seq(
-      lubridate::as_date(lubridate::floor_date(min(mydata$date), "month")),
-      lubridate::as_date(lubridate::ceiling_date(max(mydata$date), "month")) -
-        1,
+      lubridate::make_date(lubridate::year(date_range[1]), 1, 1),
+      lubridate::make_date(lubridate::year(date_range[2]), 12, 31),
       by = "day"
     )
 
@@ -444,8 +469,8 @@ calendarPlot <-
       mydata <- dplyr::select(mydata, -"years")
     }
 
-    # type is always "cuts"
-    if (months_as_rows) {
+    # type always includes "cuts"; get_facet() puts type[1] in the columns
+    if (months_as_cols) {
       type <- c("cuts", type)
     } else {
       type <- c(type, "cuts")
@@ -529,7 +554,7 @@ calendarPlot <-
         ggplot2::aes(
           label = .data[["date.mat"]]
         ),
-        size = cex.lim[1] * 11,
+        size = cex.date * 11,
         fontface = font.lim[1],
         size.unit = "pt"
       ) +
@@ -606,7 +631,7 @@ calendarPlot <-
           ggplot2::aes(
             label = .data[["date.mat"]]
           ),
-          size = cex.lim[1] * 11,
+          size = cex.date * 11,
           size.unit = "pt",
           fontface = font.lim[1],
           color = col.lim[2]
@@ -721,7 +746,7 @@ prepare_calendar_data <- function(
 prepare_calendar_grid <- function(mydata, pollutant, w.shift) {
   # number of blank cells at beginning to get calendar format
   pad.start <-
-    (as.numeric(format(mydata$date[1], "%w")) - w.shift) %% 7 + 1
+    (as.numeric(format(mydata$date[1], "%w")) - w.shift + 1) %% 7
 
   # need to do in reverse to plot easily
   conc <- rev(mydata[[pollutant]])
@@ -750,13 +775,6 @@ prepare_calendar_grid <- function(mydata, pollutant, w.shift) {
     theDates <- c(theDates, beginDates)
   }
 
-  # colurs for dates
-  dateColour <- c(
-    rep("grey70", daysAtEnd),
-    rep("black", nrow(mydata)),
-    rep("grey70", pad.start)
-  )
-
   # create and reverse matrix for data
   reversed_matrix <- function(data) {
     mat <- matrix(data, ncol = 7, byrow = TRUE)
@@ -767,7 +785,6 @@ prepare_calendar_grid <- function(mydata, pollutant, w.shift) {
   conc.mat <- reversed_matrix(conc)
   date.mat <- reversed_matrix(theDates)
   actual_date.mat <- reversed_matrix(actual_date)
-  colour.mat <- reversed_matrix(dateColour)
 
   # Create grid and results
   grid <- data.frame(expand.grid(x = 1:7, y = 1:6))
@@ -777,7 +794,6 @@ prepare_calendar_grid <- function(mydata, pollutant, w.shift) {
     y = grid$y,
     conc.mat,
     date.mat = date.mat,
-    dateColour = colour.mat,
     date = lubridate::as_date(actual_date.mat)
   )
   results

@@ -574,15 +574,7 @@ polarAnnulus <-
       key_header <- statistic
       key_header[key_header == "weighted.mean"] <- "weighted mean"
       if (statistic == "percentile") {
-        lastnum <- substr(percentile, nchar(percentile), nchar(percentile))
-        numend <- dplyr::recode_values(
-          lastnum,
-          "1" ~ "st",
-          "2" ~ "nd",
-          "3" ~ "rd",
-          default = "th"
-        )
-        key_header <- paste(paste0(percentile, numend), "percentile")
+        key_header <- paste(ordinal(percentile), "percentile")
       }
       if (statistic == "cpf") {
         key_header <- c("CPF probability")

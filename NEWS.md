@@ -137,6 +137,20 @@
   - `print()` returns the object invisibly and writes to standard output (so it works with `capture.output()`, R Markdown and Quarto), with a more compact description. Long calls now display correctly, also in `results()`.
   - `head()`, `tail()` and `summary()` return their results without printing, and warn about (rather than error on) missing `subset`s.
 
+- Percentile labels now use the correct ordinal suffix for every value: `trendLevel()` and `polarAnnulus()` previously gave, e.g., "11st", "12nd" and "13rd", and `polarPlot()` gave, e.g., "1th" and "2th".
+
+- `calendarPlot()` fixes:
+  - `cex.date` now sets the size of the day-of-month labels. Previously it was ignored and `cex.lim` was used instead.
+  - A month that starts on the first day of the week (e.g., a Saturday with the default `w.shift = 0`) no longer has a whole row of the previous month's dates above it.
+  - When `year` isn't given and the data cover several years, the earliest year is now selected, rather than the year of the first row (which differed for unsorted data). Missing dates no longer count as a separate year.
+  - `w.shift` must now be a whole number; values like `1.5` previously gave a garbled calendar and a stream of warnings.
+  - `percentile` now defaults to `95`, so `statistic = "percentile"` works without also setting `percentile`.
+  - Setting `annotate` alongside `windflow` now warns that the labels can't be shown, rather than silently dropping them.
+  - The `type` documentation now correctly describes the layout: a single `type` forms the columns, and `c("month", type)` makes the months the columns.
+  - With `statistic = "percentile"`, the default key title now reads, e.g., "95th percentile o3" rather than "percentile o3".
+  - The returned `data` no longer includes the unused `dateColour` column.
+  - `remove.empty = FALSE` now shows every month of each year, as intended. Previously, months before the first data or after the last were never shown, e.g., data from March to October gave no January, February, November or December panels.
+
 # openair 3.2.0
 
 ## Dependency Changes

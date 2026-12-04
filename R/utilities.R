@@ -705,6 +705,22 @@ samp_boot_block <- function(n, b, block_length = 20) {
 
 # ---- 6. Vector helpers ------------------------------------------------------
 
+#' Format numbers as English ordinals, e.g., 1st, 2nd, 3rd, 11th, 95th
+#'
+#' Non-whole numbers take "th", e.g., "99.5th".
+#' @noRd
+ordinal <- function(x) {
+  n <- abs(x) %% 100
+  suffix <- dplyr::case_when(
+    n %in% 11:13 ~ "th",
+    n %% 10 == 1 ~ "st",
+    n %% 10 == 2 ~ "nd",
+    n %% 10 == 3 ~ "rd",
+    .default = "th"
+  )
+  paste0(x, suffix)
+}
+
 #' Round to the nearest multiple of `accuracy` (from plyr)
 #' @noRd
 round_any <- function(x, accuracy, f = round) {

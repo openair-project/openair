@@ -12,7 +12,7 @@ calendarPlot(
   type = "month",
   statistic = "mean",
   data.thresh = 0,
-  percentile = NA,
+  percentile = 95,
   annotate = "date",
   windflow = NULL,
   cols = "heat",
@@ -49,29 +49,27 @@ least one variable to plot.}
 data frame should be supplied e.g. \code{pollutant = "nox"}.}
 
 \item{year}{Year to plot e.g. \code{year = 2003}. If not supplied and \code{mydata}
-contains more than one year, the first year of the data will be
+contains more than one year, the earliest year of the data will be
 automatically selected. Manually setting \code{year} to \code{NULL} will use all
 available years.}
 
-\item{month}{If only certain month are required. By default the function will
-plot an entire year even if months are missing. To only plot certain months
+\item{month}{If only certain months are required. To only plot certain months
 use the \code{month} option where month is a numeric 1:12 e.g. \code{month = c(1, 12)} to only plot January and December.}
 
 \item{type}{\code{type} determines how the data are split, i.e., conditioned, and
 then plotted. Only one type can be used with this function, as one faceting
 'direction' is reserved by the month of the year. If a single \code{type} is
-given, it will form the "rows" of the resulting grid. Alternatively,
-\code{c(type, "month")} can be used can be specified for \code{type} to be used as
-the "columns" instead.
+given, its levels will form the columns of the resulting grid, with the
+months as rows. Alternatively, \code{c("month", type)} can be specified to swap
+these, so the months form the columns and \code{type} the rows.
 
 \code{type = "year"} is a special case for \code{\link[=calendarPlot]{calendarPlot()}} and will
 automatically prevent a single year from being selected (unless specified
 using the \code{year} argument) and set \code{show.year} to \code{FALSE}.}
 
-\item{statistic}{Statistic passed to \code{\link[=timeAverage]{timeAverage()}}. Note that if \code{statistic \%in\% c("max", "min")} and \code{annotate} is "ws" or "wd", the hour
-corresponding to the maximum/minimum concentration of \code{polluant} is used to
-provide the associated \code{ws} or \code{wd} and not the maximum/minimum daily \code{ws}
-or \code{wd}.}
+\item{statistic}{Statistic passed to \code{\link[=timeAverage]{timeAverage()}}. Note that if \code{statistic \%in\% c("max", "min")} and \code{windflow} is used, the hour corresponding to
+the maximum/minimum concentration of \code{pollutant} is used to provide the
+associated \code{ws} and \code{wd}, and not the maximum/minimum daily \code{ws} or \code{wd}.}
 
 \item{data.thresh}{The data capture threshold to use (\%). A value of zero
 means that all available data will be used in a particular period
@@ -80,16 +78,18 @@ will mean that all data will need to be present for the average to be
 calculated, else it is recorded as \code{NA}. See also \code{interval}, \code{start.date}
 and \code{end.date} to see whether it is advisable to set these other options.}
 
-\item{percentile}{The percentile level in percent used when \code{statistic = "percentile"} and when aggregating the data with \code{avg.time}. More than one
-percentile level is allowed for \code{type = NULL} e.g. \code{percentile = c(50, 95)}. Not used if \code{avg.time = "default"}.}
+\item{percentile}{The percentile level (0-100) used when \code{statistic = "percentile"}. Defaults to \code{95}.}
 
 \item{annotate}{This option controls what appears on each day of the
 calendar. Can be:
 \itemize{
 \item \code{"date"} --- shows day of the month
-\item \code{"value"} --- shows the daily mean value
+\item \code{"value"} --- shows the daily value of \code{statistic}
 \item \code{"none"} --- shows no label
-}}
+}
+
+Labels can't be shown alongside wind vectors, so \code{annotate} is ignored
+(with a warning, if set) when \code{windflow} is used.}
 
 \item{windflow}{If \code{TRUE}, the vector-averaged wind speed and direction will
 be plotted using arrows. Alternatively, can be a list of arguments to
@@ -162,8 +162,8 @@ and \code{"reverse"}.
 }}
 
 \item{lim}{A threshold value to help differentiate values above and below
-\code{lim}. It is used when \code{annotate = "value"}. See next few options for
-control over the labels used.}
+\code{lim}. It is used when \code{annotate = "value"}. See \code{col.lim}, \code{font.lim} and
+\code{cex.lim} for control over the labels used.}
 
 \item{col.lim}{For the annotation of concentration labels on each day. The
 first sets the colour of the text below \code{lim} and the second sets the
@@ -195,7 +195,8 @@ number of letters to abbreviate until. For example, \code{w.abbr.len = 3} will
 abbreviate "Monday" to "Mon".}
 
 \item{remove.empty}{Should months with no data present be removed? Default is
-\code{TRUE}.}
+\code{TRUE}. If \code{FALSE}, every month of each year in the data is shown (or only
+those in \code{month}, if given), including months with no data at all.}
 
 \item{show.year}{If only a single year is being plotted, should the calendar
 labels include the year label? \code{TRUE} creates labels like "January-2000",
@@ -293,7 +294,7 @@ It is also possible to plot categorical scales. This is useful where, for
 example, an air quality index defines concentrations as bands, e.g., "good",
 "poor". In these cases users must supply \code{labels} and corresponding \code{breaks}.
 
-Note that is is possible to pre-calculate concentrations in some way before
+Note that it is possible to pre-calculate concentrations in some way before
 passing the data to \code{\link[=calendarPlot]{calendarPlot()}}. For example \code{\link[=rollingMean]{rollingMean()}} could be
 used to calculate rolling 8-hour mean concentrations. The data can then be
 passed to \code{\link[=calendarPlot]{calendarPlot()}} and \code{statistic = "max"} chosen, which will plot
