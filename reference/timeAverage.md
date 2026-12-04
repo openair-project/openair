@@ -46,7 +46,7 @@ timeAverage(
 
   - *Single-unit periods* (`"hour"`, `"day"`, `"week"`, etc.) are
     floored to the start of the enclosing unit in the data's timezone
-    (e.g. `"day"` floors to midnight).
+    (e.g. `"day"` floors to midnight). `"DSTday"` is treated as `"day"`.
 
   - *Multi-unit fixed-length periods* (`"3 day"`, `"6 hour"`,
     `"2 week"`, etc.) use epoch-aligned arithmetic: bin boundaries are
@@ -90,10 +90,16 @@ timeAverage(
   Can be one of `"mean"`, `"max"`, `"min"`, `"median"`, `"frequency"`,
   `"sum"`, `"sd"`, `"percentile"`. Note that `"sd"` is the standard
   deviation, `"frequency"` is the number (frequency) of valid records in
-  the period and `"data.cap"` is the percentage data capture.
-  `"percentile"` is the percentile level (%) between 0-100, which can be
-  set using the `"percentile"` option — see below. Not used if
-  `avg.time = "default"`.
+  the period and `"data.cap"` is the proportion (0-1) of valid records
+  in the period. `"percentile"` is the percentile level (%) between
+  0-100, which can be set using the `"percentile"` option — see below.
+  Not used if `avg.time = "default"`.
+
+  Wind direction (`wd`) is vector-averaged for `"mean"` and `"median"`,
+  i.e., calculated from the averaged wind components. It is returned as
+  `NA` for `"sd"`, `"percentile"` and `"sum"`, which have no meaningful
+  equivalent for a circular variable. For other statistics `wd` is
+  treated like any other variable.
 
 - type:
 
@@ -163,7 +169,8 @@ timeAverage(
   180 degrees and 2m/s for the second hour. The scalar average of the
   wind speed is simply the arithmetic average = 2m/s and the vector
   average is 0m/s. Vector-averaged wind speeds will always be lower than
-  scalar-averaged values.
+  scalar-averaged values. Only used when `statistic` is `"mean"` or
+  `"median"`.
 
 - fill:
 

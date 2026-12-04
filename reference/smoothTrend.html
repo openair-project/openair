@@ -118,7 +118,7 @@ March, April, May and so on.</p>
 <p><strong>Period boundary behaviour:</strong> how bin boundaries are determined depends on
 the type of period:</p><ul><li><p><em>Single-unit periods</em> (<code>"hour"</code>, <code>"day"</code>, <code>"week"</code>, etc.) are floored to
 the start of the enclosing unit in the data's timezone (e.g. <code>"day"</code>
-floors to midnight).</p></li>
+floors to midnight). <code>"DSTday"</code> is treated as <code>"day"</code>.</p></li>
 <li><p><em>Multi-unit fixed-length periods</em> (<code>"3 day"</code>, <code>"6 hour"</code>, <code>"2 week"</code>,
 etc.) use epoch-aligned arithmetic: bin boundaries are fixed multiples of
 the period length counted from 1970-01-01, so the same calendar dates

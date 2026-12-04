@@ -64,7 +64,7 @@ smoothTrend(
 
   - *Single-unit periods* (`"hour"`, `"day"`, `"week"`, etc.) are
     floored to the start of the enclosing unit in the data's timezone
-    (e.g. `"day"` floors to midnight).
+    (e.g. `"day"` floors to midnight). `"DSTday"` is treated as `"day"`.
 
   - *Multi-unit fixed-length periods* (`"3 day"`, `"6 hour"`,
     `"2 week"`, etc.) use epoch-aligned arithmetic: bin boundaries are

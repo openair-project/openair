@@ -60,6 +60,12 @@
 
 ### New Features
 
+- [`timeAverage()`](https://openair-project.github.io/openair/reference/timeAverage.md)
+  is substantially faster, particularly for large datasets with many
+  sites: around 18x for hourly data from 20 sites with `data.thresh`.
+  The duplicate date check used by several functions is also much
+  faster.
+
 - Polar plots
   ([`windRose()`](https://openair-project.github.io/openair/reference/windRose.md),
   [`pollutionRose()`](https://openair-project.github.io/openair/reference/pollutionRose.md),
@@ -151,6 +157,23 @@
   sites gave an error.
 
 ### Bug Fixes
+
+- [`timeAverage()`](https://openair-project.github.io/openair/reference/timeAverage.md)
+  no longer merges repeated clock times when the clocks go back, e.g.,
+  01:00 BST and 01:00 GMT in data in `"Europe/London"` time, which were
+  previously averaged as one period. Output is now always sorted by
+  date.
+
+- [`timeAverage()`](https://openair-project.github.io/openair/reference/timeAverage.md)
+  now adds `NA` rows for missing periods in data with daylight saving
+  time, as it already did for data in UTC/GMT.
+
+- [`timeAverage()`](https://openair-project.github.io/openair/reference/timeAverage.md)
+  now returns `NA` for wind direction when `statistic` is `"sd"`,
+  `"percentile"` or `"sum"`. These were previously applied to the wind
+  components (or, for `"sum"`, to the directions themselves), giving
+  meaningless values, e.g., `"sd"` directions were always between 0 and
+  90 degrees. `"mean"` and `"median"` are unchanged.
 
 - [`polarAnnulus()`](https://openair-project.github.io/openair/reference/polarAnnulus.md)
   fixes:
