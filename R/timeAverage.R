@@ -438,7 +438,7 @@ validate_timeaverage_inputs <- function(data.thresh, percentile, statistic) {
 #' @noRd
 bind_start_and_end_dates <- function(mydata, type, start.date, end.date, tz) {
   add_row <- function(df, date, at_start) {
-    if (is.na(date) || any(df$date == date)) {
+    if (is.null(date) || is.na(date) || any(df$date == date)) {
       return(df)
     }
     newline <- data.frame(date = lubridate::with_tz(date, tz))
