@@ -251,7 +251,11 @@ timeAverage <- function(
 
   # read start/end dates strictly, in the time zone of the data
   if (!is.null(start.date) && !all(is.na(start.date))) {
-    start.date <- as_strict_datetime(start.date, formats = date_formats, tz = TZ)
+    start.date <- as_strict_datetime(
+      start.date,
+      formats = date_formats,
+      tz = TZ
+    )
   }
   if (!is.null(end.date) && !all(is.na(end.date))) {
     end.date <- as_strict_datetime(end.date, formats = date_formats, tz = TZ)
@@ -331,7 +335,10 @@ time_average_group <- function(
   )
 
   # expand rather than aggregate if avg.time is shorter than the data interval
-  seconds_data_interval <- find_time_interval(mydata$date, return_seconds = TRUE)
+  seconds_data_interval <- find_time_interval(
+    mydata$date,
+    return_seconds = TRUE
+  )
   if (is.na(seconds_data_interval)) {
     seconds_data_interval <- avg$seconds # only one distinct date
   }
@@ -369,7 +376,11 @@ time_average_group <- function(
 
   # add NA rows for missing periods, stepping in the same way as the bins
   if (avg.time != "season") {
-    avmet <- pad_dates_timeavg(avmet, type = type, interval = pad_step(avg, avg.time))
+    avmet <- pad_dates_timeavg(
+      avmet,
+      type = type,
+      interval = pad_step(avg, avg.time)
+    )
   }
 
   avmet
@@ -387,7 +398,13 @@ time_average_group <- function(
 #'
 #' `Uu` and `Vv` are then dropped.
 #' @noRd
-average_wind_direction <- function(avmet, has_wd, has_ws, statistic, vector.ws) {
+average_wind_direction <- function(
+  avmet,
+  has_wd,
+  has_ws,
+  statistic,
+  vector.ws
+) {
   if (has_wd) {
     if (statistic %in% c("mean", "median")) {
       avmet$wd <- (atan2(avmet$Uu, avmet$Vv) * 180 / pi) %% 360
@@ -446,7 +463,11 @@ bind_start_and_end_dates <- function(mydata, type, start.date, end.date, tz) {
     }
     newline <- data.frame(date = lubridate::with_tz(date, tz))
     newline[type] <- df[1, type]
-    if (at_start) dplyr::bind_rows(newline, df) else dplyr::bind_rows(df, newline)
+    if (at_start) {
+      dplyr::bind_rows(newline, df)
+    } else {
+      dplyr::bind_rows(df, newline)
+    }
   }
 
   mydata <- add_row(mydata, start.date, at_start = TRUE)
@@ -590,7 +611,10 @@ aggregate_by_date <- function(mydata, statistic, threshold, probs, tz) {
 
   # one original date per bin keeps its class (Date or POSIXct)
   dates <- mydata$date[match(bins, date_num)]
-  dplyr::as_tibble(c(list(date = lubridate::as_datetime(dates, tz = tz)), stats))
+  dplyr::as_tibble(c(
+    list(date = lubridate::as_datetime(dates, tz = tz)),
+    stats
+  ))
 }
 
 #' Calculate Uu and Vv if wd & ws are in the data
