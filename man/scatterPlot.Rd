@@ -83,7 +83,7 @@ the type of period:
 \itemize{
 \item \emph{Single-unit periods} (\code{"hour"}, \code{"day"}, \code{"week"}, etc.) are floored to
 the start of the enclosing unit in the data's timezone (e.g. \code{"day"}
-floors to midnight).
+floors to midnight). \code{"DSTday"} is treated as \code{"day"}.
 \item \emph{Multi-unit fixed-length periods} (\code{"3 day"}, \code{"6 hour"}, \code{"2 week"},
 etc.) use epoch-aligned arithmetic: bin boundaries are fixed multiples of
 the period length counted from 1970-01-01, so the same calendar dates
@@ -119,9 +119,16 @@ and \code{end.date} to see whether it is advisable to set these other options.}
 the mean. Can be one of \code{"mean"}, \code{"max"}, \code{"min"}, \code{"median"},
 \code{"frequency"}, \code{"sum"}, \code{"sd"}, \code{"percentile"}. Note that \code{"sd"} is the
 standard deviation, \code{"frequency"} is the number (frequency) of valid
-records in the period and \code{"data.cap"} is the percentage data capture.
+records in the period and \code{"data.cap"} is the proportion (0-1) of valid
+records in the period.
 \code{"percentile"} is the percentile level (\%) between 0-100, which can be set
-using the \code{"percentile"} option --- see below. Not used if \code{avg.time = "default"}.}
+using the \code{"percentile"} option --- see below. Not used if \code{avg.time = "default"}.
+
+Wind direction (\code{wd}) is vector-averaged for \code{"mean"} and \code{"median"}, i.e.,
+calculated from the averaged wind components. It is returned as \code{NA} for
+\code{"sd"}, \code{"percentile"} and \code{"sum"}, which have no meaningful equivalent
+for a circular variable. For other statistics \code{wd} is treated like any
+other variable.}
 
 \item{percentile}{The percentile level used when \code{statistic = "percentile"}.
 The default is 95\%.}

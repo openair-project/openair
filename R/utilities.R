@@ -174,7 +174,10 @@ check_type <- function(type, max = 2L, call = rlang::caller_env()) {
 #' @param fn One of `cli::cli_warn` or `cli::cli_abort`
 #' @noRd
 check_duplicate_rows <- function(mydata, type = NULL, fn = cli::cli_warn) {
-  if (anyDuplicated(mydata[c("date", type)]) > 0) {
+  # n_distinct() hashes rows via vctrs; anyDuplicated.data.frame() pastes every
+  # row into a string, which is ~400x slower on a million-row multi-site dataset
+  keys <- mydata[c("date", type)]
+  if (dplyr::n_distinct(keys) < nrow(keys)) {
     fn(
       c(
         "!" = "Duplicate dates detected in {.code mydata$date}.",
@@ -434,8 +437,10 @@ find_time_interval <- function(dates, return_seconds = FALSE) {
   diffs <- diff(as.numeric(d_sorted))
   diffs_rounded <- round(diffs, 3)
 
-  # the most common interval
-  mode_seconds <- as.numeric(names(which.max(table(diffs_rounded))))
+  # the most common interval (smallest, if tied); tabulate() avoids the
+  # factor conversion in table(), which dominated run time on large data
+  intervals <- sort(unique(diffs_rounded))
+  mode_seconds <- intervals[which.max(tabulate(match(diffs_rounded, intervals)))]
 
   if (return_seconds) {
     return(mode_seconds)

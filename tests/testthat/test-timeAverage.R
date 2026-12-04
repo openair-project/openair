@@ -260,3 +260,79 @@ test_that("unparseable start.date/end.date give an informative error", {
   expect_error(timeAverage(dat1, start.date = "foo"), "start.date")
   expect_error(timeAverage(dat1, end.date = "12/31/2003"), "end.date")
 })
+
+test_that("repeated clock times at the end of BST are not merged", {
+  d <- seq(
+    as.POSIXct("2020-10-24 22:00", tz = "Europe/London"),
+    by = "15 min",
+    length.out = 24
+  )
+  x <- data.frame(date = d, val = seq_along(d))
+  out <- suppressMessages(timeAverage(x, "hour", progress = FALSE))
+  expect_equal(nrow(out), 6L)
+  expect_equal(out$val, c(2.5, 6.5, 10.5, 14.5, 18.5, 22.5))
+})
+
+test_that("output is sorted by date for unsorted input", {
+  set.seed(1)
+  out <- timeAverage(mydata[sample(2000), ], "day", progress = FALSE)
+  expect_false(is.unsorted(out$date))
+})
+
+test_that("percentile of a single value is that value", {
+  x <- data.frame(
+    date = as.POSIXct(c("2020-01-01 00:00", "2020-01-02 00:00"), tz = "UTC"),
+    val = c(5, 7)
+  )
+  out <- timeAverage(x, "day", statistic = "percentile", percentile = 90, progress = FALSE)
+  expect_equal(out$val, c(5, 7))
+})
+
+test_that("wind direction is NA for statistics with no circular equivalent", {
+  for (stat in c("sd", "percentile", "sum")) {
+    out <- timeAverage(
+      mydata[1:240, ],
+      "day",
+      statistic = stat,
+      percentile = 95,
+      progress = FALSE
+    )
+    expect_true(all(is.na(out$wd)), label = stat)
+  }
+})
+
+test_that("median wind direction is calculated from wind components", {
+  x <- data.frame(
+    date = as.POSIXct("2020-01-01", tz = "UTC") + 3600 * 0:2,
+    ws = 1,
+    wd = c(350, 10, 20)
+  )
+  out <- timeAverage(x, "day", statistic = "median", progress = FALSE)
+  expect_equal(out$wd, 10)
+})
+
+test_that("missing periods are padded for data with daylight saving time", {
+  x <- mydata[mydata$date >= as.POSIXct("1998-03-20", tz = "GMT") &
+    mydata$date < as.POSIXct("1998-04-10", tz = "GMT"), ]
+  x$date <- lubridate::force_tz(x$date, "Europe/London")
+  x <- x[!is.na(x$date) & !format(x$date, "%d") %in% c("01", "02"), ]
+
+  out <- suppressMessages(timeAverage(x, "day", progress = FALSE))
+  expect_equal(nrow(out), 21L)
+  expect_true(all(format(out$date, "%H:%M") == "00:00"))
+  expect_true(all(is.na(out$nox[format(out$date, "%d") %in% c("01", "02")])))
+})
+
+test_that("avg.time = 'DSTday' is treated as 'day'", {
+  expect_equal(
+    timeAverage(mydata[1:240, ], "DSTday", progress = FALSE),
+    timeAverage(mydata[1:240, ], "day", progress = FALSE)
+  )
+})
+
+test_that("NULL start.date and end.date are ignored", {
+  expect_equal(
+    timeAverage(mydata[1:240, ], "day", start.date = NULL, end.date = NULL, progress = FALSE),
+    timeAverage(mydata[1:240, ], "day", progress = FALSE)
+  )
+})
