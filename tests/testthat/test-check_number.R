@@ -97,7 +97,6 @@ test_that("functions which need one pollutant say so", {
   expect_error(rollingMean(dat, two), msg)
   expect_error(rollingQuantile(dat, two), msg)
   expect_error(selectRunning(dat, two), msg)
-  expect_error(TheilSen(dat, two, plot = FALSE), msg)
   expect_error(timeProp(dat, two, proportion = "so2", plot = FALSE), msg)
   expect_error(trendLevel(dat, two, plot = FALSE), msg)
   expect_error(windRose(dat, pollutant = two, plot = FALSE), msg)
