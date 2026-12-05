@@ -16,6 +16,8 @@
 
 ## New Features
 
+- `conditionalEval()`'s `col.var` now accepts `colourOpts()`, like `cols` in other functions.
+
 - `scatterPlot()` gains `breaks`, to bin its continuous colour scales into categories, e.g., air quality bands. This applies to `z` and to `method = "level"`, `"hexbin"` and `"density"`, and works like `breaks` in, e.g., `polarPlot()`. Its colour keys (and binned legends for `"level"`, `"hexbin"` and `"density"`) now also span the full height or width of the plot, like other openair functions, rather than being drawn at ggplot2's small default size. The same applies to the wind speed bias key of `windRose()` when comparing two sets of wind data (`ws2`/`wd2`).
 
 - Colour scales are now shared across `calendarPlot()`, `corPlot()`, `polarAnnulus()`, `polarFreq()`, `polarPlot()`, `scatterPlot()`, `trajLevel()` and `trendLevel()`, so behave consistently:

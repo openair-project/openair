@@ -210,14 +210,11 @@ timeProp <- function(
     rect_args$fill <- resolve_colour_opts(cols, 1)
     fill_scale <- NULL
   } else {
-    fill_scale <- ggplot2::scale_fill_manual(
-      values = resolve_colour_opts(
-        cols,
-        dplyr::n_distinct(results[[proportion]])
-      ),
+    fill_scale <- scale_discrete_openair(
+      cols,
       breaks = levels(results[[proportion]]),
       labels = \(x) label_openair(x, auto_text = auto.text),
-      drop = FALSE
+      aesthetics = "fill"
     )
   }
 

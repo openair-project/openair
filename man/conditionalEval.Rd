@@ -75,8 +75,8 @@ of R colours (e.g., \code{c("yellow", "green", "blue", "black")} - see
 colour palette more closely (e.g., \code{palette}, \code{direction}, \code{alpha}, etc.).
 See \code{\link[=openColours]{openColours()}} and \code{\link[=colourOpts]{colourOpts()}} for more details.}
 
-\item{col.var}{Colours for the additional variables. See \code{openColours}
-for more details.}
+\item{col.var}{Colours for the additional variables. See \code{\link[=openColours]{openColours()}}
+and \code{\link[=colourOpts]{colourOpts()}} for more details.}
 
 \item{theme}{A string representing an overall plot theme, defaulting to
 \code{"default"}. This option makes sweeping changes to non-data plot features

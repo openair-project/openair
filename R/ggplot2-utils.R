@@ -256,6 +256,28 @@ theme_legend_key <- function(
 
 # Scales ------------------------------------------------------------------
 
+# Discrete colour scale from an openair `cols` palette (see colourOpts()).
+#
+# Colours are generated for the number of levels the scale shows, so they
+# always match. `drop = FALSE` keeps levels with no data, so each level gets
+# the same colour whatever data are present. Other arguments (`breaks`,
+# `labels`, `guide`, `na.translate`...) are passed to ggplot2::discrete_scale().
+scale_discrete_openair <- function(
+  cols,
+  ...,
+  aesthetics = "colour",
+  drop = FALSE,
+  na.value = "grey50"
+) {
+  ggplot2::discrete_scale(
+    aesthetics = aesthetics,
+    palette = \(n) resolve_colour_opts(cols, n = n),
+    drop = drop,
+    na.value = na.value,
+    ...
+  )
+}
+
 # The fill scale and legend for plots coloured by a value, e.g., the surface of
 # polarPlot() or the tiles of trendLevel(). If `categorical` (i.e., `breaks`
 # were used to bin the values), a manual scale with one colour per level of
@@ -296,24 +318,14 @@ scale_fill_openair <- function(
       ggplot2::waiver()
     }
 
-  if (categorical && is.null(levels)) {
-    scale <- ggplot2::scale_fill_discrete(
-      palette = \(n) resolve_colour_opts(cols, n = n),
-      na.value = na.value,
-      drop = FALSE,
-      aesthetics = aesthetics
-    )
-  } else if (categorical) {
-    scale <- ggplot2::scale_fill_manual(
-      values = resolve_colour_opts(cols, n = length(levels)),
-      breaks = levels,
-      na.value = na.value,
-      drop = FALSE,
-      aesthetics = aesthetics
-    )
-  }
-
   if (categorical) {
+    # `breaks = levels` keeps NA out of the key
+    scale <- scale_discrete_openair(
+      cols,
+      breaks = levels %||% ggplot2::waiver(),
+      na.value = na.value,
+      aesthetics = aesthetics
+    )
     guide <- guide_openair(
       key.position,
       reverse = TRUE,

@@ -278,6 +278,13 @@ smoothTrend <- function(
     nrow = key.rows
   )
 
+  # one legend entry per pollutant, shared by the colour, shape, size, etc. scales
+  pol_levels <- levels(newdata$variable)
+  n_pol <- length(pol_levels)
+  pol_labels <- lapply(name.pol %||% pol_levels, \(x) {
+    label_openair(x, auto_text = auto.text)
+  })
+
   # create plot
   thePlot <-
     ggplot2::ggplot(mapping = ggplot2::aes(x = .data$date)) +
@@ -307,7 +314,7 @@ smoothTrend <- function(
         size = .data$variable,
         y = .data$conc
       ),
-      show.legend = dplyr::n_distinct(levels(newdata$variable)) > 1,
+      show.legend = n_pol > 1,
       na.rm = TRUE
     ) +
     ggplot2::geom_point(
@@ -365,60 +372,46 @@ smoothTrend <- function(
       key.position,
       extra.args = extra.args
     ) +
-    ggplot2::scale_fill_manual(
-      values = resolve_colour_opts(
-        cols,
-        dplyr::n_distinct(levels(newdata$variable))
-      ),
-      breaks = levels(newdata$variable),
-      labels = lapply(name.pol %||% levels(newdata$variable), \(x) {
-        label_openair(x, auto_text = auto.text)
-      }),
-      drop = FALSE,
+    scale_discrete_openair(
+      cols,
+      breaks = pol_levels,
+      labels = pol_labels,
       aesthetics = c("colour", "fill")
     ) +
     ggplot2::scale_shape_manual(
       values = rep(
         extra.args$shape,
-        length.out = dplyr::n_distinct(levels(newdata$variable))
+        length.out = n_pol
       ),
-      breaks = levels(newdata$variable),
-      labels = lapply(name.pol %||% levels(newdata$variable), \(x) {
-        label_openair(x, auto_text = auto.text)
-      }),
+      breaks = pol_levels,
+      labels = pol_labels,
       drop = FALSE
     ) +
     ggplot2::scale_size_manual(
       values = rep(
         extra.args$size,
-        length.out = dplyr::n_distinct(levels(newdata$variable))
+        length.out = n_pol
       ),
-      breaks = levels(newdata$variable),
-      labels = lapply(name.pol %||% levels(newdata$variable), \(x) {
-        label_openair(x, auto_text = auto.text)
-      }),
+      breaks = pol_levels,
+      labels = pol_labels,
       drop = FALSE
     ) +
     ggplot2::scale_linewidth_manual(
       values = rep(
         extra.args$linewidth,
-        length.out = dplyr::n_distinct(levels(newdata$variable))
+        length.out = n_pol
       ),
-      breaks = levels(newdata$variable),
-      labels = lapply(name.pol %||% levels(newdata$variable), \(x) {
-        label_openair(x, auto_text = auto.text)
-      }),
+      breaks = pol_levels,
+      labels = pol_labels,
       drop = FALSE
     ) +
     ggplot2::scale_linetype_manual(
       values = rep(
         extra.args$linetype,
-        length.out = dplyr::n_distinct(levels(newdata$variable))
+        length.out = n_pol
       ),
-      breaks = levels(newdata$variable),
-      labels = lapply(name.pol %||% levels(newdata$variable), \(x) {
-        label_openair(x, auto_text = auto.text)
-      }),
+      breaks = pol_levels,
+      labels = pol_labels,
       drop = FALSE
     ) +
     scale_x_openair_date(

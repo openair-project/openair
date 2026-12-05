@@ -844,8 +844,8 @@ windRose <- function(
       limits = c(0, max.freq)
     ) +
     scale_x_compass(points = compass.points) +
-    ggplot2::scale_fill_manual(
-      values = resolve_colour_opts(cols, n = length(interval_labels)),
+    scale_discrete_openair(
+      cols,
       aesthetics = c("colour", "fill"),
       na.translate = FALSE
     ) +

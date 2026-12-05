@@ -332,13 +332,7 @@ polarCluster <-
         limits = range(pretty(results.grid$x, 6)),
         expand = ggplot2::expansion()
       ) +
-      ggplot2::scale_color_manual(
-        values = resolve_colour_opts(
-          cols,
-          n = dplyr::n_distinct(results.grid$cluster)
-        ),
-        drop = FALSE
-      ) +
+      scale_discrete_openair(cols) +
       theme_openair(
         theme = theme,
         coord = "radial",

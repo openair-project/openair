@@ -547,10 +547,9 @@ timePlot <- function(
       },
       transform = ifelse(log, "log10", "identity")
     ) +
-    ggplot2::scale_color_manual(
-      values = resolve_colour_opts(cols, n = n_groups),
-      drop = FALSE,
-      label = \(x) label_openair(x, auto_text = auto.text),
+    scale_discrete_openair(
+      cols,
+      labels = \(x) label_openair(x, auto_text = auto.text),
       aesthetics = c("fill", "colour")
     ) +
     ggplot2::scale_linetype_manual(

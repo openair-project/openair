@@ -398,14 +398,10 @@ distPlot <- function(
       colour = key.title,
       fill = key.title
     ) +
-    ggplot2::scale_color_manual(
-      values = resolve_colour_opts(
-        cols,
-        dplyr::n_distinct(mydata$group)
-      ),
+    scale_discrete_openair(
+      cols,
       breaks = levels(mydata$group),
       labels = \(x) label_openair(x, auto_text = auto.text),
-      drop = FALSE,
       aesthetics = c("colour", "fill"),
       guide = guide_openair(
         key.position,

@@ -615,11 +615,8 @@ variationPlot <- function(
     ggplot2::coord_cartesian(
       ylim = extra.args$ylim
     ) +
-    ggplot2::scale_color_manual(
-      values = resolve_colour_opts(
-        cols,
-        n = nlevels(mydata$group)
-      ),
+    scale_discrete_openair(
+      cols,
       labels = stats::setNames(
         label_openair(poll_labels, auto_text = auto.text),
         levels(mydata$group)
@@ -630,8 +627,7 @@ variationPlot <- function(
         nrow = key.rows,
         var_text_position = FALSE
       ),
-      aesthetics = c("fill", "colour"),
-      drop = FALSE
+      aesthetics = c("fill", "colour")
     ) +
     ggplot2::scale_linetype_manual(
       values = ltys,

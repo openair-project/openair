@@ -78,8 +78,8 @@
 #'   which case the plot shows the proportions of that variable across the
 #'   prediction intervals. A special case is `"cluster"`.
 #'
-#' @param col.var Colours for the additional variables. See `openColours`
-#'   for more details.
+#' @param col.var Colours for the additional variables. See [openColours()]
+#'   and [colourOpts()] for more details.
 #'
 #' @param var.names Variable names to be shown in the legend for `var.obs`
 #'   and `var.mod`.
@@ -253,9 +253,6 @@ conditionalEval <- function(
       fun = compute_other
     )
 
-    stat_levels <- levels(other_results[[statistic]])
-    cols <- openColours(col.var, length(stat_levels))
-
     right_plt <- ggplot2::ggplot(
       other_results,
       ggplot2::aes(
@@ -265,9 +262,10 @@ conditionalEval <- function(
       )
     ) +
       ggplot2::geom_col(width = bin_width, position = "stack", color = NA) +
-      ggplot2::scale_fill_manual(
-        values = stats::setNames(cols, stat_levels),
-        labels = \(x) label_openair(x, auto_text = auto.text)
+      scale_discrete_openair(
+        col.var,
+        labels = \(x) label_openair(x, auto_text = auto.text),
+        aesthetics = "fill"
       ) +
       ggplot2::coord_cartesian(expand = FALSE) +
       ggplot2::scale_x_continuous(
@@ -375,8 +373,6 @@ conditionalEval <- function(
     results$statistic <- factor(results$statistic, levels = stat_list)
     results$group <- factor(results$group, levels = var.obs)
 
-    myColors <- openColours(col.var, length(var.obs))
-
     display_names <- if (is.null(var.names)) var.obs else var.names
     display_names <- lapply(display_names, quickText, auto.text)
     names(display_names) <- var.obs
@@ -452,8 +448,8 @@ conditionalEval <- function(
         linejoin = extra.args$linejoin %||% "round",
         linemitre = extra.args$linemitre %||% 10
       ) +
-      ggplot2::scale_color_manual(
-        values = stats::setNames(myColors, var.obs),
+      scale_discrete_openair(
+        col.var,
         labels = display_names,
         aesthetics = c("colour", "fill")
       ) +

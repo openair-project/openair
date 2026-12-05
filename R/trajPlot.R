@@ -407,15 +407,11 @@ trajPlot <- function(
 
   # colours
   if (is.factor(mydata[[group]])) {
-    n_cols <- dplyr::n_distinct(levels(mydata[[group]]))
+    n_cols <- nlevels(mydata[[group]])
     thePlot <-
       thePlot +
-      ggplot2::scale_color_manual(
-        values = resolve_colour_opts(
-          cols,
-          n = n_cols
-        ),
-        drop = FALSE,
+      scale_discrete_openair(
+        cols,
         labels = \(x) label_openair(x, auto_text = auto.text)
       ) +
       ggplot2::guides(

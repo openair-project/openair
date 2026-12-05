@@ -657,8 +657,8 @@ scatter_scatter <- function(
         ggplot2::aes(colour = .data[[group]], shape = .data[[group]]),
         extra.args
       ) +
-      ggplot2::scale_colour_manual(
-        values = resolve_colour_opts(cols, n_groups),
+      scale_discrete_openair(
+        cols,
         labels = group_labels,
         guide = guide,
         aesthetics = c("colour", "fill")
@@ -670,7 +670,8 @@ scatter_scatter <- function(
           rep_len(extra.args$shape, n_groups)
         },
         labels = group_labels,
-        guide = guide
+        guide = guide,
+        drop = FALSE
       )
     labs <- list(colour = key.title, shape = key.title)
   } else {
