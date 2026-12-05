@@ -143,6 +143,12 @@
 
 - Percentile labels now use the correct ordinal suffix for every value: `trendLevel()` and `polarAnnulus()` previously gave, e.g., "11st", "12nd" and "13rd", and `polarPlot()` gave, e.g., "1th" and "2th".
 
+- `corPlot()` no longer errors when two variables have no data at the same times (or too few to correlate). The pair is now shown as a circle filled with the new `col.na` argument (default `"grey"`, or black with `theme = "dark"`), with no annotation, and is treated as uncorrelated when clustering.
+
+- `corPlot()` annotations are now drawn once per cell. Previously each label was drawn many times over and relied on `check_overlap` to hide the copies, which could also hide genuine labels (e.g., some cells had no label when some correlations were missing).
+
+- `corPlot()` no longer draws gridlines behind the ellipses. They were meant to be removed already, but the openair themes' own gridline settings took precedence.
+
 - `calendarPlot()` fixes:
   - `cex.date` now sets the size of the day-of-month labels. Previously it was ignored and `cex.lim` was used instead.
   - A month that starts on the first day of the week (e.g., a Saturday with the default `w.shift = 0`) no longer has a whole row of the previous month's dates above it.

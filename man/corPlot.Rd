@@ -18,6 +18,7 @@ corPlot(
   breaks = NULL,
   trans = FALSE,
   cols = "default",
+  col.na = "grey",
   theme = "default",
   r.thresh = 0.8,
   text.col = c("black", "black"),
@@ -117,6 +118,9 @@ of R colours (e.g., \code{c("yellow", "green", "blue", "black")} - see
 \code{\link[=colours]{colours()}} for a full list) or hex-codes (e.g., \code{c("#30123B", "#9CF649", "#7A0403")}). Alternatively, can be a list of arguments to control the
 colour palette more closely (e.g., \code{palette}, \code{direction}, \code{alpha}, etc.).
 See \code{\link[=openColours]{openColours()}} and \code{\link[=colourOpts]{colourOpts()}} for more details.}
+
+\item{col.na}{Colour used for correlations that can't be calculated, e.g.,
+when two variables have no data at the same times.}
 
 \item{theme}{A string representing an overall plot theme, defaulting to
 \code{"default"}. This option makes sweeping changes to non-data plot features

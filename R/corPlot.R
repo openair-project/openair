@@ -67,6 +67,9 @@
 #' @param triangle Which 'triangles' of the correlation plot should be shown?
 #'   Can be `"both"`, `"lower"` or `"upper"`. Defaults to `"both"`.
 #'
+#' @param col.na Colour used for correlations that can't be calculated, e.g.,
+#'   when two variables have no data at the same times.
+#'
 #' @param r.thresh Values of greater than `r.thresh` will be shown in bold type.
 #'   This helps to highlight high correlations.
 #'
@@ -115,6 +118,7 @@ corPlot <- function(
   breaks = NULL,
   trans = FALSE,
   cols = "default",
+  col.na = "grey",
   theme = "default",
   r.thresh = 0.8,
   text.col = c("black", "black"),
@@ -136,6 +140,9 @@ corPlot <- function(
   # default colour based on theme
   if (missing(cols)) {
     cols <- get_theme_cols(cols, theme, "seq")
+  }
+  if (missing(col.na)) {
+    col.na <- get_theme_col_na(col.na, theme)
   }
 
   check_type(type, max = 1)
@@ -261,19 +268,24 @@ corPlot <- function(
           dplyr::rowwise() |>
           # calculate correlation test scores
           dplyr::mutate(
-            test = list(suppressWarnings(stats::cor.test(
-              df[[.data$x]],
-              df[[.data$y]],
-              use = use,
-              method = method,
-              ...
-            ))),
-            cor = .data$test$estimate,
+            # NA if it can't be calculated, e.g., no overlapping data
+            test = list(tryCatch(
+              suppressWarnings(stats::cor.test(
+                df[[.data$x]],
+                df[[.data$y]],
+                use = use,
+                method = method,
+                ...
+              )),
+              error = function(e) list(estimate = NA_real_, p.value = NA_real_)
+            )),
+            cor = unname(.data$test$estimate),
             pval = .data$test$p.value,
             psig = dplyr::if_else(
               .data$pval < 0.05,
               "X",
-              ""
+              "",
+              missing = ""
             ),
             pstars = dplyr::case_when(
               .data$pval < 0.001 ~ "\U2736\U2736\U2736",
@@ -292,6 +304,9 @@ corPlot <- function(
             df |>
             dplyr::select(dplyr::all_of(vars)) |>
             stats::cor(use = use, method = method)
+
+          # treat correlations that can't be calculated as uncorrelated
+          cor_matrix[is.na(cor_matrix)] <- 0
 
           # cluster the matrix
           hc <- stats::hclust(
@@ -378,8 +393,13 @@ corPlot <- function(
     plotdata |>
     dplyr::rowwise() |>
     dplyr::mutate(
-      # if nearly 1, set to a high value - makes the ellipse visible
-      cor_dummy = dplyr::if_else(dplyr::near(.data$cor, 1), 0.999, .data$cor),
+      # if nearly 1, set to a high value - makes the ellipse visible; if
+      # missing, draw a circle (filled with `col.na`)
+      cor_dummy = dplyr::case_when(
+        is.na(.data$cor) ~ 0,
+        dplyr::near(.data$cor, 1) ~ 0.999,
+        .default = .data$cor
+      ),
       # construct ellipse data
       ellipse_data = list(
         ellipse(.data$cor_dummy) |>
@@ -472,7 +492,15 @@ corPlot <- function(
       key.position,
       extra.args = extra.args
     ) +
-    ggplot2::theme(panel.grid = ggplot2::element_blank(), aspect.ratio = 1) +
+    # themes set the specific gridline elements, so blank each one; blanking
+    # `panel.grid` alone doesn't override them
+    ggplot2::theme(
+      panel.grid.major.x = ggplot2::element_blank(),
+      panel.grid.major.y = ggplot2::element_blank(),
+      panel.grid.minor.x = ggplot2::element_blank(),
+      panel.grid.minor.y = ggplot2::element_blank(),
+      aspect.ratio = 1
+    ) +
     x_axis_scale(
       labels = label_openair(
         remove_tag(levels(plotdata$x)),
@@ -501,6 +529,7 @@ corPlot <- function(
       levels = levels(ellipse_data$cor),
       key.columns = key.columns,
       key.rows = key.rows,
+      na.value = col.na,
       limits = c(-1, 1),
       transform = get_scale_transform(trans)
     )
@@ -525,7 +554,14 @@ corPlot <- function(
 
   # add text annotations, if requested
   if (annotate != "none") {
-    ellipse_data$cor_fmt <- round(ellipse_data$cor_dummy * 100)
+    # one label per cell (ellipse_data has a row per polygon point), and none
+    # for correlations that couldn't be calculated. x/y include the type tag,
+    # so are unique per panel
+    label_data <-
+      ellipse_data |>
+      dplyr::distinct(.data$x, .data$y, .keep_all = TRUE) |>
+      dplyr::filter(!is.na(.data$cor)) |>
+      dplyr::mutate(cor_fmt = round(.data$cor_dummy * 100))
 
     annotation_column <-
       dplyr::case_when(
@@ -537,7 +573,7 @@ corPlot <- function(
 
     thePlot <- thePlot +
       ggplot2::geom_text(
-        data = dplyr::filter(ellipse_data, abs(.data$cor_dummy) < r.thresh),
+        data = dplyr::filter(label_data, abs(.data$cor_dummy) < r.thresh),
         ggplot2::aes(
           x = as.numeric(.data$x),
           y = as.numeric(.data$y),
@@ -545,11 +581,10 @@ corPlot <- function(
           color = factor(sign(.data$cor_dummy), c("-1", "0", "1"))
         ),
         size = 3,
-        check_overlap = TRUE,
         show.legend = FALSE
       ) +
       ggplot2::geom_text(
-        data = dplyr::filter(ellipse_data, abs(.data$cor_dummy) >= r.thresh),
+        data = dplyr::filter(label_data, abs(.data$cor_dummy) >= r.thresh),
         ggplot2::aes(
           x = as.numeric(.data$x),
           y = as.numeric(.data$y),
@@ -557,7 +592,6 @@ corPlot <- function(
           color = factor(sign(.data$cor_dummy), c("-1", "0", "1"))
         ),
         size = 3,
-        check_overlap = TRUE,
         fontface = "bold",
         show.legend = FALSE
       ) +
