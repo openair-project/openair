@@ -294,3 +294,36 @@ test_that("`...` is passed to cutData() for `type`, without averaging", {
   )
   expect_true("summer (DJF)" %in% result$data$season)
 })
+
+# --- breaks --------------------------------------------------------------------
+
+test_that("breaks bin the z colour scale into a legend", {
+  b <- breakOpts(c(0, 10, 20, 100), labels = c("low", "mid", "high"))
+  result <- scatterPlot(dat, x = "nox", y = "no2", z = "o3", breaks = b, plot = FALSE)
+  expect_s3_class(result$data$o3, "factor")
+  expect_equal(levels(result$data$o3), c("low", "mid", "high"))
+
+  guides <- ggplot2::ggplot_build(result$plot)$plot$guides$guides
+  expect_length(guides, 1L)
+  expect_s3_class(guides[[1]], "GuideLegend")
+})
+
+test_that("breaks work with the level, hexbin and density methods", {
+  skip_if_not_installed("hexbin")
+  skip_if_not_installed("KernSmooth")
+  b <- c(0, 10, 20, 100)
+  results <- list(
+    scatterPlot(dat_day, x = "nox", y = "no2", z = "o3", method = "level", breaks = b, plot = FALSE),
+    scatterPlot(tidyr::drop_na(dat, "nox", "no2"), x = "nox", y = "no2", method = "hexbin", breaks = c(0, 2, 5, 100), plot = FALSE),
+    scatterPlot(dat, x = "nox", y = "no2", method = "density", breaks = 3, plot = FALSE)
+  )
+  for (result in results) {
+    guides <- ggplot2::ggplot_build(result$plot)$plot$guides$guides
+    expect_s3_class(guides[[1]], "GuideLegend")
+  }
+})
+
+test_that("without breaks, colour scales stay continuous", {
+  guides <- ggplot2::ggplot_build(sp_z$plot)$plot$guides$guides
+  expect_s3_class(guides[[1]], "GuideColourbar")
+})

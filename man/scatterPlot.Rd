@@ -33,6 +33,7 @@ scatterPlot(
   x.inc = NULL,
   y.inc = NULL,
   limits = NULL,
+  breaks = NULL,
   trans = FALSE,
   windflow = NULL,
   ref.x = NULL,
@@ -56,7 +57,9 @@ factor. For example, \code{x} can be one of the \code{openair} built in types su
 
 \item{z}{Name of the numeric z-variable to plot for \code{method = "scatter"} or
 \code{method = "level"}. Note that for \code{method = "scatter"} points will be
-coloured according to a continuous colour scale, whereas for \code{method = "level"} the surface is coloured.}
+coloured according to a continuous colour scale, whereas for \code{method = "level"} the surface is coloured. Use \code{breaks} to bin this colour scale
+(and those of \code{method = "hexbin"} and \code{"density"}) into categories, e.g.,
+air quality bands. \code{breaks} aren't used when colouring by \code{group}.}
 
 \item{method}{Methods include \code{"scatter"} (conventional scatter plot),
 \code{"hexbin"} (hexagonal binning using the \code{hexbin} package).
@@ -241,6 +244,12 @@ For example, \code{limits = c(0, 100)} will set the colour scale to be between
 \code{100}, and those lower than \code{0} will be coloured as if they were \code{0}.
 \code{limits} can be wider than the range of the data, which can be useful for
 ensuring multiple plots share the same colour scale.}
+
+\item{breaks}{\code{breaks} bins a continuous axis into discrete bins. It can
+either take a single number (e.g., \code{breaks = 5}) to split the scale into
+quantiles, a vector of numbers (e.g., \verb{breaks = c(0, 50, 100, 200, 500}) to
+define specific break-points, or a named list. See \code{\link[=breakOpts]{breakOpts()}} for more
+details.}
 
 \item{trans}{Should a transformation be applied to the colour scale? If the
 distribution of data is skewed, the default scale may be dominated by a few

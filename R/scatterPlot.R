@@ -47,7 +47,9 @@
 #' @param z Name of the numeric z-variable to plot for `method = "scatter"` or
 #'   `method = "level"`. Note that for `method = "scatter"` points will be
 #'   coloured according to a continuous colour scale, whereas for `method =
-#'   "level"` the surface is coloured.
+#'   "level"` the surface is coloured. Use `breaks` to bin this colour scale
+#'   (and those of `method = "hexbin"` and `"density"`) into categories, e.g.,
+#'   air quality bands. `breaks` aren't used when colouring by `group`.
 #'
 #' @param method Methods include `"scatter"` (conventional scatter plot),
 #'   `"hexbin"` (hexagonal binning using the `hexbin` package).
@@ -241,6 +243,7 @@ scatterPlot <- function(
   x.inc = NULL,
   y.inc = NULL,
   limits = NULL,
+  breaks = NULL,
   trans = FALSE,
   windflow = NULL,
   ref.x = NULL,
@@ -297,6 +300,9 @@ scatterPlot <- function(
 
   ## handle windflow
   windflow <- resolve_windflow_opts(windflow)
+
+  ## binning of continuous colour scales (not used when colouring by `group`)
+  break_opts <- resolve_break_opts(breaks, extra.args)
 
   ## prepare data
   mydata <- prepare_scatter_data(
@@ -358,6 +364,7 @@ scatterPlot <- function(
       key.columns = key.columns,
       key.rows = key.rows,
       limits = limits,
+      break_opts = break_opts,
       trans = trans,
       k = k,
       auto.text = auto.text,
@@ -373,6 +380,9 @@ scatterPlot <- function(
       ci = ci,
       key.position = key.position,
       key.title = key.title,
+      key.columns = key.columns,
+      key.rows = key.rows,
+      break_opts = break_opts,
       trans = trans,
       auto.text = auto.text,
       extra.args = extra.args
@@ -391,6 +401,9 @@ scatterPlot <- function(
       limits = limits,
       key.position = key.position,
       key.title = key.title,
+      key.columns = key.columns,
+      key.rows = key.rows,
+      break_opts = break_opts,
       trans = trans,
       k = k,
       dist = dist
@@ -403,6 +416,9 @@ scatterPlot <- function(
       cols = cols,
       key.position = key.position,
       key.title = key.title,
+      key.columns = key.columns,
+      key.rows = key.rows,
+      break_opts = break_opts,
       trans = trans
     )
   )
@@ -549,6 +565,8 @@ prepare_scatter_data <- function(
 #   lines)
 # - `labs`: legend titles, passed to labs_openair()
 # - `key.position`: overrides the legend position, if needed
+# - `full_key`: should the legend key span the full height/width of the plot,
+#   as in other openair functions? (Colourbars and filled bins, but not points)
 #
 # finish_scatter_plot() then adds everything common to all methods.
 
@@ -573,6 +591,7 @@ scatter_scatter <- function(
   key.columns,
   key.rows,
   limits,
+  break_opts,
   trans,
   k,
   auto.text,
@@ -588,6 +607,17 @@ scatter_scatter <- function(
     mydata <- cutData(mydata, group)
   }
 
+  ## bin a continuous `z` if `breaks` are given
+  categorical <- has_z && !is.null(break_opts$breaks)
+  z_labels <- if (!has_z || is.null(limits) || categorical) {
+    ggplot2::waiver()
+  } else {
+    .scatter_limit_labels(mydata[[z]], limits)
+  }
+  if (categorical) {
+    mydata[[z]] <- cut_plot_breaks(mydata[[z]], break_opts)
+  }
+
   plt <- ggplot2::ggplot(mydata, ggplot2::aes(x = .data[[x]], y = .data[[y]]))
 
   ## points/lines, and the colour (and shape) scales
@@ -599,17 +629,18 @@ scatter_scatter <- function(
         extra.args,
         shape = extra.args$shape %||% 16L
       ) +
-      scale_scatter_gradient(
-        cols,
-        key.position,
-        trans,
+      scale_fill_openair(
+        categorical,
+        cols = cols,
+        key.position = key.position,
+        levels = levels(mydata[[z]]),
+        key.columns = key.columns,
+        key.rows = key.rows,
         limits = limits,
-        labels = if (is.null(limits)) {
-          ggplot2::waiver()
-        } else {
-          .scatter_limit_labels(mydata[[z]], limits)
-        },
-        aesthetics = c("colour", "fill")
+        labels = z_labels,
+        transform = get_scale_transform(trans %||% "identity"),
+        aesthetics = c("colour", "fill"),
+        legend_aes = "colour"
       )
     labs <- list(colour = key.title)
   } else if (has_group) {
@@ -719,6 +750,8 @@ scatter_scatter <- function(
     fit = fit,
     axes = list(data = mydata, x = x, y = y),
     labs = labs,
+    # stretch colourbars, but not legends of points
+    full_key = has_z && !categorical,
     # a single series has no legend, unless the windflow legend needs one
     key.position = if (!has_z && !has_group && !isTRUE(windflow$legend)) {
       "none"
@@ -738,6 +771,9 @@ scatter_hexbin <- function(
   ci,
   key.position,
   key.title,
+  key.columns,
+  key.rows,
+  break_opts,
   trans,
   auto.text,
   extra.args
@@ -745,17 +781,31 @@ scatter_hexbin <- function(
   # without hexbin, ggplot2 drops the layer with a warning, leaving a blank plot
   rlang::check_installed("hexbin", reason = "to use `method = \"hexbin\"`.")
 
+  # counts only exist once binned, so `breaks` are applied in after_stat()
+  categorical <- !is.null(break_opts$breaks)
+  hex_aes <- if (categorical) {
+    ggplot2::aes(
+      fill = cut_plot_breaks(ggplot2::after_stat(.data$count), break_opts)
+    )
+  } else {
+    ggplot2::aes()
+  }
+
   plt <- ggplot2::ggplot(mydata, ggplot2::aes(x = .data[[x]], y = .data[[y]])) +
     ggplot2::geom_hex(
+      hex_aes,
       bins = extra.args$bins %||% 30,
-      colour = extra.args$border
+      colour = extra.args$border,
+      show.legend = TRUE
     ) +
-    scale_scatter_gradient(
-      cols,
-      key.position,
-      trans,
-      default_trans = "log10",
-      labels = scales::label_number(accuracy = 1)
+    scale_fill_openair(
+      categorical,
+      cols = cols,
+      key.position = key.position,
+      key.columns = key.columns,
+      key.rows = key.rows,
+      labels = scales::label_number(accuracy = 1),
+      transform = get_scale_transform(trans %||% "log10")
     )
 
   fit <- NULL
@@ -778,7 +828,8 @@ scatter_hexbin <- function(
     data = mydata,
     fit = fit,
     axes = list(data = mydata, x = x, y = y),
-    labs = list(fill = key.title)
+    labs = list(fill = key.title),
+    full_key = TRUE
   )
 }
 
@@ -798,6 +849,9 @@ scatter_level <- function(
   limits,
   key.position,
   key.title,
+  key.columns,
+  key.rows,
+  break_opts,
   trans,
   k,
   dist
@@ -841,10 +895,14 @@ scatter_level <- function(
     )
   }
 
-  ## colour scale limits
-  if (is.null(limits)) {
+  ## colour scale limits, or bins if `breaks` are given
+  categorical <- !is.null(break_opts$breaks)
+  z_labels <- ggplot2::waiver()
+  if (categorical) {
+    z_limits <- NULL
+    mydata[[z]] <- cut_plot_breaks(mydata[[z]], break_opts)
+  } else if (is.null(limits)) {
     z_limits <- range(mydata[[z]], na.rm = TRUE)
-    z_labels <- ggplot2::waiver()
   } else {
     z_limits <- limits
     z_labels <- .scatter_limit_labels(mydata[[z]], limits)
@@ -858,21 +916,26 @@ scatter_level <- function(
     mydata,
     ggplot2::aes(x = .data$xgrid, y = .data$ygrid, fill = .data[[z]])
   ) +
-    geom_fn() +
-    scale_scatter_gradient(
-      cols,
-      key.position,
-      trans,
+    geom_fn(show.legend = TRUE) +
+    scale_fill_openair(
+      categorical,
+      cols = cols,
+      key.position = key.position,
+      levels = levels(mydata[[z]]),
+      key.columns = key.columns,
+      key.rows = key.rows,
+      na.value = "transparent",
       limits = z_limits,
       labels = z_labels,
-      na.value = "transparent"
+      transform = get_scale_transform(trans %||% "identity")
     )
 
   list(
     plot = plt,
     data = mydata,
     axes = list(data = mydata, x = "xgrid", y = "ygrid"),
-    labs = list(fill = key.title)
+    labs = list(fill = key.title),
+    full_key = TRUE
   )
 }
 
@@ -989,6 +1052,9 @@ scatter_density <- function(
   cols,
   key.position,
   key.title,
+  key.columns,
+  key.rows,
+  break_opts,
   trans
 ) {
   grid_data <- map_type(
@@ -997,23 +1063,33 @@ scatter_density <- function(
     fun = function(df) .density_kde_grid(df, x, y)
   )
 
+  categorical <- !is.null(break_opts$breaks)
+  if (categorical) {
+    grid_data$z <- cut_plot_breaks(grid_data$z, break_opts)
+  }
+
   plt <- ggplot2::ggplot(
     grid_data,
     ggplot2::aes(x = .data$x, y = .data$y, fill = .data$z)
   ) +
-    ggplot2::geom_tile() +
-    scale_scatter_gradient(
-      cols,
-      key.position,
-      trans,
-      na.value = "transparent"
+    ggplot2::geom_tile(show.legend = TRUE) +
+    scale_fill_openair(
+      categorical,
+      cols = cols,
+      key.position = key.position,
+      levels = levels(grid_data$z),
+      key.columns = key.columns,
+      key.rows = key.rows,
+      na.value = "transparent",
+      transform = get_scale_transform(trans %||% "identity")
     )
 
   list(
     plot = plt,
     data = grid_data,
     axes = list(data = grid_data, x = "x", y = "y"),
-    labs = list(fill = key.title)
+    labs = list(fill = key.title),
+    full_key = TRUE
   )
 }
 
@@ -1073,36 +1149,10 @@ finish_scatter_plot <- function(
       x = x,
       y = y,
       !!!built$labs
-    ))
-}
-
-#' Continuous colour scale, used by `z` and the hexbin, level and density
-#' methods
-#' @noRd
-scale_scatter_gradient <- function(
-  cols,
-  key.position,
-  trans,
-  default_trans = "identity",
-  limits = NULL,
-  labels = ggplot2::waiver(),
-  na.value = "grey50",
-  aesthetics = "fill"
-) {
-  ggplot2::scale_fill_gradientn(
-    colours = resolve_colour_opts(cols, 200),
-    limits = limits,
-    oob = scales::oob_squish,
-    labels = labels,
-    na.value = na.value,
-    guide = guide_openair(
-      key.position,
-      type = "colourbar",
-      position = key.position
-    ),
-    transform = get_scale_transform(trans %||% default_trans),
-    aesthetics = aesthetics
-  )
+    )) +
+    if (isTRUE(built$full_key)) {
+      theme_legend_key(built$key.position %||% key.position)
+    }
 }
 
 #' Linear model fit lines and their equations

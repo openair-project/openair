@@ -259,12 +259,15 @@ theme_legend_key <- function(
 # The fill scale and legend for plots coloured by a value, e.g., the surface of
 # polarPlot() or the tiles of trendLevel(). If `categorical` (i.e., `breaks`
 # were used to bin the values), a manual scale with one colour per level of
-# `levels` and a legend; otherwise a squished gradient with a colourbar.
+# `levels` and a legend; otherwise a squished gradient with a colourbar. If the
+# levels aren't known when the scale is built (e.g., binned hexbin counts, from
+# after_stat()), leave `levels` as `NULL` and the colours are chosen when the
+# plot is drawn.
 #
-# Returns a list, so it can be added to a plot with `+`. `aesthetics` other than
-# "fill" (e.g., "colour" for surfaces drawn with both) share the scale, and
-# their legends are hidden. `transform` is a scales transform object, e.g., from
-# get_scale_transform().
+# Returns a list, so it can be added to a plot with `+`. `aesthetics` (e.g.,
+# both "fill" and "colour" for surfaces drawn with both) share the scale; only
+# `legend_aes` shows a legend. `transform` is a scales transform object, e.g.,
+# from get_scale_transform(). `labels` labels a continuous scale.
 #
 # By default, colourbars on a linear scale use pretty breaks, which label more
 # usefully than ggplot2's default (which can show as few as two labels). Other
@@ -280,8 +283,10 @@ scale_fill_openair <- function(
   na.value = "grey50",
   limits = NULL,
   breaks = NULL,
+  labels = ggplot2::waiver(),
   transform = scales::transform_identity(),
-  aesthetics = "fill"
+  aesthetics = "fill",
+  legend_aes = "fill"
 ) {
   transform <- scales::as.transform(transform)
   breaks <- breaks %||%
@@ -291,7 +296,14 @@ scale_fill_openair <- function(
       ggplot2::waiver()
     }
 
-  if (categorical) {
+  if (categorical && is.null(levels)) {
+    scale <- ggplot2::scale_fill_discrete(
+      palette = \(n) resolve_colour_opts(cols, n = n),
+      na.value = na.value,
+      drop = FALSE,
+      aesthetics = aesthetics
+    )
+  } else if (categorical) {
     scale <- ggplot2::scale_fill_manual(
       values = resolve_colour_opts(cols, n = length(levels)),
       breaks = levels,
@@ -299,6 +311,9 @@ scale_fill_openair <- function(
       drop = FALSE,
       aesthetics = aesthetics
     )
+  }
+
+  if (categorical) {
     guide <- guide_openair(
       key.position,
       reverse = TRUE,
@@ -310,6 +325,7 @@ scale_fill_openair <- function(
       colours = resolve_colour_opts(cols, n = 100),
       limits = limits,
       breaks = breaks,
+      labels = labels,
       oob = scales::oob_squish,
       na.value = na.value,
       transform = transform,
@@ -319,9 +335,9 @@ scale_fill_openair <- function(
   }
 
   # hide the legends of any other aesthetics sharing the scale
-  others <- setdiff(aesthetics, "fill")
+  others <- setdiff(aesthetics, legend_aes)
   guides <- c(
-    list(fill = guide),
+    rlang::set_names(list(guide), legend_aes),
     rlang::set_names(
       purrr::map(others, \(x) ggplot2::guide_none()),
       others

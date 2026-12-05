@@ -16,7 +16,9 @@
 
 ## New Features
 
-- Colour scales are now shared across `calendarPlot()`, `corPlot()`, `polarAnnulus()`, `polarFreq()`, `polarPlot()`, `trajLevel()` and `trendLevel()`, so behave consistently:
+- `scatterPlot()` gains `breaks`, to bin its continuous colour scales into categories, e.g., air quality bands. This applies to `z` and to `method = "level"`, `"hexbin"` and `"density"`, and works like `breaks` in, e.g., `polarPlot()`. Its colour keys (and binned legends for `"level"`, `"hexbin"` and `"density"`) now also span the full height or width of the plot, like other openair functions, rather than being drawn at ggplot2's small default size.
+
+- Colour scales are now shared across `calendarPlot()`, `corPlot()`, `polarAnnulus()`, `polarFreq()`, `polarPlot()`, `scatterPlot()`, `trajLevel()` and `trendLevel()`, so behave consistently:
   - Continuous colour keys now use "pretty" breaks, which typically label more values (e.g., `polarPlot(mydata, "nox")` previously labelled only 100 and 200). Keys on a transformed scale (e.g., `trans = TRUE`) use breaks suited to that transform; `polarAnnulus()` previously used linear breaks here, which bunched up on a log scale.
   - Missing grid cells in `trajLevel()` are now transparent when `breaks` are used, as they already were for continuous scales, rather than grey.
 

@@ -944,19 +944,14 @@ trajLevel <- function(
           limits = limits
         )
     } else {
-      # levels come from after_stat(), so aren't known here; use a palette
+      # levels come from after_stat(), so aren't known here
       thePlot <- thePlot +
-        ggplot2::scale_fill_discrete(
-          palette = \(x) resolve_colour_opts(cols, x),
-          drop = FALSE
-        ) +
-        ggplot2::guides(
-          fill = guide_openair(
-            key.position,
-            reverse = TRUE,
-            ncol = key.columns,
-            nrow = key.rows
-          )
+        scale_fill_openair(
+          TRUE,
+          cols = cols,
+          key.position = key.position,
+          key.columns = key.columns,
+          key.rows = key.rows
         )
     }
   }
