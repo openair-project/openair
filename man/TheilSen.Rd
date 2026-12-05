@@ -31,6 +31,7 @@ TheilSen(
   key.columns = NULL,
   key.rows = NULL,
   key.position = "bottom",
+  name.pol = NULL,
   date.breaks = 7,
   date.format = NULL,
   auto.text = TRUE,
@@ -212,6 +213,11 @@ columns by setting \code{key.columns} to be less than the number of categories.}
 \item{key.position}{Location where the legend is to be placed. Allowed
 arguments include \code{"top"}, \code{"right"}, \code{"bottom"}, \code{"left"} and \code{"none"},
 the last of which removes the legend entirely.}
+
+\item{name.pol}{Alternative names for the series shown in the legend (and,
+for \code{\link[=TheilSen]{TheilSen()}}, the trend estimates), in the order they are plotted;
+i.e., the pollutants, percentiles or \code{group} levels. For example,
+\verb{pollutant = c("nox", "no2"), name.pol = c("NOx", "NO2")}.}
 
 \item{date.breaks}{Either a number of major x-axis intervals to use, or a
 character string giving the distance between breaks like \code{"2 weeks"}, or

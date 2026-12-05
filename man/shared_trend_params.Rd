@@ -33,6 +33,11 @@ same panel.}
 automatically. Several values, e.g., \code{percentile = c(5, 50, 95)}, are each
 given their own trend in the same panel (only with a single \code{pollutant}).}
 
+\item{name.pol}{Alternative names for the series shown in the legend (and,
+for \code{\link[=TheilSen]{TheilSen()}}, the trend estimates), in the order they are plotted;
+i.e., the pollutants, percentiles or \code{group} levels. For example,
+\verb{pollutant = c("nox", "no2"), name.pol = c("NOx", "NO2")}.}
+
 \item{group}{The grouping variable to use, if any. Setting this to a
 variable in the data frame fits and plots a separate trend for each group in
 the same panel, in different colours. If set to a variable that is a

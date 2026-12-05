@@ -247,6 +247,8 @@ test_that("there is no x-axis label by default", {
 test_that("the series are returned in `variable`, as in smoothTrend()", {
   expect_equal(unique(as.character(ts_res$data$main.data$variable)), "nox")
   expect_equal(unique(as.character(ts_res$data$res2$variable)), "nox")
+  res <- TheilSen(dat, pollutant = "nox", group = "weekend", plot = FALSE, progress = FALSE)
+  expect_equal(as.character(res$data$res2$variable), as.character(res$data$res2$weekend))
 })
 
 test_that("the deseason warning isn't wrapped by dplyr", {
@@ -508,4 +510,18 @@ test_that("several pollutants and percentiles use the first percentile", {
     )),
     "multiple values"
   )
+})
+
+test_that("name.pol renames the series in the legend and trend estimates", {
+  res <- TheilSen(
+    dat,
+    pollutant = c("nox", "no2"),
+    name.pol = c("first", "second"),
+    plot = FALSE,
+    progress = FALSE
+  )
+  labels <- ggplot2::ggplot_build(res$plot)$data
+  labels <- labels[[length(labels)]]$label
+  expect_match(labels[1], "first")
+  expect_match(labels[2], "second")
 })
