@@ -241,8 +241,8 @@ the date like "Jan-2012" set \code{date.format = "\%b-\%Y"}.}
 axis labels will automatically try and format pollutant names and units
 properly, e.g., by subscripting the "2" in "NO2". Passed to \code{\link[=quickText]{quickText()}}.}
 
-\item{progress}{Show a progress bar when many groups make up \code{type}? Defaults
-to \code{TRUE}.}
+\item{progress}{Show progress bars while the data are averaged? Defaults to
+\code{TRUE}.}
 
 \item{plot}{When \code{openair} plots are created they are automatically printed
 to the active graphics device. \code{plot = FALSE} deactivates this behaviour.

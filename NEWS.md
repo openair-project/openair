@@ -64,6 +64,8 @@
 
     - The data are now drawn in the same way as in `smoothTrend()`, as open points joined by thin lines, with a bolder trend line. As in `smoothTrend()`, they are controlled with `size`, `shape`, `linewidth` and `linetype`, each of which can be a single value or one value per `group`. The trend and its confidence interval lines now span the period of the data rather than the full width of the panel. As in `smoothTrend()`, the confidence interval can be turned off with the new `ci` argument.
 
+    - `silent` is deprecated in favour of `progress`, in line with `smoothTrend()` and `timeAverage()`; `silent = TRUE` is equivalent to `progress = FALSE`. `progress = FALSE` now also hides the bootstrap progress bar, which `silent = TRUE` previously did not. `TheilSen()` also gains the deprecated `key` argument, for consistency with other plotting functions.
+
     - `trend` now takes `{ggplot2}` names, e.g., `trend = list(linetype = c(1, 5), linewidth = c(1.25, 0.75), alpha = 1)`, where the first value applies to the main trend line and the second to the confidence interval lines. Partial lists are merged with the defaults. The previous `lty` and `lwd` names are still accepted, but `col` is ignored with a warning as colours are now set using `cols`.
 
 ## Bug Fixes

@@ -34,8 +34,9 @@ TheilSen(
   date.breaks = 7,
   date.format = NULL,
   auto.text = TRUE,
-  silent = FALSE,
+  progress = TRUE,
   plot = TRUE,
+  key = NULL,
   ...
 )
 }
@@ -225,14 +226,18 @@ the date like "Jan-2012" set \code{date.format = "\%b-\%Y"}.}
 axis labels will automatically try and format pollutant names and units
 properly, e.g., by subscripting the "2" in "NO2". Passed to \code{\link[=quickText]{quickText()}}.}
 
-\item{silent}{When \code{FALSE} the function will give updates on trend-fitting
-progress.}
+\item{progress}{Show progress bars while the data are averaged and the
+trends are bootstrapped? Defaults to \code{TRUE}. Replaces the deprecated
+\code{silent} argument (\code{silent = TRUE} is equivalent to \code{progress = FALSE}).}
 
 \item{plot}{When \code{openair} plots are created they are automatically printed
 to the active graphics device. \code{plot = FALSE} deactivates this behaviour.
 This may be useful when the plot \emph{data} is of more interest, or the plot is
 required to appear later (e.g., later in a Quarto document, or to be saved
 to a file).}
+
+\item{key}{Deprecated; please use \code{key.position}. If \code{FALSE}, sets
+\code{key.position} to \code{"none"}.}
 
 \item{...}{Addition options are passed on to \code{\link[=cutData]{cutData()}} for \code{type} handling.
 Some additional arguments are also available, varying somewhat in different

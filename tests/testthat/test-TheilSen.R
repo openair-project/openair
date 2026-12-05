@@ -8,7 +8,7 @@ if (!identical(Sys.getenv("NOT_CRAN"), "true")) {
 dat <- selectByDate(mydata, year = 2001:2003)
 
 # Shared result — default settings
-ts_res <- TheilSen(dat, pollutant = "nox", plot = FALSE, silent = TRUE)
+ts_res <- TheilSen(dat, pollutant = "nox", plot = FALSE, progress = FALSE)
 
 # =============================================================================
 # Return value structure
@@ -73,7 +73,7 @@ test_that("avg.time = 'year' produces fewer rows in main.data than 'month'", {
     pollutant = "nox",
     avg.time = "year",
     plot = FALSE,
-    silent = TRUE
+    progress = FALSE
   )
   expect_lt(nrow(ts_yr$data$main.data), nrow(ts_res$data$main.data))
 })
@@ -88,7 +88,7 @@ test_that("slope.percent = TRUE adds slope.percent to res2", {
     pollutant = "nox",
     slope.percent = TRUE,
     plot = FALSE,
-    silent = TRUE
+    progress = FALSE
   )
   expect_true("slope.percent" %in% names(ts_pct$data$res2))
 })
@@ -103,7 +103,7 @@ test_that("type = 'season' produces four rows in res2", {
     pollutant = "nox",
     type = "season",
     plot = FALSE,
-    silent = TRUE
+    progress = FALSE
   )
   expect_equal(nrow(ts_s$data$res2), 4L)
   expect_true("season" %in% names(ts_s$data$res2))
@@ -120,7 +120,7 @@ test_that("invalid avg.time raises an error", {
       pollutant = "nox",
       avg.time = "week",
       plot = FALSE,
-      silent = TRUE
+      progress = FALSE
     ),
     regexp = "avg.time"
   )
@@ -135,7 +135,7 @@ ts_grp <- TheilSen(
   pollutant = "nox",
   group = "weekend",
   plot = FALSE,
-  silent = TRUE
+  progress = FALSE
 )
 
 test_that("group fits one trend per group", {
@@ -159,7 +159,7 @@ test_that("group works alongside type", {
     type = "season",
     group = "weekend",
     plot = FALSE,
-    silent = TRUE
+    progress = FALSE
   )
   expect_equal(nrow(ts_tg$data$res2), 8L)
 })
@@ -172,7 +172,7 @@ test_that("group cannot also be used in type", {
       type = "weekend",
       group = "weekend",
       plot = FALSE,
-      silent = TRUE
+      progress = FALSE
     ),
     regexp = "group"
   )
@@ -188,7 +188,7 @@ test_that("cols sets the colour of the data and trend", {
     pollutant = "nox",
     cols = "blue",
     plot = FALSE,
-    silent = TRUE
+    progress = FALSE
   )
   expect_equal(ggplot2::layer_data(ts_col$plot, 2)$colour[1], "#0000FFFF")
 })
@@ -200,7 +200,7 @@ test_that("deprecated colour arguments warn, and data.col maps to cols", {
       pollutant = "nox",
       data.col = "blue",
       plot = FALSE,
-      silent = TRUE
+      progress = FALSE
     ),
     regexp = "data.col"
   )
@@ -212,7 +212,7 @@ test_that("deprecated colour arguments warn, and data.col maps to cols", {
       pollutant = "nox",
       text.col = "black",
       plot = FALSE,
-      silent = TRUE
+      progress = FALSE
     ),
     regexp = "deprecated"
   )
@@ -279,7 +279,7 @@ test_that("trend controls the trend and confidence lines", {
     pollutant = "nox",
     trend = list(linetype = c(2, 3), linewidth = c(3, 0.25)),
     plot = FALSE,
-    silent = TRUE
+    progress = FALSE
   )
   # layers: data line, data points, imputed points, upper, lower, trend
   upper <- ggplot2::layer_data(ts_tr$plot, 4)
@@ -296,7 +296,7 @@ test_that("ci = FALSE removes the confidence lines", {
     pollutant = "nox",
     ci = FALSE,
     plot = FALSE,
-    silent = TRUE
+    progress = FALSE
   )
   expect_equal(
     length(ts_noci$plot$layers),
@@ -316,7 +316,7 @@ test_that("deseason = TRUE warns for non-monthly avg.time", {
       deseason = TRUE,
       avg.time = "season",
       plot = FALSE,
-      silent = TRUE
+      progress = FALSE
     ),
     "monthly data"
   )
@@ -329,7 +329,7 @@ test_that("deseason = TRUE warns when there are too few data to deseason", {
       pollutant = "nox",
       deseason = TRUE,
       plot = FALSE,
-      silent = TRUE
+      progress = FALSE
     ),
     "2 years"
   )
@@ -347,7 +347,7 @@ test_that("imputed points follow `size`", {
     deseason = TRUE,
     size = 6,
     plot = FALSE,
-    silent = TRUE
+    progress = FALSE
   ))
   built <- ggplot2::ggplot_build(ts_gap$plot)
   is_point <- purrr::map_lgl(
@@ -366,7 +366,31 @@ test_that("gaps in the data don't give 'removed rows' warnings when drawn", {
     lubridate::year(date) %in% 2001:2004,
     lubridate::year(date) != 2002
   )
-  ts_gap <- TheilSen(dat_gap, pollutant = "no2", plot = FALSE, silent = TRUE)
+  ts_gap <- TheilSen(dat_gap, pollutant = "no2", plot = FALSE, progress = FALSE)
   expect_equal(nrow(ts_gap$data$res2), 1L)
   expect_no_warning(ggplot2::ggplotGrob(ts_gap$plot))
+})
+
+# =============================================================================
+# deprecated arguments
+# =============================================================================
+
+test_that("`silent` is deprecated in favour of `progress`", {
+  expect_warning(
+    ts_silent <- TheilSen(dat, pollutant = "nox", silent = TRUE, plot = FALSE),
+    "progress"
+  )
+  expect_s3_class(ts_silent, "openair")
+})
+
+test_that("`key = FALSE` removes the legend, as in other functions", {
+  ts_key <- suppressWarnings(TheilSen(
+    dat,
+    pollutant = "nox",
+    group = "weekend",
+    key = FALSE,
+    progress = FALSE,
+    plot = FALSE
+  ))
+  expect_equal(ts_key$plot$theme$legend.position, "none")
 })

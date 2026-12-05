@@ -57,6 +57,9 @@
 #'
 #' @param ci Should confidence intervals be plotted? The default is `TRUE`.
 #'
+#' @param progress Show progress bars while the data are averaged? Defaults to
+#'   `TRUE`.
+#'
 #' @param group The grouping variable to use, if any. Setting this to a variable
 #'   in the data frame has the effect of fitting and plotting a separate trend
 #'   for each group in the same panel using different colours, in the same way

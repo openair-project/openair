@@ -132,8 +132,9 @@
 #'   differences in the %/yr trend estimate therefore, depending on whether
 #'   monthly or annual values are considered.
 #'
-#' @param silent When `FALSE` the function will give updates on trend-fitting
-#'   progress.
+#' @param progress Show progress bars while the data are averaged and the
+#'   trends are bootstrapped? Defaults to `TRUE`. Replaces the deprecated
+#'   `silent` argument (`silent = TRUE` is equivalent to `progress = FALSE`).
 #'
 #' @export TheilSen
 #'
@@ -223,8 +224,9 @@ TheilSen <- function(
   date.breaks = 7,
   date.format = NULL,
   auto.text = TRUE,
-  silent = FALSE,
+  progress = TRUE,
   plot = TRUE,
+  key = NULL,
   ...
 ) {
   # no conditioning is NULL ("default" is accepted for compatibility)
@@ -245,7 +247,7 @@ TheilSen <- function(
   }
 
   # check key.position
-  key.position <- check_key_position(key.position, NULL)
+  key.position <- check_key_position(key.position, key)
 
   # default colour based on theme
   cols_missing <- missing(cols)
@@ -273,6 +275,17 @@ TheilSen <- function(
     )
   }
   extra.args[c("data.col", "text.col")] <- NULL
+
+  # `silent` has been replaced by `progress`, in line with smoothTrend()
+  if ("silent" %in% names(extra.args)) {
+    cli::cli_warn(
+      "{.arg silent} is deprecated. Please use {.arg progress} instead."
+    )
+    if (missing(progress)) {
+      progress <- !isTRUE(extra.args$silent)
+    }
+    extra.args$silent <- NULL
+  }
 
   # style of the data, as in smoothTrend(); each can be one value per group
   extra.args$linetype <- extra.args$linetype %||% 1L
@@ -328,7 +341,7 @@ TheilSen <- function(
     percentile = percentile,
     data.thresh = data.thresh,
     interval = interval,
-    progress = !silent
+    progress = progress
   )
 
   # 3. Calculate Theil-Sen statistics (Bootstrap)
@@ -344,8 +357,7 @@ TheilSen <- function(
         deseason = deseason,
         alpha = alpha,
         autocor = autocor,
-        silent = silent,
-        .progress = "Taking Bootstrap Samples"
+        .progress = if (progress) "Taking Bootstrap Samples" else FALSE
       )
     ) |>
     tidyr::unnest(cols = c("data")) |>
@@ -428,8 +440,7 @@ process_theilsen_subset <- function(
   avg.time,
   deseason,
   alpha,
-  autocor,
-  silent
+  autocor
 ) {
   if (all(is.na(mydata[[pollutant]]))) {
     return(data.frame(
@@ -518,8 +529,7 @@ process_theilsen_subset <- function(
     results$date,
     results$conc,
     alpha,
-    autocor,
-    silent = silent
+    autocor
   )
   dplyr::full_join(all.results, MKresults, by = "date")
 }
@@ -635,14 +645,13 @@ build_theilsen_fit <- function(split.data, res2, vars) {
 }
 
 # Function to calculate Theil-Sen slope estimates, confidence intervals, and p values
-mk_stats <- function(x, y, alpha, autocor, silent) {
+mk_stats <- function(x, y, alpha, autocor) {
   # Run the bootstrap regression on the RAW uncentered data
   estimates <- regci(
     as.numeric(x),
     y,
     alpha = alpha,
-    autocor = autocor,
-    pr = silent
+    autocor = autocor
   )$regci
   p <- estimates[2, 5]
 
