@@ -35,6 +35,7 @@
 #' The slope estimate and confidence intervals in the slope are plotted and
 #' numerical information presented.
 #'
+#' @inheritParams shared_trend_params
 #' @inheritParams shared_openair_params
 #'
 #' @param mydata A data frame containing the field `date` and at least one other
@@ -43,33 +44,15 @@
 #'
 #' @param pollutant The parameter for which a trend test is required. Mandatory.
 #'
-#' @param deseason Should the data be deseasonalised first? If `TRUE` the
-#'   function `stl` is used (seasonal trend decomposition using loess). This
-#'   requires monthly data (`avg.time = "month"`) and more than 2 years of it;
-#'   otherwise, a warning is given and the data are not deseasonalised. Note
-#'   that if `TRUE` missing data are first imputed using a linear regression by
-#'   month because `stl` cannot handle missing data. In this case the plot shows
-#'   where the missing data have been imputed as a grey filled circle.
-#'
 #' @param avg.time Can be `"month"` (the default), `"season"` or
 #'   `"year"`. Determines the time over which data should be averaged. Note
 #'   that for `"year"`, six or more years are required. For `"season"`
 #'   the data are split up into spring: March, April, May etc. Note that
 #'   December is considered as belonging to winter of the following year.
 #'
-#' @param statistic Statistic used for calculating the averaged (by default,
-#'   monthly) values. Default is `"mean"`; any statistic accepted by
-#'   [timeAverage()] can be used (e.g., `"median"`, `"max"` or `"percentile"`).
-#'
-#' @param percentile A single percentile value to use with `statistic =
-#'   "percentile"`. Supplying `percentile` sets `statistic = "percentile"`
-#'   automatically.
-#'
-#' @param data.thresh The data capture threshold to use (%) when aggregating the
-#'   data using `avg.time`. A value of zero means that all available data will
-#'   be used in a particular period regardless if of the number of values
-#'   available. Conversely, a value of 100 will mean that all data will need to
-#'   be present for the average to be calculated, else it is recorded as `NA`.
+#' @param percentile Percentile value to use with `statistic = "percentile"`.
+#'   Supplying `percentile` sets `statistic = "percentile"` automatically. Only a
+#'   single value can be used.
 #'
 #' @param alpha For the confidence interval calculations of the slope. The
 #'   default is 0.05. To show 99% confidence intervals for the value of the
@@ -78,14 +61,12 @@
 #' @param dec.place The number of decimal places to display the trend estimate
 #'   at. The default is 2.
 #'
-#' @param group The grouping variable to use, if any. Setting this to a variable
-#'   in the data frame has the effect of fitting and plotting a separate trend
-#'   for each group in the same panel using different colours, with the trend
-#'   estimates (labelled with each group's name) stacked at the top of each
-#'   panel. If set to a variable that is a
+#' @param group The grouping variable to use, if any. Setting this to a
+#'   variable in the data frame fits and plots a separate trend for each group in
+#'   the same panel, in different colours. If set to a variable that is a
 #'   character or factor, those categories or factor levels will be used
 #'   directly. If set to a numeric variable, it will split that variable in to
-#'   quantiles.
+#'   quantiles. Each group's trend estimate is labelled at the top of the panel.
 #'
 #' @param lab.frac Fraction along the y-axis that the trend information should
 #'   be printed at, default 0.99. When `group` is used, the trend information
@@ -101,9 +82,6 @@
 #'   `trend = list(linewidth = 2)` only changes the line widths. The colour of
 #'   the lines is set using `cols`.
 #'
-#' @param ci Should the confidence interval lines of the trend be shown? The
-#'   default is `TRUE`.
-#'
 #' @param slope.text The text shown for the slope (default is
 #'   "units/year").
 #'
@@ -111,9 +89,9 @@
 #'   One colour is used per `group`. See [openColours()] for more details.
 #'
 #' @param autocor Should autocorrelation be considered in the trend uncertainty
-#'   estimates? The default is `FALSE`. Generally, accounting for
-#'   autocorrelation increases the uncertainty of the trend estimate ---
-#'   sometimes by a large amount.
+#'   estimates? The default is `FALSE`. If `TRUE`, a block bootstrap is used,
+#'   which generally increases the uncertainty of the trend estimate, sometimes
+#'   by a large amount.
 #'
 #' @param slope.percent Should the slope and the slope uncertainties be
 #'   expressed as a percentage change per year? The default is `FALSE` and the
