@@ -64,19 +64,12 @@
   - The returned data name the pollutant in a `variable` column.
   - No x-axis label by default, and empty panels are dropped with two `type`s.
 
-- `TheilSen()` refinements:
-
-    - Gains the `group` argument, which fits and plots a separate trend for each group in the same panel. The trend estimates for each group are stacked at the top of each panel, each prefixed with the group's name.
-
-    - Gains the `key.title`, `key.columns`, `key.rows` and `key.position` arguments, which control the legend shown when `group` is used. As in `smoothTrend()`, the legend is at the bottom with no title by default.
-
-    - Colours are now set using `cols` (defaulting to `"brewer1"`) and respond to `theme`, in line with other `{openair}` functions. The data, trend lines and trend estimates of each group share a single colour. The `data.col` and `text.col` arguments are deprecated; `data.col` will be passed to `cols` with a warning, and `text.col` is ignored with a warning.
-
-    - The data are now drawn in the same way as in `smoothTrend()`, as open points joined by thin lines, with a bolder trend line. As in `smoothTrend()`, they are controlled with `size`, `shape`, `linewidth` and `linetype`, each of which can be a single value or one value per `group`. The trend and its confidence interval lines now span the period of the data rather than the full width of the panel. As in `smoothTrend()`, the confidence interval can be turned off with the new `ci` argument.
-
-    - Gains the deprecated `key` argument, for consistency with other plotting functions.
-
-    - `trend` now takes `{ggplot2}` names, e.g., `trend = list(linetype = c(1, 5), linewidth = c(1.25, 0.75), alpha = 1)`, where the first value applies to the main trend line and the second to the confidence interval lines. Partial lists are merged with the defaults. The previous `lty` and `lwd` names are still accepted, but `col` is ignored with a warning as colours are now set using `cols`.
+- `TheilSen()` refinements, bringing it in line with `smoothTrend()`:
+  - Gains `group`, to fit a trend for each group in the same panel, with each group's estimate labelled at the top. Also gains `key.title`, `key.columns`, `key.rows` and `key.position`.
+  - Colours are set with `cols` (default `"brewer1"`) and follow `theme`. `data.col` and `text.col` are deprecated.
+  - The data are drawn as in `smoothTrend()`, as open points and thin lines styled with `size`, `shape`, `linewidth` and `linetype` (one value per `group`, if wanted), under a bolder trend line. The trend and confidence lines span the period of the data, and `ci = FALSE` hides the confidence lines.
+  - `trend` takes `{ggplot2}` names, e.g., `list(linetype = c(1, 5), linewidth = c(1.25, 0.75))`, for the trend and confidence lines respectively. `lty` and `lwd` still work; `col` is ignored.
+  - Gains the deprecated `key` argument.
 
 ## Bug Fixes
 
