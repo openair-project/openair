@@ -466,3 +466,10 @@ test_that("`key = FALSE` removes the legend, as in other functions", {
   ))
   expect_equal(ts_key$plot$theme$legend.position, "none")
 })
+
+test_that("only one percentile is allowed", {
+  expect_error(
+    TheilSen(dat, pollutant = "nox", percentile = c(5, 95), plot = FALSE),
+    "single"
+  )
+})

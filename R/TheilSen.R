@@ -61,7 +61,7 @@
 #'   monthly) values. Default is `"mean"`; any statistic accepted by
 #'   [timeAverage()] can be used (e.g., `"median"`, `"max"` or `"percentile"`).
 #'
-#' @param percentile Single percentile value to use with `statistic =
+#' @param percentile A single percentile value to use with `statistic =
 #'   "percentile"`. Supplying `percentile` sets `statistic = "percentile"`
 #'   automatically.
 #'
@@ -247,7 +247,15 @@ TheilSen <- function(
     deseason <- FALSE
   }
 
-  # supplying a percentile sets the statistic
+  # a single percentile; supplying one sets the statistic, as in smoothTrend()
+  if (length(percentile) > 1L) {
+    cli::cli_abort(
+      c(
+        "x" = "{.fun TheilSen} takes a single {.arg percentile}.",
+        "i" = "Use {.arg type} or {.fun smoothTrend} to compare several percentiles."
+      )
+    )
+  }
   if (!missing(percentile) && statistic != "percentile") {
     cli::cli_inform(
       "{.arg percentile} provided ({.val {percentile}}); setting {.arg statistic} to {.val percentile}."
