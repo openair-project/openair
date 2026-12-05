@@ -350,24 +350,23 @@ TheilSen <- function(
   vars <- unique(c(type, group, "variable"))
 
   # 3. Calculate Theil-Sen statistics (Bootstrap)
+  # NB: calculated outside of mutate() so that any warnings aren't wrapped
   split.data <- mydata |>
     dplyr::group_by(dplyr::across(dplyr::all_of(vars))) |>
     tidyr::nest() |>
-    dplyr::mutate(
-      data = purrr::map(
-        .data$data,
-        process_theilsen_subset,
-        pollutant = "value",
-        name = pollutant,
-        avg.time = avg.time,
-        deseason = deseason,
-        alpha = alpha,
-        autocor = autocor,
-        .progress = if (progress) "Taking Bootstrap Samples" else FALSE
-      )
-    ) |>
-    tidyr::unnest(cols = c("data")) |>
     dplyr::ungroup()
+  split.data$data <- purrr::map(
+    split.data$data,
+    process_theilsen_subset,
+    pollutant = "value",
+    name = pollutant,
+    avg.time = avg.time,
+    deseason = deseason,
+    alpha = alpha,
+    autocor = autocor,
+    .progress = if (progress) "Taking Bootstrap Samples" else FALSE
+  )
+  split.data <- tidyr::unnest(split.data, cols = c("data"))
 
   if (nrow(split.data) < 2) {
     cli::cli_abort(
@@ -387,6 +386,9 @@ TheilSen <- function(
     lower = 365 * .data$lower.b,
     upper = 365 * .data$upper.b
   )
+
+  # tell the user (once) about any panels with too few data for a trend
+  warn_theilsen_no_trend(split.data, vars)
 
   # 4. Aggregate Results & Calculate Percentage Trends
   res2 <- dplyr::summarise(
@@ -484,7 +486,7 @@ process_theilsen_subset <- function(
     # can't deseason less than 2 years of data
     if (deseason && nrow(mydata) <= 24) {
       cli::cli_warn(
-        "{.arg deseason} needs more than 2 years of monthly data; trend calculated using data that have not been deseasonalised."
+        "{.arg deseason} needs more than 2 years of monthly data; trend fitted to data that have not been deseasonalised."
       )
       deseason <- FALSE
     }
@@ -545,6 +547,30 @@ process_theilsen_subset <- function(
     autocor
   )
   dplyr::full_join(all.results, MKresults, by = "date")
+}
+
+# Warn once about any panels with too few data for a trend
+warn_theilsen_no_trend <- function(split.data, vars) {
+  no_trend <- split.data |>
+    dplyr::summarise(none = all(is.na(.data$b)), .by = dplyr::all_of(vars)) |>
+    dplyr::filter(.data$none)
+
+  if (nrow(no_trend) == 0) {
+    return(invisible())
+  }
+
+  # name panels by their type and series, as smoothTrend() does
+  panels <- no_trend |>
+    dplyr::select(dplyr::all_of(vars)) |>
+    dplyr::mutate(dplyr::across(dplyr::everything(), as.character)) |>
+    purrr::pmap_chr(\(...) paste(c(...), collapse = ", "))
+
+  cli::cli_warn(
+    c(
+      "!" = "Too few data to calculate a trend for {length(panels)} panel{?s}: {.val {panels}}.",
+      "i" = "A trend needs at least 6 averaged values."
+    )
+  )
 }
 
 # Add percentage change per year

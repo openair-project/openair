@@ -68,12 +68,16 @@ test_that("main.data has one row per monthly average", {
 # =============================================================================
 
 test_that("avg.time = 'year' produces fewer rows in main.data than 'month'", {
-  ts_yr <- TheilSen(
-    dat,
-    pollutant = "nox",
-    avg.time = "year",
-    plot = FALSE,
-    progress = FALSE
+  # NB: three years are too few for a trend
+  expect_warning(
+    ts_yr <- TheilSen(
+      dat,
+      pollutant = "nox",
+      avg.time = "year",
+      plot = FALSE,
+      progress = FALSE
+    ),
+    "Too few data"
   )
   expect_lt(nrow(ts_yr$data$main.data), nrow(ts_res$data$main.data))
 })
@@ -479,4 +483,44 @@ test_that("the series are returned in `variable`, as in smoothTrend()", {
   expect_equal(unique(as.character(ts_res$data$res2$variable)), "nox")
   res <- TheilSen(dat, pollutant = "nox", group = "weekend", plot = FALSE, progress = FALSE)
   expect_equal(as.character(res$data$res2$variable), as.character(res$data$res2$weekend))
+})
+
+test_that("TheilSen() doesn't reset the user's random seed, but is reproducible", {
+  set.seed(42)
+  expected <- runif(1)
+  set.seed(42)
+  res <- TheilSen(dat, pollutant = "nox", plot = FALSE, progress = FALSE)
+  expect_identical(runif(1), expected)
+  expect_identical(res$data$res2, ts_res$data$res2)
+})
+
+test_that("panels with too few data for a trend give a warning", {
+  expect_warning(
+    TheilSen(
+      selectByDate(dat, year = 2001, month = 1:4),
+      pollutant = "nox",
+      plot = FALSE,
+      progress = FALSE
+    ),
+    "Too few data"
+  )
+})
+
+test_that("the deseason warning isn't wrapped by dplyr", {
+  w <- character()
+  withCallingHandlers(
+    TheilSen(
+      selectByDate(dat, year = 2001:2002),
+      pollutant = "o3",
+      deseason = TRUE,
+      plot = FALSE,
+      progress = FALSE
+    ),
+    warning = \(cnd) {
+      w <<- c(w, conditionMessage(cnd))
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_true(any(grepl("not been deseasonalised", w)))
+  expect_false(any(grepl("mutate", w)))
 })
