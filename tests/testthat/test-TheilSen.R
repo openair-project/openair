@@ -454,3 +454,15 @@ test_that("ci = FALSE removes the confidence lines", {
     length(ts_res$plot$layers) - 2L
   )
 })
+
+test_that("`key = FALSE` removes the legend, as in other functions", {
+  ts_key <- suppressWarnings(TheilSen(
+    dat,
+    pollutant = "nox",
+    group = "weekend",
+    key = FALSE,
+    progress = FALSE,
+    plot = FALSE
+  ))
+  expect_equal(ts_key$plot$theme$legend.position, "none")
+})

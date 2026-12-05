@@ -227,6 +227,7 @@ TheilSen <- function(
   auto.text = TRUE,
   progress = TRUE,
   plot = TRUE,
+  key = NULL,
   ...
 ) {
   # no conditioning is NULL ("default" is accepted for compatibility)
@@ -255,7 +256,7 @@ TheilSen <- function(
   }
 
   # check key.position
-  key.position <- check_key_position(key.position, NULL)
+  key.position <- check_key_position(key.position, key)
 
   # default colour based on theme
   cols_missing <- missing(cols)
@@ -267,15 +268,6 @@ TheilSen <- function(
 
   # extra.args setup
   extra.args <- capture_dots(...)
-
-  # `silent` has been replaced by `progress`, in line with smoothTrend()
-  if ("silent" %in% names(extra.args)) {
-    deprecate_arg("3.3.0", "silent", with = "progress")
-    if (missing(progress)) {
-      progress <- !isTRUE(extra.args$silent)
-    }
-    extra.args$silent <- NULL
-  }
 
   # deprecated colour arguments
   if ("data.col" %in% names(extra.args)) {
@@ -292,6 +284,15 @@ TheilSen <- function(
     )
   }
   extra.args[c("data.col", "text.col")] <- NULL
+
+  # `silent` has been replaced by `progress`, in line with smoothTrend()
+  if ("silent" %in% names(extra.args)) {
+    deprecate_arg("3.3.0", "silent", with = "progress")
+    if (missing(progress)) {
+      progress <- !isTRUE(extra.args$silent)
+    }
+    extra.args$silent <- NULL
+  }
 
   # style of the data, as in smoothTrend(); each can be one value per group
   extra.args$linetype <- extra.args$linetype %||% 1L
