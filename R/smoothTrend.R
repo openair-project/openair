@@ -22,31 +22,19 @@
 #' Trends can be considered in a very wide range of ways, controlled by setting
 #' `type` - see examples below.
 #'
+#' @inheritParams shared_trend_params
 #' @inheritParams timePlot
 #' @inheritParams timeAverage
-#'
-#' @param deseason Should the data be deseasonalised first? If `TRUE` the
-#'   function `stl` is used (seasonal trend decomposition using loess). This
-#'   requires monthly data (`avg.time = "month"`) and more than 2 years of it;
-#'   with less, a warning is given and the data are not deseasonalised. Note
-#'   that if `TRUE` missing data are first imputed using a linear regression by
-#'   month because `stl` cannot handle missing data. In this case the plot shows
-#'   where the missing data have been imputed as a grey filled circle.
 #'
 #' @param avg.time The period the data are averaged to before the trend is
 #'   fitted. Can be any `avg.time` accepted by [timeAverage()], e.g., `"month"`
 #'   (the default), `"season"` or `"year"`. Note that `deseason = TRUE`
 #'   requires monthly data.
 #'
-#' @param statistic Statistic used for calculating the averaged (by default,
-#'   monthly) values. Default is `"mean"`; any statistic accepted by
-#'   [timeAverage()] can be used (e.g., `"median"`, `"max"` or `"percentile"`).
-#'
-#' @param percentile Percentile value(s) to use with `statistic =
-#'   "percentile"`. Supplying `percentile` sets `statistic = "percentile"`
-#'   automatically. Can be a vector of numbers e.g. `percentile = c(5, 50, 95)`
-#'   will plot the 5th, 50th and 95th percentile values together on the same
-#'   plot (only with a single `pollutant`).
+#' @param percentile Percentile value to use with `statistic = "percentile"`.
+#'   Supplying `percentile` sets `statistic = "percentile"` automatically. Can be
+#'   several values, e.g., `percentile = c(5, 50, 95)` plots the 5th, 50th and
+#'   95th percentiles together (only with a single `pollutant` and no `group`).
 #'
 #' @param simulate Should bootstrap simulations (residual resampling) be used to
 #'   estimate the confidence intervals of the trend? The default is `FALSE`,
@@ -55,23 +43,20 @@
 #' @param n Number of bootstrap simulations if `simulate = TRUE`.
 #'
 #' @param autocor Should autocorrelation be considered in the trend uncertainty
-#'   estimates? The default is `FALSE`. Only used when `simulate = TRUE`, when a
-#'   block bootstrap is used. Generally, accounting for autocorrelation
-#'   increases the uncertainty of the trend estimate sometimes by a large
-#'   amount.
-#'
-#' @param ci Should confidence intervals be plotted? The default is `TRUE`.
+#'   estimates? The default is `FALSE`. If `TRUE`, a block bootstrap is used,
+#'   which generally increases the uncertainty of the trend estimate, sometimes
+#'   by a large amount. Only used when `simulate = TRUE`.
 #'
 #' @param progress Show progress bars while the data are averaged? Defaults to
 #'   `TRUE`.
 #'
-#' @param group The grouping variable to use, if any. Setting this to a variable
-#'   in the data frame has the effect of fitting and plotting a separate trend
-#'   for each group in the same panel using different colours, in the same way
-#'   as several pollutants are shown. If set to a variable that is a character
-#'   or factor, those categories or factor levels will be used directly. If set
-#'   to a numeric variable, it will split that variable in to quantiles. `group`
-#'   can only be used with a single `pollutant` and `percentile`.
+#' @param group The grouping variable to use, if any. Setting this to a
+#'   variable in the data frame fits and plots a separate trend for each group in
+#'   the same panel, in different colours. If set to a variable that is a
+#'   character or factor, those categories or factor levels will be used
+#'   directly. If set to a numeric variable, it will split that variable in to
+#'   quantiles. `group` can only be used with a single `pollutant` and
+#'   `percentile`.
 #'
 #' @param k The basis dimension of the smooth fitted by [mgcv::gam()], which
 #'   sets the maximum flexibility ("wiggliness") of the trend. By default `k` is
