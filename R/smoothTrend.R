@@ -115,6 +115,7 @@ smoothTrend <- function(
   theme = "default",
   ref.x = NULL,
   ref.y = NULL,
+  key.title = NULL,
   key.columns = NULL,
   key.rows = NULL,
   key.position = "bottom",
@@ -434,12 +435,12 @@ smoothTrend <- function(
       extra.args,
       auto.text,
       y = paste(pollutant, collapse = ", "),
-      colour = NULL,
-      fill = NULL,
-      shape = NULL,
-      linetype = NULL,
-      linewidth = NULL,
-      size = NULL
+      colour = key.title,
+      fill = key.title,
+      shape = key.title,
+      linetype = key.title,
+      linewidth = key.title,
+      size = key.title
     ) +
     ggplot2::guides(
       fill = color_guide,

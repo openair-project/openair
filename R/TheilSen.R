@@ -214,7 +214,7 @@ TheilSen <- function(
   slope.text = NULL,
   cols = "brewer1",
   theme = "default",
-  key.title = group,
+  key.title = NULL,
   key.columns = NULL,
   key.rows = NULL,
   key.position = "bottom",
@@ -273,6 +273,12 @@ TheilSen <- function(
     )
   }
   extra.args[c("data.col", "text.col")] <- NULL
+
+  # style of the data, as in smoothTrend(); each can be one value per group
+  extra.args$linetype <- extra.args$linetype %||% 1L
+  extra.args$linewidth <- extra.args$linewidth %||% 1L
+  extra.args$shape <- extra.args$shape %||% 1L
+  extra.args$size <- extra.args$size %||% 5L
 
   trend <- resolve_theilsen_trend(trend)
 
@@ -759,24 +765,41 @@ build_theilsen_plot <- function(
     reverse = group_is_binned,
     ncol = key.columns,
     nrow = key.rows,
-    var_text_position = FALSE,
-    override.aes = list(alpha = 1)
+    var_text_position = FALSE
   )
+
+  # one legend entry per group, shared by the colour, shape, size, etc. scales
+  group_labels <- lapply(group_levels, \(x) {
+    label_openair(x, auto_text = auto.text)
+  })
+  group_scale <- function(fn, values) {
+    fn(
+      values = rep(values, length.out = n_groups),
+      breaks = group_levels,
+      labels = group_labels,
+      drop = FALSE,
+      guide = theGuide
+    )
+  }
 
   # trend and confidence lines, drawn over the period of each group's data
   fit_data <- build_theilsen_fit(split.data, res2, c(type, group_var))
 
+  # the data are styled as in smoothTrend(); the trend lines are bolder
   ggplot2::ggplot() +
     ggplot2::geom_line(
       data = split.data,
       mapping = ggplot2::aes(
         x = .data$date,
         y = .data$conc,
-        colour = .data[[group_var]]
+        colour = .data[[group_var]],
+        linetype = .data[[group_var]],
+        linewidth = ggplot2::stage(
+          .data[[group_var]],
+          after_scale = .data$linewidth * 1 / 2
+        )
       ),
-      linewidth = extra.args$linewidth[1] %||% 0.5,
-      linetype = extra.args$linetype[1] %||% 1,
-      alpha = extra.args$alpha[1] %||% 0.5,
+      show.legend = FALSE,
       lineend = extra.args$lineend %||% "butt",
       linejoin = extra.args$linejoin %||% "round",
       linemitre = extra.args$linemitre %||% 10,
@@ -788,21 +811,21 @@ build_theilsen_plot <- function(
       mapping = ggplot2::aes(
         x = .data$date,
         y = .data$conc,
-        colour = .data[[group_var]]
+        colour = .data[[group_var]],
+        shape = .data[[group_var]],
+        size = .data[[group_var]]
       ),
-      size = extra.args$size[1] %||% 2,
-      shape = extra.args$shape[1] %||% 16,
-      alpha = extra.args$alpha[1] %||% 0.5,
       na.rm = TRUE
     ) +
     ggplot2::geom_point(
       data = dplyr::filter(split.data, .data$imputed),
       mapping = ggplot2::aes(x = .data$date, y = .data$conc),
-      # NB: match the other points; `cex` is remapped to `size` by capture_dots()
-      size = extra.args$size[1] %||% 2,
+      # NB: `cex` is remapped to `size` by capture_dots()
+      size = max(extra.args$size, na.rm = TRUE),
       shape = 21,
       fill = "grey50",
-      colour = "grey20"
+      colour = "grey20",
+      show.legend = FALSE
     ) +
     {
       if (ci) {
@@ -867,11 +890,13 @@ build_theilsen_plot <- function(
     scale_discrete_openair(
       cols,
       breaks = group_levels,
-      labels = lapply(group_levels, \(x) {
-        label_openair(x, auto_text = auto.text)
-      }),
+      labels = group_labels,
       guide = theGuide
     ) +
+    group_scale(ggplot2::scale_shape_manual, extra.args$shape) +
+    group_scale(ggplot2::scale_size_manual, extra.args$size) +
+    group_scale(ggplot2::scale_linetype_manual, extra.args$linetype) +
+    group_scale(ggplot2::scale_linewidth_manual, extra.args$linewidth) +
     theme_openair(
       theme = theme,
       coord = "cartesian",
@@ -897,6 +922,10 @@ build_theilsen_plot <- function(
       auto.text,
       x = "year",
       y = pollutant,
-      colour = key.title
+      colour = key.title,
+      shape = key.title,
+      size = key.title,
+      linetype = key.title,
+      linewidth = key.title
     )
 }

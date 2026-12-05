@@ -21,6 +21,7 @@ smoothTrend(
   theme = "default",
   ref.x = NULL,
   ref.y = NULL,
+  key.title = NULL,
   key.columns = NULL,
   key.rows = NULL,
   key.position = "bottom",
@@ -194,6 +195,9 @@ details.}
 intercepts to draw lines, or a list such as that provided by \code{\link[=refOpts]{refOpts()}} to
 customise the colour/width/type/etc. of each line. See \code{\link[=refOpts]{refOpts()}} for more
 details.}
+
+\item{key.title}{Used to set the title of the legend. The legend title is
+passed to \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.}
 
 \item{key.columns, key.rows}{Number of columns or rows to be used in a
 categorical legend. With many categories a single column or row can make

@@ -349,14 +349,15 @@ test_that("imputed points follow `size`", {
     plot = FALSE,
     silent = TRUE
   ))
-  point_layers <- purrr::keep(
+  built <- ggplot2::ggplot_build(ts_gap$plot)
+  is_point <- purrr::map_lgl(
     ts_gap$plot$layers,
     \(l) inherits(l$geom, "GeomPoint")
   )
-  sizes <- purrr::map_dbl(point_layers, \(l) l$aes_params$size)
+  sizes <- purrr::map(built$data[is_point], \(d) unique(d$size))
   expect_length(sizes, 2L)
   # the regular points and the imputed points share the size
-  expect_equal(unique(sizes), 6)
+  expect_equal(unique(unlist(sizes)), 6)
 })
 
 test_that("gaps in the data don't give 'removed rows' warnings when drawn", {
