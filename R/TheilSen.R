@@ -187,6 +187,7 @@ TheilSen <- function(
   key.columns = NULL,
   key.rows = NULL,
   key.position = "bottom",
+  name.pol = NULL,
   date.breaks = 7,
   date.format = NULL,
   auto.text = TRUE,
@@ -349,6 +350,8 @@ TheilSen <- function(
   # `variable` always names the series of each trend, as in smoothTrend()
   if (length(pollutant) > 1L || length(percentile) > 1L) {
     group <- "variable"
+  } else if (!is.null(group)) {
+    mydata$variable <- as.factor(mydata[[group]])
   }
   vars <- unique(c(type, group, "variable"))
 
@@ -362,6 +365,7 @@ TheilSen <- function(
     split.data$data,
     process_theilsen_subset,
     pollutant = "value",
+    name = pollutant,
     avg.time = avg.time,
     deseason = deseason,
     alpha = alpha,
@@ -423,6 +427,7 @@ TheilSen <- function(
     key.columns = key.columns,
     key.rows = key.rows,
     key.position = key.position,
+    name.pol = name.pol,
     extra.args = extra.args,
     pollutant = pollutant,
     ref.x = ref.x,
@@ -452,6 +457,7 @@ TheilSen <- function(
 process_theilsen_subset <- function(
   mydata,
   pollutant,
+  name,
   avg.time,
   deseason,
   alpha,
@@ -501,7 +507,7 @@ process_theilsen_subset <- function(
 
       was_na <- is.na(myts)
       if (anyNA(myts)) {
-        myts <- fill_ts_gaps(myts, pollutant)
+        myts <- fill_ts_gaps(myts, name)
       }
 
       ssd <- stats::stl(myts, s.window = 11, robust = TRUE, s.degree = 1)
@@ -735,6 +741,7 @@ build_theilsen_plot <- function(
   key.columns,
   key.rows,
   key.position,
+  name.pol,
   extra.args,
   pollutant,
   ref.x,
@@ -780,8 +787,9 @@ build_theilsen_plot <- function(
   )
   trend_text <- vapply(trend_text, deparse, character(1), USE.NAMES = FALSE)
   res2$.label <- if (has_group) {
+    # name.pol renames the groups, in order
     group_text <- vapply(
-      as.character(res2[[group_var]]),
+      (name.pol %||% group_levels)[as.integer(res2[[group_var]])],
       .fmt_varname,
       character(1),
       auto.text = auto.text,
@@ -817,7 +825,7 @@ build_theilsen_plot <- function(
   )
 
   # one legend entry per group, shared by the colour, shape, size, etc. scales
-  group_labels <- lapply(group_levels, \(x) {
+  group_labels <- lapply(name.pol %||% group_levels, \(x) {
     label_openair(x, auto_text = auto.text)
   })
   group_scale <- function(fn, values) {
