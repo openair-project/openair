@@ -15,6 +15,8 @@
 
 - `TheilSen()` gives an error when there are too few data, rather than returning `NULL`.
 
+- `smoothTrend()` and `TheilSen()` now share one argument order: data and grouping first (`pollutant`, `type`, `group`), then averaging (`avg.time`, `statistic`, `percentile`, `data.thresh`, `deseason`), then the model, then plot styling. Arguments passed by position after `pollutant` (e.g., `TheilSen(mydata, "nox", TRUE)` for `deseason`) need naming. `TheilSen()`'s default plot also looks different; see New Features.
+
 ## New Features
 
 - Polar plots (`windRose()`, `pollutionRose()`, `polarPlot()`, `polarFreq()`, `percentileRose()`, `polarAnnulus()`, `polarCluster()`, `polarDiff()`) gain `compass.points`: `8` or `16` for intercardinal labels, `0` for none (#398).
