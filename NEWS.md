@@ -14,6 +14,8 @@
 
 - `rollingQuantile()` now names its count column `n_<pollutant>` (e.g., `n_o3`) rather than `counts`, consistent with `rollingMean()`.
 
+- `smoothTrend()` and `TheilSen()` now share one argument order: data and grouping first (`pollutant`, `type`, `group`), then averaging (`avg.time`, `statistic`, `percentile`, `data.thresh`, `deseason`), then the model, then plot styling. Arguments passed by position after `pollutant` (e.g., `TheilSen(mydata, "nox", TRUE)` for `deseason`) need naming. `TheilSen()`'s default plot also looks different; see New Features.
+
 ## New Features
 
 - `conditionalEval()`'s `col.var` now accepts `colourOpts()`, like `cols` in other functions.
