@@ -296,3 +296,49 @@ test_that("NA months (e.g., type = 'season') don't warn when drawn", {
 test_that("fitted dates keep the data's timezone", {
   expect_equal(attr(st$data$fit$date, "tzone"), "GMT")
 })
+
+# --- group ---------------------------------------------------------------------
+
+test_that("group fits a separate trend for each group", {
+  st_grp <- smoothTrend(
+    dat,
+    pollutant = "nox",
+    group = "weekend",
+    plot = FALSE,
+    progress = FALSE
+  )
+  expect_setequal(
+    as.character(unique(st_grp$data$data$variable)),
+    c("weekday", "weekend")
+  )
+  expect_setequal(
+    as.character(unique(st_grp$data$fit$variable)),
+    c("weekday", "weekend")
+  )
+  # one colour per group
+  fills <- ggplot2::layer_data(st_grp$plot, 2)$colour
+  expect_length(unique(fills), 2L)
+})
+
+test_that("group needs a single pollutant and can't also be a type", {
+  expect_error(
+    smoothTrend(dat, c("nox", "no2"), group = "weekend", plot = FALSE),
+    "single"
+  )
+  expect_error(
+    smoothTrend(dat, "nox", type = "weekend", group = "weekend", plot = FALSE),
+    "also used in"
+  )
+})
+
+test_that("key.title sets the legend title", {
+  st_kt <- smoothTrend(
+    dat,
+    pollutant = c("nox", "no2"),
+    key.title = "pollutant",
+    auto.text = FALSE,
+    plot = FALSE,
+    progress = FALSE
+  )
+  expect_equal(st_kt$plot$labels$colour, "pollutant")
+})

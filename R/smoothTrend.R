@@ -57,6 +57,14 @@
 #'
 #' @param ci Should confidence intervals be plotted? The default is `TRUE`.
 #'
+#' @param group The grouping variable to use, if any. Setting this to a variable
+#'   in the data frame has the effect of fitting and plotting a separate trend
+#'   for each group in the same panel using different colours, in the same way
+#'   as several pollutants are shown. If set to a variable that is a character
+#'   or factor, those categories or factor levels will be used directly. If set
+#'   to a numeric variable, it will split that variable in to quantiles. `group`
+#'   can only be used with a single `pollutant` and `percentile`.
+#'
 #' @param k The basis dimension of the smooth fitted by [mgcv::gam()], which
 #'   sets the maximum flexibility ("wiggliness") of the trend. By default `k` is
 #'   chosen by `mgcv` (10), and the amount of smoothing within that limit is
@@ -82,6 +90,11 @@
 #' # trend plot by each of 8 wind sectors
 #' \dontrun{
 #' smoothTrend(mydata, pollutant = "o3", type = "wd", ylab = "o3 (ppb)")
+#'
+#' # separate trends for weekdays and weekends in the same panel
+#' \dontrun{
+#' smoothTrend(mydata, pollutant = "nox", group = "weekend")
+#' }
 #'
 #' # several pollutants, no plotting symbol
 #' smoothTrend(mydata, pollutant = c("no2", "o3", "pm10", "pm25"), shape = NA)
@@ -111,6 +124,7 @@ smoothTrend <- function(
   n = 200,
   autocor = FALSE,
   type = NULL,
+  group = NULL,
   cols = "brewer1",
   theme = "default",
   ref.x = NULL,
@@ -142,12 +156,37 @@ smoothTrend <- function(
 
   check_type(type, max = 2)
 
-  # "variable" is used internally for the pollutant names, so move a `type`
-  # column of that name out of the way
-  if ("variable" %in% type) {
+  # validate group; groups take the place of pollutants in the legend, so only
+  # one pollutant (and percentile) can be used with them
+  if (!is.null(group)) {
+    if (length(group) != 1L) {
+      cli::cli_abort("{.arg group} must be a single variable name.")
+    }
+    if (group %in% type) {
+      cli::cli_abort(
+        "{.arg group} variable {.val {group}} is also used in {.arg type}. Choose one or the other."
+      )
+    }
+    if (length(pollutant) > 1L || length(percentile) > 1L) {
+      cli::cli_abort(
+        c(
+          "x" = "{.arg group} can only be used with a single {.arg pollutant} and {.arg percentile}.",
+          "i" = "Use {.arg type} to show several pollutants by {.val {group}} in separate panels."
+        )
+      )
+    }
+  }
+
+  # "variable" is used internally for the pollutant names, so move a `type` or
+  # `group` column of that name out of the way
+  if ("variable" %in% c(type, group)) {
     mydata <- dplyr::rename(mydata, theVar = "variable")
     type[type == "variable"] <- "theVar"
+    if (identical(group, "variable")) group <- "theVar"
   }
+
+  # numeric groups are binned by cutData() so are treated as ordered in the key
+  group_is_binned <- !is.null(group) && is.numeric(mydata[[group]])
 
   # extra.args setup
   extra.args <- capture_dots(...)
@@ -218,7 +257,7 @@ smoothTrend <- function(
     prepare_smoothtrend_data(
       mydata,
       pollutant = pollutant,
-      type = type,
+      type = c(type, group),
       avg.time = avg.time,
       statistic = statistic,
       percentile = percentile,
@@ -227,6 +266,11 @@ smoothTrend <- function(
       progress = progress,
       ...
     )
+
+  # each group is fitted and shown as a separate "variable", as for pollutants
+  if (!is.null(group)) {
+    mydata$variable <- as.factor(mydata[[group]])
+  }
 
   # set new variables
   vars <- c(type, "variable")
@@ -274,6 +318,7 @@ smoothTrend <- function(
   # create a guide for both fill and colour using openair styling
   color_guide <- guide_openair(
     key.position,
+    reverse = group_is_binned,
     var_text_position = FALSE,
     ncol = key.columns,
     nrow = key.rows

@@ -52,7 +52,7 @@
 
 - `runRegression()` gains `type`, so rolling regressions can be calculated separately for each site (e.g., `type = "site"`) or any other `cutData()` option, without windows spanning groups. Previously, data from several sites gave an error.
 
-- `smoothTrend()` gains `key.title`, to add a title to its legend.
+- `smoothTrend()` gains `group`, which fits and plots a separate trend for each group in the same panel, as `TheilSen()` now does. As each group is shown in place of a pollutant, `group` can only be used with a single `pollutant` and `percentile`. `smoothTrend()` also gains `key.title`, to add a title to its legend.
 
 - `TheilSen()` refinements:
 

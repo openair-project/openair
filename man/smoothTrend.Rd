@@ -17,6 +17,7 @@ smoothTrend(
   n = 200,
   autocor = FALSE,
   type = NULL,
+  group = NULL,
   cols = "brewer1",
   theme = "default",
   ref.x = NULL,
@@ -147,6 +148,14 @@ possible pollutant source is active or not).
 
 Most \code{openair} plotting functions can take two \code{type} arguments. If two are
 given, the first is used for the columns and the second for the rows.}
+
+\item{group}{The grouping variable to use, if any. Setting this to a variable
+in the data frame has the effect of fitting and plotting a separate trend
+for each group in the same panel using different colours, in the same way
+as several pollutants are shown. If set to a variable that is a character
+or factor, those categories or factor levels will be used directly. If set
+to a numeric variable, it will split that variable in to quantiles. \code{group}
+can only be used with a single \code{pollutant} and \code{percentile}.}
 
 \item{cols}{Colours to use for plotting. Can be a pre-set palette (e.g.,
 \code{"turbo"}, \code{"viridis"}, \code{"tol"}, \code{"Dark2"}, etc.) or a user-defined vector
@@ -320,6 +329,11 @@ smoothTrend(mydata, pollutant = "nox")
 # trend plot by each of 8 wind sectors
 \dontrun{
 smoothTrend(mydata, pollutant = "o3", type = "wd", ylab = "o3 (ppb)")
+
+# separate trends for weekdays and weekends in the same panel
+\dontrun{
+smoothTrend(mydata, pollutant = "nox", group = "weekend")
+}
 
 # several pollutants, no plotting symbol
 smoothTrend(mydata, pollutant = c("no2", "o3", "pm10", "pm25"), shape = NA)
