@@ -60,6 +60,42 @@
 
 ### New Features
 
+- [`scatterPlot()`](https://openair-project.github.io/openair/reference/scatterPlot.md)
+  gains `breaks`, to bin its continuous colour scales into categories,
+  e.g., air quality bands. This applies to `z` and to
+  `method = "level"`, `"hexbin"` and `"density"`, and works like
+  `breaks` in, e.g.,
+  [`polarPlot()`](https://openair-project.github.io/openair/reference/polarPlot.md).
+  Its colour keys (and binned legends for `"level"`, `"hexbin"` and
+  `"density"`) now also span the full height or width of the plot, like
+  other openair functions, rather than being drawn at ggplot2’s small
+  default size. The same applies to the wind speed bias key of
+  [`windRose()`](https://openair-project.github.io/openair/reference/windRose.md)
+  when comparing two sets of wind data (`ws2`/`wd2`).
+
+- Colour scales are now shared across
+  [`calendarPlot()`](https://openair-project.github.io/openair/reference/calendarPlot.md),
+  [`corPlot()`](https://openair-project.github.io/openair/reference/corPlot.md),
+  [`polarAnnulus()`](https://openair-project.github.io/openair/reference/polarAnnulus.md),
+  [`polarFreq()`](https://openair-project.github.io/openair/reference/polarFreq.md),
+  [`polarPlot()`](https://openair-project.github.io/openair/reference/polarPlot.md),
+  [`scatterPlot()`](https://openair-project.github.io/openair/reference/scatterPlot.md),
+  [`trajLevel()`](https://openair-project.github.io/openair/reference/trajLevel.md)
+  and
+  [`trendLevel()`](https://openair-project.github.io/openair/reference/trendLevel.md),
+  so behave consistently:
+
+  - Continuous colour keys now use “pretty” breaks, which typically
+    label more values (e.g., `polarPlot(mydata, "nox")` previously
+    labelled only 100 and 200). Keys on a transformed scale (e.g.,
+    `trans = TRUE`) use breaks suited to that transform;
+    [`polarAnnulus()`](https://openair-project.github.io/openair/reference/polarAnnulus.md)
+    previously used linear breaks here, which bunched up on a log scale.
+  - Missing grid cells in
+    [`trajLevel()`](https://openair-project.github.io/openair/reference/trajLevel.md)
+    are now transparent when `breaks` are used, as they already were for
+    continuous scales, rather than grey.
+
 - [`timeAverage()`](https://openair-project.github.io/openair/reference/timeAverage.md)
   is substantially faster, particularly for large datasets with many
   sites: around 18x for hourly data from 20 sites with `data.thresh`.
@@ -426,6 +462,24 @@
   previously gave, e.g., “11st”, “12nd” and “13rd”, and
   [`polarPlot()`](https://openair-project.github.io/openair/reference/polarPlot.md)
   gave, e.g., “1th” and “2th”.
+
+- [`corPlot()`](https://openair-project.github.io/openair/reference/corPlot.md)
+  no longer errors when two variables have no data at the same times (or
+  too few to correlate). The pair is now shown as a circle filled with
+  the new `col.na` argument (default `"grey"`, or black with
+  `theme = "dark"`), with no annotation, and is treated as uncorrelated
+  when clustering.
+
+- [`corPlot()`](https://openair-project.github.io/openair/reference/corPlot.md)
+  annotations are now drawn once per cell. Previously each label was
+  drawn many times over and relied on `check_overlap` to hide the
+  copies, which could also hide genuine labels (e.g., some cells had no
+  label when some correlations were missing).
+
+- [`corPlot()`](https://openair-project.github.io/openair/reference/corPlot.md)
+  no longer draws gridlines behind the ellipses. They were meant to be
+  removed already, but the openair themes’ own gridline settings took
+  precedence.
 
 - [`calendarPlot()`](https://openair-project.github.io/openair/reference/calendarPlot.md)
   fixes:

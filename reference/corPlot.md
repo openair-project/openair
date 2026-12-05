@@ -21,6 +21,7 @@ corPlot(
   breaks = NULL,
   trans = FALSE,
   cols = "default",
+  col.na = "grey",
   theme = "default",
   r.thresh = 0.8,
   text.col = c("black", "black"),
@@ -169,6 +170,11 @@ corPlot(
   and
   [`colourOpts()`](https://openair-project.github.io/openair/reference/colourOpts.md)
   for more details.
+
+- col.na:
+
+  Colour used for correlations that can't be calculated, e.g., when two
+  variables have no data at the same times.
 
 - theme:
 

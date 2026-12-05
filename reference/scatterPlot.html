@@ -98,6 +98,7 @@ shown.</p>
 <span>  x.inc <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  y.inc <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  limits <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  breaks <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  trans <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  windflow <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ref.x <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -132,7 +133,9 @@ factor. For example, <code>x</code> can be one of the <code>openair</code> built
 <dt id="arg-z">z<a class="anchor" aria-label="anchor" href="#arg-z"></a></dt>
 <dd><p>Name of the numeric z-variable to plot for <code>method = "scatter"</code> or
 <code>method = "level"</code>. Note that for <code>method = "scatter"</code> points will be
-coloured according to a continuous colour scale, whereas for <code>method = "level"</code> the surface is coloured.</p></dd>
+coloured according to a continuous colour scale, whereas for <code>method = "level"</code> the surface is coloured. Use <code>breaks</code> to bin this colour scale
+(and those of <code>method = "hexbin"</code> and <code>"density"</code>) into categories, e.g.,
+air quality bands. <code>breaks</code> aren't used when colouring by <code>group</code>.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
@@ -345,6 +348,14 @@ For example, <code>limits = c(0, 100)</code> will set the colour scale to be bet
 <code>100</code>, and those lower than <code>0</code> will be coloured as if they were <code>0</code>.
 <code>limits</code> can be wider than the range of the data, which can be useful for
 ensuring multiple plots share the same colour scale.</p></dd>
+
+
+<dt id="arg-breaks">breaks<a class="anchor" aria-label="anchor" href="#arg-breaks"></a></dt>
+<dd><p><code>breaks</code> bins a continuous axis into discrete bins. It can
+either take a single number (e.g., <code>breaks = 5</code>) to split the scale into
+quantiles, a vector of numbers (e.g., <code>breaks = c(0, 50, 100, 200, 500</code>) to
+define specific break-points, or a named list. See <code><a href="breakOpts.html">breakOpts()</a></code> for more
+details.</p></dd>
 
 
 <dt id="arg-trans">trans<a class="anchor" aria-label="anchor" href="#arg-trans"></a></dt>

@@ -37,6 +37,7 @@ scatterPlot(
   x.inc = NULL,
   y.inc = NULL,
   limits = NULL,
+  breaks = NULL,
   trans = FALSE,
   windflow = NULL,
   ref.x = NULL,
@@ -71,7 +72,10 @@ scatterPlot(
   Name of the numeric z-variable to plot for `method = "scatter"` or
   `method = "level"`. Note that for `method = "scatter"` points will be
   coloured according to a continuous colour scale, whereas for
-  `method = "level"` the surface is coloured.
+  `method = "level"` the surface is coloured. Use `breaks` to bin this
+  colour scale (and those of `method = "hexbin"` and `"density"`) into
+  categories, e.g., air quality bands. `breaks` aren't used when
+  colouring by `group`.
 
 - method:
 
@@ -324,6 +328,16 @@ scatterPlot(
   were `100`, and those lower than `0` will be coloured as if they were
   `0`. `limits` can be wider than the range of the data, which can be
   useful for ensuring multiple plots share the same colour scale.
+
+- breaks:
+
+  `breaks` bins a continuous axis into discrete bins. It can either take
+  a single number (e.g., `breaks = 5`) to split the scale into
+  quantiles, a vector of numbers (e.g.,
+  `breaks = c(0, 50, 100, 200, 500`) to define specific break-points, or
+  a named list. See
+  [`breakOpts()`](https://openair-project.github.io/openair/reference/breakOpts.md)
+  for more details.
 
 - trans:
 
