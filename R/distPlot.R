@@ -16,10 +16,15 @@
 #'
 #' @param group This sets the grouping variable to be used. For example, if a
 #'   data frame had a column `site` setting `group = "site"` will plot all sites
-#'   together in each panel. Passed to [cutData()].
+#'   together in each panel. Passed to [cutData()]. If `NULL` (the default),
+#'   each `pollutant` is shown in a different colour. With several
+#'   `pollutant`s, each is shown in its own panel unless `"pollutant"` is used
+#'   in `group` or `type`; e.g., `group = "pollutant"` overlays them in one
+#'   panel.
 #'
 #' @param log Should the x-axis appear on a log scale? The default is `FALSE`.
-#'   If `TRUE` a well-formatted log10 scale is used.
+#'   If `TRUE` a well-formatted log10 scale is used, and values `<= 0` are
+#'   removed with a message.
 #'
 #' @param method One of: `"histogram"`, `"freqpoly"`, `"density"`, or `"ecdf"`.
 #'   Note that `"freqpoly"` is effectively a line chart equivalent of a
@@ -27,16 +32,18 @@
 #'
 #' @param binwidth,bins Used when `method = "histogram"` or `"freqpoly"`.
 #'   `binwidth` sets the width of the bins. `bins` sets the number of bins,
-#'   defaulting to `30`. `bins` is overridden by `binwidth`.
+#'   defaulting to `30`. `bins` is overridden by `binwidth`. When `log = TRUE`,
+#'   `binwidth` is in log10 units (e.g., `binwidth = 0.1` gives 10 bins per
+#'   order of magnitude).
 #'
 #' @param position A string representing a `ggplot2` "position" - see
 #'   [ggplot2::position_identity()] and similar functions. When `NULL`, will use
 #'   `"stack"` for histograms and `"identity"` for other methods. Also useful is
 #'   `"fill"` in conjunction with the `group` argument which will 'normalise'
 #'   the y-axis to show a percentage rather than an absolute count or density
-#'   estimate. Not used when `method = "ecdf"`, which must be `"identity"`. Note
-#'   that density functions will use 'count' over 'density' for non-identity
-#'   `position`s.
+#'   estimate. Not used when `method = "ecdf"`, which must be `"identity"`, and
+#'   `"dodge"` is only used when `method = "histogram"`. Note that density
+#'   functions will use 'count' over 'density' for non-identity `position`s.
 #'
 #' @export
 #' @return an [openair][openair-package] object
@@ -71,8 +78,8 @@ distPlot <- function(
   bins = 30,
   position = NULL,
   log = FALSE,
-  group = "default",
-  type = "default",
+  group = NULL,
+  type = NULL,
   cols = "hue",
   theme = "default",
   key.title = group,
@@ -85,6 +92,10 @@ distPlot <- function(
   plot = TRUE,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+  group <- normalise_type(group)
+
   # check key.position
   key.position <- check_key_position(key.position, key = NULL)
 
@@ -97,7 +108,12 @@ distPlot <- function(
     )
   }
 
-  if (length(pollutant) > 1 && length(type) > 1) {
+  # with several pollutants, they are faceted unless already used in
+  # `type`/`group`
+  facet_pollutant <- length(pollutant) > 1L &&
+    !"pollutant" %in% c(type, group)
+
+  if (facet_pollutant && length(type) > 1) {
     cli::cli_abort(
       "In {.fun openair::distPlot}, cannot have more than one \
       {.arg pollutant} and have two {.arg type}s."
@@ -105,10 +121,17 @@ distPlot <- function(
   }
 
   # restrictions to certain parameters
-  if (method == "ecdf") {
+  if (method == "ecdf" && !is.null(position) && position != "identity") {
+    cli::cli_inform(
+      "{.code position = \"{position}\"} isn't used when {.code method = \"ecdf\"}."
+    )
     position <- "identity"
   }
-  if (method == "density" && (position %||% "identity") == "dodge") {
+  if (method %in% c("density", "freqpoly") && identical(position, "dodge")) {
+    cli::cli_inform(
+      "{.code position = \"dodge\"} isn't used when \\
+      {.code method = \"{method}\"}; using {.code position = \"identity\"}."
+    )
     position <- "identity"
   }
 
@@ -120,46 +143,45 @@ distPlot <- function(
   # extra.args setup
   extra.args <- capture_dots(...)
 
-  # labels
-  extra.args$ylab <- quickText(
-    extra.args$ylab %||%
-      dplyr::case_when(
-        method == "ecdf" ~ "ECDF",
-        (position %||% "identity") == "fill" ~ "Proportion",
-        (method == "density" &&
-          (position %||% "identity") == "identity") ~ "Density",
-        .default = "Count"
-      ),
-    auto.text
+  # check if deprecated key.header / key.footer are being used
+  if (uses_key_header(extra.args)) {
+    key.title <- check_key_header(key.title, extra.args)
+  }
+
+  # default axis labels
+  default_ylab <- dplyr::case_when(
+    method == "ecdf" ~ "ECDF",
+    (position %||% "identity") == "fill" ~ "Proportion",
+    (method == "density" &&
+      (position %||% "identity") == "identity") ~ "Density",
+    .default = "Count"
   )
-  extra.args$xlab <- quickText(
-    extra.args$xlab %||% paste(pollutant, collapse = ", "),
-    auto.text
-  )
-  extra.args$title <- quickText(extra.args$title, auto.text)
-  extra.args$subtitle <- quickText(extra.args$subtitle, auto.text)
-  extra.args$caption <- quickText(extra.args$caption, auto.text)
-  extra.args$tag <- quickText(extra.args$tag, auto.text)
+  default_xlab <- paste(pollutant, collapse = ", ")
 
   extra.args$linetype <- extra.args$linetype %||% 1
   extra.args$linewidth <- extra.args$linewidth %||% 0.5
 
   # check & cut data
   vars <- c(pollutant)
-  if (any(c(type, group) %in% dateTypes)) {
+  if (any(c(type, group) %in% date_types)) {
     vars <- c(vars, "date")
   }
-  if (!any(type %in% dateTypes)) {
-    vars <- c(vars, type[!type %in% dateTypes])
+  if (!any(type %in% date_types)) {
+    vars <- c(vars, type[!type %in% date_types])
   }
-  if (!group %in% dateTypes) {
+  if (!is.null(group) && !group %in% date_types) {
     vars <- c(vars, group)
   }
-  vars <- vars[vars != "default"]
 
   # data checks
   # need special handling of cutData as `drop` needs to be passed separately
-  mydata <- checkPrep(mydata, vars, c(type, group), remove.calm = FALSE) |>
+  # "pollutant" is created below when the data are made long
+  mydata <- check_prep(
+    mydata,
+    setdiff(vars, "pollutant"),
+    setdiff(c(type, group), "pollutant"),
+    require_data = TRUE
+  ) |>
     check_numeric(vars = pollutant) |>
     tidyr::pivot_longer(
       cols = dplyr::all_of(pollutant),
@@ -168,20 +190,33 @@ distPlot <- function(
     ) |>
     dplyr::mutate(pollutant = factor(.data$pollutant, levels = {{ pollutant }}))
 
+  # values <= 0 can't be shown on a log scale
+  if (log) {
+    n_nonpos <- sum(mydata$x <= 0, na.rm = TRUE)
+    if (n_nonpos > 0) {
+      cli::cli_inform(
+        "Removing {n_nonpos} value{?s} {.strong <= 0}, which can't be shown on a log scale."
+      )
+      mydata <- dplyr::filter(mydata, is.na(.data$x) | .data$x > 0)
+    }
+  }
+
   # if there's more than one pollutant, it needs adding to 'type'
-  if (length(pollutant) > 1L) {
+  if (facet_pollutant) {
     type <- c("pollutant", type)
   }
 
-  # how many 'types' are we working with?
-  type_cols <- "type"
-  if (length(type) == 2) {
-    type_cols <- c("type_y", "type_x")
-  }
+  # standard names for the type columns, depending on how many there are
+  type_cols <- switch(
+    length(type) + 1,
+    NULL,
+    "type",
+    c("type_y", "type_x")
+  )
   check_type(type, max = 2)
 
-  # if group is default, colour by pollutant
-  if (group == "default") {
+  # if there is no group, colour by pollutant
+  if (is.null(group)) {
     group <- "pollutant"
     if (missing(key.title)) key.title <- NULL
   }
@@ -190,8 +225,7 @@ distPlot <- function(
   mydata <-
     mydata |>
     cutData(type = type, names = type_cols, ...) |>
-    cutData(type = group, names = "group", ...) |>
-    dplyr::select(-"pollutant")
+    cutData(type = group, names = "group", ...)
 
   # geometries
   if (method == "histogram") {
@@ -235,7 +269,7 @@ distPlot <- function(
       geom_dist <- ggplot2::geom_density(
         mapping = ggplot2::aes(
           y = ggplot2::after_stat(.data[[ifelse(
-            position %in% c("stack", "fill"),
+            position == "identity",
             "density",
             "count"
           )]]),
@@ -254,7 +288,7 @@ distPlot <- function(
       geom_dist <- ggplot2::geom_density(
         mapping = ggplot2::aes(
           y = ggplot2::after_stat(.data[[ifelse(
-            position %in% c("stack", "fill"),
+            position == "identity",
             "density",
             "count"
           )]]),
@@ -349,34 +383,25 @@ distPlot <- function(
       other_type = "numeric"
     ) +
     get_facet(
-      type = if (all(type == "default")) {
-        "default"
-      } else {
-        type_cols[type != "default"]
-      },
+      type = type_cols,
       extra.args = extra.args,
       auto.text = auto.text,
       drop = FALSE,
       wd.res = extra.args$wd.res %||% 8,
-      wd_layout = identical(type[type != "default"], "wd")
+      wd_layout = identical(type, "wd")
     ) +
-    ggplot2::labs(
-      x = extra.args$xlab,
-      y = extra.args$ylab,
-      title = extra.args$title,
-      subtitle = extra.args$subtitle,
-      caption = extra.args$caption,
-      tag = extra.args$tag
+    labs_openair(
+      extra.args,
+      auto.text,
+      x = default_xlab,
+      y = default_ylab,
+      colour = key.title,
+      fill = key.title
     ) +
-    ggplot2::scale_color_manual(
-      values = resolve_colour_opts(
-        cols,
-        dplyr::n_distinct(mydata$group)
-      ),
-      name = quickText(key.title, auto.text),
+    scale_discrete_openair(
+      cols,
       breaks = levels(mydata$group),
       labels = \(x) label_openair(x, auto_text = auto.text),
-      drop = FALSE,
       aesthetics = c("colour", "fill"),
       guide = guide_openair(
         key.position,
@@ -387,15 +412,10 @@ distPlot <- function(
     )
 
   # outputs
-  if (plot) {
-    plot(thePlot)
-  }
 
-  output <- list(
+  new_openair(
     plot = thePlot,
     data = mydata,
-    call = match.call()
+    draw = plot
   )
-
-  invisible(output)
 }

@@ -1,4 +1,4 @@
-#' Rolling regression for pollutant source characterisation.
+#' Rolling regression for pollutant source characterisation
 #'
 #' This function calculates rolling regressions for input data with a set window
 #' width. The principal use of the function is to identify "dilution lines"
@@ -21,10 +21,18 @@
 #'   regression `y = m.x + c`.
 #' @param run.len The window width to be used for a rolling regression. A value
 #'   of 3 for example for hourly data will consider 3 one-hour time sequences.
+#'   Must be a whole number of at least 3, as a regression through two points
+#'   is always a perfect fit.
+#' @param type Character string(s) defining how the data should be split before
+#'   the rolling regressions are calculated, so that windows never span two
+#'   groups. This is needed if `mydata` contains several sites (e.g., `type =
+#'   "site"`), and can also be any option of [cutData()] (e.g., `type =
+#'   "season"`). `NULL` (the default) uses all of the data together.
 #' @param date.pad Should gaps in time series be filled before calculations are
-#'   made?
+#'   made? If `FALSE`, windows can span gaps in the data.
+#' @param ... Passed to [cutData()] for use with `type`.
 #' @return A tibble with `date` and calculated regression coefficients and
-#'   other information to plot dilution lines.
+#'   other information to plot dilution lines, along with any `type` columns.
 #' @export
 #' @references
 #'
@@ -56,15 +64,70 @@ runRegression <- function(
   x = "nox",
   y = "pm10",
   run.len = 3,
-  date.pad = TRUE
+  type = NULL,
+  date.pad = TRUE,
+  ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
+  # a regression needs at least 3 points to be meaningful, and the window must
+  # be a whole number of rows
+  if (!rlang::is_scalar_integerish(run.len) || run.len < 3) {
+    supplied <- if (rlang::is_scalar_double(run.len)) {
+      run.len
+    } else {
+      cli::format_inline("{.obj_type_friendly {run.len}}")
+    }
+    cli::cli_abort(
+      c(
+        "x" = "{.arg run.len} must be a whole number of at least 3, not {supplied}.",
+        "i" = "A regression through two points is always a perfect fit."
+      )
+    )
+  }
+  run.len <- as.integer(run.len)
+
   # 1. Preparation
   vars <- c("date", x, y)
-  mydata <- checkPrep(mydata, vars, type = "default") |>
-    check_numeric(vars = c(x, y))
+  mydata <- check_prep(mydata, vars, type = type, remove_calms = TRUE) |>
+    check_numeric(vars = c(x, y)) |>
+    cutData(type, ...)
 
   if (date.pad) {
-    mydata <- datePad(mydata)
+    mydata <- datePad(mydata, type = type)
+  }
+
+  # rolling regressions within each `type` group, so windows never span groups
+  results <- map_type(
+    mydata,
+    type = type,
+    fun = \(df) calc_run_regression(df, x = x, y = y, run.len = run.len)
+  )
+
+  # NB: NULL if there's no `type` and too few rows
+  if (is.null(results) || nrow(results) == 0L) {
+    cli::cli_abort(
+      c(
+        "x" = "No rolling regressions could be calculated.",
+        "i" = if (is.null(type)) {
+          "{.arg mydata} needs at least {run.len} consecutive rows with data (see {.arg run.len})."
+        } else {
+          "Each {.arg type} group needs at least {run.len} consecutive rows with data (see {.arg run.len})."
+        }
+      )
+    )
+  }
+
+  # put any `type` columns next to the dates
+  dplyr::relocate(results, dplyr::any_of(type), .after = "date_end")
+}
+
+# Rolling regressions of `y` on `x` for a single time series (one `type`
+# group). Returns NULL if there are fewer rows than `run.len`.
+calc_run_regression <- function(mydata, x, y, run.len) {
+  if (nrow(mydata) < run.len) {
+    return(NULL)
   }
 
   # Extract vectors for cleaner code

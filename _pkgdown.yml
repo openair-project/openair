@@ -1,69 +1,146 @@
 url: https://openair-project.github.io/openair/
 template:
   package: openairpkgdown
+
 reference:
-- title: Data
-  desc: In-built data to demonstrate openair functions.
-  contents: mydata
-- title: Import
-  desc: Import tidy air quality data from the UK and Europe.
-  contents: has_concept("import functions")
-- title: Directional Analysis
-- subtitle: Polar Analysis
-  desc: Examine the relationship between wind speed, wind direction and pollutant
-    concentrations.
-  contents: has_concept("polar directional analysis functions")
-- subtitle: Trajectory Analysis
-  desc: Analyse and visualise HYSPLIT trajectory files.
-  contents: has_concept("trajectory analysis functions")
-- title: Time Series and Trends
-  desc: Examine how pollutant concentrations change with time.
-  contents: has_concept("time series and trend functions")
-- title: Model Evaluation
-  desc: Compare models against measurements and models against other models.
-  contents: has_concept("model evaluation functions")
-- title: Other Plots
-  desc: Additional plotting functions for visualising air quality data.
+- title: Data import
+  desc: >
+    Import measurements from UK and European monitoring networks, site
+    metadata, back trajectories and dispersion model output.
   contents:
-  - trendLevel
-  - variationPlot
-  - distPlot
-  - scatterPlot
-  - corPlot
-- title: Plot Utilities
-- subtitle: Colours
-  desc: Functions for defining colour schemes and colour options for openair plots.
+  - importUKAQ
+  - importAURN
+  - importMeta
+  - importImperial
+  - importEurope
+  - importTraj
+  - importADMS
+
+- title: Data handling
+  desc: >
+    Functions for selecting, averaging and smoothing time series data.
+- subtitle: Selection and splitting
+  desc: >
+    Select data by date or by runs above a threshold, pad missing time steps,
+    and split data into groups for use with `type`.
   contents:
-  - openColours
-  - openSchemes
-  - colourOpts
-- subtitle: Other Plot Utilities
-  desc: Other functions to help with controlling openair plots.
+  - selectByDate
+  - selectRunning
+  - splitByDate
+  - datePad
+  - cutData
+- subtitle: Averaging and summary statistics
+  desc: >
+    Calculate time averages and percentiles with data capture thresholds and
+    vector-averaged wind direction, and annual air quality statistics.
   contents:
-  - quickText
-  - windflowOpts
-  - refOpts
-  - breakOpts
-- title: Data Utilities
-- subtitle: Smoothing Functions
-  desc: Tools for smoothing data for plotting or analysis
+  - timeAverage
+  - calcPercentile
+  - aqStats
+  - binData
+- subtitle: Smoothing and filtering
+  desc: >
+    Rolling statistics, smoothers and filters for time series.
   contents:
   - rollingMean
   - rollingQuantile
   - GaussianSmooth
   - WhittakerSmooth
   - kzFilter
-- subtitle: Data Utilities
-  desc: Tools for manipulating and summarising air quality data.
-  contents:
-  - aqStats
-  - binData
-  - calcPercentile
-  - cutData
-  - datePad
-  - runRegression
-  - selectByDate
-  - selectRunning
-  - splitByDate
-  - timeAverage
 
+- title: Directional analysis
+  desc: >
+    Analyse concentrations by wind speed, wind direction and air mass origin to
+    characterise sources.
+- subtitle: Wind and pollution roses
+  desc: >
+    Frequency distributions of wind direction and wind speed, and of
+    concentrations by wind direction.
+  contents:
+  - windRose
+  - pollutionRose
+  - percentileRose
+  - polarFreq
+- subtitle: Polar plots
+  desc: >
+    Bivariate polar plots of concentration by wind speed and direction, and
+    their variation over time, comparison between periods and clustering.
+  contents:
+  - polarPlot
+  - polarAnnulus
+  - polarDiff
+  - polarCluster
+- subtitle: Trajectories
+  desc: >
+    Plot HYSPLIT back trajectories, calculate gridded source contribution
+    statistics and cluster trajectories.
+  contents:
+  - trajPlot
+  - trajLevel
+  - trajCluster
+
+- title: Time series and trends
+  desc: >
+    Analyse temporal variation and long-term trends in concentrations.
+- subtitle: Time series
+  desc: >
+    Time series, temporal variation by hour, weekday and month, calendar plots
+    and heat maps.
+  contents:
+  - timePlot
+  - timeProp
+  - timeVariation
+  - calendarPlot
+  - trendLevel
+- subtitle: Trends
+  desc: >
+    Linear and smooth trend estimates with uncertainty.
+  contents:
+  - TheilSen
+  - smoothTrend
+
+- title: Distributions and relationships
+  desc: >
+    Distributions of variables and relationships between them.
+  contents:
+  - scatterPlot
+  - corPlot
+  - runRegression
+  - distPlot
+  - variationPlot
+
+- title: Model evaluation
+  desc: >
+    Compare model predictions with measurements using performance statistics,
+    Taylor diagrams and conditional quantiles.
+  contents:
+  - modStats
+  - TaylorDiagram
+  - conditionalQuantile
+  - conditionalEval
+
+- title: Plot customisation
+  desc: >
+    Options for controlling openair plots, which are ggplot2 objects.
+- subtitle: Colours
+  desc: >
+    Built-in and user-defined colour schemes.
+  contents:
+  - openColours
+  - openSchemes
+  - colourOpts
+- subtitle: Plot options
+  desc: >
+    Options for scale breaks, reference lines and wind flow arrows, and
+    formatting of pollutant names and units.
+  contents:
+  - breakOpts
+  - refOpts
+  - windflowOpts
+  - quickText
+
+- title: Example data
+  desc: >
+    Hourly air quality and meteorological data from London Marylebone Road,
+    1998 to 2005.
+  contents: mydata

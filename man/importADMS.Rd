@@ -2,10 +2,6 @@
 % Please edit documentation in R/importADMS.R
 \name{importADMS}
 \alias{importADMS}
-\alias{importADMSBgd}
-\alias{importADMSMet}
-\alias{importADMSMop}
-\alias{importADMSPst}
 \title{CERC Atmospheric Dispersion Modelling System (ADMS) data import function(s)
 for openair}
 \usage{
@@ -89,7 +85,7 @@ names, while the argument (\code{add.prefixes=c("in","out")}) would add
 (Note: Option ignored when importing \code{.bgd}, \code{.met} or
 \code{.pst} files.)}
 
-\item{names}{Option applied by \code{simplifyNamesADMS} when
+\item{names}{Option applied by \code{simplify_names_adms} when
 \code{simplify.names} is enabled.  All names are simplified for the default
 setting, \code{NULL}.}
 
@@ -111,7 +107,7 @@ new "date" data series will also be removed.
 If \code{simplify.names} is enabled common chemical names may be
 simplified, and some other parameters may be reset to openair standards
 (e.g. "ws", "wd" and "temp") according to operations defined in
-\code{simplifyNamesADMS}. A summary of simplification operations can be
+\code{simplify_names_adms}. A summary of simplification operations can be
 obtained using, e.g., the call \code{importADMS(simplify.names)}.
 
 If \code{drop.case} is enabled all upper case characters in names will be

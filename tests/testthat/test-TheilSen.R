@@ -222,7 +222,7 @@ test_that("trend lines span the data period of each group", {
   fit <- build_theilsen_fit(
     ts_grp$data$main.data,
     ts_grp$data$res2,
-    c("default", "weekend")
+    "weekend"
   )
   main <- dplyr::filter(ts_grp$data$main.data, !is.na(.data$conc))
   expect_equal(nrow(fit), 4L)
@@ -254,7 +254,7 @@ test_that("trend options are merged with defaults and recycled", {
   )
   expect_equal(
     resolve_theilsen_trend(list())$linewidth,
-    c(1.25, 0.5)
+    c(1.25, 0.75)
   )
 })
 
@@ -302,4 +302,70 @@ test_that("ci = FALSE removes the confidence lines", {
     length(ts_noci$plot$layers),
     length(ts_res$plot$layers) - 2L
   )
+})
+
+# =============================================================================
+# deseason
+# =============================================================================
+
+test_that("deseason = TRUE warns for non-monthly avg.time", {
+  expect_warning(
+    TheilSen(
+      dat,
+      pollutant = "nox",
+      deseason = TRUE,
+      avg.time = "season",
+      plot = FALSE,
+      silent = TRUE
+    ),
+    "monthly data"
+  )
+})
+
+test_that("deseason = TRUE warns when there are too few data to deseason", {
+  expect_warning(
+    TheilSen(
+      selectByDate(dat, year = 2003),
+      pollutant = "nox",
+      deseason = TRUE,
+      plot = FALSE,
+      silent = TRUE
+    ),
+    "2 years"
+  )
+})
+
+test_that("imputed points follow `size`", {
+  dat_gap <- dat
+  dat_gap$nox[
+    dat_gap$date >= as.POSIXct("2002-03-01", tz = "GMT") &
+      dat_gap$date < as.POSIXct("2002-04-01", tz = "GMT")
+  ] <- NA
+  ts_gap <- suppressMessages(TheilSen(
+    dat_gap,
+    pollutant = "nox",
+    deseason = TRUE,
+    size = 6,
+    plot = FALSE,
+    silent = TRUE
+  ))
+  point_layers <- purrr::keep(
+    ts_gap$plot$layers,
+    \(l) inherits(l$geom, "GeomPoint")
+  )
+  sizes <- purrr::map_dbl(point_layers, \(l) l$aes_params$size)
+  expect_length(sizes, 2L)
+  # the regular points and the imputed points share the size
+  expect_equal(unique(sizes), 6)
+})
+
+test_that("gaps in the data don't give 'removed rows' warnings when drawn", {
+  dat_gap <- dplyr::filter(
+    mydata,
+    lubridate::year(date) %in% 2001:2004,
+    lubridate::year(date) != 2002
+  )
+  ts_gap <- TheilSen(dat_gap, pollutant = "no2", plot = FALSE, silent = TRUE)
+  expect_equal(nrow(ts_gap$data$res2), 1L)
+  expect_no_warning(ggplot2::ggplotGrob(ts_gap$plot))
 })

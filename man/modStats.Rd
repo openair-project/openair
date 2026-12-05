@@ -9,7 +9,7 @@ modStats(
   mod = "mod",
   obs = "obs",
   statistic = c("n", "FAC2", "MB", "MGE", "NMB", "NMGE", "RMSE", "r", "COE", "IOA"),
-  type = "default",
+  type = NULL,
   rank.name = NULL,
   ...
 )
@@ -17,21 +17,21 @@ modStats(
 \arguments{
 \item{mydata}{A data frame.}
 
-\item{mod}{Name of a variable in \code{mydata} that represents modelled
-values.}
+\item{mod}{Name of a variable in \code{mydata} that represents modelled values.}
 
-\item{obs}{Name of a variable in \code{mydata} that represents measured
-values.}
+\item{obs}{Name of a variable in \code{mydata} that represents measured values.}
 
-\item{statistic}{The statistic to be calculated. See details below for a
-description of each.}
+\item{statistic}{The statistics to be calculated. See Details for a
+description of each. Matching is case-insensitive, e.g., \code{"rmse"} works as
+well as \code{"RMSE"}. Statistics are always returned in the order listed in
+the default value.}
 
-\item{type}{\code{type} determines how the data are split i.e. conditioned,
-and then plotted. The default is will produce statistics using the entire
-data. \code{type} can be one of the built-in types as detailed in
-\code{cutData} e.g. \dQuote{season}, \dQuote{year}, \dQuote{weekday} and so
-on. For example, \code{type = "season"} will produce four sets of
-statistics --- one for each season.
+\item{type}{\code{type} determines how the data are split, i.e., conditioned.
+\code{NULL} (the default) will produce statistics using the entire data. \code{type}
+can be one of
+the built-in types as detailed in \code{\link[=cutData]{cutData()}}, e.g., \code{"season"}, \code{"year"},
+\code{"weekday"} and so on. For example, \code{type = "season"} will produce four
+sets of statistics --- one for each season.
 
 It is also possible to choose \code{type} as another variable in the data
 frame. If that variable is numeric, then the data will be split into four
@@ -40,135 +40,89 @@ character or factor variable, then those categories/levels will be used
 directly. This offers great flexibility for understanding the variation of
 different variables and how they depend on one another.
 
-More than one type can be considered e.g. \code{type = c("season", "weekday")} will produce statistics split by season and day of the week.}
+More than one type can be considered, e.g., \code{type = c("season", "weekday")} will produce statistics split by season and day of the week.}
 
-\item{rank.name}{Simple model ranking can be carried out if \code{rank.name}
-is supplied. \code{rank.name} will generally refer to a column representing
-a model name, which is to ranked. The ranking is based the COE performance,
-as that indicator is arguably the best single model performance indicator
-available.}
+\item{rank.name}{Simple model ranking can be carried out if \code{rank.name} is
+supplied. \code{rank.name} will generally refer to a column representing a model
+name, which is to be ranked. It is added to \code{type} if it isn't already
+there, and models are ranked within each combination of any other \code{type}s.
+The ranking is based on the COE performance, as that indicator is arguably
+the best single model performance indicator available, so \code{"COE"} is added
+to \code{statistic} if needed.}
 
-\item{...}{
-  Arguments passed on to \code{\link{cutData}}
-  \describe{
-    \item{\code{x}}{A data frame containing a field \code{date}.}
-    \item{\code{names}}{By default, the columns created by \code{\link[=cutData]{cutData()}} are named after
-their \code{type} option. Specifying \code{names} defines other names for the
-columns, which map onto the \code{type} options in the same order they are
-given. The length of \code{names} should therefore be equal to the length of
-\code{type}.}
-    \item{\code{suffix}}{If \code{names} is not specified, \code{suffix} will be appended to any
-added columns that would otherwise overwrite existing columns. For example,
-\code{cutData(mydata, "nox", suffix = "_cuts")} would append a \code{nox_cuts} column
-rather than overwriting \code{nox}.}
-    \item{\code{hemisphere}}{Can be \code{"northern"} or \code{"southern"}, used to split data
-into seasons.}
-    \item{\code{n.levels}}{Number of quantiles to split numeric data into.}
-    \item{\code{start.day}}{What day of the week should the \code{type = "weekday"} start on?
-The user can change the start day by supplying an integer between 0 and 6.
-Sunday = 0, Monday = 1, ... For example to start the weekday plots on a
-Saturday, choose \code{start.day = 6}.}
-    \item{\code{start.season}}{What order should the season be. By default, the order is
-spring, summer, autumn, winter. \code{start.season = "winter"} would plot winter
-first.}
-    \item{\code{wd.res}}{The number of wind direction bins; one of \code{4} (N/E/S/W), \code{8}
-(N/NE/E/SE/etc., the default), \code{16} (N/NNE/NE/ENE/etc.) or \code{32}
-(N/NbE/NNE/NEbN/etc.).}
-    \item{\code{is.axis}}{A logical (\code{TRUE}/\code{FALSE}), used to request shortened cut
-labels for axes.}
-    \item{\code{local.tz}}{Used for identifying whether a date has daylight savings time
-(DST) applied or not. Examples include \code{local.tz = "Europe/London"},
-\code{local.tz = "America/New_York"}, i.e., time zones that assume DST.
-\url{https://en.wikipedia.org/wiki/List_of_zoneinfo_time_zones} shows time
-zones that should be valid for most systems. It is important that the
-original data are in GMT (UTC) or a fixed offset from GMT.}
-    \item{\code{latitude,longitude}}{The decimal latitude and longitudes used when \code{type = "daylight"}. Note that locations west of Greenwich have negative
-longitudes.}
-    \item{\code{drop}}{How to handle empty factor levels. One of:
-\itemize{
-\item \code{"default"}: Sensible defaults selected on a case-by-case basis for
-different \code{type} options.
-\item \code{"empty"}: Drop all empty factor levels.
-\item \code{"none"}: Retain all empty factor levels, where possible. For example,
-for \code{type = "hour"}, all factor levels from \code{0} and \code{23} will be
-represented.
-\item \code{"outside"}: Retain empty factor levels within the range of the data.
-For example, for \code{type = "hour"} when the data only contains data for 1 AM
-and 5 AM, the factor levels, \code{1}, \code{2}, \code{3}, \code{4} and \code{5} will be retained.
-}
-
-Some of these options only apply to certain \code{type} options. For example,
-for \code{type = "year"}, \code{"outside"} is equivalent to \code{"none"} as there is no
-fixed range of years to use in the \code{"none"} case.}
-  }}
+\item{...}{Passed to \code{\link[=cutData]{cutData()}} for use with \code{type} (e.g., \code{hemisphere}),
+and to \code{\link[stats:cor.test]{stats::cor.test()}} for the \code{r} statistic (\code{method}, \code{alternative},
+\code{exact}, \code{conf.level} and \code{continuity}).}
 }
 \value{
 Returns a data frame with model evaluation statistics.
 }
 \description{
-Function to calculate common numerical model evaluation statistics with
-flexible conditioning.
+Calculates common numerical model evaluation statistics, comparing modelled
+values (\eqn{M_i}) with observed values (\eqn{O_i}), with flexible
+conditioning.
 }
 \details{
-This function is under development and currently provides some common model
-evaluation statistics. These include (to be mathematically defined later):
-
+All statistics are based on the \eqn{n} complete pairs of \code{mod} and \code{obs}.
+Where a statistic can't be calculated, e.g., if the observations are all the
+same so that a denominator is zero, it is returned as \code{NA}.
 \itemize{
+\item \code{n}: the number of complete pairs of data.
+\item \code{FAC2}: the fraction of predictions within a factor of two of the
+observations, i.e., where \eqn{0.5 \le M_i / O_i \le 2}.
+\item \code{MB}: the mean bias, \deqn{MB = \frac{1}{n}\sum_{i=1}^{n}(M_i -
+  O_i)}{MB = mean(M - O)}
+\item \code{MGE}: the mean gross error, \deqn{MGE = \frac{1}{n}\sum_{i=1}^{n}|M_i -
+  O_i|}{MGE = mean(|M - O|)}
+\item \code{NMB}: the normalised mean bias, \deqn{NMB = \frac{\sum_{i=1}^{n}(M_i -
+  O_i)}{\sum_{i=1}^{n}O_i}}{NMB = sum(M - O) / sum(O)}
+\item \code{NMGE}: the normalised mean gross error, \deqn{NMGE =
+  \frac{\sum_{i=1}^{n}|M_i - O_i|}{\sum_{i=1}^{n}O_i}}{NMGE = sum(|M - O|) /
+  sum(O)}
+\item \code{RMSE}: the root mean squared error, \deqn{RMSE =
+  \sqrt{\frac{1}{n}\sum_{i=1}^{n}(M_i - O_i)^2}}{RMSE = sqrt(mean((M -
+  O)^2))}
+\item \code{r}: the Pearson correlation coefficient. Other methods can be used by
+passing \code{method} (e.g., \code{method = "spearman"}) through \code{...}. Also returned
+is the P value of the correlation coefficient, \code{P}, which may present as
+\code{0} for very low values. Needs at least 3 complete pairs.
+\item \code{COE}: the \emph{Coefficient of Efficiency} based on Legates and McCabe (1999,
+2012), \deqn{COE = 1 - \frac{\sum_{i=1}^{n}|M_i -
+  O_i|}{\sum_{i=1}^{n}|O_i - \bar{O}|}}{COE = 1 - sum(|M - O|) / sum(|O -
+  mean(O)|)}
 
-\item \eqn{n}, the number of complete pairs of data.
-
-\item \eqn{FAC2}, fraction of predictions within a factor of two.
-
-\item \eqn{MB}, the mean bias.
-
-\item \eqn{MGE}, the mean gross error.
-
-\item \eqn{NMB}, the normalised mean bias.
-
-\item \eqn{NMGE}, the normalised mean gross error.
-
-\item \eqn{RMSE}, the root mean squared error.
-
-\item \eqn{r}, the Pearson correlation coefficient. Note, can also supply and
-argument \code{method} e.g. \code{method = "spearman"}. Also returned is the
-P value of the correlation coefficient, \eqn{P}, which may present as \code{0} for
-very low values.
-
-\item \eqn{COE}, the \emph{Coefficient of Efficiency} based on Legates and
-McCabe (1999, 2012). There have been many suggestions for measuring model
-performance over the years, but the COE is a simple formulation which is easy
-to interpret.
-
-A perfect model has a COE = 1. As noted by Legates and McCabe although the
+There have been many suggestions for measuring model performance over the
+years, but the COE is a simple formulation which is easy to interpret. A
+perfect model has a COE = 1. As noted by Legates and McCabe, although the
 COE has no lower bound, a value of COE = 0.0 has a fundamental meaning. It
 implies that the model is no more able to predict the observed values than
-does the observed mean. Therefore, since the model can explain no more of the
-variation in the observed values than can the observed mean, such a model can
-have no predictive advantage.
+does the observed mean. Therefore, since the model can explain no more of
+the variation in the observed values than can the observed mean, such a
+model can have no predictive advantage. For negative values of COE, the
+model is less effective than the observed mean in predicting the variation
+in the observations.
+\item \code{IOA}: the \emph{Index of Agreement} based on Willmott et al. (2011), which
+spans between -1 and +1 with values approaching +1 representing better
+model performance, \deqn{IOA = \left\{ \begin{array}{ll} 1 -
+  \frac{\sum_{i=1}^{n}|M_i - O_i|}{2\sum_{i=1}^{n}|O_i - \bar{O}|}, & when
+  \sum_{i=1}^{n}|M_i - O_i| \le 2\sum_{i=1}^{n}|O_i - \bar{O}| \\
+  \frac{2\sum_{i=1}^{n}|O_i - \bar{O}|}{\sum_{i=1}^{n}|M_i - O_i|} - 1, &
+  otherwise \end{array} \right.}{IOA = 1 - E / S if E <= S, otherwise S / E
+  - 1, where E = sum(|M - O|) and S = 2 * sum(|O - mean(O)|)}
 
-For negative values of COE, the model is less effective than the observed
-mean in predicting the variation in the observations. \item \eqn{IOA}, the
-Index of Agreement based on Willmott et al. (2011), which spans between -1
-and +1 with values approaching +1 representing better model performance.
-
-An IOA of 0.5, for example, indicates that the sum of the error-magnitudes is
-one half of the sum of the observed-deviation magnitudes.  When IOA = 0.0, it
-signifies that the sum of the magnitudes of the errors and the sum of the
-observed-deviation magnitudes are equivalent. When IOA = -0.5, it indicates
-that the sum of the error-magnitudes is twice the sum of the perfect
-model-deviation and observed-deviation magnitudes. Values of IOA near -1.0
-can mean that the model-estimated deviations about O are poor estimates of
-the observed deviations; but, they also can mean that there simply is little
-observed variability - so some caution is needed when the IOA approaches -1.
+An IOA of 0.5, for example, indicates that the sum of the error-magnitudes
+is one half of the sum of the observed-deviation magnitudes. When IOA =
+0.0, it signifies that the sum of the magnitudes of the errors and the sum
+of the observed-deviation magnitudes are equivalent. When IOA = -0.5, it
+indicates that the sum of the error-magnitudes is twice the sum of the
+perfect model-deviation and observed-deviation magnitudes. Values of IOA
+near -1.0 can mean that the model-estimated deviations about O are poor
+estimates of the observed deviations; but, they also can mean that there
+simply is little observed variability - so some caution is needed when the
+IOA approaches -1.
 }
-
-All statistics are based on complete pairs of \code{mod} and \code{obs}.
-
-Conditioning is possible through setting \code{type}, which can be a vector
-e.g. \code{type = c("weekday", "season")}.
 }
 \examples{
-
 ## the example below is somewhat artificial --- assuming the observed
 ## values are given by NOx and the predicted values by NO2.
 
@@ -178,6 +132,19 @@ modStats(mydata, mod = "no2", obs = "nox")
 
 modStats(mydata, mod = "no2", obs = "nox", type = "season")
 
+## rank two "models" by COE, within each season
+
+models <- rbind(
+  transform(mydata, model = "A", pred = nox * 1.1),
+  transform(mydata, model = "B", pred = nox * 0.5)
+)
+modStats(
+  models,
+  mod = "pred",
+  obs = "nox",
+  type = "season",
+  rank.name = "model"
+)
 }
 \references{
 Legates DR, McCabe GJ. (1999). Evaluating the use of

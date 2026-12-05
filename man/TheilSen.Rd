@@ -8,7 +8,7 @@ TheilSen(
   mydata,
   pollutant = "nox",
   deseason = FALSE,
-  type = "default",
+  type = NULL,
   group = NULL,
   avg.time = "month",
   statistic = "mean",
@@ -20,7 +20,7 @@ TheilSen(
   lab.cex = 0.8,
   ref.x = NULL,
   ref.y = NULL,
-  trend = list(linetype = c(1, 5), linewidth = c(1.25, 0.5), alpha = 1),
+  trend = list(linetype = c(1, 5), linewidth = c(1.25, 0.75), alpha = 1),
   ci = TRUE,
   slope.text = NULL,
   cols = "brewer1",
@@ -46,16 +46,20 @@ necessarily) a pollutant.}
 
 \item{pollutant}{The parameter for which a trend test is required. Mandatory.}
 
-\item{deseason}{Should the data be de-deasonalized first? If \code{TRUE} the
-function \code{stl} is used (seasonal trend decomposition using loess). Note
-that if \code{TRUE} missing data are first imputed using a linear regression by month because \code{stl} cannot handle missing data. In this case the plot shows where the missing data have been imputed as a grey filled circle.}
+\item{deseason}{Should the data be deseasonalised first? If \code{TRUE} the
+function \code{stl} is used (seasonal trend decomposition using loess). This
+requires monthly data (\code{avg.time = "month"}) and more than 2 years of it;
+otherwise, a warning is given and the data are not deseasonalised. Note
+that if \code{TRUE} missing data are first imputed using a linear regression by
+month because \code{stl} cannot handle missing data. In this case the plot shows
+where the missing data have been imputed as a grey filled circle.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
-before plotting. \code{"default"} produces a single panel using the entire
-dataset. Any other options will split the plot into different panels - a
-roughly square grid of panels if one \code{type} is given, or a 2D matrix of
-panels if two \code{types} are given. \code{type} is always passed to \code{\link[=cutData]{cutData()}},
-and can therefore be any of:
+before plotting. \code{NULL} (the default) produces a single panel using the
+entire dataset. Any other options will split the plot into different
+panels - a roughly square grid of panels if one \code{type} is given, or a 2D
+matrix of panels if two \code{types} are given. \code{type} is always passed to
+\code{\link[=cutData]{cutData()}}, and can therefore be any of:
 \itemize{
 \item A built-in type defined in \code{\link[=cutData]{cutData()}} (e.g., \code{"season"}, \code{"year"},
 \code{"weekday"}, etc.). For example, \code{type = "season"} will split the plot into
@@ -81,14 +85,14 @@ character or factor, those categories or factor levels will be used
 directly. If set to a numeric variable, it will split that variable in to
 quantiles.}
 
-\item{avg.time}{Can be \dQuote{month} (the default), \dQuote{season} or
-\dQuote{year}. Determines the time over which data should be averaged. Note
-that for \dQuote{year}, six or more years are required. For \dQuote{season}
+\item{avg.time}{Can be \code{"month"} (the default), \code{"season"} or
+\code{"year"}. Determines the time over which data should be averaged. Note
+that for \code{"year"}, six or more years are required. For \code{"season"}
 the data are split up into spring: March, April, May etc. Note that
 December is considered as belonging to winter of the following year.}
 
 \item{statistic}{Statistic used for calculating monthly values. Default is
-\dQuote{mean}, but can also be \dQuote{percentile}. See \code{\link[=timeAverage]{timeAverage()}} for
+\code{"mean"}, but can also be \code{"percentile"}. See \code{\link[=timeAverage]{timeAverage()}} for
 more details.}
 
 \item{percentile}{Single percentile value to use if \code{statistic = "percentile"} is chosen.}
@@ -100,7 +104,7 @@ available. Conversely, a value of 100 will mean that all data will need to
 be present for the average to be calculated, else it is recorded as \code{NA}.}
 
 \item{alpha}{For the confidence interval calculations of the slope. The
-default is 0.05. To show 99\\% confidence intervals for the value of the
+default is 0.05. To show 99\% confidence intervals for the value of the
 trend, choose alpha = 0.01 etc.}
 
 \item{dec.place}{The number of decimal places to display the trend estimate
@@ -134,7 +138,7 @@ the lines is set using \code{cols}.}
 default is \code{TRUE}.}
 
 \item{slope.text}{The text shown for the slope (default is
-\sQuote{units/year}).}
+"units/year").}
 
 \item{cols}{Colours to use for the data, trend lines and trend estimates.
 One colour is used per \code{group}. See \code{\link[=openColours]{openColours()}} for more details.}
@@ -219,7 +223,7 @@ character string giving the distance between breaks like \code{"2 weeks"}, or
 \item{date.format}{This option controls the date format on the x-axis. A
 sensible format is chosen by default, but the user can set \code{date.format} to
 override this. For format types see \code{\link[=strptime]{strptime()}}. For example, to format
-the date like "Jan-2012" set \code{date.format = "\\\%b-\\\%Y"}.}
+the date like "Jan-2012" set \code{date.format = "\%b-\%Y"}.}
 
 \item{plot}{When \code{openair} plots are created they are automatically printed
 to the active graphics device. \code{plot = FALSE} deactivates this behaviour.
@@ -236,7 +240,10 @@ plotting functions:
 \itemize{
 \item \code{title}, \code{subtitle}, \code{caption}, \code{tag}, \code{xlab} and \code{ylab} control the plot
 title, subtitle, caption, tag, x-axis label and y-axis label, passed to
-\code{\link[ggplot2:labs]{ggplot2::labs()}} via \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.
+\code{\link[ggplot2:labs]{ggplot2::labs()}} via \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}. Any of these can
+be set to \code{NULL} to remove a default label (e.g., \code{caption = NULL}).
+Labels, including legend titles, can also be overridden by adding
+\code{\link[ggplot2:labs]{ggplot2::labs()}} to the returned plot.
 \item \code{xlim}, \code{ylim} and \code{limits} control the limits of the x-axis, y-axis and
 colorbar scales.
 \item \code{ncol} and \code{nrow} set the number of columns and rows in a faceted plot.
@@ -353,7 +360,7 @@ analysis, i, ii, iii. Proceedings of the Koninklijke Nederlandse Akademie
 Wetenschappen, Series A - Mathematical Sciences 53, 386-392, 521-525,
 1397-1412.
 
-\dots{} see also several of the Air Quality Expert Group (AQEG) reports for
+See also several of the Air Quality Expert Group (AQEG) reports for
 the use of similar tests applied to UK/European air quality data.
 }
 \seealso{

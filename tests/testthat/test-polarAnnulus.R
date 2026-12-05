@@ -162,3 +162,50 @@ test_that("invalid period raises an error", {
     regexp = "period"
   )
 })
+
+# --- Bug fixes ---------------------------------------------------------------
+
+test_that("cpf without a percentile warns and uses 75, rather than all zeros", {
+  expect_warning(
+    pa_cpf <- polarAnnulus(dat, pollutant = "nox", statistic = "cpf", plot = FALSE),
+    "using 75"
+  )
+  expect_gt(max(pa_cpf$data$pred, na.rm = TRUE), 0)
+})
+
+test_that("several pollutants keep the user's type", {
+  pa_two <- polarAnnulus(
+    dat,
+    pollutant = c("nox", "no2"),
+    type = "weekend",
+    plot = FALSE
+  )
+  expect_true(all(c("weekend", "variable") %in% names(pa_two$data)))
+  expect_error(
+    polarAnnulus(
+      dat,
+      pollutant = c("nox", "no2"),
+      type = c("weekend", "season"),
+      plot = FALSE
+    ),
+    "Only one"
+  )
+})
+
+test_that("period = 'trend' gives a date for every grid cell", {
+  pa_trend <- polarAnnulus(
+    selectByDate(mydata, year = 2002:2003),
+    pollutant = "nox",
+    period = "trend",
+    plot = FALSE
+  )
+  expect_s3_class(pa_trend$data$trend, "Date")
+  expect_false(anyNA(pa_trend$data$trend))
+})
+
+test_that("an invalid resolution gives a clear error", {
+  expect_error(
+    polarAnnulus(dat, pollutant = "nox", resolution = "coarse", plot = FALSE),
+    "must be one of"
+  )
+})

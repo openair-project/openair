@@ -10,7 +10,7 @@ selectRunning(
   criterion = ">",
   run.len = 5L,
   threshold = 500,
-  type = "default",
+  type = NULL,
   name = "criterion",
   result = c("yes", "no"),
   mode = c("flag", "filter"),

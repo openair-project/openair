@@ -75,6 +75,41 @@ test_that("spearman and pearson produce different correlations", {
   expect_false(isTRUE(all.equal(result$data$cor, spearman$cor)))
 })
 
+test_that("pairs with no overlapping data are shown as missing, not an error", {
+  gappy <- dat[, c("date", "nox", "no2", "o3")]
+  gappy$o3[1:400] <- NA
+  gappy$no2[401:nrow(gappy)] <- NA
+
+  for (cluster in c(TRUE, FALSE)) {
+    expect_no_error(
+      result <- corPlot(gappy, cluster = cluster, col.na = "pink", plot = FALSE)
+    )
+    missing_pair <- result$data[result$data$row == "no2" & result$data$col == "o3", ]
+    expect_true(is.na(missing_pair$cor))
+    expect_equal(missing_pair$psig, "")
+  }
+
+  fills <- ggplot2::layer_data(result$plot, 1)$fill
+  expect_true("pink" %in% fills)
+  expect_false(anyNA(fills))
+})
+
+test_that("every cell with a correlation gets exactly one label", {
+  gappy <- dat[, c("date", "nox", "no2", "o3", "ws")]
+  gappy$o3[1:400] <- NA
+  gappy$no2[401:nrow(gappy)] <- NA
+
+  for (annotate in c("cor", "signif", "stars")) {
+    result <- corPlot(gappy, annotate = annotate, plot = FALSE)
+    labels <- dplyr::bind_rows(
+      ggplot2::layer_data(result$plot, 2)[c("x", "y")],
+      ggplot2::layer_data(result$plot, 3)[c("x", "y")]
+    )
+    expect_equal(nrow(labels), sum(!is.na(result$data$cor)))
+    expect_equal(nrow(dplyr::distinct(labels)), nrow(labels))
+  }
+})
+
 # --- input validation --------------------------------------------------------
 
 test_that("corPlot errors with fewer than two numeric variables", {

@@ -6,6 +6,16 @@
 \usage{
 distAngle(Lonm, Latm)
 }
+\arguments{
+\item{Lonm, Latm}{Matrices of trajectory longitudes and latitudes
+respectively, with one column per trajectory and one row per time step.
+The last row of the first column is taken as the origin. Used by
+\code{\link[=trajCluster]{trajCluster()}}.}
+}
+\value{
+A lower-triangular matrix of angle-based distances between each
+pair of trajectories.
+}
 \description{
 Optimized Distance matrix based on similarity of trajectory angles
 }

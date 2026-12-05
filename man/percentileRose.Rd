@@ -9,7 +9,7 @@ percentileRose(
   pollutant = "nox",
   ws = "ws",
   wd = "wd",
-  type = "default",
+  type = NULL,
   percentile = c(25, 50, 75, 90, 95),
   smooth = FALSE,
   method = "default",
@@ -23,6 +23,7 @@ percentileRose(
   fill = TRUE,
   intervals = NULL,
   angle.scale = 45,
+  compass.points = 4,
   offset = 0,
   auto.text = TRUE,
   key.title = NULL,
@@ -51,11 +52,11 @@ direction, 0 to 360 where 0/360 are North and 180 is South. Defaults to
 \code{"wd"}.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
-before plotting. \code{"default"} produces a single panel using the entire
-dataset. Any other options will split the plot into different panels - a
-roughly square grid of panels if one \code{type} is given, or a 2D matrix of
-panels if two \code{types} are given. \code{type} is always passed to \code{\link[=cutData]{cutData()}},
-and can therefore be any of:
+before plotting. \code{NULL} (the default) produces a single panel using the
+entire dataset. Any other options will split the plot into different
+panels - a roughly square grid of panels if one \code{type} is given, or a 2D
+matrix of panels if two \code{types} are given. \code{type} is always passed to
+\code{\link[=cutData]{cutData()}}, and can therefore be any of:
 \itemize{
 \item A built-in type defined in \code{\link[=cutData]{cutData()}} (e.g., \code{"season"}, \code{"year"},
 \code{"weekday"}, etc.). For example, \code{type = "season"} will split the plot into
@@ -124,7 +125,7 @@ anything other than the default \code{\link[ggplot2:theme_grey]{ggplot2::theme_g
 openair theme will not be fully applied; instead, only minimal adjustments
 (such as legend positioning) will be made.}
 
-\item{angle}{Default angle of \dQuote{spokes} is when \code{smooth = FALSE}.}
+\item{angle}{Default angle of "spokes" is when \code{smooth = FALSE}.}
 
 \item{mean}{Show the mean by wind direction as a line?}
 
@@ -145,6 +146,12 @@ chosen, sometimes the placement of the scale may interfere with an
 interesting feature. \code{angle.scale} can take any value between \code{0} and \code{360}
 to place the scale at a different angle, or \code{FALSE} to move it to the side
 of the plots.}
+
+\item{compass.points}{In radial plots (e.g., \code{\link[=polarPlot]{polarPlot()}}), the number of
+compass directions to label and draw gridlines for. The default, \code{4}, shows
+N/E/S/W. \code{8} adds the intercardinal directions (NE/SE/SW/NW) and \code{16}
+further adds the secondary intercardinal directions (NNE/ENE/ESE/etc.). \code{0}
+displays no gridlines.}
 
 \item{offset}{\code{offset} controls the size of the 'hole' in the middle and is
 expressed on a scale of \code{0} to \code{100}, where \code{0} is no hole and \code{100} is a
@@ -181,7 +188,10 @@ plotting functions:
 \itemize{
 \item \code{title}, \code{subtitle}, \code{caption}, \code{tag}, \code{xlab} and \code{ylab} control the plot
 title, subtitle, caption, tag, x-axis label and y-axis label, passed to
-\code{\link[ggplot2:labs]{ggplot2::labs()}} via \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.
+\code{\link[ggplot2:labs]{ggplot2::labs()}} via \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}. Any of these can
+be set to \code{NULL} to remove a default label (e.g., \code{caption = NULL}).
+Labels, including legend titles, can also be overridden by adding
+\code{\link[ggplot2:labs]{ggplot2::labs()}} to the returned plot.
 \item \code{xlim}, \code{ylim} and \code{limits} control the limits of the x-axis, y-axis and
 colorbar scales.
 \item \code{ncol} and \code{nrow} set the number of columns and rows in a faceted plot.

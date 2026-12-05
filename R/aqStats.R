@@ -70,6 +70,9 @@
 #'   representing the statistics. If `transpose = TRUE` then the results have
 #'   columns for each pollutant-type combination.
 #' @param ... Passed to [cutData()] for use with `type`.
+#' @return A data frame with one row per `pollutant`, year and `type`, and one
+#'   column per statistic. If `transpose = TRUE`, there is one row per year and
+#'   statistic, and one column per pollutant-`type` combination.
 #' @export
 #' @author David Carslaw
 #' @examples
@@ -80,13 +83,16 @@
 aqStats <- function(
   mydata,
   pollutant = "no2",
-  type = "default",
+  type = NULL,
   data.thresh = 0,
   percentile = c(95, 99),
   transpose = FALSE,
   progress = TRUE,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # variables we need
   vars <- c("date", pollutant, type)
 
@@ -97,12 +103,7 @@ aqStats <- function(
   check_duplicate_rows(mydata, type, fn = cli::cli_abort)
 
   # check we have the variables
-  mydata <- checkPrep(
-    mydata,
-    vars,
-    "default",
-    remove.calm = FALSE
-  ) |>
+  mydata <- check_prep(mydata, vars, type = NULL) |>
     check_numeric(vars = pollutant)
 
   # reorganise data
@@ -123,7 +124,7 @@ aqStats <- function(
       type = vars,
       fun = \(df) {
         rlang::exec(
-          calcStats,
+          calc_stats,
           !!!rlang::list2(
             mydata = df,
             data.thresh = data.thresh,
@@ -132,13 +133,12 @@ aqStats <- function(
           )
         )
       },
-      .include_default = TRUE,
       .progress = progress
     )
 
   # transpose if requested
   if (transpose) {
-    unite_vars <- c(type[type != "default"], "pollutant")
+    unite_vars <- c(type, "pollutant")
 
     results <-
       results |>
@@ -155,7 +155,7 @@ aqStats <- function(
 }
 
 # function to calculate statistics
-calcStats <- function(mydata, data.thresh, percentile, ...) {
+calc_stats <- function(mydata, data.thresh, percentile, ...) {
   # fill any missing hours
   start.date <- lubridate::floor_date(min(mydata$date), "year")
   end.date <- lubridate::ceiling_date(max(mydata$date), "year") - 3600

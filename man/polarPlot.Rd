@@ -2,14 +2,14 @@
 % Please edit documentation in R/polarPlot.R
 \name{polarPlot}
 \alias{polarPlot}
-\title{Function for plotting bivariate polar plots with smoothing.}
+\title{Function for plotting bivariate polar plots with smoothing}
 \usage{
 polarPlot(
   mydata,
   pollutant = "nox",
   x = "ws",
   wd = "wd",
-  type = "default",
+  type = NULL,
   statistic = "mean",
   limits = NULL,
   breaks = NULL,
@@ -24,6 +24,7 @@ polarPlot(
   col.na = "grey",
   upper = NA,
   angle.scale = 315,
+  compass.points = 4,
   units = x,
   force.positive = TRUE,
   k = 100,
@@ -58,25 +59,25 @@ main use of using two or more pollutants is for model evaluation where two
 species would be expected to have similar concentrations. This saves the
 user stacking the data and it is possible to work with columns of data
 directly. A typical use would be \code{pollutant = c("obs", "mod")} to compare
-two columns \dQuote{obs} (the observations) and \dQuote{mod} (modelled
+two columns \code{"obs"} (the observations) and \code{"mod"} (modelled
 values). When pair-wise statistics such as Pearson correlation and
 regression techniques are to be plotted, \code{pollutant} takes two elements
 too. For example, \code{pollutant = c("bc", "pm25")} where \code{"bc"} is a function
 of \code{"pm25"}.}
 
 \item{x}{Name of variable to plot against wind direction in polar
-coordinates, the default is wind speed, \dQuote{ws}.}
+coordinates, the default is wind speed, \code{"ws"}.}
 
 \item{wd}{The name of the column in \code{mydata} representing the decimal wind
 direction, 0 to 360 where 0/360 are North and 180 is South. Defaults to
 \code{"wd"}.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
-before plotting. \code{"default"} produces a single panel using the entire
-dataset. Any other options will split the plot into different panels - a
-roughly square grid of panels if one \code{type} is given, or a 2D matrix of
-panels if two \code{types} are given. \code{type} is always passed to \code{\link[=cutData]{cutData()}},
-and can therefore be any of:
+before plotting. \code{NULL} (the default) produces a single panel using the
+entire dataset. Any other options will split the plot into different
+panels - a roughly square grid of panels if one \code{type} is given, or a 2D
+matrix of panels if two \code{types} are given. \code{type} is always passed to
+\code{\link[=cutData]{cutData()}}, and can therefore be any of:
 \itemize{
 \item A built-in type defined in \code{\link[=cutData]{cutData()}} (e.g., \code{"season"}, \code{"year"},
 \code{"weekday"}, etc.). For example, \code{type = "season"} will split the plot into
@@ -102,18 +103,18 @@ frequency and divided by the total frequency. In many cases using
 \code{polarFreq} will be better. Setting \code{statistic = "weighted.mean"} can be
 useful because it provides an indication of the concentration * frequency
 of occurrence and will highlight the wind speed/direction conditions that
-dominate the overall mean.Can be:
-
-\itemize{ \item  \dQuote{mean} (default), \dQuote{median}, \dQuote{max}
-(maximum), \dQuote{frequency}. \dQuote{stdev} (standard deviation),
-\dQuote{weighted.mean}.
-
+dominate the overall mean. Can be:
+\itemize{
+\item \code{"mean"} (default), \code{"median"}, \code{"max"}
+(maximum), \code{"frequency"}. \code{"stdev"} (standard deviation),
+\code{"weighted.mean"}.
+\item \code{"percentile"} calculates a percentile of \code{pollutant} in each bin; see
+\code{percentile}.
 \item \code{statistic = "nwr"} Implements the Non-parametric Wind
 Regression approach of Henry et al. (2009) that uses kernel smoothers. The
 \code{openair} implementation is not identical because Gaussian kernels are
 used for both wind direction and speed. The smoothing is controlled by
 \code{ws_spread} and \code{wd_spread}.
-
 \item \code{statistic = "cpf"} the conditional probability function (CPF)
 is plotted and a single (usually high) percentile level is supplied. The
 CPF is defined as CPF = my/ny, where my is the number of samples in the y
@@ -122,7 +123,6 @@ greater than the \emph{overall} percentile concentration, and ny is the
 total number of samples in the same wind sector (see Ashbaugh et al.,
 1985). Note that percentile intervals can also be considered; see
 \code{percentile} for details.
-
 \item When \code{statistic = "r"} or \code{statistic = "Pearson"}, the
 Pearson correlation coefficient is calculated for \emph{two} pollutants.
 The calculation involves a weighted Pearson correlation coefficient, which
@@ -131,7 +131,6 @@ is weighted by Gaussian kernels for wind direction an the radial variable
 speed-direction interval. Kernel weighting is used to ensure that all data
 are used rather than relying on the potentially small number of values in a
 wind speed-direction interval.
-
 \item When \code{statistic = "Spearman"}, the Spearman correlation
 coefficient is calculated for \emph{two} pollutants. The calculation
 involves a weighted Spearman correlation coefficient, which is weighted by
@@ -140,17 +139,17 @@ speed). More weight is assigned to values close to a wind speed-direction
 interval. Kernel weighting is used to ensure that all data are used rather
 than relying on the potentially small number of values in a wind
 speed-direction interval.
-
-\item \code{"robust_slope"} is another option for pair-wise statistics and
-\code{"quantile.slope"}, which uses quantile regression to estimate the
-slope for a particular quantile level (see also \code{tau} for setting the
-quantile level).
-
+\item \code{"slope"} and \code{"intercept"} are the kernel-weighted least squares
+regression slope and intercept for \emph{two} pollutants, where \code{pollutant = c("y", "x")} fits \code{y = m.x + c}. Robust regression is usually preferable.
+\item \code{"robust_slope"} and \code{"robust_intercept"} use robust (M-estimator)
+regression, and \code{"quantile_slope"} and \code{"quantile_intercept"} use
+quantile regression for a particular quantile level (see \code{tau}).
 \item \code{"york_slope"} is another option for pair-wise statistics which
 uses the \emph{York regression method} to estimate the slope. In this
 method the uncertainties in \code{x} and \code{y} are used in the
 determination of the slope. The uncertainties are provided by
-\code{x_error} and \code{y_error} --- see below.}}
+\code{x_error} and \code{y_error} --- see below.
+}}
 
 \item{limits}{The limits of the colour scale, in the form \code{c(lower, upper)}.
 For example, \code{limits = c(0, 100)} will set the colour scale to be between
@@ -195,11 +194,11 @@ speeds where there are few data there is greater uncertainty over the
 predicted values. The uncertainties are calculated using the GAM and
 weighting is done by the frequency of measurements in each wind
 speed-direction bin. Note that if uncertainties are calculated then the
-type is set to "default".}
+\code{type} is set to \code{NULL}.}
 
 \item{percentile}{If \code{statistic = "percentile"} then \code{percentile} is used,
 expressed from 0 to 100. Note that the percentile value is calculated in
-the wind speed, wind direction \sQuote{bins}. For this reason it can also
+the wind speed, wind direction "bins". For this reason it can also
 be useful to set \code{min.bin} to ensure there are a sufficient number of
 points available to estimate a percentile. See \code{quantile} for more details
 of how percentiles are calculated.
@@ -209,7 +208,7 @@ plots. \code{percentile} can be of length two, in which case the percentile
 \emph{interval} is considered for use with CPF. For example, \code{percentile = c(90, 100)} will plot the CPF for concentrations between the 90 and 100th
 percentiles. Percentile intervals can be useful for identifying specific
 sources. In addition, \code{percentile} can also be of length 3. The third value
-is the \sQuote{trim} value to be applied. When calculating percentile
+is the "trim" value to be applied. When calculating percentile
 intervals many can cover very low values where there is no useful
 information. The trim value ensures that values greater than or equal to
 the trim * mean value are considered \emph{before} the percentile intervals are
@@ -288,6 +287,12 @@ interesting feature. \code{angle.scale} can take any value between \code{0} and 
 to place the scale at a different angle, or \code{FALSE} to move it to the side
 of the plots.}
 
+\item{compass.points}{In radial plots (e.g., \code{\link[=polarPlot]{polarPlot()}}), the number of
+compass directions to label and draw gridlines for. The default, \code{4}, shows
+N/E/S/W. \code{8} adds the intercardinal directions (NE/SE/SW/NW) and \code{16}
+further adds the secondary intercardinal directions (NNE/ENE/ESE/etc.). \code{0}
+displays no gridlines.}
+
 \item{units}{The units shown on the polar axis scale.}
 
 \item{force.positive}{The default is \code{TRUE}. Sometimes if smoothing data with
@@ -338,11 +343,11 @@ properly, e.g., by subscripting the "2" in "NO2". Passed to \code{\link[=quickTe
 
 \item{ws_spread}{The value of sigma used for Gaussian kernel weighting of
 wind speed when \code{statistic = "nwr"} or when correlation and regression
-statistics are used such as \emph{r}. Default is \code{0.5}.}
+statistics are used such as \emph{r}. Default is \code{1.5}.}
 
 \item{wd_spread}{The value of sigma used for Gaussian kernel weighting of
 wind direction when \code{statistic = "nwr"} or when correlation and regression
-statistics are used such as \emph{r}. Default is \code{4}.}
+statistics are used such as \emph{r}. Default is \code{5}.}
 
 \item{x_error}{The \code{x} error / uncertainty used when \code{statistic = "york_slope"}.}
 
@@ -376,7 +381,10 @@ plotting functions:
 \itemize{
 \item \code{title}, \code{subtitle}, \code{caption}, \code{tag}, \code{xlab} and \code{ylab} control the plot
 title, subtitle, caption, tag, x-axis label and y-axis label, passed to
-\code{\link[ggplot2:labs]{ggplot2::labs()}} via \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.
+\code{\link[ggplot2:labs]{ggplot2::labs()}} via \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}. Any of these can
+be set to \code{NULL} to remove a default label (e.g., \code{caption = NULL}).
+Labels, including legend titles, can also be overridden by adding
+\code{\link[ggplot2:labs]{ggplot2::labs()}} to the returned plot.
 \item \code{xlim}, \code{ylim} and \code{limits} control the limits of the x-axis, y-axis and
 colorbar scales.
 \item \code{ncol} and \code{nrow} set the number of columns and rows in a faceted plot.
@@ -404,15 +412,26 @@ labels and any other annotations.
 }}
 }
 \value{
-an \link[=openair-package]{openair} object. \code{data} contains four set
-columns: \code{cond}, conditioning based on \code{type}; \code{u} and \code{v}, the
-translational vectors based on \code{ws} and \code{wd}; and the local \code{pollutant}
-estimate.
+an \link[=openair-package]{openair} object. \code{data} contains the predicted
+surface, with columns:
+\itemize{
+\item \code{u} and \code{v}, the Cartesian coordinates of each grid point, on the scale
+of \code{x} shifted to start at zero.
+\item \code{z}, the predicted value of \code{statistic} at that point (a factor if
+\code{breaks} are used).
+\item \code{x} and \code{wd}, the polar coordinates of each grid point, with \code{x} on its
+original scale (whatever the name of the \code{x} variable).
+\item One column per \code{type}, a \code{variable} column when several \code{pollutant}s
+are plotted, or an \code{uncertainty} column when \code{uncertainty = TRUE}.
+}
+
+The range of \code{x} is also returned as the \code{"radial_scale"} attribute of
+\code{data}.
 }
 \description{
 Function for plotting pollutant concentration in polar coordinates showing
 concentration by wind speed (or another numeric variable) and direction. Mean
-concentrations are calculated for wind speed-direction \sQuote{bins} (e.g.
+concentrations are calculated for wind speed-direction "bins" (e.g.
 0-1, 1-2 m/s,...  and 0-10, 10-20 degrees etc.).  To aid interpretation,
 \code{gam} smoothing is carried out using \code{mgcv}.
 }

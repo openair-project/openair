@@ -39,7 +39,7 @@
 #' a column of predictions. The observations are split up into `bins` according
 #' to values of the predictions. The median prediction line together with the
 #' 25/75th and 10/90th quantile values are plotted together with a line showing
-#' a \dQuote{perfect} model. Also shown is a histogram of predicted values
+#' a "perfect" model. Also shown is a histogram of predicted values
 #' (shaded grey) and a histogram of observed values (shown as a blue outline).
 #'
 #' Far more insight can be gained into model performance through conditioning
@@ -64,6 +64,7 @@
 #' @param min.bin The minimum number of points required for the estimates of the
 #'   25/75th and 10/90th percentiles.
 #'
+#' @return an [openair][openair-package] object
 #' @export
 #'
 #' @author David Carslaw
@@ -108,7 +109,7 @@ conditionalQuantile <- function(
   mydata,
   obs = "obs",
   mod = "mod",
-  type = "default",
+  type = NULL,
   bins = 31,
   min.bin = c(10, 20),
   cols = "YlOrRd",
@@ -121,6 +122,9 @@ conditionalQuantile <- function(
   key = NULL,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 
@@ -134,11 +138,16 @@ conditionalQuantile <- function(
   extra.args <- capture_dots(...)
 
   vars <- c(mod, obs)
-  if (any(type %in% dateTypes)) {
+  if (any(type %in% date_types)) {
     vars <- c("date", vars)
   }
 
-  mydata <- checkPrep(mydata, vars, type, remove.calm = FALSE) |>
+  mydata <- check_prep(
+    mydata,
+    vars,
+    type,
+    require_data = TRUE
+  ) |>
     check_numeric(vars = c(mod, obs))
   mydata <- stats::na.omit(mydata)
   mydata <- cutData(mydata, type)
@@ -263,7 +272,9 @@ conditionalQuantile <- function(
   hist_pred <- hist_data[hist_data$hist_type == "predicted", ]
   hist_obs <- hist_data[hist_data$hist_type == "observed", ]
 
-  key_guide <- ggplot2::guide_legend(
+  key_guide <- guide_openair(
+    key.position,
+    var_text_position = FALSE,
     ncol = key.columns,
     nrow = key.rows
   )
@@ -395,22 +406,18 @@ conditionalQuantile <- function(
       key.position,
       extra.args = extra.args
     ) +
-    ggplot2::labs(
-      color = NULL,
-      fill = NULL,
-      x = quickText(extra.args$xlab %||% "predicted value", auto.text),
-      y = quickText(extra.args$ylab %||% "observed value", auto.text),
-      title = quickText(extra.args$title, auto.text),
-      subtitle = quickText(extra.args$subtitle, auto.text),
-      caption = quickText(extra.args$caption, auto.text),
-      tag = quickText(extra.args$tag, auto.text)
+    labs_openair(
+      extra.args,
+      auto.text,
+      x = "predicted value",
+      y = "observed value",
+      colour = NULL,
+      fill = NULL
     )
 
-  if (plot) {
-    plot(plt)
-  }
-
-  output <- list(plot = plt, data = all_res, call = match.call())
-  class(output) <- "openair"
-  invisible(output)
+  new_openair(
+    plot = plt,
+    data = all_res,
+    draw = plot
+  )
 }

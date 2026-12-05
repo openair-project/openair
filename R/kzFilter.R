@@ -80,7 +80,7 @@
 #' @param comp.names Character vector of names for the component columns. Must
 #'   have length `length(m) + 1`. Defaults to `c("sub_day", "diurnal", "synoptic",
 #'   "intermediate", "seasonal", "trend")` to match the default `m` values. If
-#'   the length does not match, numbered names (`comp_1`, `comp_2`, \ldots) are
+#'   the length does not match, numbered names (`comp_1`, `comp_2`, ...) are
 #'   used with a warning.
 #'
 #' @param to_narrow Logical. If `TRUE`, return the data in tidy (long) format
@@ -117,7 +117,7 @@ kzFilter <- function(
   m = c(3L, 13L, 107L, 721L, 8761L),
   k = ifelse(m == 8761L, 3L, 5L),
   data.thresh = 0.25,
-  type = "default",
+  type = NULL,
   components = TRUE,
   comp.names = c(
     "sub_day",
@@ -130,6 +130,9 @@ kzFilter <- function(
   to_narrow = FALSE,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   if (any(m < 3L)) {
     cli::cli_abort("All values of {.arg m} must be at least {.val {3L}}.")
   }
@@ -207,13 +210,8 @@ kzFilter <- function(
   mydata <- map_type(
     mydata,
     type = type,
-    fun = calc_kz_df,
-    .include_default = TRUE
+    fun = calc_kz_df
   )
-
-  if (any(type == "default")) {
-    mydata$default <- NULL
-  }
 
   if (to_narrow && components) {
     actual_comp_cols <- if (multi_poll) {
@@ -260,7 +258,7 @@ kzaFilter <- function(
   k = ifelse(m == 8761L, 3L, 5L),
   sensitivity = 1.0,
   data.thresh = 0.5,
-  type = "default",
+  type = NULL,
   components = TRUE,
   comp.names = c(
     "sub_day",
@@ -273,6 +271,9 @@ kzaFilter <- function(
   to_narrow = FALSE,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   if (length(k) == 1L) {
     k <- rep(k, length(m))
   }
@@ -347,13 +348,8 @@ kzaFilter <- function(
   mydata <- map_type(
     mydata,
     type = type,
-    fun = calc_kza_df,
-    .include_default = TRUE
+    fun = calc_kza_df
   )
-
-  if (any(type == "default")) {
-    mydata$default <- NULL
-  }
 
   if (to_narrow && components) {
     actual_comp_cols <- if (multi_poll) {

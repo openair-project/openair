@@ -7,51 +7,81 @@
 splitByDate(
   mydata,
   dates = "1/1/2003",
-  labels = c("before", "after"),
+  labels = NULL,
+  right = TRUE,
   name = "split.by",
-  format = c("\%d/\%m/\%Y", "\%Y/\%m/\%d", "\%d/\%m/\%Y \%H:\%M:\%S",
-    "\%Y/\%m/\%d \%H:\%M:\%S")
+  format = c("\%Y-\%m-\%d \%H:\%M:\%S", "\%Y-\%m-\%d \%H:\%M", "\%Y-\%m-\%d",
+    "\%Y/\%m/\%d \%H:\%M:\%S", "\%Y/\%m/\%d \%H:\%M", "\%Y/\%m/\%d",
+    "\%d/\%m/\%Y \%H:\%M:\%S", "\%d/\%m/\%Y \%H:\%M", "\%d/\%m/\%Y")
 )
 }
 \arguments{
-\item{mydata}{A data frame containing a \code{date} field in an hourly or high
-resolution format.}
+\item{mydata}{A data frame containing a \code{date} field in \code{Date} or \code{POSIXct}
+format.}
 
-\item{dates}{A date or dates to split data by. Can be passed as R date(time)
-objects or as characters. If passed as a character, \code{\link[=splitByDate]{splitByDate()}} expects
-either "DD/MM/YYYY" or "YYYY/MM/DD" by default, but this can be changed
-using the \code{format} argument.}
+\item{dates}{A date or dates to split data by, in increasing order. Can be
+passed as \code{Date} or \code{POSIXct} objects, or as character strings in one of
+the formats given by \code{format}. Character dates are read in the time zone of
+\code{mydata$date}.}
 
 \item{labels}{Labels for each time partition. Should always be one more
-\code{label} than there are \code{dates}; for example, if \verb{dates = "2020/01/01},
+\code{label} than there are \code{dates}; for example, if \code{dates = "2020-01-01"},
 \code{\link[=splitByDate]{splitByDate()}} requires one label for \emph{before} that date and one label for
-\emph{after}.}
+\emph{after}. If \code{NULL}, the default, labels are generated from \code{dates}. With
+one date, these are \code{"before 2020-01-01"} and \code{"after 2020-01-01"}. With
+several dates, they are like \code{"<= 2020-01-01"}, \code{"2020-01-01 to 2021-01-01"} and \code{"> 2021-01-01"} (\code{"<"} and \code{">="} if \code{right = FALSE}).
+Times are only shown if any of \code{dates} are not at midnight.}
+
+\item{right}{Which partition a time exactly equal to one of \code{dates} belongs
+to. If \code{TRUE}, the default, it belongs to the partition \emph{before} the split
+date (i.e., partitions are closed on the right). If \code{FALSE}, it belongs to
+the partition \emph{after} the split date, which is consistent with how \code{start}
+is treated in \code{\link[=selectByDate]{selectByDate()}}.}
 
 \item{name}{The name to give the new column to identify the periods split.
 Defaults to \code{"split.by"}.}
 
-\item{format}{When \code{dates} are provided as character strings, this option
-defines the formats \code{\link[=splitByDate]{splitByDate()}} will use to coerce \code{dates} into R
-\code{Date} or \code{POSIXCt} objects. Passed to \code{\link[lubridate:as_date]{lubridate::as_date()}} or
-\code{\link[lubridate:as_datetime]{lubridate::as_datetime()}}. See \code{\link[=strptime]{strptime()}} for more information.}
+\item{format}{When \code{dates} are provided as character strings, the format(s)
+used to read them, in \code{\link[=strptime]{strptime()}} notation. Formats are tried in order and
+the first that matches the whole string is used. The defaults accept
+yyyy-mm-dd, yyyy/mm/dd and dd/mm/yyyy dates, optionally followed by HH:MM
+or HH:MM:SS. For example, use \code{format = "\%m/\%d/\%Y"} for US-style dates.}
+}
+\value{
+\code{mydata} with an additional factor column, named using \code{name},
+identifying the time period each row falls into.
 }
 \description{
 This function partitions a data frame up into different time segments. It
-produces a new column called controlled by \code{name} that can be used in many
+produces a new column, named using \code{name}, that can be used in many
 \code{openair} functions. Note that there must be one more \code{labels} than there are
 \code{dates}.
 }
 \examples{
-# split data up into "before" and "after"
-mydata <- splitByDate(mydata,
+# split data in two, with labels generated from the date
+mydata <- splitByDate(mydata, dates = "1/04/2000")
+levels(mydata$split.by)
+
+# or give your own labels
+mydata <- splitByDate(
+  mydata,
   dates = "1/04/2000",
   labels = c("before", "after")
 )
 
 # split data into 3 partitions
-mydata <- splitByDate(mydata,
+mydata <- splitByDate(
+  mydata,
   dates = c("1/1/2000", "1/3/2003"),
   labels = c("before", "during", "after")
+)
+
+# make the split dates the first time in the "after" partitions
+mydata <- splitByDate(
+  mydata,
+  dates = c("2000-01-01", "2003-03-01"),
+  labels = c("before", "during", "after"),
+  right = FALSE
 )
 
 # if you have modelled data - could split into modelled and measured by the
@@ -60,7 +90,8 @@ dummy <- data.frame(
   date = Sys.Date() + (-5:5),
   nox = 100 + seq(-50, 50, 10)
 )
-splitByDate(dummy,
+splitByDate(
+  dummy,
   dates = Sys.Date(),
   labels = c("measured", "modelled"),
   name = "data_type"

@@ -9,7 +9,7 @@ trajLevel(
   lon = "lon",
   lat = "lat",
   pollutant = "height",
-  type = "default",
+  type = NULL,
   smooth = FALSE,
   statistic = "frequency",
   percentile = 90,
@@ -56,11 +56,11 @@ trajLevel(
 Alternatively, use \code{group}.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
-before plotting. \code{"default"} produces a single panel using the entire
-dataset. Any other options will split the plot into different panels - a
-roughly square grid of panels if one \code{type} is given, or a 2D matrix of
-panels if two \code{types} are given. \code{type} is always passed to \code{\link[=cutData]{cutData()}},
-and can therefore be any of:
+before plotting. \code{NULL} (the default) produces a single panel using the
+entire dataset. Any other options will split the plot into different
+panels - a roughly square grid of panels if one \code{type} is given, or a 2D
+matrix of panels if two \code{types} are given. \code{type} is always passed to
+\code{\link[=cutData]{cutData()}}, and can therefore be any of:
 \itemize{
 \item A built-in type defined in \code{\link[=cutData]{cutData()}} (e.g., \code{"season"}, \code{"year"},
 \code{"weekday"}, etc.). For example, \code{type = "season"} will split the plot into
@@ -89,7 +89,7 @@ concentration is greater than \code{percentile} are compared with the the full
 set of trajectories to understand the differences in frequencies of the
 origin of air masses. The comparison is made by comparing the percentage
 change in gridded frequencies. For example, such a plot could show that the
-top 10\\% of concentrations of PM10 tend to originate from air-mass origins
+top 10\% of concentrations of PM10 tend to originate from air-mass origins
 to the east.
 \item \code{"pscf"} for a Potential Source Contribution Function map. This statistic
 method interacts with \code{percentile}.
@@ -135,8 +135,8 @@ options include \code{"sqrt"}, \code{"log10"}, \code{"log2"}, \code{"log1p"}, \c
 and \code{"reverse"}.
 }}
 
-\item{min.bin}{The minimum number of unique points in a grid cell. Counts
-below \code{min.bin} are set as missing.}
+\item{min.bin}{The minimum number of unique points in a grid cell. Grid cells
+with fewer than \code{min.bin} points are not shown.}
 
 \item{.combine}{When statistic is "SQTBA" it is possible to combine lots of
 receptor locations to derive a single map. \code{.combine} identifies the column
@@ -265,7 +265,10 @@ plotting functions:
 \itemize{
 \item \code{title}, \code{subtitle}, \code{caption}, \code{tag}, \code{xlab} and \code{ylab} control the plot
 title, subtitle, caption, tag, x-axis label and y-axis label, passed to
-\code{\link[ggplot2:labs]{ggplot2::labs()}} via \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.
+\code{\link[ggplot2:labs]{ggplot2::labs()}} via \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}. Any of these can
+be set to \code{NULL} to remove a default label (e.g., \code{caption = NULL}).
+Labels, including legend titles, can also be overridden by adding
+\code{\link[ggplot2:labs]{ggplot2::labs()}} to the returned plot.
 \item \code{xlim}, \code{ylim} and \code{limits} control the limits of the x-axis, y-axis and
 colorbar scales.
 \item \code{ncol} and \code{nrow} set the number of columns and rows in a faceted plot.
@@ -316,7 +319,7 @@ trajectories to understand the differences in frequencies of the origin of
 air masses of the highest concentration trajectories compared with the
 trajectories on average. The comparison is made by comparing the percentage
 change in gridded frequencies. For example, such a plot could show that the
-top 10\\% of concentrations of PM10 tend to originate from air-mass origins to
+top 10\% of concentrations of PM10 tend to originate from air-mass origins to
 the east.
 
 If \code{statistic = "pscf"} then the Potential Source Contribution Function is

@@ -6,7 +6,7 @@
 \usage{
 cutData(
   x,
-  type = "default",
+  type = NULL,
   names = NULL,
   suffix = NULL,
   hemisphere = "northern",
@@ -33,7 +33,9 @@ saving time) and \code{"wd"}. See 'Details' for more information.
 
 \code{type} can also be the name of a numeric or factor. If a numeric column
 name is supplied \code{\link[=cutData]{cutData()}} will split the data into four quantiles.
-Factors levels will be used to split the data without any adjustment.}
+Factors levels will be used to split the data without any adjustment.
+
+If \code{NULL} (the default), the data are returned unchanged.}
 
 \item{names}{By default, the columns created by \code{\link[=cutData]{cutData()}} are named after
 their \code{type} option. Specifying \code{names} defines other names for the

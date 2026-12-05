@@ -17,16 +17,22 @@ windflowOpts(
   linetype = 1,
   linewidth = 0.5,
   color = NULL,
+  legend = FALSE,
+  legend.title = NULL,
   windflow = TRUE
 )
 }
 \arguments{
 \item{limits}{Numeric vector of length 2 specifying the limits for wind
-speed. By default, it is set to \code{c(NA, NA)}, which means the limits will be
-determined automatically based on the data.}
+speed. An \code{NA} upper limit is the maximum wind speed in the data, and an
+\code{NA} lower limit is \code{0}. Wind speeds outside the limits are drawn at the
+nearest limit.}
 
 \item{range}{Numeric vector of length 2 specifying the range of possible
-sizes of the windflow arrows. The default is broadly appropriate throughout
+lengths (in cm) of the windflow arrows. Arrow length increases linearly
+with wind speed, from \code{range[1]} at the lower limit to \code{range[2]} at the
+upper limit; use \code{range = c(0, ...)} for lengths exactly proportional to
+wind speed. The default is broadly appropriate throughout
 \code{openair}, but if plots are beings saved at different resolutions it may be
 appropriate to to tweak this.}
 
@@ -50,6 +56,17 @@ dashed) or a string (e.g., "solid", "dashed"). Default is 1 (solid).}
 \item{linewidth}{Numeric value specifying the width of the lines. Default is
 0.5.}
 
+\item{legend}{Logical value indicating whether to show a legend for the
+\code{windflow} arrows, showing the arrow lengths that correspond to different
+wind speeds. Default is \code{FALSE}. In \code{\link[=timeVariation]{timeVariation()}}, each panel scales
+its arrows separately and only one legend is shown, so \code{limits} must also
+be set to give every panel the same scale (e.g., \code{limits = c(0, 6)}).}
+
+\item{legend.title}{Title for the \code{windflow} legend. If \code{NULL}, the default,
+the title will be \code{"ws"}. Like other titles, it is formatted by
+\code{\link[=quickText]{quickText()}} when the plotting function's \code{auto.text = TRUE} (so \code{"ws"}
+appears as "wind spd."). Only used when \code{legend = TRUE}.}
+
 \item{windflow}{Logical value indicating whether to include the \code{windflow}
 layer. Default is \code{TRUE}. Used internally by \code{openair} functions.}
 
@@ -69,12 +86,11 @@ to \code{layer_windflow()}.
 \examples{
 
 # `windflow` can be `TRUE` to use defaults
-trendLevel(mydata, type = "default", cols = "greyscale", windflow = TRUE)
+trendLevel(mydata, cols = "greyscale", windflow = TRUE)
 
 # use the `windflowOpts()` function to customise arrows
 trendLevel(
   mydata,
-  type = "default",
   cols = "greyscale",
   windflow = windflowOpts(
     colour = "white",
@@ -82,5 +98,12 @@ trendLevel(
     linewidth = 0.25,
     linetype = 2
   )
+)
+
+# add a legend showing the wind speeds the arrows represent
+trendLevel(
+  mydata,
+  cols = "greyscale",
+  windflow = windflowOpts(legend = TRUE)
 )
 }

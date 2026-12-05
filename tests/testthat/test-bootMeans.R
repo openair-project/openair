@@ -1,5 +1,5 @@
-# binData / bootMeanDF / bootMean tests
-# bootMeanDF and bootMean are pure functions — no mydata needed
+# binData / bootMeanDF / boot_mean tests
+# bootMeanDF and boot_mean are pure functions — no mydata needed
 # binData uses a tiny slice; keep B low for speed
 dat <- selectByDate(mydata, year = 2003, month = 1)
 

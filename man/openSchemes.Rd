@@ -18,6 +18,12 @@ be included in the output. This only applies to qualitative schemes, as
 sequential and diverging schemes can be interpolated to any number of
 colours.}
 }
+\value{
+A \code{tibble} with one row per colour scheme and columns \code{palette}
+(the scheme name), \code{type} (\code{"sequential"}, \code{"diverging"} or
+\code{"qualitative"}) and \code{max_n} (the maximum number of colours a qualitative
+scheme supports; \code{NA} otherwise).
+}
 \description{
 This function returns a table of the available colour schemes in \code{openair},
 along with their type (sequential, diverging, or qualitative) and the maximum

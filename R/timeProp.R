@@ -29,7 +29,8 @@
 #'   [polarCluster()] or [trajCluster()] is being analysed. If `proportion` is a
 #'   numeric variable it is split into 4 quantiles (by default) by [cutData()].
 #'   If `proportion` is a factor or character variable then the categories are
-#'   used directly.
+#'   used directly. If `NULL`, the bars are not split, and show the mean of
+#'   `pollutant` in a single colour.
 #'
 #' @param avg.time This defines the time period to average to. Can be `"sec"`,
 #'   `"min"`, `"hour"`, `"day"`, `"DSTday"`, `"week"`, `"month"`, `"quarter"` or
@@ -61,7 +62,7 @@ timeProp <- function(
   pollutant = "nox",
   proportion = "wd",
   avg.time = "day",
-  type = "default",
+  type = NULL,
   cols = "Set1",
   theme = "default",
   normalise = FALSE,
@@ -78,6 +79,10 @@ timeProp <- function(
   key = NULL,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+  proportion <- normalise_type(proportion)
+
   # default colour based on theme
   if (missing(cols)) {
     cols <- get_theme_cols(cols, theme, "qual")
@@ -88,26 +93,21 @@ timeProp <- function(
   # extra.args setup
   extra.args <- capture_dots(...)
 
-  # label controls
-  extra.args$title <- quickText(extra.args$title %||% "", auto.text)
-  extra.args$subtitle <- quickText(extra.args$subtitle %||% "", auto.text)
-  extra.args$caption <- quickText(
-    extra.args$caption %||% "\ncontribution weighted by mean",
-    auto.text
-  )
-  extra.args$tag <- quickText(extra.args$tag, auto.text)
-  extra.args$xlab <- quickText(extra.args$xlab %||% "date", auto.text)
-  extra.args$ylab <- quickText(
-    extra.args$ylab %||%
-      ifelse(normalise, paste("% contribution to", pollutant), pollutant),
-    auto.text
-  )
+  # check if deprecated key.header / key.footer are being used
+  if (uses_key_header(extra.args)) {
+    key.title <- check_key_header(key.title, extra.args)
+  }
 
   # variables needed
   vars <- c("date", pollutant)
 
   # check the data
-  mydata <- checkPrep(mydata, vars, c(type, proportion), remove.calm = FALSE) |>
+  mydata <- check_prep(
+    mydata,
+    vars,
+    c(type, proportion),
+    require_data = TRUE
+  ) |>
     check_numeric(vars = pollutant)
 
   # cut data
@@ -166,7 +166,7 @@ timeProp <- function(
       dplyr::pick(dplyr::all_of(type)),
       .data$xleft,
       .data$xright,
-      .data[[proportion]]
+      dplyr::pick(dplyr::all_of(proportion))
     ) |>
     # weighted mean, with cumulative sum for bar heights
     dplyr::mutate(
@@ -199,6 +199,25 @@ timeProp <- function(
   # x-axis scale type
   x_type <- if (lubridate::is.Date(results$xleft)) "date" else "datetime"
 
+  # bars are coloured by `proportion`, or a single colour if there is none
+  rect_args <- list(
+    show.legend = !is.null(proportion),
+    colour = extra.args$border[1] %||% "transparent",
+    linewidth = extra.args$linewidth[1] %||% 0.25,
+    linetype = extra.args$linetype[1] %||% 1
+  )
+  if (is.null(proportion)) {
+    rect_args$fill <- resolve_colour_opts(cols, 1)
+    fill_scale <- NULL
+  } else {
+    fill_scale <- scale_discrete_openair(
+      cols,
+      breaks = levels(results[[proportion]]),
+      labels = \(x) label_openair(x, auto_text = auto.text),
+      aesthetics = "fill"
+    )
+  }
+
   # plot
   thePlot <-
     ggplot2::ggplot(
@@ -208,15 +227,10 @@ timeProp <- function(
         xmax = .data[["xright"]],
         ymin = .data[["var2"]],
         ymax = .data[["var2lag"]],
-        fill = .data[[proportion]]
+        fill = if (!is.null(proportion)) .data[[proportion]]
       )
     ) +
-    ggplot2::geom_rect(
-      show.legend = TRUE,
-      colour = extra.args$border[1] %||% "transparent",
-      linewidth = extra.args$linewidth[1] %||% 0.25,
-      linetype = extra.args$linetype[1] %||% 1
-    ) +
+    do.call(ggplot2::geom_rect, rect_args) +
     layer_ref(
       ref = ref.x,
       which = "x",
@@ -231,15 +245,7 @@ timeProp <- function(
       other_type = x_type,
       tz = lubridate::tz(results$xleft)
     ) +
-    ggplot2::scale_fill_manual(
-      values = resolve_colour_opts(
-        cols,
-        dplyr::n_distinct(results[[proportion]])
-      ),
-      breaks = levels(results[[proportion]]),
-      labels = \(x) label_openair(x, auto_text = auto.text),
-      drop = FALSE
-    ) +
+    fill_scale +
     ggplot2::guides(
       fill = guide_openair(
         key.position,
@@ -259,14 +265,13 @@ timeProp <- function(
       limits = extra.args$ylim,
       expand = ggplot2::expansion(if (normalise) c(0, 0) else c(0, 0.1))
     ) +
-    ggplot2::labs(
-      x = extra.args$xlab,
-      y = extra.args$ylab,
-      title = extra.args$title,
-      subtitle = extra.args$subtitle,
-      caption = extra.args$caption,
-      tag = extra.args$tag,
-      fill = quickText(key.title, auto.text = auto.text)
+    labs_openair(
+      extra.args,
+      auto.text,
+      x = "date",
+      y = ifelse(normalise, paste("% contribution to", pollutant), pollutant),
+      caption = "contribution weighted by mean",
+      fill = key.title
     ) +
     theme_openair(
       theme = theme,
@@ -286,15 +291,9 @@ timeProp <- function(
   thePlot <- thePlot +
     theme_legend_key(key.position, size = ggplot2::rel(2), spacing = NULL)
 
-  if (plot) {
-    plot(thePlot)
-  }
-
-  output <- list(
+  new_openair(
     plot = thePlot,
     data = results,
-    call = match.call()
+    draw = plot
   )
-  class(output) <- "openair"
-  invisible(output)
 }

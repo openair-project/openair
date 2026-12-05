@@ -8,7 +8,7 @@ conditionalQuantile(
   mydata,
   obs = "obs",
   mod = "mod",
-  type = "default",
+  type = NULL,
   bins = 31,
   min.bin = c(10, 20),
   cols = "YlOrRd",
@@ -31,11 +31,11 @@ observed and modelled values.}
 \item{mod}{The name of the predictions (modelled values) in \code{mydata}.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
-before plotting. \code{"default"} produces a single panel using the entire
-dataset. Any other options will split the plot into different panels - a
-roughly square grid of panels if one \code{type} is given, or a 2D matrix of
-panels if two \code{types} are given. \code{type} is always passed to \code{\link[=cutData]{cutData()}},
-and can therefore be any of:
+before plotting. \code{NULL} (the default) produces a single panel using the
+entire dataset. Any other options will split the plot into different
+panels - a roughly square grid of panels if one \code{type} is given, or a 2D
+matrix of panels if two \code{types} are given. \code{type} is always passed to
+\code{\link[=cutData]{cutData()}}, and can therefore be any of:
 \itemize{
 \item A built-in type defined in \code{\link[=cutData]{cutData()}} (e.g., \code{"season"}, \code{"year"},
 \code{"weekday"}, etc.). For example, \code{type = "season"} will split the plot into
@@ -124,7 +124,10 @@ plotting functions:
 \itemize{
 \item \code{title}, \code{subtitle}, \code{caption}, \code{tag}, \code{xlab} and \code{ylab} control the plot
 title, subtitle, caption, tag, x-axis label and y-axis label, passed to
-\code{\link[ggplot2:labs]{ggplot2::labs()}} via \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.
+\code{\link[ggplot2:labs]{ggplot2::labs()}} via \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}. Any of these can
+be set to \code{NULL} to remove a default label (e.g., \code{caption = NULL}).
+Labels, including legend titles, can also be overridden by adding
+\code{\link[ggplot2:labs]{ggplot2::labs()}} to the returned plot.
 \item \code{xlim}, \code{ylim} and \code{limits} control the limits of the x-axis, y-axis and
 colorbar scales.
 \item \code{ncol} and \code{nrow} set the number of columns and rows in a faceted plot.
@@ -150,6 +153,9 @@ plots; see \code{\link[ggplot2:geom_line]{ggplot2::geom_line()}} for more inform
 \item In polar coordinate plots, \code{annotate = FALSE} will remove the N/E/S/W
 labels and any other annotations.
 }}
+}
+\value{
+an \link[=openair-package]{openair} object
 }
 \description{
 Function to calculate conditional quantiles with flexible conditioning. The
@@ -192,7 +198,7 @@ The function requires a data frame consisting of a column of observations and
 a column of predictions. The observations are split up into \code{bins} according
 to values of the predictions. The median prediction line together with the
 25/75th and 10/90th quantile values are plotted together with a line showing
-a \dQuote{perfect} model. Also shown is a histogram of predicted values
+a "perfect" model. Also shown is a histogram of predicted values
 (shaded grey) and a histogram of observed values (shown as a blue outline).
 
 Far more insight can be gained into model performance through conditioning

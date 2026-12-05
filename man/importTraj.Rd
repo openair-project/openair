@@ -7,46 +7,45 @@
 importTraj(site = "london", year = 2009, local = NA, progress = TRUE)
 }
 \arguments{
-\item{site}{Site code of the network site to import e.g. "london". Only one
-site can be imported at a time. The following sites are typically available
-from 2000-2012, although some UK ozone sites go back to 1988 (code,
-location, lat, lon, year):
-\tabular{llrrl}{
-abudhabi   \tab Abu Dhabi                    \tab  24.43000 \tab  54.408000 \tab 2012-2013\cr
-ah         \tab Aston Hill                   \tab  52.50385 \tab  -3.041780 \tab 1988-2013\cr
-auch       \tab Auchencorth Moss             \tab  55.79283 \tab  -3.242568 \tab 2006-2013\cr
-berlin     \tab Berlin, Germany              \tab  52.52000 \tab  13.400000 \tab 2000-2013\cr
-birm       \tab Birmigham Centre             \tab  52.47972 \tab  -1.908078 \tab 1990-2013\cr
-boston     \tab Boston, USA                  \tab  42.32900 \tab -71.083000 \tab 2008-2013\cr
-bot        \tab Bottesford                   \tab  52.93028 \tab  -0.814722 \tab 1990-2013\cr
-bukit      \tab Bukit Kototabang, Indonesia  \tab  -0.19805 \tab 100.318000 \tab 1996-2013\cr
-chittagong \tab Chittagong, Bangladesh       \tab  22.37000 \tab  91.800000 \tab 2010-2013\cr
-dhaka      \tab Dhaka, Bangladesh            \tab  23.70000 \tab  90.375000 \tab 2010-2013\cr
-ed         \tab Edinburgh                    \tab  55.95197 \tab  -3.195775 \tab 1990-2013\cr
-elche      \tab Elche, Spain                 \tab  38.27000 \tab  -0.690000 \tab 2004-2013\cr
-esk        \tab Eskdalemuir                  \tab  55.31530 \tab  -3.206110 \tab 1998-2013\cr
-gibraltar  \tab Gibraltar                    \tab  36.13400 \tab  -5.347000 \tab 2005-2010\cr
-glaz       \tab Glazebury                    \tab  53.46008 \tab  -2.472056 \tab 1998-2013\cr
-groningen  \tab Groningen                    \tab  53.40000 \tab   6.350000 \tab 2007-2013\cr
-har        \tab Harwell                      \tab  51.57108 \tab  -1.325283 \tab 1988-2013\cr
-hk         \tab Hong Kong                    \tab  22.29000 \tab 114.170000 \tab 1998-2013\cr
-hm         \tab High Muffles                 \tab  54.33500 \tab  -0.808600 \tab 1988-2013\cr
-kuwait     \tab Kuwait City                  \tab  29.36700 \tab  47.967000 \tab 2008-2013\cr
-lb         \tab Ladybower                    \tab  53.40337 \tab  -1.752006 \tab 1988-2013\cr
-london     \tab Central London               \tab  51.50000 \tab  -0.100000 \tab 1990-2013\cr
-lh         \tab Lullington Heath             \tab  50.79370 \tab   0.181250 \tab 1988-2013\cr
-ln         \tab Lough Navar                  \tab  54.43951 \tab  -7.900328 \tab 1988-2013\cr
-mh         \tab Mace Head                    \tab  53.33000 \tab  -9.900000 \tab 1988-2013\cr
-ny-alesund \tab Ny-Alesund, Norway           \tab  78.91763 \tab  11.894653 \tab 2009-2013\cr
-oslo       \tab Oslo                         \tab  59.90000 \tab  10.750000 \tab 2010-2013\cr
-paris      \tab Paris, France                \tab  48.86200 \tab   2.339000 \tab 2000-2013\cr
-roch       \tab Rochester Stoke              \tab  51.45617 \tab   0.634889 \tab 1988-2013\cr
-rotterdam  \tab Rotterdam                    \tab  51.91660 \tab   4.475000 \tab 2010-2013\cr
-saopaulo   \tab Sao Paulo                    \tab -23.55000 \tab -46.640000 \tab 2000-2013\cr
-sib        \tab Sibton                       \tab  52.29440 \tab   1.463970 \tab 1988-2013\cr
-sv         \tab Strath Vaich                 \tab  57.73446 \tab  -4.776583 \tab 1988-2013\cr
-wuhan      \tab Wuhan, China                 \tab  30.58300 \tab 114.280000 \tab 2008-2013\cr
-yw         \tab Yarner Wood                  \tab  50.59760 \tab  -3.716510 \tab 1988-2013
+\item{site}{Site code of the network site to import e.g. \code{"london"}. Only
+one site can be imported at a time. The following sites are typically
+available from 2000-2012, although some UK ozone sites go back to 1988:\tabular{llrrl}{
+   Code \tab Location \tab Latitude \tab Longitude \tab Years \cr
+   \code{abudhabi} \tab Abu Dhabi \tab 24.43000 \tab 54.408000 \tab 2012-2013 \cr
+   \code{ah} \tab Aston Hill \tab 52.50385 \tab -3.041780 \tab 1988-2013 \cr
+   \code{auch} \tab Auchencorth Moss \tab 55.79283 \tab -3.242568 \tab 2006-2013 \cr
+   \code{berlin} \tab Berlin, Germany \tab 52.52000 \tab 13.400000 \tab 2000-2013 \cr
+   \code{birm} \tab Birmigham Centre \tab 52.47972 \tab -1.908078 \tab 1990-2013 \cr
+   \code{boston} \tab Boston, USA \tab 42.32900 \tab -71.083000 \tab 2008-2013 \cr
+   \code{bot} \tab Bottesford \tab 52.93028 \tab -0.814722 \tab 1990-2013 \cr
+   \code{bukit} \tab Bukit Kototabang, Indonesia \tab -0.19805 \tab 100.318000 \tab 1996-2013 \cr
+   \code{chittagong} \tab Chittagong, Bangladesh \tab 22.37000 \tab 91.800000 \tab 2010-2013 \cr
+   \code{dhaka} \tab Dhaka, Bangladesh \tab 23.70000 \tab 90.375000 \tab 2010-2013 \cr
+   \code{ed} \tab Edinburgh \tab 55.95197 \tab -3.195775 \tab 1990-2013 \cr
+   \code{elche} \tab Elche, Spain \tab 38.27000 \tab -0.690000 \tab 2004-2013 \cr
+   \code{esk} \tab Eskdalemuir \tab 55.31530 \tab -3.206110 \tab 1998-2013 \cr
+   \code{gibraltar} \tab Gibraltar \tab 36.13400 \tab -5.347000 \tab 2005-2010 \cr
+   \code{glaz} \tab Glazebury \tab 53.46008 \tab -2.472056 \tab 1998-2013 \cr
+   \code{groningen} \tab Groningen \tab 53.40000 \tab 6.350000 \tab 2007-2013 \cr
+   \code{har} \tab Harwell \tab 51.57108 \tab -1.325283 \tab 1988-2013 \cr
+   \code{hk} \tab Hong Kong \tab 22.29000 \tab 114.170000 \tab 1998-2013 \cr
+   \code{hm} \tab High Muffles \tab 54.33500 \tab -0.808600 \tab 1988-2013 \cr
+   \code{kuwait} \tab Kuwait City \tab 29.36700 \tab 47.967000 \tab 2008-2013 \cr
+   \code{lb} \tab Ladybower \tab 53.40337 \tab -1.752006 \tab 1988-2013 \cr
+   \code{london} \tab Central London \tab 51.50000 \tab -0.100000 \tab 1990-2013 \cr
+   \code{lh} \tab Lullington Heath \tab 50.79370 \tab 0.181250 \tab 1988-2013 \cr
+   \code{ln} \tab Lough Navar \tab 54.43951 \tab -7.900328 \tab 1988-2013 \cr
+   \code{mh} \tab Mace Head \tab 53.33000 \tab -9.900000 \tab 1988-2013 \cr
+   \code{ny-alesund} \tab Ny-Alesund, Norway \tab 78.91763 \tab 11.894653 \tab 2009-2013 \cr
+   \code{oslo} \tab Oslo \tab 59.90000 \tab 10.750000 \tab 2010-2013 \cr
+   \code{paris} \tab Paris, France \tab 48.86200 \tab 2.339000 \tab 2000-2013 \cr
+   \code{roch} \tab Rochester Stoke \tab 51.45617 \tab 0.634889 \tab 1988-2013 \cr
+   \code{rotterdam} \tab Rotterdam \tab 51.91660 \tab 4.475000 \tab 2010-2013 \cr
+   \code{saopaulo} \tab Sao Paulo \tab -23.55000 \tab -46.640000 \tab 2000-2013 \cr
+   \code{sib} \tab Sibton \tab 52.29440 \tab 1.463970 \tab 1988-2013 \cr
+   \code{sv} \tab Strath Vaich \tab 57.73446 \tab -4.776583 \tab 1988-2013 \cr
+   \code{wuhan} \tab Wuhan, China \tab 30.58300 \tab 114.280000 \tab 2008-2013 \cr
+   \code{yw} \tab Yarner Wood \tab 50.59760 \tab -3.716510 \tab 1988-2013 \cr
 }}
 
 \item{year}{Year or years to import. To import a sequence of years from
@@ -104,17 +103,22 @@ must have the following fields: date, lat, lon and hour.inc (see details
 below).
 
 The files consist of the following information:
-
-\describe{ \item{date}{This is the arrival point time and is repeated the
-number of times equal to the length of the back trajectory --- typically 96
-hours (except early on in the file). The format is \code{POSIXct}. It is this
-field that should be used to link with air quality data. See example below.}
-\item{receptor}{Receptor number, currently only 1.} \item{year}{The year}
-\item{month}{Month 1-12} \item{day}{Day of the month 1-31} \item{hour}{Hour
-of the day 0-23 GMT} \item{hour.inc}{Number of hours back in time e.g. 0 to
--96.} \item{lat}{Latitude in decimal format.}  \item{lon}{Longitude in
-decimal format.}  \item{height}{Height of trajectory (m).}
-\item{pressure}{Pressure of trajectory (kPa).}  }
+\itemize{
+\item \code{date}: This is the arrival point time and is repeated the number of
+times equal to the length of the back trajectory --- typically 96 hours
+(except early on in the file). The format is \code{POSIXct}. It is this field
+that should be used to link with air quality data. See example below.
+\item \code{receptor}: Receptor number, currently only 1.
+\item \code{year}: The year.
+\item \code{month}: Month 1-12.
+\item \code{day}: Day of the month 1-31.
+\item \code{hour}: Hour of the day 0-23 GMT.
+\item \code{hour.inc}: Number of hours back in time e.g. 0 to -96.
+\item \code{lat}: Latitude in decimal format.
+\item \code{lon}: Longitude in decimal format.
+\item \code{height}: Height of trajectory (m).
+\item \code{pressure}: Pressure of trajectory (kPa).
+}
 }
 \note{
 The trajectories were run using the February 2011 HYSPLIT model.

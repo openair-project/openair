@@ -11,7 +11,7 @@ polarAnnulus(
   resolution = "fine",
   local.tz = NULL,
   period = "hour",
-  type = "default",
+  type = NULL,
   statistic = "mean",
   percentile = NA,
   limits = NULL,
@@ -22,6 +22,7 @@ polarAnnulus(
   theme = "default",
   offset = 50,
   angle.scale = 0,
+  compass.points = 4,
   min.bin = 1,
   exclude.missing = TRUE,
   date.pad = FALSE,
@@ -49,15 +50,17 @@ main use of using two or more pollutants is for model evaluation where two
 species would be expected to have similar concentrations. This saves the
 user stacking the data and it is possible to work with columns of data
 directly. A typical use would be \code{pollutant = c("obs", "mod")} to compare
-two columns \dQuote{obs} (the observations) and \dQuote{mod} (modelled
-values).}
+two columns \code{"obs"} (the observations) and \code{"mod"} (modelled
+values). Each pollutant is shown in a separate panel, so only one \code{type}
+can be used alongside several pollutants.}
 
 \item{wd}{The name of the column in \code{mydata} representing the decimal wind
 direction, 0 to 360 where 0/360 are North and 180 is South. Defaults to
 \code{"wd"}.}
 
-\item{resolution}{Two plot resolutions can be set: \dQuote{normal} and
-\dQuote{fine} (the default).}
+\item{resolution}{The resolution of the plotted surface: \code{"normal"},
+\code{"fine"} (the default) or \code{"ultra.fine"}. Finer resolutions give larger
+outputs.}
 
 \item{local.tz}{Should the results be calculated in local time that includes
 a treatment of daylight savings time (DST)? The default is not to consider
@@ -66,7 +69,7 @@ activity tends to occur at local time e.g. rush hour is at 8 am every day.
 When the clocks go forward in spring, the emissions are effectively
 released into the atmosphere typically 1 hour earlier during the summertime
 i.e. when DST applies. When plotting diurnal profiles, this has the effect
-of \dQuote{smearing-out} the concentrations. Sometimes, a useful approach
+of "smearing-out" the concentrations. Sometimes, a useful approach
 is to express time as local time. This correction tends to produce
 better-defined diurnal profiles of concentration (or other variables) and
 allows a better comparison to be made with emissions/activity data. If set
@@ -74,16 +77,16 @@ to \code{FALSE} then GMT is used. Examples of usage include \code{local.tz = "Eu
 \code{import} for more details.}
 
 \item{period}{This determines the temporal period to consider. Options are
-\dQuote{hour} (the default, to plot diurnal variations), \dQuote{season} to
-plot variation throughout the year, \dQuote{weekday} to plot day of the
-week variation and \dQuote{trend} to plot the trend by wind direction.}
+\code{"hour"} (the default, to plot diurnal variations), \code{"season"} to
+plot variation throughout the year, \code{"weekday"} to plot day of the
+week variation and \code{"trend"} to plot the trend by wind direction.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
-before plotting. \code{"default"} produces a single panel using the entire
-dataset. Any other options will split the plot into different panels - a
-roughly square grid of panels if one \code{type} is given, or a 2D matrix of
-panels if two \code{types} are given. \code{type} is always passed to \code{\link[=cutData]{cutData()}},
-and can therefore be any of:
+before plotting. \code{NULL} (the default) produces a single panel using the
+entire dataset. Any other options will split the plot into different
+panels - a roughly square grid of panels if one \code{type} is given, or a 2D
+matrix of panels if two \code{types} are given. \code{type} is always passed to
+\code{\link[=cutData]{cutData()}}, and can therefore be any of:
 \itemize{
 \item A built-in type defined in \code{\link[=cutData]{cutData()}} (e.g., \code{"season"}, \code{"year"},
 \code{"weekday"}, etc.). For example, \code{type = "season"} will split the plot into
@@ -101,9 +104,9 @@ Most \code{openair} plotting functions can take two \code{type} arguments. If tw
 given, the first is used for the columns and the second for the rows.}
 
 \item{statistic}{The statistic that should be applied to each wind
-speed/direction bin. Can be \dQuote{mean} (default), \dQuote{median},
-\dQuote{max} (maximum), \dQuote{frequency}. \dQuote{stdev} (standard
-deviation), \dQuote{weighted.mean} or \dQuote{cpf} (Conditional Probability
+speed/direction bin. Can be \code{"mean"} (default), \code{"median"},
+\code{"max"} (maximum), \code{"frequency"}. \code{"stdev"} (standard
+deviation), \code{"weighted.mean"} or \code{"cpf"} (Conditional Probability
 Function). Because of the smoothing involved, the colour scale for some of
 these statistics is only to provide an indication of overall pattern and
 should not be interpreted in concentration units e.g. for \code{statistic = "weighted.mean"} where the bin mean is multiplied by the bin frequency and
@@ -114,11 +117,13 @@ will highlight the wind speed/direction conditions that dominate the
 overall mean.}
 
 \item{percentile}{If \code{statistic = "percentile"} or \code{statistic = "cpf"} then
-\code{percentile} is used, expressed from 0 to 100. Note that the percentile
-value is calculated in the wind speed, wind direction \sQuote{bins}. For
-this reason it can also be useful to set \code{min.bin} to ensure there are a
-sufficient number of points available to estimate a percentile. See
-\code{quantile} for more details of how percentiles are calculated.}
+\code{percentile} is used, expressed from 0 to 100. If it isn't given, a
+warning is given and 50 (for \code{"percentile"}) or 75 (for \code{"cpf"}) is used.
+Note that the percentile value is calculated in the time and wind
+direction "bins". For this reason it can also be useful to set \code{min.bin} to
+ensure there are a sufficient number of points available to estimate a
+percentile. See \code{quantile} for more details of how percentiles are
+calculated.}
 
 \item{limits}{The limits of the colour scale, in the form \code{c(lower, upper)}.
 For example, \code{limits = c(0, 100)} will set the colour scale to be between
@@ -198,6 +203,12 @@ interesting feature. \code{angle.scale} can take any value between \code{0} and 
 to place the scale at a different angle, or \code{FALSE} to move it to the side
 of the plots.}
 
+\item{compass.points}{In radial plots (e.g., \code{\link[=polarPlot]{polarPlot()}}), the number of
+compass directions to label and draw gridlines for. The default, \code{4}, shows
+N/E/S/W. \code{8} adds the intercardinal directions (NE/SE/SW/NW) and \code{16}
+further adds the secondary intercardinal directions (NNE/ENE/ESE/etc.). \code{0}
+displays no gridlines.}
+
 \item{min.bin}{The minimum number of points allowed in a wind speed/wind
 direction bin.  The default is 1. A value of two requires at least 2 valid
 records in each bin an so on; bins with less than 2 valid records are set
@@ -212,10 +223,10 @@ predict. By removing the points too far from the original data produces a
 plot where it is clear where the original data lie. If set to \code{FALSE}
 missing data will be interpolated.}
 
-\item{date.pad}{For \code{type = "trend"} (default), \code{date.pad = TRUE} will
-pad-out missing data to the beginning of the first year and the end of the
-last year. The purpose is to ensure that the trend plot begins and ends at
-the beginning or end of year.}
+\item{date.pad}{For \code{period = "trend"}, \code{date.pad = TRUE} will pad-out
+missing data to the beginning of the first year and the end of the last
+year. The purpose is to ensure that the trend plot begins and ends at the
+beginning or end of year. The default is \code{FALSE}.}
 
 \item{force.positive}{The default is \code{TRUE}. Sometimes if smoothing data with
 steep gradients it is possible for predicted values to be negative.
@@ -273,7 +284,10 @@ plotting functions:
 \itemize{
 \item \code{title}, \code{subtitle}, \code{caption}, \code{tag}, \code{xlab} and \code{ylab} control the plot
 title, subtitle, caption, tag, x-axis label and y-axis label, passed to
-\code{\link[ggplot2:labs]{ggplot2::labs()}} via \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.
+\code{\link[ggplot2:labs]{ggplot2::labs()}} via \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}. Any of these can
+be set to \code{NULL} to remove a default label (e.g., \code{caption = NULL}).
+Labels, including legend titles, can also be overridden by adding
+\code{\link[ggplot2:labs]{ggplot2::labs()}} to the returned plot.
 \item \code{xlim}, \code{ylim} and \code{limits} control the limits of the x-axis, y-axis and
 colorbar scales.
 \item \code{ncol} and \code{nrow} set the number of columns and rows in a faceted plot.
@@ -345,7 +359,7 @@ polarAnnulus(mydata,
 
 # seasonal plot for PM10 at Marylebone Rd
 \dontrun{
-polarAnnulus(mydata, poll = "pm10", period = "season")
+polarAnnulus(mydata, pollutant = "pm10", period = "season")
 }
 
 # trend in coarse particles (PMc = PM10 - PM2.5), calculate PMc first
@@ -353,7 +367,7 @@ polarAnnulus(mydata, poll = "pm10", period = "season")
 mydata$pmc <- mydata$pm10 - mydata$pm25
 \dontrun{
 polarAnnulus(mydata,
-  poll = "pmc", period = "trend",
+  pollutant = "pmc", period = "trend",
   title = "trend in pmc at Marylebone Road"
 )
 }

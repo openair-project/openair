@@ -348,7 +348,7 @@ openColours <- function(
         call = NULL
       )
     }
-    check <- .areColors(scheme)
+    check <- .are_colors(scheme)
     if (!all(check)) {
       cli::cli_abort(
         c(
@@ -375,7 +375,7 @@ openColours <- function(
   }
 
   cols <- if (scheme %in% .brewer_schemes) {
-    .brewerPalette(
+    .brewer_palette(
       n_out,
       scheme,
       direction,
@@ -386,11 +386,11 @@ openColours <- function(
       saturation
     )
   } else if (scheme == "hue") {
-    .huePalette(n_out, direction, begin, end, alpha, lightness, saturation)
+    .hue_palette(n_out, direction, begin, end, alpha, lightness, saturation)
   } else if (scheme == "greyscale") {
-    .greyPalette(n_out, direction, begin, end, alpha, lightness, saturation)
+    .grey_palette(n_out, direction, begin, end, alpha, lightness, saturation)
   } else if (scheme %in% c(.div_schemes, .seq_schemes)) {
-    .seqPalette(
+    .seq_palette(
       n_out,
       scheme,
       direction,
@@ -401,7 +401,7 @@ openColours <- function(
       saturation
     )
   } else if (scheme %in% c(names(.qual_schemes), "wsp", "wsp2")) {
-    .qualPalette(n_out, scheme, direction, alpha, lightness, saturation)
+    .qual_palette(n_out, scheme, direction, alpha, lightness, saturation)
   }
 
   cols
@@ -429,6 +429,11 @@ openColors <- openColours
 #'   be included in the output. This only applies to qualitative schemes, as
 #'   sequential and diverging schemes can be interpolated to any number of
 #'   colours.
+#'
+#' @return A `tibble` with one row per colour scheme and columns `palette`
+#'   (the scheme name), `type` (`"sequential"`, `"diverging"` or
+#'   `"qualitative"`) and `max_n` (the maximum number of colours a qualitative
+#'   scheme supports; `NA` otherwise).
 #'
 #' @family colour functions
 #' @author Jack Davison
@@ -569,7 +574,7 @@ openSchemes <- function(palette_type = c("seq", "div", "qual"), n = NULL) {
 
 #' Check whether strings are valid R colours
 #' @noRd
-.areColors <- function(x) {
+.are_colors <- function(x) {
   sapply(x, function(col) {
     tryCatch(is.matrix(grDevices::col2rgb(col)), error = function(e) FALSE)
   })
@@ -600,7 +605,7 @@ openSchemes <- function(palette_type = c("seq", "div", "qual"), n = NULL) {
 
 #' Brewer palette dispatcher
 #' @noRd
-.brewerPalette <- function(
+.brewer_palette <- function(
   n,
   scheme,
   direction,
@@ -634,7 +639,7 @@ openSchemes <- function(palette_type = c("seq", "div", "qual"), n = NULL) {
 
 #' Hue palette
 #' @noRd
-.huePalette <- function(
+.hue_palette <- function(
   n,
   direction,
   begin,
@@ -658,7 +663,7 @@ openSchemes <- function(palette_type = c("seq", "div", "qual"), n = NULL) {
 
 #' Greyscale palette
 #' @noRd
-.greyPalette <- function(
+.grey_palette <- function(
   n,
   direction,
   begin,
@@ -687,7 +692,7 @@ openSchemes <- function(palette_type = c("seq", "div", "qual"), n = NULL) {
 
 #' Sequential palettes
 #' @noRd
-.seqPalette <- function(
+.seq_palette <- function(
   n,
   scheme,
   direction,
@@ -1317,7 +1322,7 @@ openSchemes <- function(palette_type = c("seq", "div", "qual"), n = NULL) {
 
 #' Qualitative palettes
 #' @noRd
-.qualPalette <- function(n, scheme, direction, alpha, lightness, saturation) {
+.qual_palette <- function(n, scheme, direction, alpha, lightness, saturation) {
   cols <- switch(
     scheme,
     cbPalette = c(

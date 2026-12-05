@@ -11,7 +11,7 @@ kzFilter(
   m = c(3L, 13L, 107L, 721L, 8761L),
   k = ifelse(m == 8761L, 3L, 5L),
   data.thresh = 0.25,
-  type = "default",
+  type = NULL,
   components = TRUE,
   comp.names = c("sub_day", "diurnal", "synoptic", "intermediate", "seasonal", "trend"),
   to_narrow = FALSE,
@@ -25,7 +25,7 @@ kzaFilter(
   k = ifelse(m == 8761L, 3L, 5L),
   sensitivity = 1,
   data.thresh = 0.5,
-  type = "default",
+  type = NULL,
   components = TRUE,
   comp.names = c("sub_day", "diurnal", "synoptic", "intermediate", "seasonal", "trend"),
   to_narrow = FALSE,
@@ -64,7 +64,7 @@ series.}
 
 \item{comp.names}{Character vector of names for the component columns. Must
 have length \code{length(m) + 1}. Defaults to \code{c("sub_day", "diurnal", "synoptic", "intermediate", "seasonal", "trend")} to match the default \code{m} values. If
-the length does not match, numbered names (\code{comp_1}, \code{comp_2}, \ldots) are
+the length does not match, numbered names (\code{comp_1}, \code{comp_2}, ...) are
 used with a warning.}
 
 \item{to_narrow}{Logical. If \code{TRUE}, return the data in tidy (long) format

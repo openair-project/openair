@@ -33,7 +33,7 @@
 #' @param ws.int The Wind speed interval. Default is 2 m/s but for low met masts
 #'   with low mean wind speeds a value of 1 or 0.5 m/s may be better.
 #'
-#' @param angle Default angle of \dQuote{spokes} is 30. Other potentially useful
+#' @param angle Default angle of "spokes" is 30. Other potentially useful
 #'   angles are 45 and 10. Note that the width of the wind speed interval may
 #'   need adjusting using `width`.
 #'
@@ -91,11 +91,11 @@
 #'   of [cut()].
 #'
 #' @param statistic The `statistic` to be applied to each data bin in the plot.
-#'   Options currently include \dQuote{prop.count}, \dQuote{prop.mean} and
-#'   \dQuote{abs.count}. The default \dQuote{prop.count} sizes bins according to
+#'   Options currently include `"prop.count"`, `"prop.mean"` and
+#'   `"abs.count"`. The default `"prop.count"` sizes bins according to
 #'   the proportion of the frequency of measurements.  Similarly,
-#'   \dQuote{prop.mean} sizes bins according to their relative contribution to
-#'   the mean. \dQuote{abs.count} provides the absolute count of measurements in
+#'   `"prop.mean"` sizes bins according to their relative contribution to
+#'   the mean. `"abs.count"` provides the absolute count of measurements in
 #'   each bin.
 #'
 #' @param pollutant Alternative data series to be sampled instead of wind speed.
@@ -180,7 +180,7 @@ windRose <- function(
   wd2 = NA,
   ws.int = 2,
   angle = 30,
-  type = "default",
+  type = NULL,
   calm.thresh = 0,
   bias.corr = TRUE,
   cols = "default",
@@ -204,11 +204,15 @@ windRose <- function(
   pollutant = NULL,
   annotate = TRUE,
   angle.scale = 315,
+  compass.points = 4,
   border = NA,
   plot = TRUE,
   key = NULL,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 
@@ -226,8 +230,10 @@ windRose <- function(
     calm.col <- "forestgreen"
   }
 
-  # make sure ws, wd and any pollutant are numeric
+  # make sure ws, wd and any pollutant are numeric, and that there is data
+  # before calculating ranges below
   mydata <- check_numeric(mydata, vars = c(ws, wd, pollutant))
+  check_has_data(mydata, c(ws, wd, pollutant))
 
   if (!is.na(ws2) && !is.na(wd2) && missing(angle)) {
     angle <- 10
@@ -248,18 +254,6 @@ windRose <- function(
 
   # extra.args args setup
   extra.args <- capture_dots(...)
-
-  # label controls
-  extra.args$xlab <- quickText(extra.args$xlab, auto.text)
-  extra.args$ylab <- quickText(extra.args$ylab, auto.text)
-  extra.args$title <- quickText(extra.args$title, auto.text)
-  extra.args$subtitle <- quickText(extra.args$subtitle, auto.text)
-  extra.args$tag <- quickText(extra.args$tag, auto.text)
-
-  # need separate handling to be overwritten
-  if ("caption" %in% names(extra.args)) {
-    extra.args$caption <- quickText(extra.args$caption %||% NULL, auto.text)
-  }
 
   # preset statitistics
   if (is.character(statistic)) {
@@ -337,7 +331,7 @@ windRose <- function(
     seg <- 1
   }
 
-  if (any(type %in% dateTypes)) {
+  if (any(type %in% date_types)) {
     vars <- c(vars, "date")
   }
 
@@ -347,12 +341,14 @@ windRose <- function(
 
   mydata <- cutData(mydata, type, ...)
 
-  mydata <- checkPrep(
+  mydata <- check_prep(
     mydata,
     vars,
     type,
-    remove.calm = FALSE,
-    remove.neg = rm.neg
+    remove_negative_ws = rm.neg,
+    ws = ws,
+    wd = wd,
+    require_data = TRUE
   )
 
   # original data to use later
@@ -387,7 +383,7 @@ windRose <- function(
 
   # COMPARISON PLOT BRANCH (early return — must be before break setup)
   if (diff) {
-    group_vars <- if (all(type == "default")) character(0) else type
+    group_vars <- type %||% character(0)
 
     # Per-direction mean ws bias (calms excluded)
     diff_results <- mydata |>
@@ -514,27 +510,20 @@ windRose <- function(
         labels = paste0(grid_labels_v, " m/s"),
         expand = ggplot2::expansion(0, 0)
       ) +
-      scale_x_compass() +
+      scale_x_compass(points = compass.points) +
       ggplot2::scale_fill_gradient2(
         low = cols[1],
         mid = cols[2],
         high = cols[3],
-        midpoint = 0,
-        name = quickText(
-          key.title,
-          auto.text = auto.text
-        )
+        midpoint = 0
       ) +
-      ggplot2::labs(
-        x = extra.args$xlab,
-        y = extra.args$ylab,
-        title = extra.args$title,
-        subtitle = extra.args$subtitle,
-        caption = extra.args$caption %||%
-          if (annotate) {
-            "Mean wind speed bias (test \u2212 reference) by reference direction"
-          },
-        tag = extra.args$tag
+      labs_openair(
+        extra.args,
+        auto.text,
+        caption = if (annotate) {
+          "Mean wind speed bias (test \u2212 reference) by reference direction"
+        },
+        fill = key.title
       ) +
       ggplot2::guides(fill = fill_guide) +
       get_facet(
@@ -570,6 +559,9 @@ windRose <- function(
         )
     }
 
+    # make the colourbar full width/height
+    thePlot <- thePlot + theme_legend_key(key.position)
+
     if (key.position %in% c("top", "bottom")) {
       thePlot <- thePlot +
         ggplot2::theme(legend.key.height = ggplot2::rel(0.5))
@@ -578,6 +570,7 @@ windRose <- function(
     if (annotate) {
       thePlot <- thePlot +
         annotate_compass_points(
+          points = compass.points,
           size = if (is.null(extra.args$fontsize)) {
             3
           } else {
@@ -587,13 +580,11 @@ windRose <- function(
         )
     }
 
-    if (plot) {
-      plot(thePlot)
-    }
-
-    output <- list(plot = thePlot, data = diff_results, call = match.call())
-    class(output) <- "openair"
-    return(invisible(output))
+    return(new_openair(
+      plot = thePlot,
+      data = diff_results,
+      draw = plot
+    ))
   }
 
   if (length(breaks) == 1) {
@@ -703,8 +694,7 @@ windRose <- function(
   results <- map_type(
     mydata,
     fun = prepare_rose_data,
-    type = type,
-    .include_default = TRUE
+    type = type
   )
 
   # format panel-level summaries
@@ -713,10 +703,11 @@ windRose <- function(
 
   # Bias correction: adjust frequencies when wd data is rounded to nearest 10 degrees
   apply_bias_correction <- function(results) {
-    wd_select <- dplyr::inner_join(
+    wd_select <- join_by_type(
+      dplyr::inner_join,
       mydata_orig,
       dplyr::distinct(results[type]),
-      by = type
+      type
     )
     if (!all(round(wd_select[[wd]]) %% 10 == 0, na.rm = TRUE)) {
       return(results)
@@ -740,8 +731,7 @@ windRose <- function(
     results <- map_type(
       results,
       type = type,
-      fun = apply_bias_correction,
-      .include_default = TRUE
+      fun = apply_bias_correction
     )
   }
 
@@ -804,7 +794,6 @@ windRose <- function(
     )
 
   key.title <- check_key_header(key.title, extra.args)
-  key_label <- quickText(key.title, auto.text = auto.text)
   key_guide <- guide_openair(
     key.position,
     reverse = TRUE,
@@ -854,19 +843,20 @@ windRose <- function(
       labels = \(x) paste0(x, stat.unit),
       limits = c(0, max.freq)
     ) +
-    scale_x_compass() +
-    ggplot2::scale_fill_manual(
-      values = resolve_colour_opts(cols, n = length(interval_labels)),
+    scale_x_compass(points = compass.points) +
+    scale_discrete_openair(
+      cols,
       aesthetics = c("colour", "fill"),
       na.translate = FALSE
     ) +
-    ggplot2::labs(
-      x = extra.args$xlab,
-      y = extra.args$ylab,
-      title = extra.args$title,
-      subtitle = extra.args$subtitle,
-      caption = extra.args$caption %||% if (annotate) stat.lab,
-      tag = extra.args$tag
+    # bars (incl. normalised) use fill; paddles use colour and linewidth
+    labs_openair(
+      extra.args,
+      auto.text,
+      caption = if (annotate) stat.lab,
+      fill = if (normalise || !paddle) key.title,
+      colour = if (!normalise && paddle) key.title,
+      linewidth = if (!normalise && paddle) key.title
     ) +
     ggplot2::guides(
       fill = key_guide,
@@ -896,9 +886,6 @@ windRose <- function(
         fill = NA,
         position = ggplot2::position_stack(reverse = TRUE),
         width = seg * angle
-      ) +
-      ggplot2::labs(
-        fill = key_label
       )
   } else {
     if (paddle) {
@@ -929,10 +916,6 @@ windRose <- function(
         ) +
         ggplot2::scale_linewidth_manual(
           values = 5 * width * box.widths
-        ) +
-        ggplot2::labs(
-          linewidth = key_label,
-          color = key_label
         )
     } else {
       thePlot <-
@@ -942,9 +925,6 @@ windRose <- function(
           position = ggplot2::position_stack(reverse = TRUE),
           width = seg * angle,
           color = border
-        ) +
-        ggplot2::labs(
-          fill = key_label
         )
     }
   }
@@ -986,14 +966,10 @@ windRose <- function(
   if (annotate) {
     thePlot <- thePlot +
       annotate_compass_points(
+        points = compass.points,
         size = if (is.null(extra.args$fontsize)) 3 else extra.args$fontsize / 3,
         theme = theme
       )
-  }
-
-  # output
-  if (plot) {
-    plot(thePlot)
   }
 
   # Pivot back to wide format for output compatibility (Interval1, Interval2, ...)
@@ -1016,10 +992,11 @@ windRose <- function(
     tidyr::pivot_wider(names_from = ".iname", values_from = "cum_val")
   attr(newdata, "intervals") <- interval_labels
 
-  # output
-  output <- list(plot = thePlot, data = newdata, call = match.call())
-  class(output) <- "openair"
-  invisible(output)
+  new_openair(
+    plot = thePlot,
+    data = newdata,
+    draw = plot
+  )
 }
 
 #' Pollution rose variation of the traditional wind rose plot
@@ -1109,8 +1086,9 @@ pollutionRose <- function(
     breaks <- 6
   }
 
-  # pollutant must be numeric before calculating breaks
+  # pollutant must be numeric, and have data, before calculating breaks
   mydata <- check_numeric(mydata, vars = pollutant)
+  check_has_data(mydata, pollutant)
 
   if (is.numeric(breaks) && length(breaks) == 1) {
     # breaks from the minimum to 90th percentile, which generally gives sensible

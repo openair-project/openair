@@ -21,11 +21,11 @@
 #' @param traj An openair trajectory data frame resulting from the use of
 #'   [importTraj()].
 #' @param method Method used to calculate the distance matrix for the back
-#'   trajectories. There are two methods available: \dQuote{Euclid} and
-#'   \dQuote{Angle}.
+#'   trajectories. There are two methods available: `"Euclid"` and
+#'   `"Angle"`.
 #' @param n.cluster Number of clusters to calculate.
-#' @param split.after For `type` other than \dQuote{default} e.g.
-#'   \dQuote{season}, the trajectories can either be calculated for each level
+#' @param split.after When `type` is used (e.g., `type = "season"`), the
+#'   trajectories can either be calculated for each level
 #'   of `type` independently or extracted after the cluster calculations have
 #'   been applied to the whole data set.
 #' @param by.type The percentage of the total number of trajectories is given
@@ -67,7 +67,7 @@ trajCluster <- function(
   traj,
   method = "Euclid",
   n.cluster = 5,
-  type = "default",
+  type = NULL,
   split.after = FALSE,
   by.type = FALSE,
   crs = 4326,
@@ -76,6 +76,9 @@ trajCluster <- function(
   plot = TRUE,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   rlang::check_installed("sf")
 
   # default colour based on theme
@@ -142,12 +145,7 @@ trajCluster <- function(
   ## this bit decides whether to separately calculate trajectories for each level of type
 
   if (split.after) {
-    traj$default <- "default"
-    traj <- map_type(
-      traj,
-      type = "default",
-      fun = calcTraj
-    )
+    traj <- calcTraj(traj)
     traj <- cutData(traj, type)
   } else {
     traj <- cutData(traj, type)
@@ -252,22 +250,13 @@ trajCluster <- function(
       nudge_y = 1
     )
 
-  # plot if requested
-  if (plot) {
-    plot(thePlot)
-  }
-
-  # create output with plot
-  output <-
-    list(
-      data = list(
-        traj = traj,
-        results = dplyr::left_join(newdata, clusters, by = c("cluster", type)),
-        subsets = c("traj", "results")
-      ),
-      plot = thePlot,
-      call = match.call()
-    )
-  class(output) <- "openair"
-  invisible(output)
+  new_openair(
+    plot = thePlot,
+    data = list(
+      traj = traj,
+      results = dplyr::left_join(newdata, clusters, by = c("cluster", type)),
+      subsets = c("traj", "results")
+    ),
+    draw = plot
+  )
 }

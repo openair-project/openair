@@ -50,15 +50,15 @@
 #' best determined by post-processing the data. The Carslaw and Beevers (2012)
 #' paper discusses these issues in more detail.
 #'
-#' Note that unlike most other `openair` functions only a single `type`
-#' \dQuote{default} is allowed.
+#' Note that, unlike most other `openair` functions, `polarCluster()` does
+#' not support `type`.
 #'
 #' @inheritParams polarPlot
 #' @param pollutant Mandatory. A pollutant name corresponding to a variable in a
 #'   data frame should be supplied e.g. `pollutant = "nox"`. Only one pollutant
 #'   can be chosen.
 #' @param x Name of variable to plot against wind direction in polar
-#'   coordinates, the default is wind speed, \dQuote{ws}.
+#'   coordinates, the default is wind speed, `"ws"`.
 #' @param n.clusters Number of clusters to use. If `n.clusters` is more than
 #'   length 1, then a faceted plot will be output showing the clusters
 #'   identified for each one of `n.clusters`.
@@ -134,6 +134,7 @@ polarCluster <-
     cols = "Paired",
     theme = "default",
     angle.scale = 315,
+    compass.points = 4,
     units = x,
     auto.text = TRUE,
     plot = TRUE,
@@ -158,15 +159,25 @@ polarCluster <-
 
     data.orig <-
       mydata # keep original data so cluster can be merged with it
-    type <- "default"
+    type <- NULL
     vars <- c("wd", x, pollutant)
     vars <- c(vars, "date", ".id")
 
-    mydata <- checkPrep(mydata, vars, type, remove.calm = FALSE) |>
+    mydata <- check_prep(
+      mydata,
+      vars,
+      type,
+      require_data = TRUE
+    ) |>
       check_numeric(vars = c("wd", x, pollutant))
 
     if (is.data.frame(after)) {
-      after <- checkPrep(after, vars, type, remove.calm = FALSE) |>
+      after <- check_prep(
+        after,
+        vars,
+        type,
+        require_data = TRUE
+      ) |>
         check_numeric(vars = c("wd", x, pollutant))
     }
 
@@ -178,13 +189,11 @@ polarCluster <-
 
     extra.args <- capture_dots(...)
 
-    # label controls
-    extra.args$xlab <- quickText(extra.args$xlab, auto.text)
-    extra.args$ylab <- quickText(extra.args$ylab, auto.text)
-    extra.args$title <- quickText(extra.args$title, auto.text)
-    extra.args$subtitle <- quickText(extra.args$subtitle, auto.text)
-    extra.args$caption <- quickText(extra.args$caption, auto.text)
-    extra.args$tag <- quickText(extra.args$tag, auto.text)
+    # validate legend position early, before any clustering is done
+    key.position <- check_key_position(
+      extra.args$key.position %||% "right",
+      extra.args[["key"]]
+    )
 
     # if considering differences
     if (is.data.frame(after)) {
@@ -301,8 +310,6 @@ polarCluster <-
       }
     }
 
-    key.position <- extra.args$key.position %||% "right"
-
     # plot clusters
     thePlot <-
       results.grid |>
@@ -320,26 +327,21 @@ polarCluster <-
         ggplot2::coord_radial(r.axis.inside = angle.scale),
         inner_radius = c(0, 1) * 0.475
       ) +
-      scale_x_compass() +
+      scale_x_compass(points = compass.points) +
       ggplot2::scale_y_continuous(
         limits = range(pretty(results.grid$x, 6)),
         expand = ggplot2::expansion()
       ) +
-      ggplot2::scale_color_manual(
-        values = resolve_colour_opts(
-          cols,
-          n = dplyr::n_distinct(results.grid$cluster)
-        ),
-        drop = FALSE
-      ) +
+      scale_discrete_openair(cols) +
       theme_openair(
         theme = theme,
         coord = "radial",
-        key.position %||% "right",
+        key.position,
         extra.args = extra.args,
         panel.ontop = TRUE
       ) +
       annotate_compass_points(
+        points = compass.points,
         size = ifelse(
           extra.args$annotate %||% TRUE,
           if (is.null(extra.args$fontsize)) 3 else extra.args$fontsize / 3,
@@ -347,17 +349,13 @@ polarCluster <-
         ),
         theme = theme
       ) +
-      ggplot2::labs(
-        color = "Cluster",
-        x = extra.args$xlab,
-        y = extra.args$ylab,
-        title = extra.args$title,
-        subtitle = extra.args$subtitle,
-        caption = extra.args$caption,
-        tag = extra.args$tag
+      labs_openair(
+        extra.args,
+        auto.text,
+        colour = "Cluster"
       ) +
       get_facet(
-        ifelse(dplyr::n_distinct(results.grid$nclust) > 1, "nclust", "default"),
+        if (dplyr::n_distinct(results.grid$nclust) > 1) "nclust",
         extra.args = extra.args,
         auto.text = auto.text,
         wd.res = extra.args$wd.res %||% 8
@@ -369,11 +367,6 @@ polarCluster <-
           override.aes = list(size = 5)
         )
       )
-
-    # output
-    if (plot) {
-      plot(thePlot)
-    }
 
     out_data <- results
     # currently conflicts with length(n.clusters) > 1 - resolve
@@ -425,25 +418,11 @@ polarCluster <-
       out_data <- results.grid
     }
 
-    # output
-    if (is.data.frame(after)) {
-      output <-
-        list(
-          plot = thePlot,
-          data = out_data,
-          after = after,
-          call = match.call(),
-          clust_stats = clust_stats
-        )
-    } else {
-      output <- list(
-        plot = thePlot,
-        data = out_data,
-        call = match.call(),
-        clust_stats = clust_stats
-      )
-    }
-
-    class(output) <- "openair"
-    invisible(output)
+    new_openair(
+      plot = thePlot,
+      data = out_data,
+      after = if (is.data.frame(after)) after,
+      clust_stats = clust_stats,
+      draw = plot
+    )
   }

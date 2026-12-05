@@ -11,11 +11,11 @@
 #'   `"wd"`.
 #'
 #' @param type Character string(s) defining how data should be split/conditioned
-#'   before plotting. `"default"` produces a single panel using the entire
-#'   dataset. Any other options will split the plot into different panels - a
-#'   roughly square grid of panels if one `type` is given, or a 2D matrix of
-#'   panels if two `types` are given. `type` is always passed to [cutData()],
-#'   and can therefore be any of:
+#'   before plotting. `NULL` (the default) produces a single panel using the
+#'   entire dataset. Any other options will split the plot into different
+#'   panels - a roughly square grid of panels if one `type` is given, or a 2D
+#'   matrix of panels if two `types` are given. `type` is always passed to
+#'   [cutData()], and can therefore be any of:
 #'
 #'   - A built-in type defined in [cutData()] (e.g., `"season"`, `"year"`,
 #'   `"weekday"`, etc.). For example, `type = "season"` will split the plot into
@@ -85,7 +85,7 @@
 #' @param date.format This option controls the date format on the x-axis. A
 #'   sensible format is chosen by default, but the user can set `date.format` to
 #'   override this. For format types see [strptime()]. For example, to format
-#'   the date like "Jan-2012" set `date.format = "\%b-\%Y"`.
+#'   the date like "Jan-2012" set `date.format = "%b-%Y"`.
 #'
 #' @param breaks `breaks` bins a continuous axis into discrete bins. It can
 #'   either take a single number (e.g., `breaks = 5`) to split the scale into
@@ -109,6 +109,12 @@
 #'   interesting feature. `angle.scale` can take any value between `0` and `360`
 #'   to place the scale at a different angle, or `FALSE` to move it to the side
 #'   of the plots.
+#'
+#' @param compass.points In radial plots (e.g., [polarPlot()]), the number of
+#'   compass directions to label and draw gridlines for. The default, `4`, shows
+#'   N/E/S/W. `8` adds the intercardinal directions (NE/SE/SW/NW) and `16`
+#'   further adds the secondary intercardinal directions (NNE/ENE/ESE/etc.). `0`
+#'   displays no gridlines.
 #'
 #' @param windflow If `TRUE`, the vector-averaged wind speed and direction will
 #'   be plotted using arrows. Alternatively, can be a list of arguments to
@@ -173,7 +179,10 @@
 #'
 #'   - `title`, `subtitle`, `caption`, `tag`, `xlab` and `ylab` control the plot
 #'   title, subtitle, caption, tag, x-axis label and y-axis label, passed to
-#'   [ggplot2::labs()] via [quickText()] if `auto.text = TRUE`.
+#'   [ggplot2::labs()] via [quickText()] if `auto.text = TRUE`. Any of these can
+#'   be set to `NULL` to remove a default label (e.g., `caption = NULL`).
+#'   Labels, including legend titles, can also be overridden by adding
+#'   [ggplot2::labs()] to the returned plot.
 #'
 #'   - `xlim`, `ylim` and `limits` control the limits of the x-axis, y-axis and
 #'   colorbar scales.

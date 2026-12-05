@@ -7,7 +7,7 @@
 aqStats(
   mydata,
   pollutant = "no2",
-  type = "default",
+  type = NULL,
   data.thresh = 0,
   percentile = c(95, 99),
   transpose = FALSE,
@@ -46,6 +46,11 @@ columns for each pollutant-type combination.}
 to \code{TRUE}.}
 
 \item{...}{Passed to \code{\link[=cutData]{cutData()}} for use with \code{type}.}
+}
+\value{
+A data frame with one row per \code{pollutant}, year and \code{type}, and one
+column per statistic. If \code{transpose = TRUE}, there is one row per year and
+statistic, and one column per pollutant-\code{type} combination.
 }
 \description{
 This function calculates a range of common and air pollution-specific

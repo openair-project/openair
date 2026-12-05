@@ -42,11 +42,13 @@
 #'   species would be expected to have similar concentrations. This saves the
 #'   user stacking the data and it is possible to work with columns of data
 #'   directly. A typical use would be `pollutant = c("obs", "mod")` to compare
-#'   two columns \dQuote{obs} (the observations) and \dQuote{mod} (modelled
-#'   values).
+#'   two columns `"obs"` (the observations) and `"mod"` (modelled
+#'   values). Each pollutant is shown in a separate panel, so only one `type`
+#'   can be used alongside several pollutants.
 #'
-#' @param resolution Two plot resolutions can be set: \dQuote{normal} and
-#'   \dQuote{fine} (the default).
+#' @param resolution The resolution of the plotted surface: `"normal"`,
+#'   `"fine"` (the default) or `"ultra.fine"`. Finer resolutions give larger
+#'   outputs.
 #'
 #' @param local.tz Should the results be calculated in local time that includes
 #'   a treatment of daylight savings time (DST)? The default is not to consider
@@ -55,7 +57,7 @@
 #'   When the clocks go forward in spring, the emissions are effectively
 #'   released into the atmosphere typically 1 hour earlier during the summertime
 #'   i.e. when DST applies. When plotting diurnal profiles, this has the effect
-#'   of \dQuote{smearing-out} the concentrations. Sometimes, a useful approach
+#'   of "smearing-out" the concentrations. Sometimes, a useful approach
 #'   is to express time as local time. This correction tends to produce
 #'   better-defined diurnal profiles of concentration (or other variables) and
 #'   allows a better comparison to be made with emissions/activity data. If set
@@ -64,16 +66,16 @@
 #'   `import` for more details.
 #'
 #' @param period This determines the temporal period to consider. Options are
-#'   \dQuote{hour} (the default, to plot diurnal variations), \dQuote{season} to
-#'   plot variation throughout the year, \dQuote{weekday} to plot day of the
-#'   week variation and \dQuote{trend} to plot the trend by wind direction.
+#'   `"hour"` (the default, to plot diurnal variations), `"season"` to
+#'   plot variation throughout the year, `"weekday"` to plot day of the
+#'   week variation and `"trend"` to plot the trend by wind direction.
 #'
 #' @param col.na Colour to be used to show missing data.
 #'
 #' @param statistic The statistic that should be applied to each wind
-#'   speed/direction bin. Can be \dQuote{mean} (default), \dQuote{median},
-#'   \dQuote{max} (maximum), \dQuote{frequency}. \dQuote{stdev} (standard
-#'   deviation), \dQuote{weighted.mean} or \dQuote{cpf} (Conditional Probability
+#'   speed/direction bin. Can be `"mean"` (default), `"median"`,
+#'   `"max"` (maximum), `"frequency"`. `"stdev"` (standard
+#'   deviation), `"weighted.mean"` or `"cpf"` (Conditional Probability
 #'   Function). Because of the smoothing involved, the colour scale for some of
 #'   these statistics is only to provide an indication of overall pattern and
 #'   should not be interpreted in concentration units e.g. for `statistic =
@@ -85,16 +87,18 @@
 #'   overall mean.
 #'
 #' @param percentile If `statistic = "percentile"` or `statistic = "cpf"` then
-#'   `percentile` is used, expressed from 0 to 100. Note that the percentile
-#'   value is calculated in the wind speed, wind direction \sQuote{bins}. For
-#'   this reason it can also be useful to set `min.bin` to ensure there are a
-#'   sufficient number of points available to estimate a percentile. See
-#'   `quantile` for more details of how percentiles are calculated.
+#'   `percentile` is used, expressed from 0 to 100. If it isn't given, a
+#'   warning is given and 50 (for `"percentile"`) or 75 (for `"cpf"`) is used.
+#'   Note that the percentile value is calculated in the time and wind
+#'   direction "bins". For this reason it can also be useful to set `min.bin` to
+#'   ensure there are a sufficient number of points available to estimate a
+#'   percentile. See `quantile` for more details of how percentiles are
+#'   calculated.
 #'
-#' @param date.pad For `type = "trend"` (default), `date.pad = TRUE` will
-#'   pad-out missing data to the beginning of the first year and the end of the
-#'   last year. The purpose is to ensure that the trend plot begins and ends at
-#'   the beginning or end of year.
+#' @param date.pad For `period = "trend"`, `date.pad = TRUE` will pad-out
+#'   missing data to the beginning of the first year and the end of the last
+#'   year. The purpose is to ensure that the trend plot begins and ends at the
+#'   beginning or end of year. The default is `FALSE`.
 #'
 #' @param k The smoothing value supplied to `gam` for the temporal and wind
 #'   direction components, respectively. In some cases e.g. a trend plot with
@@ -118,7 +122,7 @@
 #'
 #' # seasonal plot for PM10 at Marylebone Rd
 #' \dontrun{
-#' polarAnnulus(mydata, poll = "pm10", period = "season")
+#' polarAnnulus(mydata, pollutant = "pm10", period = "season")
 #' }
 #'
 #' # trend in coarse particles (PMc = PM10 - PM2.5), calculate PMc first
@@ -126,7 +130,7 @@
 #' mydata$pmc <- mydata$pm10 - mydata$pm25
 #' \dontrun{
 #' polarAnnulus(mydata,
-#'   poll = "pmc", period = "trend",
+#'   pollutant = "pmc", period = "trend",
 #'   title = "trend in pmc at Marylebone Road"
 #' )
 #' }
@@ -138,7 +142,7 @@ polarAnnulus <-
     resolution = "fine",
     local.tz = NULL,
     period = "hour",
-    type = "default",
+    type = NULL,
     statistic = "mean",
     percentile = NA,
     limits = NULL,
@@ -149,6 +153,7 @@ polarAnnulus <-
     theme = "default",
     offset = 50,
     angle.scale = 0,
+    compass.points = 4,
     min.bin = 1,
     exclude.missing = TRUE,
     date.pad = FALSE,
@@ -164,6 +169,9 @@ polarAnnulus <-
     key = NULL,
     ...
   ) {
+    # no conditioning is NULL ("default" is accepted for compatibility)
+    type <- normalise_type(type)
+
     # check key.position
     key.position <- check_key_position(key.position, key)
 
@@ -201,6 +209,27 @@ polarAnnulus <-
       percentile <- 50
     }
 
+    # as in polarPlot(); otherwise CPF is silently zero everywhere
+    if (statistic == "cpf" && is.na(percentile)) {
+      cli::cli_warn("{.arg percentile} value missing, using 75.")
+      percentile <- 75
+    }
+
+    resolution <- rlang::arg_match(
+      resolution,
+      c("normal", "fine", "ultra.fine")
+    )
+
+    # with several pollutants, each is shown in its own panel
+    if (length(pollutant) > 1 && length(type) > 1) {
+      cli::cli_abort(
+        c(
+          "x" = "Only one {.arg type} can be used with more than one {.arg pollutant}.",
+          "i" = "Each pollutant is shown in a separate panel."
+        )
+      )
+    }
+
     # extract variables of interest
     vars <- c(wd, "date", pollutant)
 
@@ -214,23 +243,16 @@ polarAnnulus <-
     # extra.args setup
     extra.args <- capture_dots(...)
 
-    # label controls
-    extra.args$xlab <- quickText(extra.args$xlab, auto.text)
-    extra.args$ylab <- quickText(extra.args$ylab, auto.text)
-    extra.args$title <- quickText(extra.args$title, auto.text)
-    extra.args$subtitle <- quickText(extra.args$subtitle, auto.text)
-    extra.args$tag <- quickText(extra.args$tag, auto.text)
-
     # deal with breaks
     break_opts <- resolve_break_opts(breaks, extra.args)
 
-    # separate handling for being overwritten
-    if ("caption" %in% names(extra.args)) {
-      extra.args$caption <- quickText(extra.args$caption, auto.text)
-    }
-
     # check data
-    mydata <- checkPrep(mydata, vars, type, remove.calm = FALSE) |>
+    mydata <- check_prep(
+      mydata,
+      vars,
+      type,
+      require_data = TRUE
+    ) |>
       check_numeric(vars = c(wd, pollutant))
 
     # if more than one pollutant, need to stack the data and set type = "variable"
@@ -243,9 +265,10 @@ polarAnnulus <-
         values_to = "value"
       )
       mydata$variable <- factor(mydata$variable, levels = pollutant)
-      # now set pollutant to "value"
+      # now set pollutant to "value", and split by pollutant as well as any
+      # `type` the user gave
       pollutant <- "value"
-      type <- "variable"
+      type <- c(type, "variable")
     }
 
     # add extra wds - reduces discontinuity at 0/360
@@ -265,16 +288,13 @@ polarAnnulus <-
       attr(mydata$date, "tzone") <- local.tz
     }
 
-    # for resolution of grid plotting (default = 0.2; fine = 0.1)
-    if (resolution == "normal") {
-      int <- 0.2
-    }
-    if (resolution == "fine") {
-      int <- 0.1
-    }
-    if (resolution == "ultra.fine") {
-      int <- 0.05
-    } # very large files!
+    # resolution of the plotting grid
+    int <- switch(
+      resolution,
+      normal = 0.2,
+      fine = 0.1,
+      ultra.fine = 0.05 # very large outputs!
+    )
 
     len.int <- 20 / int + 1 # number of x and y points to make up surfacexb
 
@@ -310,15 +330,13 @@ polarAnnulus <-
         sub,
         sep = "\n"
       )
-
-      sub <- quickText(sub, auto.text = auto.text)
     }
 
     prepare.grid <- function(mydata) {
       # for padding to beginning of first year, end of last year
       if (date.pad) {
-        min.year <- as.numeric(format(min(mydata$date, na.rm = TRUE), "%Y"))
-        max.year <- as.numeric(format(max(mydata$date, na.rm = TRUE), "%Y"))
+        min.year <- get_first_year(mydata$date)
+        max.year <- get_last_year(mydata$date)
 
         all.dates <- data.frame(
           date = seq(
@@ -357,7 +375,8 @@ polarAnnulus <-
       if (period == "weekday") {
         hour <- as.numeric(format(mydata$date, "%H"))
         weekday <- as.numeric(format(mydata$date, "%w"))
-        trend <- weekday + hour / 23
+        # NB: hour / 24, so 23:00 on one day isn't 00:00 on the next
+        trend <- weekday + hour / 24
         min.trend <- 0
         max.trend <- 7
       }
@@ -513,12 +532,14 @@ polarAnnulus <-
         (input.data$time.seq / 10) * (max.trend - min.trend)
 
       if (period == "trend") {
+        # time is "year + day of year / 366"; convert back by counting days from
+        # the start of the year (formatting day 0, or day 366 in a non-leap
+        # year, as a date gives NA)
         year_part <- floor(input.data$time.seq)
         day_part <- round((input.data$time.seq - year_part) * 366)
-        input.data$time.seq <- as.Date(
-          paste(year_part, day_part, sep = "-"),
-          format = "%Y-%j"
-        )
+        input.data$time.seq <- as.Date(paste0(year_part, "-01-01")) +
+          day_part -
+          1
       }
 
       names(input.data)[names(input.data) == "time.seq"] <- period
@@ -530,8 +551,7 @@ polarAnnulus <-
     results.grid <- map_type(
       mydata,
       type,
-      prepare.grid,
-      .include_default = TRUE
+      prepare.grid
     ) |>
       dplyr::tibble()
 
@@ -554,15 +574,7 @@ polarAnnulus <-
       key_header <- statistic
       key_header[key_header == "weighted.mean"] <- "weighted mean"
       if (statistic == "percentile") {
-        lastnum <- substr(percentile, nchar(percentile), nchar(percentile))
-        numend <- dplyr::recode_values(
-          lastnum,
-          "1" ~ "st",
-          "2" ~ "nd",
-          "3" ~ "rd",
-          default = "th"
-        )
-        key_header <- paste(paste0(percentile, numend), "percentile")
+        key_header <- paste(ordinal(percentile), "percentile")
       }
       if (statistic == "cpf") {
         key_header <- c("CPF probability")
@@ -600,7 +612,7 @@ polarAnnulus <-
         ),
         inner_radius = c(offset / 100, 1) * 0.475
       ) +
-      scale_x_compass() +
+      scale_x_compass(points = compass.points) +
       theme_openair(
         theme = theme,
         coord = "radial",
@@ -615,53 +627,27 @@ polarAnnulus <-
           linewidth = 0.25
         )
       ) +
-      {
-        if (categorical) {
-          list(
-            ggplot2::scale_fill_manual(
-              values = resolve_colour_opts(cols, nlevels(results.grid$pred)),
-              aesthetics = c("colour", "fill"),
-              na.value = col.na,
-              drop = FALSE
-            ),
-            ggplot2::guides(
-              fill = guide_openair(
-                key.position,
-                reverse = TRUE,
-                ncol = key.columns,
-                nrow = key.rows
-              ),
-              color = ggplot2::guide_none()
-            )
-          )
-        } else {
-          list(
-            ggplot2::scale_fill_gradientn(
-              colours = resolve_colour_opts(cols, 100),
-              aesthetics = c("colour", "fill"),
-              limits = limits,
-              breaks = scales::breaks_pretty(6),
-              na.value = col.na,
-              transform = get_scale_transform(trans)
-            ),
-            ggplot2::guides(
-              fill = guide_openair(key.position, type = "colourbar"),
-              color = ggplot2::guide_none()
-            )
-          )
-        }
-      } +
-      ggplot2::labs(
-        x = extra.args$xlab,
-        y = extra.args$ylab,
-        title = extra.args$title,
-        subtitle = extra.args$subtitle,
-        caption = extra.args$caption %||% sub,
-        tag = extra.args$tag,
-        colour = quickText(key.title, auto.text = auto.text),
-        fill = quickText(key.title, auto.text = auto.text)
+      scale_fill_openair(
+        categorical,
+        cols = cols,
+        key.position = key.position,
+        levels = levels(results.grid$pred),
+        key.columns = key.columns,
+        key.rows = key.rows,
+        na.value = col.na,
+        limits = limits,
+        transform = get_scale_transform(trans),
+        aesthetics = c("colour", "fill")
+      ) +
+      labs_openair(
+        extra.args,
+        auto.text,
+        caption = sub,
+        colour = key.title,
+        fill = key.title
       ) +
       annotate_compass_points(
+        points = compass.points,
         size = ifelse(
           extra.args$annotate %||% TRUE,
           if (is.null(extra.args$fontsize)) 3 else extra.args$fontsize / 3,
@@ -735,11 +721,9 @@ polarAnnulus <-
     thePlot <- thePlot + theme_legend_key(key.position)
 
     # outputs
-    if (plot) {
-      plot(thePlot)
-    }
-    output <- list(plot = thePlot, data = results.grid, call = match.call())
-    class(output) <- "openair"
-
-    invisible(output)
+    new_openair(
+      plot = thePlot,
+      data = results.grid,
+      draw = plot
+    )
   }

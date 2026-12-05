@@ -6,23 +6,42 @@
 #'
 #' @param mydata A data frame containing a `date` field in Date or POSIXct
 #'   format.
-#' @param start A start date or date-time string in the form d/m/yyyy, m/d/yyyy,
-#'   d/m/yyyy HH:MM, m/d/yyyy HH:MM, d/m/yyyy HH:MM:SS, m/d/yyyy HH:MM:SS,
-#' yyyy-mm-dd, yyyy-mm-dd HH:MM or yyyy-mm-dd HH:MM:SS.
-#' @param end See `start` for format.
+#'
+#' @param start A single start date. Can be a `Date`, a `POSIXct`, or a
+#'   character string in one of the formats given by `format`.
+#'
+#' @param end A single end date, in any of the forms accepted by `start`. If no
+#'   time is given (including when `end` is a `Date`), the whole of that day is
+#'   included. More generally, a character `end` includes the whole of the
+#'   smallest period its format specifies, e.g., the whole month with `format =
+#'   "%Y-%m"`.
+#'
 #' @param year A year or years to select e.g. `year = 1998:2004` to select
 #'   1998-2004 inclusive or `year = c(1998, 2004)` to select 1998 and 2004.
+#'
 #' @param month A month or months to select. Can either be numeric e.g. `month =
 #'   1:6` to select months 1-6 (January to June), or by name e.g. `month =
 #'   c("January", "December")`. Names can be abbreviated to 3 letters and be in
 #'   lower or upper case.
+#'
 #' @param day A day name or or days to select. `day` can be numeric (1 to 31) or
 #'   character. For example `day = c("Monday", "Wednesday")` or `day = 1:10` (to
 #'   select the 1st to 10th of each month). Names can be abbreviated to 3
 #'   letters and be in lower or upper case. Also accepts `"weekday"` (Monday -
 #'   Friday) and `"weekend"` for convenience.
+#'
 #' @param hour An hour or hours to select from 0-23 e.g. `hour = 0:12` to select
 #'   hours 0 to 12 inclusive.
+#'
+#' @param format When `start` and/or `end` are character strings, the format(s)
+#'   used to read them, in [strptime()] notation. Formats are tried in order and
+#'   the first that matches the whole string is used. The defaults accept
+#'   yyyy-mm-dd and dd/mm/yyyy dates, optionally followed by HH:MM or HH:MM:SS.
+#'   For example, use `format = "%m/%d/%Y"` for US-style dates, or `format =
+#'   "%Y-%m"` to give `start` and `end` as months.
+#'
+#' @return A data frame: `mydata` filtered to the rows that match all of the
+#'   selected dates and periods.
 #' @export
 #' @author David Carslaw
 #' @examples
@@ -33,7 +52,21 @@
 #' tail(data.1999)
 #'
 #' # or...
-#' data.1999 <- selectByDate(mydata, start = "1999-01-01", end = "1999-12-31 23:00")
+#' data.1999 <- selectByDate(mydata, start = "1999-01-01", end = "1999-12-31")
+#'
+#' # US-style dates, or whole months, can be given using `format`
+#' data.1999 <- selectByDate(
+#'   mydata,
+#'   start = "01/01/1999",
+#'   end = "12/31/1999",
+#'   format = "%m/%d/%Y"
+#' )
+#' data.summer <- selectByDate(
+#'   mydata,
+#'   start = "1999-06",
+#'   end = "1999-08",
+#'   format = "%Y-%m"
+#' )
 #'
 #' # easier way
 #' data.1999 <- selectByDate(mydata, year = 1999)
@@ -55,7 +88,15 @@ selectByDate <- function(
   year = NULL,
   month = NULL,
   day = NULL,
-  hour = NULL
+  hour = NULL,
+  format = c(
+    "%Y-%m-%d %H:%M:%S",
+    "%Y-%m-%d %H:%M",
+    "%Y-%m-%d",
+    "%d/%m/%Y %H:%M:%S",
+    "%d/%m/%Y %H:%M",
+    "%d/%m/%Y"
+  )
 ) {
   # 1. Basic Checks
   if (!"date" %in% names(mydata)) {
@@ -70,40 +111,36 @@ selectByDate <- function(
     )
   }
 
+  # check numeric selectors are within their valid ranges
+  check_sbd_range(month, 1:12)
+  check_sbd_range(hour, 0:23)
+  if (is.numeric(day)) {
+    check_sbd_range(day, 1:31)
+  }
+
+  # Date columns have no time of day to select on
+  if (!is.null(hour) && inherits(mydata$date, "Date")) {
+    cli::cli_abort(
+      "{.arg hour} can't be used when {.code mydata$date} is a {.cls Date}, as it has no time of day."
+    )
+  }
+
   # 2. Filter by Date Range (Start/End)
   # parse in the time zone of the data so that boundaries are local times
   data_tz <- lubridate::tz(mydata$date)
 
   if (!is.null(start)) {
-    start_date <- lubridate::parse_date_time(
-      start,
-      orders = c("dmy_HM", "dmy_HMS", "ymd_HM", "ymd_HMS", "dmy", "mdy", "ymd"),
-      tz = data_tz,
-      quiet = TRUE
-    )
-
-    if (is.na(start_date)) {
-      cli::cli_abort("Could not parse {.arg start} date {.val {start}}.")
-    }
+    start_date <- as_strict_datetime(start, format, tz = data_tz)
     mydata <- dplyr::filter(mydata, date >= start_date)
   }
 
   if (!is.null(end)) {
-    end_date <- lubridate::parse_date_time(
+    end_date <- as_strict_datetime(
       end,
-      orders = c("dmy_HM", "dmy_HMS", "ymd_HM", "ymd_HMS", "dmy", "mdy", "ymd"),
+      format,
       tz = data_tz,
-      quiet = TRUE
+      end_of_period = TRUE
     )
-
-    if (is.na(end_date)) {
-      cli::cli_abort("Could not parse {.arg end} date {.val {end}}.")
-    }
-
-    # If input is just a date (e.g. "2023-01-01"), include the full day (until 23:59:59)
-    if (is.character(end) && !grepl(":", end)) {
-      end_date <- end_date + lubridate::days(1) - lubridate::seconds(1)
-    }
     mydata <- dplyr::filter(mydata, date <= end_date)
   }
 
@@ -196,4 +233,25 @@ selectByDate <- function(
   }
 
   return(mydata)
+}
+
+#' Check numeric `selectByDate()` selectors are within their valid range
+#' @noRd
+check_sbd_range <- function(
+  x,
+  valid,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  if (is.null(x) || !is.numeric(x)) {
+    return(invisible(NULL))
+  }
+  bad <- x[!x %in% valid]
+  if (length(bad) > 0) {
+    cli::cli_abort(
+      "{.arg {arg}} must be between {.val {min(valid)}} and {.val {max(valid)}}, not {.val {bad}}.",
+      call = call
+    )
+  }
+  invisible(NULL)
 }

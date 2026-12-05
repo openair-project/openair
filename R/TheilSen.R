@@ -43,18 +43,22 @@
 #'
 #' @param pollutant The parameter for which a trend test is required. Mandatory.
 #'
-#' @param deseason Should the data be de-deasonalized first? If `TRUE` the
-#'   function `stl` is used (seasonal trend decomposition using loess). Note
-#'   that if `TRUE` missing data are first imputed using a linear regression by month because `stl` cannot handle missing data. In this case the plot shows where the missing data have been imputed as a grey filled circle.
+#' @param deseason Should the data be deseasonalised first? If `TRUE` the
+#'   function `stl` is used (seasonal trend decomposition using loess). This
+#'   requires monthly data (`avg.time = "month"`) and more than 2 years of it;
+#'   otherwise, a warning is given and the data are not deseasonalised. Note
+#'   that if `TRUE` missing data are first imputed using a linear regression by
+#'   month because `stl` cannot handle missing data. In this case the plot shows
+#'   where the missing data have been imputed as a grey filled circle.
 #'
-#' @param avg.time Can be \dQuote{month} (the default), \dQuote{season} or
-#'   \dQuote{year}. Determines the time over which data should be averaged. Note
-#'   that for \dQuote{year}, six or more years are required. For \dQuote{season}
+#' @param avg.time Can be `"month"` (the default), `"season"` or
+#'   `"year"`. Determines the time over which data should be averaged. Note
+#'   that for `"year"`, six or more years are required. For `"season"`
 #'   the data are split up into spring: March, April, May etc. Note that
 #'   December is considered as belonging to winter of the following year.
 #'
 #' @param statistic Statistic used for calculating monthly values. Default is
-#'   \dQuote{mean}, but can also be \dQuote{percentile}. See [timeAverage()] for
+#'   `"mean"`, but can also be `"percentile"`. See [timeAverage()] for
 #'   more details.
 #'
 #' @param percentile Single percentile value to use if `statistic =
@@ -67,7 +71,7 @@
 #'   be present for the average to be calculated, else it is recorded as `NA`.
 #'
 #' @param alpha For the confidence interval calculations of the slope. The
-#'   default is 0.05. To show 99\% confidence intervals for the value of the
+#'   default is 0.05. To show 99% confidence intervals for the value of the
 #'   trend, choose alpha = 0.01 etc.
 #'
 #' @param dec.place The number of decimal places to display the trend estimate
@@ -100,7 +104,7 @@
 #'   default is `TRUE`.
 #'
 #' @param slope.text The text shown for the slope (default is
-#'   \sQuote{units/year}).
+#'   "units/year").
 #'
 #' @param cols Colours to use for the data, trend lines and trend estimates.
 #'   One colour is used per `group`. See [openColours()] for more details.
@@ -162,7 +166,7 @@
 #' Wetenschappen, Series A - Mathematical Sciences 53, 386-392, 521-525,
 #' 1397-1412.
 #'
-#' \dots{} see also several of the Air Quality Expert Group (AQEG) reports for
+#' See also several of the Air Quality Expert Group (AQEG) reports for
 #' the use of similar tests applied to UK/European air quality data.
 #' @examples
 #' # trend plot for nox
@@ -193,7 +197,7 @@ TheilSen <- function(
   mydata,
   pollutant = "nox",
   deseason = FALSE,
-  type = "default",
+  type = NULL,
   group = NULL,
   avg.time = "month",
   statistic = "mean",
@@ -223,8 +227,22 @@ TheilSen <- function(
   silent = FALSE,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # 1. Input Checking & Argument Setup
   rlang::arg_match(avg.time, c("year", "month", "season"))
+
+  # deseasonalising treats the data as a monthly time series (frequency = 12)
+  if (deseason && avg.time != "month") {
+    cli::cli_warn(
+      c(
+        "!" = "{.arg deseason} requires monthly data, but {.arg avg.time} is {.val {avg.time}}; the data have not been deseasonalised.",
+        "i" = "Use {.code avg.time = \"month\"} to deseasonalise."
+      )
+    )
+    deseason <- FALSE
+  }
 
   # check key.position
   key.position <- check_key_position(key.position, NULL)
@@ -273,14 +291,6 @@ TheilSen <- function(
   # all variables the data are split by
   vars <- c(type, group)
 
-  # label controls
-  extra.args$ylab <- quickText(extra.args$ylab %||% pollutant, auto.text)
-  extra.args$xlab <- quickText(extra.args$xlab %||% "year", auto.text)
-  extra.args$title <- quickText(extra.args$title, auto.text)
-  extra.args$subtitle <- quickText(extra.args$subtitle, auto.text)
-  extra.args$caption <- quickText(extra.args$caption, auto.text)
-  extra.args$tag <- quickText(extra.args$tag, auto.text)
-
   # 2. Time Interval & Data Preparation
   interval <- find_time_interval(mydata$date)
   days <- as.numeric(strsplit(interval, split = " ")[[1]][1]) / 24 / 3600
@@ -292,14 +302,14 @@ TheilSen <- function(
     interval <- "year"
   }
 
-  mydata <- checkPrep(
+  mydata <- check_prep(
     mydata,
     c("date", pollutant),
     vars,
-    remove.calm = FALSE
+    require_data = TRUE
   ) |>
     check_numeric(vars = pollutant)
-  
+
   # numeric groups are binned by cutData() so are treated as ordered in the key
   group_is_binned <- !is.null(group) && is.numeric(mydata[[group]])
   mydata <- cutData(mydata, vars, ...)
@@ -314,10 +324,6 @@ TheilSen <- function(
     interval = interval,
     progress = !silent
   )
-
-  if ("default" %in% type) {
-    mydata$default <- "default"
-  }
 
   # 3. Calculate Theil-Sen statistics (Bootstrap)
   split.data <- mydata |>
@@ -362,8 +368,8 @@ TheilSen <- function(
     tidyr::drop_na()
 
   percent_data <- add_percentage_change(split.data, vars)
-  split.data <- dplyr::left_join(split.data, percent_data, by = vars)
-  res2 <- dplyr::left_join(res2, percent_data, by = vars)
+  split.data <- join_by_type(dplyr::left_join, split.data, percent_data, vars)
+  res2 <- join_by_type(dplyr::left_join, res2, percent_data, vars)
 
   # 5. Build and output plot
   thePlot <- build_theilsen_plot(
@@ -385,6 +391,7 @@ TheilSen <- function(
     key.rows = key.rows,
     key.position = key.position,
     extra.args = extra.args,
+    pollutant = pollutant,
     ref.x = ref.x,
     ref.y = ref.y,
     auto.text = auto.text,
@@ -393,22 +400,15 @@ TheilSen <- function(
     theme = theme
   )
 
-  if (plot) {
-    plot(thePlot)
-  }
-
-  output <- list(
+  new_openair(
     plot = thePlot,
     data = list(
       main.data = dplyr::tibble(split.data),
       res2 = dplyr::tibble(res2),
       subsets = c("main.data", "res2")
     ),
-    call = match.call()
+    draw = plot
   )
-  class(output) <- "openair"
-
-  invisible(output)
 }
 
 # -----------------------------------------------------------------------------
@@ -451,7 +451,15 @@ process_theilsen_subset <- function(
     deseas <- mydata[[pollutant]]
     was_na <- rep(FALSE, nrow(mydata))
 
-    if (deseason && nrow(mydata) > 24) {
+    # can't deseason less than 2 years of data
+    if (deseason && nrow(mydata) <= 24) {
+      cli::cli_warn(
+        "{.arg deseason} needs more than 2 years of monthly data; trend calculated using data that have not been deseasonalised."
+      )
+      deseason <- FALSE
+    }
+
+    if (deseason) {
       myts <- stats::ts(
         mydata[[pollutant]],
         start = c(start.year, start.month),
@@ -515,7 +523,13 @@ add_percentage_change <- function(split.data, type) {
   start <- dplyr::slice_head(split.data, n = 1, by = dplyr::all_of(type))
   end <- dplyr::slice_tail(split.data, n = 1, by = dplyr::all_of(type))
 
-  dplyr::full_join(start, end, by = type, suffix = c(".start", ".end")) |>
+  join_by_type(
+    dplyr::full_join,
+    start,
+    end,
+    type,
+    suffix = c(".start", ".end")
+  ) |>
     dplyr::mutate(
       slope.percent = pct_per_year(
         .data$slope.start,
@@ -560,7 +574,7 @@ resolve_theilsen_trend <- function(trend) {
     !rlang::is_list(trend) || (length(trend) > 0 && !rlang::is_named(trend))
   ) {
     cli::cli_abort(
-      "{.arg trend} must be a named list, e.g., {.code list(linetype = c(1, 5), linewidth = c(1.25, 0.5))}."
+      "{.arg trend} must be a named list, e.g., {.code list(linetype = c(1, 5), linewidth = c(1.25, 0.75))}."
     )
   }
 
@@ -668,6 +682,7 @@ build_theilsen_plot <- function(
   key.rows,
   key.position,
   extra.args,
+  pollutant,
   ref.x,
   ref.y,
   auto.text,
@@ -764,7 +779,9 @@ build_theilsen_plot <- function(
       alpha = extra.args$alpha[1] %||% 0.5,
       lineend = extra.args$lineend %||% "butt",
       linejoin = extra.args$linejoin %||% "round",
-      linemitre = extra.args$linemitre %||% 10
+      linemitre = extra.args$linemitre %||% 10,
+      # NB: missing averaged values (e.g., gaps in the data) are expected
+      na.rm = TRUE
     ) +
     ggplot2::geom_point(
       data = split.data,
@@ -775,11 +792,13 @@ build_theilsen_plot <- function(
       ),
       size = extra.args$size[1] %||% 2,
       shape = extra.args$shape[1] %||% 16,
-      alpha = extra.args$alpha[1] %||% 0.5
+      alpha = extra.args$alpha[1] %||% 0.5,
+      na.rm = TRUE
     ) +
     ggplot2::geom_point(
       data = dplyr::filter(split.data, .data$imputed),
       mapping = ggplot2::aes(x = .data$date, y = .data$conc),
+      # NB: match the other points; `cex` is remapped to `size` by capture_dots()
       size = extra.args$size[1] %||% 2,
       shape = 21,
       fill = "grey50",
@@ -798,7 +817,8 @@ build_theilsen_plot <- function(
             linewidth = trend$linewidth[2],
             linetype = trend$linetype[2],
             alpha = trend$alpha[2],
-            show.legend = FALSE
+            show.legend = FALSE,
+            na.rm = TRUE
           )
         })
       }
@@ -813,7 +833,9 @@ build_theilsen_plot <- function(
       linewidth = trend$linewidth[1],
       linetype = trend$linetype[1],
       alpha = trend$alpha[1],
-      show.legend = FALSE
+      show.legend = FALSE,
+      # NB: no trend (NA) in panels with too few data
+      na.rm = TRUE
     ) +
     layer_ref(
       ref = ref.x,
@@ -842,13 +864,12 @@ build_theilsen_plot <- function(
       parse = TRUE,
       show.legend = FALSE
     ) +
-    ggplot2::scale_colour_manual(
-      values = resolve_colour_opts(cols, n_groups),
+    scale_discrete_openair(
+      cols,
       breaks = group_levels,
       labels = lapply(group_levels, \(x) {
         label_openair(x, auto_text = auto.text)
       }),
-      drop = FALSE,
       guide = theGuide
     ) +
     theme_openair(
@@ -871,13 +892,11 @@ build_theilsen_plot <- function(
       limits = extra.args$xlim
     ) +
     ggplot2::scale_y_continuous(limits = extra.args$ylim) +
-    ggplot2::labs(
-      x = extra.args$xlab,
-      y = extra.args$ylab,
-      colour = quickText(key.title, auto.text),
-      title = extra.args$title,
-      subtitle = extra.args$subtitle,
-      caption = extra.args$caption,
-      tag = extra.args$tag
+    labs_openair(
+      extra.args,
+      auto.text,
+      x = "year",
+      y = pollutant,
+      colour = key.title
     )
 }

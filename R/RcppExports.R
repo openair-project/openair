@@ -5,12 +5,16 @@
 #' @param x Numeric vector to smooth
 #' @param sigma Standard deviation of the Gaussian kernel
 #' @param threshold Min fraction of valid data in window (0-1)
-#' @keywords internal
+#' @noRd
 rolling_gaussian_cpp <- function(x, sigma, threshold = 0.5) {
     .Call(`_openair_rolling_gaussian_cpp`, x, sigma, threshold)
 }
 
 #' Optimized Euclidean distance for trajectories
+#' @param Am,Bm Matrices of trajectory coordinates, with one column per
+#'   trajectory and one row per time step. Used by [trajCluster()].
+#' @return A lower-triangular matrix of distances between each pair of
+#'   trajectories.
 #' @export
 #' @keywords internal
 distEuclid <- function(Am, Bm) {
@@ -18,6 +22,12 @@ distEuclid <- function(Am, Bm) {
 }
 
 #' Optimized Distance matrix based on similarity of trajectory angles
+#' @param Lonm,Latm Matrices of trajectory longitudes and latitudes
+#'   respectively, with one column per trajectory and one row per time step.
+#'   The last row of the first column is taken as the origin. Used by
+#'   [trajCluster()].
+#' @return A lower-triangular matrix of angle-based distances between each
+#'   pair of trajectories.
 #' @export
 #' @keywords internal
 distAngle <- function(Lonm, Latm) {
@@ -56,8 +66,21 @@ calc_sqtba_cpp <- function(traj_lat, traj_lon, traj_sigma, traj_pollutant, traj_
     .Call(`_openair_calc_sqtba_cpp`, traj_lat, traj_lon, traj_sigma, traj_pollutant, traj_weight, grid_lat, grid_lon)
 }
 
-dateAggregate <- function(df, date_col = "date", statistic = "mean", threshold = 0.0, probs = 0.5) {
-    .Call(`_openair_dateAggregate`, df, date_col, statistic, threshold, probs)
+#' Aggregate numeric columns by integer group
+#'
+#' @param cols List of numeric (double or integer) vectors of equal length.
+#' @param group Integer group id (1..n_groups) for each row; NA rows are
+#'   ignored.
+#' @param n_groups Number of groups.
+#' @param statistic One of "mean", "sum", "sd", "median", "min", "max",
+#'   "percentile", "frequency", "data.cap".
+#' @param threshold Minimum proportion (0-1) of non-NA rows in a group for a
+#'   statistic to be returned; otherwise NA.
+#' @param probs Probability (0-1) used when `statistic = "percentile"`.
+#' @return A list of numeric vectors of length `n_groups`, named as `cols`.
+#' @noRd
+groupAggregate <- function(cols, group, n_groups, statistic = "mean", threshold = 0.0, probs = 0.5) {
+    .Call(`_openair_groupAggregate`, cols, group, n_groups, statistic, threshold, probs)
 }
 
 whittaker_baseline <- function(y_in, x_in = NULL, lambda = 1000.0, p = 0.001, d = 2L, n_iter = 10L) {

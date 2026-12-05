@@ -1,8 +1,8 @@
-#' Function for plotting bivariate polar plots with smoothing.
+#' Function for plotting bivariate polar plots with smoothing
 #'
 #' Function for plotting pollutant concentration in polar coordinates showing
 #' concentration by wind speed (or another numeric variable) and direction. Mean
-#' concentrations are calculated for wind speed-direction \sQuote{bins} (e.g.
+#' concentrations are calculated for wind speed-direction "bins" (e.g.
 #' 0-1, 1-2 m/s,...  and 0-10, 10-20 degrees etc.).  To aid interpretation,
 #' `gam` smoothing is carried out using `mgcv`.
 #'
@@ -73,14 +73,14 @@
 #'   species would be expected to have similar concentrations. This saves the
 #'   user stacking the data and it is possible to work with columns of data
 #'   directly. A typical use would be `pollutant = c("obs", "mod")` to compare
-#'   two columns \dQuote{obs} (the observations) and \dQuote{mod} (modelled
+#'   two columns `"obs"` (the observations) and `"mod"` (modelled
 #'   values). When pair-wise statistics such as Pearson correlation and
 #'   regression techniques are to be plotted, `pollutant` takes two elements
 #'   too. For example, `pollutant = c("bc", "pm25")` where `"bc"` is a function
 #'   of `"pm25"`.
 #'
 #' @param x Name of variable to plot against wind direction in polar
-#'   coordinates, the default is wind speed, \dQuote{ws}.
+#'   coordinates, the default is wind speed, `"ws"`.
 #'
 #' @param statistic The statistic that should be applied to each wind
 #'   speed/direction bin. Because of the smoothing involved, the colour scale
@@ -91,55 +91,61 @@
 #'   `polarFreq` will be better. Setting `statistic = "weighted.mean"` can be
 #'   useful because it provides an indication of the concentration * frequency
 #'   of occurrence and will highlight the wind speed/direction conditions that
-#'   dominate the overall mean.Can be:
+#'   dominate the overall mean. Can be:
 #'
-#'   \itemize{ \item  \dQuote{mean} (default), \dQuote{median}, \dQuote{max}
-#'   (maximum), \dQuote{frequency}. \dQuote{stdev} (standard deviation),
-#'   \dQuote{weighted.mean}.
+#'   - `"mean"` (default), `"median"`, `"max"`
+#'     (maximum), `"frequency"`. `"stdev"` (standard deviation),
+#'     `"weighted.mean"`.
 #'
-#'   \item `statistic = "nwr"` Implements the Non-parametric Wind
-#'   Regression approach of Henry et al. (2009) that uses kernel smoothers. The
-#'   `openair` implementation is not identical because Gaussian kernels are
-#'   used for both wind direction and speed. The smoothing is controlled by
-#'   `ws_spread` and `wd_spread`.
+#'   - `"percentile"` calculates a percentile of `pollutant` in each bin; see
+#'     `percentile`.
 #'
-#'   \item `statistic = "cpf"` the conditional probability function (CPF)
-#'   is plotted and a single (usually high) percentile level is supplied. The
-#'   CPF is defined as CPF = my/ny, where my is the number of samples in the y
-#'   bin (by default a wind direction, wind speed interval) with mixing ratios
-#'   greater than the *overall* percentile concentration, and ny is the
-#'   total number of samples in the same wind sector (see Ashbaugh et al.,
-#'   1985). Note that percentile intervals can also be considered; see
-#'   `percentile` for details.
+#'   - `statistic = "nwr"` Implements the Non-parametric Wind
+#'     Regression approach of Henry et al. (2009) that uses kernel smoothers. The
+#'     `openair` implementation is not identical because Gaussian kernels are
+#'     used for both wind direction and speed. The smoothing is controlled by
+#'     `ws_spread` and `wd_spread`.
 #'
-#'   \item When `statistic = "r"` or `statistic = "Pearson"`, the
-#'   Pearson correlation coefficient is calculated for *two* pollutants.
-#'   The calculation involves a weighted Pearson correlation coefficient, which
-#'   is weighted by Gaussian kernels for wind direction an the radial variable
-#'   (by default wind speed). More weight is assigned to values close to a wind
-#'   speed-direction interval. Kernel weighting is used to ensure that all data
-#'   are used rather than relying on the potentially small number of values in a
-#'   wind speed-direction interval.
+#'   - `statistic = "cpf"` the conditional probability function (CPF)
+#'     is plotted and a single (usually high) percentile level is supplied. The
+#'     CPF is defined as CPF = my/ny, where my is the number of samples in the y
+#'     bin (by default a wind direction, wind speed interval) with mixing ratios
+#'     greater than the *overall* percentile concentration, and ny is the
+#'     total number of samples in the same wind sector (see Ashbaugh et al.,
+#'     1985). Note that percentile intervals can also be considered; see
+#'     `percentile` for details.
 #'
-#'   \item When `statistic = "Spearman"`, the Spearman correlation
-#'   coefficient is calculated for *two* pollutants. The calculation
-#'   involves a weighted Spearman correlation coefficient, which is weighted by
-#'   Gaussian kernels for wind direction an the radial variable (by default wind
-#'   speed). More weight is assigned to values close to a wind speed-direction
-#'   interval. Kernel weighting is used to ensure that all data are used rather
-#'   than relying on the potentially small number of values in a wind
-#'   speed-direction interval.
+#'   - When `statistic = "r"` or `statistic = "Pearson"`, the
+#'     Pearson correlation coefficient is calculated for *two* pollutants.
+#'     The calculation involves a weighted Pearson correlation coefficient, which
+#'     is weighted by Gaussian kernels for wind direction an the radial variable
+#'     (by default wind speed). More weight is assigned to values close to a wind
+#'     speed-direction interval. Kernel weighting is used to ensure that all data
+#'     are used rather than relying on the potentially small number of values in a
+#'     wind speed-direction interval.
 #'
-#'   \item `"robust_slope"` is another option for pair-wise statistics and
-#'   `"quantile.slope"`, which uses quantile regression to estimate the
-#'   slope for a particular quantile level (see also `tau` for setting the
-#'   quantile level).
+#'   - When `statistic = "Spearman"`, the Spearman correlation
+#'     coefficient is calculated for *two* pollutants. The calculation
+#'     involves a weighted Spearman correlation coefficient, which is weighted by
+#'     Gaussian kernels for wind direction an the radial variable (by default wind
+#'     speed). More weight is assigned to values close to a wind speed-direction
+#'     interval. Kernel weighting is used to ensure that all data are used rather
+#'     than relying on the potentially small number of values in a wind
+#'     speed-direction interval.
 #'
-#'   \item `"york_slope"` is another option for pair-wise statistics which
-#'   uses the *York regression method* to estimate the slope. In this
-#'   method the uncertainties in `x` and `y` are used in the
-#'   determination of the slope. The uncertainties are provided by
-#'   `x_error` and `y_error` --- see below.}
+#'   - `"slope"` and `"intercept"` are the kernel-weighted least squares
+#'     regression slope and intercept for *two* pollutants, where `pollutant =
+#'     c("y", "x")` fits `y = m.x + c`. Robust regression is usually preferable.
+#'
+#'   - `"robust_slope"` and `"robust_intercept"` use robust (M-estimator)
+#'     regression, and `"quantile_slope"` and `"quantile_intercept"` use
+#'     quantile regression for a particular quantile level (see `tau`).
+#'
+#'   - `"york_slope"` is another option for pair-wise statistics which
+#'     uses the *York regression method* to estimate the slope. In this
+#'     method the uncertainties in `x` and `y` are used in the
+#'     determination of the slope. The uncertainties are provided by
+#'     `x_error` and `y_error` --- see below.
 #'
 #' @param exclude.missing Setting this option to `TRUE` (the default) removes
 #'   points from the plot that are too far from the original data. The smoothing
@@ -157,11 +163,11 @@
 #'   predicted values. The uncertainties are calculated using the GAM and
 #'   weighting is done by the frequency of measurements in each wind
 #'   speed-direction bin. Note that if uncertainties are calculated then the
-#'   type is set to "default".
+#'   `type` is set to `NULL`.
 #'
 #' @param percentile If `statistic = "percentile"` then `percentile` is used,
 #'   expressed from 0 to 100. Note that the percentile value is calculated in
-#'   the wind speed, wind direction \sQuote{bins}. For this reason it can also
+#'   the wind speed, wind direction "bins". For this reason it can also
 #'   be useful to set `min.bin` to ensure there are a sufficient number of
 #'   points available to estimate a percentile. See `quantile` for more details
 #'   of how percentiles are calculated.
@@ -172,7 +178,7 @@
 #'   100)` will plot the CPF for concentrations between the 90 and 100th
 #'   percentiles. Percentile intervals can be useful for identifying specific
 #'   sources. In addition, `percentile` can also be of length 3. The third value
-#'   is the \sQuote{trim} value to be applied. When calculating percentile
+#'   is the "trim" value to be applied. When calculating percentile
 #'   intervals many can cover very low values where there is no useful
 #'   information. The trim value ensures that values greater than or equal to
 #'   the trim * mean value are considered *before* the percentile intervals are
@@ -242,11 +248,11 @@
 #'
 #' @param ws_spread The value of sigma used for Gaussian kernel weighting of
 #'   wind speed when `statistic = "nwr"` or when correlation and regression
-#'   statistics are used such as *r*. Default is `0.5`.
+#'   statistics are used such as *r*. Default is `1.5`.
 #'
 #' @param wd_spread The value of sigma used for Gaussian kernel weighting of
 #'   wind direction when `statistic = "nwr"` or when correlation and regression
-#'   statistics are used such as *r*. Default is `4`.
+#'   statistics are used such as *r*. Default is `5`.
 #'
 #' @param x_error The `x` error / uncertainty used when `statistic =
 #'   "york_slope"`.
@@ -267,10 +273,23 @@
 #'   `"quantile.slope"`. Default is `0.5` which is equal to the median and will
 #'   be ignored if `"quantile.slope"` is not used.
 #'
-#' @return an [openair][openair-package] object. `data` contains four set
-#'   columns: `cond`, conditioning based on `type`; `u` and `v`, the
-#'   translational vectors based on `ws` and `wd`; and the local `pollutant`
-#'   estimate.
+#' @return an [openair][openair-package] object. `data` contains the predicted
+#'   surface, with columns:
+#'
+#'   - `u` and `v`, the Cartesian coordinates of each grid point, on the scale
+#'   of `x` shifted to start at zero.
+#'
+#'   - `z`, the predicted value of `statistic` at that point (a factor if
+#'   `breaks` are used).
+#'
+#'   - `x` and `wd`, the polar coordinates of each grid point, with `x` on its
+#'   original scale (whatever the name of the `x` variable).
+#'
+#'   - One column per `type`, a `variable` column when several `pollutant`s
+#'   are plotted, or an `uncertainty` column when `uncertainty = TRUE`.
+#'
+#'   The range of `x` is also returned as the `"radial_scale"` attribute of
+#'   `data`.
 #' @author David Carslaw
 #' @family polar directional analysis functions
 #' @references
@@ -351,7 +370,7 @@ polarPlot <-
     pollutant = "nox",
     x = "ws",
     wd = "wd",
-    type = "default",
+    type = NULL,
     statistic = "mean",
     limits = NULL,
     breaks = NULL,
@@ -366,6 +385,7 @@ polarPlot <-
     col.na = "grey",
     upper = NA,
     angle.scale = 315,
+    compass.points = 4,
     units = x,
     force.positive = TRUE,
     k = 100,
@@ -386,6 +406,15 @@ polarPlot <-
     key = NULL,
     ...
   ) {
+    # no conditioning is NULL ("default" is accepted for compatibility)
+    type <- normalise_type(type)
+
+    if (!is.character(statistic) || length(statistic) != 1L) {
+      cli::cli_abort(
+        "{.arg statistic} must be a single string, not {.obj_type_friendly {statistic}}."
+      )
+    }
+
     if (statistic == "percentile" && is.na(percentile[1])) {
       cli::cli_warn("{.arg percentile} value missing, using 50.")
       percentile <- 50
@@ -413,17 +442,60 @@ polarPlot <-
       "york_slope"
     )
 
-    if (statistic %in% correlation_stats && length(pollutant) != 2) {
-      cli::cli_abort(
-        "Correlation {.arg statistic} {.val {statistic}} requires two pollutants."
-      )
+    all_stats <- c(
+      "mean",
+      "median",
+      "frequency",
+      "max",
+      "stdev",
+      "weighted_mean",
+      "percentile",
+      "cpf",
+      "nwr",
+      correlation_stats
+    )
+    if (!statistic %in% all_stats) {
+      cli::cli_abort(c(
+        "{.arg statistic} {.val {statistic}} not recognised.",
+        "i" = "Must be one of {.or {.val {all_stats}}}."
+      ))
     }
+
+    if (statistic %in% correlation_stats && length(pollutant) != 2) {
+      cli::cli_abort(c(
+        "{.code statistic = \"{statistic}\"} needs exactly two pollutants.",
+        "x" = "{length(pollutant)} {cli::qty(length(pollutant))}pollutant{?s} \\
+        given: {.field {pollutant}}."
+      ))
+    }
+
+    if (
+      statistic == "york_slope" &&
+        (length(x_error) != 1L ||
+          length(y_error) != 1L ||
+          is.na(x_error) ||
+          is.na(y_error))
+    ) {
+      cli::cli_abort(c(
+        "{.code statistic = \"york_slope\"} needs {.arg x_error} and \\
+        {.arg y_error}.",
+        "i" = "Set them to the names of the columns holding the \\
+        uncertainties in {.field {pollutant[2]}} and {.field {pollutant[1]}}."
+      ))
+    }
+
+    check_polar_percentile(statistic, percentile)
 
     check_type(type, max = 2)
 
     # can't have conditioning here
     if (uncertainty) {
-      type <- "default"
+      if (!is.null(type)) {
+        cli::cli_warn(
+          "{.arg type} is ignored when {.code uncertainty = TRUE}."
+        )
+      }
+      type <- NULL
     }
 
     if (uncertainty && length(pollutant) > 1) {
@@ -432,27 +504,47 @@ polarPlot <-
       )
     }
 
-    if (
-      !statistic %in%
-        c(
-          "mean",
-          "median",
-          "frequency",
-          "max",
-          "stdev",
-          "weighted_mean",
-          "percentile",
-          "cpf",
-          "nwr",
-          correlation_stats
-        )
-    ) {
-      cli::cli_abort("{.arg statistic} {.val {statistic}} not recognised.")
+    if (!is.numeric(weights) || length(weights) != 3 || anyNA(weights)) {
+      cli::cli_abort(
+        "{.arg weights} must be three numbers, for bins with 1, 2 and 3 \\
+        observations."
+      )
     }
 
-    if (length(weights) != 3) {
-      cli::cli_abort("{.arg weights} should be of length 3.")
+    if (
+      length(upper) != 1L ||
+        !(is.na(upper) || (is.numeric(upper) && upper > 0))
+    ) {
+      cli::cli_abort(
+        "{.arg upper} must be {.code NA} or a single positive number, not \\
+        {.obj_type_friendly {upper}}."
+      )
     }
+
+    if (
+      !is.numeric(min.bin) ||
+        length(min.bin) != 1L ||
+        is.na(min.bin) ||
+        min.bin < 0
+    ) {
+      cli::cli_abort("{.arg min.bin} must be a single number of 0 or more.")
+    }
+
+    if (!is.numeric(k) || length(k) != 1L || is.na(k) || k < 1) {
+      cli::cli_abort("{.arg k} must be a single positive number.")
+    }
+
+    if (
+      !is.null(limits) &&
+        !(is.numeric(limits) && length(limits) == 2L)
+    ) {
+      cli::cli_abort(
+        "{.arg limits} must be {.code NULL} or two numbers, e.g. \\
+        {.code c(0, 100)}."
+      )
+    }
+
+    kernel <- rlang::arg_match(kernel, "gaussian")
 
     # check key.position
     key.position <- check_key_position(key.position, key)
@@ -469,21 +561,10 @@ polarPlot <-
     extra.args <- capture_dots(...)
     col.na <- extra.args$mis.col %||% col.na
 
-    # label controls
-    extra.args$xlab <- quickText(extra.args$xlab, auto.text)
-    extra.args$ylab <- quickText(extra.args$ylab, auto.text)
-    extra.args$title <- quickText(extra.args$title, auto.text)
-    extra.args$subtitle <- quickText(extra.args$subtitle, auto.text)
-    extra.args$tag <- quickText(extra.args$tag, auto.text)
     extra.args$annotate <- extra.args$annotate %||% TRUE
 
     # deal with breaks
     break_opts <- resolve_break_opts(breaks, extra.args)
-
-    # separate handling for being overwritten
-    if ("caption" %in% names(extra.args)) {
-      extra.args$caption <- quickText(extra.args$caption, auto.text)
-    }
 
     # if clustering, return lower resolution plot
     extra.args$cluster <- if ("cluster" %in% names(extra.args)) {
@@ -503,14 +584,21 @@ polarPlot <-
       vars <- c(vars, x_error, y_error)
     }
 
-    if (any(type %in% dateTypes)) {
+    if (any(type %in% date_types)) {
       vars <- c(vars, "date")
     }
 
-    mydata <- checkPrep(mydata, vars, type, remove.calm = FALSE) |>
+    mydata <- check_prep(
+      mydata,
+      vars,
+      type,
+      require_data = TRUE
+    ) |>
       check_numeric(vars = setdiff(vars, "date"))
 
     mydata <- stats::na.omit(mydata)
+
+    check_polar_data(mydata, pollutant = pollutant, x = x, wd = wd)
 
     # check to see if a high proportion of the data is negative
     if (
@@ -534,7 +622,7 @@ polarPlot <-
     # if more than one pollutant, need to stack the data and set type =
     # "variable" this case is most relevent for model-measurement
     # compasrions where data are in columns Can also do more than one
-    # pollutant and a single type that is not "default", in which case
+    # pollutant and a single type, in which case
     # pollutant becomes a conditioning variable
 
     # if statistic is 'r' we need the data for two pollutants in columns
@@ -555,11 +643,7 @@ polarPlot <-
       # now set pollutant to "value"
       pollutant <- "value"
 
-      if (type == "default") {
-        type <- "variable"
-      } else {
-        type <- c(type, "variable")
-      }
+      type <- c(type, "variable")
     }
 
     # cutData depending on type
@@ -685,18 +769,27 @@ polarPlot <-
     # define radial axis
     if (extra.args$annotate) {
       # label radial axis
-      sub <- quickText(paste(
+      sub <- paste(
         paste0("Radial axis shows ", x),
         sub,
         sep = "\n"
-      ))
+      )
     }
 
     # Thin wrapper — delegates to polar_prepare_grid() with all dependencies
     # passed explicitly rather than captured from the enclosing scope.
     prepare.grid <- function(mydata) {
+      # label the panel being fitted, for messages
+      panel <- if (!is.null(type)) {
+        paste(
+          vapply(type, \(t) as.character(mydata[[t]][1]), character(1)),
+          collapse = ", "
+        )
+      }
+
       polar_prepare_grid(
         mydata = mydata,
+        panel = panel,
         wd_col = wd,
         x_col = x,
         pollutant = pollutant,
@@ -734,13 +827,13 @@ polarPlot <-
     if (!missing(min.bin)) {
       tmp <- min.bin
       min.bin <- 0
+      # only used for shading, so any fitting warnings come from the real fit
       res1 <-
-        map_type(
+        suppressWarnings(map_type(
           mydata,
           type,
-          prepare.grid,
-          .include_default = TRUE
-        )
+          prepare.grid
+        ))
 
       min.bin <- tmp
 
@@ -748,17 +841,19 @@ polarPlot <-
         map_type(
           mydata,
           type,
-          prepare.grid,
-          .include_default = TRUE
+          prepare.grid
         )
 
-      res$miss <- res1$z
+      # if either fit fell back to unsmoothed values the grids differ, so
+      # missing bins can't be shaded
+      if (nrow(res1) == nrow(res)) {
+        res$miss <- res1$z
+      }
     } else {
       res <- map_type(
         mydata,
         type,
-        prepare.grid,
-        .include_default = TRUE
+        prepare.grid
       )
     }
 
@@ -813,7 +908,7 @@ polarPlot <-
         key_header <- "weighted mean"
       }
       if (key_header == "percentile") {
-        key_header <- c(paste0(percentile, "th"), "percentile")
+        key_header <- paste(ordinal(percentile), "percentile")
       }
 
       if ("cpf" %in% key_header) {
@@ -872,9 +967,6 @@ polarPlot <-
     # check if key.header / key.footer are being used
     key.title <- check_key_header(key.title, extra.args)
 
-    # run through
-    legend_title <- quickText(key.title, auto.text)
-
     # restore to polar coordinates
     plot_data <-
       res |>
@@ -901,6 +993,17 @@ polarPlot <-
       plot_data <- tidyr::drop_na(plot_data, "z")
     }
 
+    if (all(is.na(plot_data$z))) {
+      cli::cli_abort(c(
+        "No surface values could be calculated, so there is nothing to plot.",
+        "i" = if (normalise) {
+          "{.code normalise = TRUE} divides by the mean, which is zero or \\
+          missing here."
+        },
+        "i" = "See any warnings above for details."
+      ))
+    }
+
     # restore scale pre-normalisation
     plot_data <-
       dplyr::mutate(
@@ -911,11 +1014,6 @@ polarPlot <-
           from = c(0, diff(radial_scale))
         )
       )
-
-    # Normalise limits: must be NULL or a numeric vector of length 2
-    if (!is.null(limits) && !(is.numeric(limits) && length(limits) == 2)) {
-      limits <- NULL
-    }
 
     # handle breaks
     categorical <- !is.null(break_opts$breaks)
@@ -940,47 +1038,23 @@ polarPlot <-
         ggplot2::coord_radial(r.axis.inside = angle.scale, rlim = rlim),
         inner_radius = c(0, 1) * 0.475
       ) +
-      scale_x_compass() +
+      scale_x_compass(points = compass.points) +
       ggplot2::scale_y_continuous(
         limits = range(pretty(plot_data$x, 20)),
         expand = ggplot2::expansion()
       ) +
-      {
-        if (categorical) {
-          list(
-            ggplot2::scale_color_manual(
-              values = resolve_colour_opts(cols, nlevels(plot_data$z)),
-              aesthetics = c("fill", "colour"),
-              na.value = col.na,
-              drop = FALSE
-            ),
-            ggplot2::guides(
-              fill = guide_openair(
-                key.position,
-                reverse = TRUE,
-                ncol = key.columns,
-                nrow = key.rows
-              ),
-              color = ggplot2::guide_none()
-            )
-          )
-        } else {
-          list(
-            ggplot2::scale_color_gradientn(
-              colours = resolve_colour_opts(cols, 100),
-              aesthetics = c("fill", "colour"),
-              oob = scales::oob_squish,
-              na.value = col.na,
-              limits = limits,
-              trans = get_scale_transform(trans)
-            ),
-            ggplot2::guides(
-              fill = guide_openair(key.position, type = "colourbar"),
-              color = ggplot2::guide_none()
-            )
-          )
-        }
-      } +
+      scale_fill_openair(
+        categorical,
+        cols = cols,
+        key.position = key.position,
+        levels = levels(plot_data$z),
+        key.columns = key.columns,
+        key.rows = key.rows,
+        na.value = col.na,
+        limits = limits,
+        transform = get_scale_transform(trans),
+        aesthetics = c("fill", "colour")
+      ) +
       theme_openair(
         theme = theme,
         coord = "radial",
@@ -989,6 +1063,7 @@ polarPlot <-
         panel.ontop = TRUE
       ) +
       annotate_compass_points(
+        points = compass.points,
         size = ifelse(
           extra.args$annotate,
           if (is.null(extra.args$fontsize)) 3 else extra.args$fontsize / 3,
@@ -996,14 +1071,11 @@ polarPlot <-
         ),
         theme = theme
       ) +
-      ggplot2::labs(
-        fill = legend_title,
-        x = extra.args$xlab,
-        y = extra.args$ylab,
-        title = extra.args$title,
-        subtitle = extra.args$subtitle,
-        caption = extra.args$caption %||% sub,
-        tag = extra.args$tag
+      labs_openair(
+        extra.args,
+        auto.text,
+        caption = sub,
+        fill = key.title
       ) +
       theme_legend_key(key.position) +
       get_facet(
@@ -1013,23 +1085,15 @@ polarPlot <-
         wd.res = extra.args$wd.res %||% 8
       )
 
-    if (plot) {
-      plot(thePlot)
-    }
-
     newdata <- plot_data
 
     # return attribute of scale used - useful for data with negative scales such as air_temp
     attr(newdata, "radial_scale") <- range(radial_scale)
-    output <- list(
+    new_openair(
       plot = thePlot,
       data = dplyr::tibble(newdata),
-      call = match.call()
+      draw = plot
     )
-    class(output) <- "openair"
-
-    # Final return
-    invisible(output)
   }
 
 
@@ -1072,7 +1136,8 @@ polar_prepare_grid <- function(
   tau,
   x_error,
   y_error,
-  cluster = FALSE
+  cluster = FALSE,
+  panel = NULL
 ) {
   # Identify which ws and wd bins the data belong to.
   # Note: local variables 'wd' and 'x' shadow the column-name parameters.
@@ -1201,15 +1266,40 @@ polar_prepare_grid <- function(
       exclude.missing <- FALSE
       cli::cli_warn(
         c(
-          "Not enough data to fit surface. Try:",
-          "i" = "Reducing the value of the smoothing parameter, k to less than {k}, or",
-          "i" = "Using {.arg statistic} {.val nwr}."
+          "Not enough data to fit a surface{panel_text(panel)}; showing \\
+          unsmoothed values instead.",
+          polar_fit_hints(
+            binned = binned,
+            x_col = x_col,
+            n_obs = nrow(mydata),
+            k = k,
+            min.bin = min.bin,
+            statistic = statistic,
+            correlation_stats = correlation_stats
+          )
         )
       )
     }
   } else {
     # Surface fit with 95% confidence intervals
-    Mgam <- mgcv::gam(binned^n ~ s(u, v, k = k), weights = binned.len)
+    Mgam <- try(
+      mgcv::gam(binned^n ~ s(u, v, k = k), weights = binned.len),
+      silent = TRUE
+    )
+    if (inherits(Mgam, "try-error")) {
+      cli::cli_abort(c(
+        "Not enough data to fit a surface with {.code uncertainty = TRUE}.",
+        polar_fit_hints(
+          binned = binned,
+          x_col = x_col,
+          n_obs = nrow(mydata),
+          k = k,
+          min.bin = min.bin,
+          statistic = statistic,
+          correlation_stats = correlation_stats
+        )
+      ))
+    }
     pred_se <- mgcv::predict.gam(Mgam, input.data, se.fit = TRUE)
     uncer <- 2 * as.vector(pred_se[[2]]) # approx 95% CI half-width
 
@@ -1249,6 +1339,174 @@ polar_prepare_grid <- function(
   results
 }
 
+
+# Input checks ------------------------------------------------------------
+
+# Check `percentile` for `statistic = "percentile"` or `"cpf"`
+check_polar_percentile <- function(
+  statistic,
+  percentile,
+  call = rlang::caller_env()
+) {
+  if (!statistic %in% c("percentile", "cpf")) {
+    return(invisible())
+  }
+
+  max_len <- if (statistic == "cpf") 3L else 1L
+  if (
+    !is.numeric(percentile) ||
+      anyNA(percentile) ||
+      !length(percentile) %in% seq_len(max_len)
+  ) {
+    what <- if (max_len == 1L) "a single number" else "one to three numbers"
+    cli::cli_abort(
+      c(
+        "{.arg percentile} must be {what} when \\
+        {.code statistic = \"{statistic}\"}.",
+        "i" = if (statistic == "cpf") {
+          "Use one value for a threshold, two for an interval, or three for \\
+          an interval with a trim value."
+        }
+      ),
+      call = call
+    )
+  }
+
+  # a negative trim value means the interval is in absolute concentrations
+  absolute <- length(percentile) == 3L && percentile[3] < 0
+  if (absolute) {
+    return(invisible())
+  }
+
+  probs <- percentile[seq_len(min(2L, length(percentile)))]
+
+  if (any(probs < 0 | probs > 100)) {
+    cli::cli_abort(
+      "{.arg percentile} must be between 0 and 100, not {probs}.",
+      call = call
+    )
+  }
+
+  if (length(probs) == 2L && probs[1] >= probs[2]) {
+    cli::cli_abort(
+      "The {.arg percentile} interval must be increasing, not \\
+      {.code c({probs[1]}, {probs[2]})}.",
+      call = call
+    )
+  }
+
+  if (all(probs > 0 & probs < 1)) {
+    cli::cli_warn(
+      c(
+        "{.arg percentile} is on a 0-100 scale, so {probs} means the \\
+        {probs}th percentile.",
+        "i" = "Did you mean {.code percentile = {probs * 100}}?"
+      ),
+      call = call
+    )
+  }
+
+  invisible()
+}
+
+# Check the prepared (complete-case) data can be used to fit a surface
+check_polar_data <- function(
+  mydata,
+  pollutant,
+  x,
+  wd,
+  call = rlang::caller_env()
+) {
+  if (nrow(mydata) == 0L) {
+    cli::cli_abort(
+      c(
+        "There are no rows where {.field {unique(c(pollutant, x, wd))}} are \\
+        all present, so there is nothing to plot.",
+        "i" = if (length(pollutant) > 1L) {
+          "Rows missing any one pollutant are removed; try plotting the \\
+          pollutants separately."
+        }
+      ),
+      call = call
+    )
+  }
+
+  if (length(unique(mydata[[x]])) < 2L) {
+    cli::cli_abort(
+      c(
+        "{.field {x}} has only one value ({mydata[[x]][1]}), so a surface \\
+        can't be fitted.",
+        "i" = "The radial variable {.arg x} needs a range of values."
+      ),
+      call = call
+    )
+  }
+
+  # check_prep() sets north to 360, so ignore that when checking the range
+  wd_vals <- mydata[[wd]][mydata[[wd]] != 360]
+  if (
+    length(wd_vals) > 0L &&
+      max(wd_vals) <= 2 * pi + 1e-6 &&
+      any(wd_vals %% 1 != 0)
+  ) {
+    cli::cli_warn(
+      c(
+        "All values of {.field {wd}} are between 0 and {.code 2 * pi}; is it \\
+        in radians?",
+        "i" = "Wind direction should be in degrees (0 to 360)."
+      ),
+      call = call
+    )
+  }
+
+  invisible()
+}
+
+# " for panel X" for messages, or "" when there is no conditioning
+panel_text <- function(panel) {
+  if (is.null(panel)) "" else paste0(" for panel \"", panel, "\"")
+}
+
+# Bullet points explaining why a surface couldn't be fitted
+polar_fit_hints <- function(
+  binned,
+  x_col,
+  n_obs,
+  k,
+  min.bin,
+  statistic,
+  correlation_stats
+) {
+  n_bins <- sum(!is.na(binned))
+  fmt <- function(x) cli::format_inline(x, .envir = parent.frame())
+
+  if (statistic %in% correlation_stats) {
+    return(c(
+      "i" = fmt(
+        "{n_bins} grid point{?s} had enough nearby data (100 weighted \\
+        observations are needed at each point)."
+      ),
+      "i" = fmt(
+        "Try using more data, or increasing {.arg ws_spread} or \\
+        {.arg wd_spread} to use more data at each point."
+      )
+    ))
+  }
+
+  c(
+    "i" = fmt(
+      "Only {n_bins} {.field {x_col}}/wind direction \\
+      {cli::qty(n_bins)}bin{?s} {?has/have} data ({n_obs} observation{?s})."
+    ),
+    "i" = if (min.bin > 1) {
+      fmt("{.arg min.bin} = {min.bin} removes bins with fewer observations.")
+    },
+    "i" = fmt(
+      "Try reducing {.arg k} (currently {k}), using more data, or \\
+      {.code statistic = \"nwr\"}."
+    )
+  )
+}
 
 # Gaussian bivariate density function
 gauss_dens <- function(x, y, mx, my, sx, sy) {
@@ -1352,7 +1610,7 @@ calc_lm_stat <- function(thedata, pol_1, pol_2, statistic) {
 calc_york_stat <- function(thedata, pol_1, pol_2, x_error, y_error) {
   thedata <- as.data.frame(thedata)
   result <- try(
-    YorkFit(
+    york_fit(
       thedata,
       X = names(thedata)[2],
       Y = names(thedata)[1],
@@ -1480,7 +1738,7 @@ wrank <- function(x, w = rep(1, length(x))) {
 }
 
 
-YorkFit <- function(
+york_fit <- function(
   input_data,
   X = "X",
   Y = "Y",

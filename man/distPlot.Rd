@@ -12,8 +12,8 @@ distPlot(
   bins = 30,
   position = NULL,
   log = FALSE,
-  group = "default",
-  type = "default",
+  group = NULL,
+  type = NULL,
   cols = "hue",
   theme = "default",
   key.title = group,
@@ -38,30 +38,37 @@ histogram, and may appear less cluttered with many groups.}
 
 \item{binwidth, bins}{Used when \code{method = "histogram"} or \code{"freqpoly"}.
 \code{binwidth} sets the width of the bins. \code{bins} sets the number of bins,
-defaulting to \code{30}. \code{bins} is overridden by \code{binwidth}.}
+defaulting to \code{30}. \code{bins} is overridden by \code{binwidth}. When \code{log = TRUE},
+\code{binwidth} is in log10 units (e.g., \code{binwidth = 0.1} gives 10 bins per
+order of magnitude).}
 
 \item{position}{A string representing a \code{ggplot2} "position" - see
 \code{\link[ggplot2:position_identity]{ggplot2::position_identity()}} and similar functions. When \code{NULL}, will use
 \code{"stack"} for histograms and \code{"identity"} for other methods. Also useful is
 \code{"fill"} in conjunction with the \code{group} argument which will 'normalise'
 the y-axis to show a percentage rather than an absolute count or density
-estimate. Not used when \code{method = "ecdf"}, which must be \code{"identity"}. Note
-that density functions will use 'count' over 'density' for non-identity
-\code{position}s.}
+estimate. Not used when \code{method = "ecdf"}, which must be \code{"identity"}, and
+\code{"dodge"} is only used when \code{method = "histogram"}. Note that density
+functions will use 'count' over 'density' for non-identity \code{position}s.}
 
 \item{log}{Should the x-axis appear on a log scale? The default is \code{FALSE}.
-If \code{TRUE} a well-formatted log10 scale is used.}
+If \code{TRUE} a well-formatted log10 scale is used, and values \verb{<= 0} are
+removed with a message.}
 
 \item{group}{This sets the grouping variable to be used. For example, if a
 data frame had a column \code{site} setting \code{group = "site"} will plot all sites
-together in each panel. Passed to \code{\link[=cutData]{cutData()}}.}
+together in each panel. Passed to \code{\link[=cutData]{cutData()}}. If \code{NULL} (the default),
+each \code{pollutant} is shown in a different colour. With several
+\code{pollutant}s, each is shown in its own panel unless \code{"pollutant"} is used
+in \code{group} or \code{type}; e.g., \code{group = "pollutant"} overlays them in one
+panel.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
-before plotting. \code{"default"} produces a single panel using the entire
-dataset. Any other options will split the plot into different panels - a
-roughly square grid of panels if one \code{type} is given, or a 2D matrix of
-panels if two \code{types} are given. \code{type} is always passed to \code{\link[=cutData]{cutData()}},
-and can therefore be any of:
+before plotting. \code{NULL} (the default) produces a single panel using the
+entire dataset. Any other options will split the plot into different
+panels - a roughly square grid of panels if one \code{type} is given, or a 2D
+matrix of panels if two \code{types} are given. \code{type} is always passed to
+\code{\link[=cutData]{cutData()}}, and can therefore be any of:
 \itemize{
 \item A built-in type defined in \code{\link[=cutData]{cutData()}} (e.g., \code{"season"}, \code{"year"},
 \code{"weekday"}, etc.). For example, \code{type = "season"} will split the plot into
@@ -154,7 +161,10 @@ plotting functions:
 \itemize{
 \item \code{title}, \code{subtitle}, \code{caption}, \code{tag}, \code{xlab} and \code{ylab} control the plot
 title, subtitle, caption, tag, x-axis label and y-axis label, passed to
-\code{\link[ggplot2:labs]{ggplot2::labs()}} via \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.
+\code{\link[ggplot2:labs]{ggplot2::labs()}} via \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}. Any of these can
+be set to \code{NULL} to remove a default label (e.g., \code{caption = NULL}).
+Labels, including legend titles, can also be overridden by adding
+\code{\link[ggplot2:labs]{ggplot2::labs()}} to the returned plot.
 \item \code{xlim}, \code{ylim} and \code{limits} control the limits of the x-axis, y-axis and
 colorbar scales.
 \item \code{ncol} and \code{nrow} set the number of columns and rows in a faceted plot.

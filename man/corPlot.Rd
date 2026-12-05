@@ -7,7 +7,7 @@
 corPlot(
   mydata,
   pollutants = NULL,
-  type = "default",
+  type = NULL,
   cluster = TRUE,
   method = "pearson",
   use = "pairwise.complete.obs",
@@ -18,6 +18,7 @@ corPlot(
   breaks = NULL,
   trans = FALSE,
   cols = "default",
+  col.na = "grey",
   theme = "default",
   r.thresh = 0.8,
   text.col = c("black", "black"),
@@ -39,11 +40,11 @@ corPlot(
 available valid (numeric) data.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
-before plotting. \code{"default"} produces a single panel using the entire
-dataset. Any other options will split the plot into different panels - a
-roughly square grid of panels if one \code{type} is given, or a 2D matrix of
-panels if two \code{types} are given. \code{type} is always passed to \code{\link[=cutData]{cutData()}},
-and can therefore be any of:
+before plotting. \code{NULL} (the default) produces a single panel using the
+entire dataset. Any other options will split the plot into different
+panels - a roughly square grid of panels if one \code{type} is given, or a 2D
+matrix of panels if two \code{types} are given. \code{type} is always passed to
+\code{\link[=cutData]{cutData()}}, and can therefore be any of:
 \itemize{
 \item A built-in type defined in \code{\link[=cutData]{cutData()}} (e.g., \code{"season"}, \code{"year"},
 \code{"weekday"}, etc.). For example, \code{type = "season"} will split the plot into
@@ -81,7 +82,7 @@ handle missing data when considering pair-wise correlations.}
 }}
 
 \item{dendrogram}{Should a dendrogram be plotted? When \code{TRUE} a dendrogram is
-shown on the plot. Note that this will only work for \code{type = "default"}.
+shown on the plot. Note that this will only work for \code{type = NULL}.
 Defaults to \code{FALSE}.}
 
 \item{triangle}{Which 'triangles' of the correlation plot should be shown?
@@ -117,6 +118,9 @@ of R colours (e.g., \code{c("yellow", "green", "blue", "black")} - see
 \code{\link[=colours]{colours()}} for a full list) or hex-codes (e.g., \code{c("#30123B", "#9CF649", "#7A0403")}). Alternatively, can be a list of arguments to control the
 colour palette more closely (e.g., \code{palette}, \code{direction}, \code{alpha}, etc.).
 See \code{\link[=openColours]{openColours()}} and \code{\link[=colourOpts]{colourOpts()}} for more details.}
+
+\item{col.na}{Colour used for correlations that can't be calculated, e.g.,
+when two variables have no data at the same times.}
 
 \item{theme}{A string representing an overall plot theme, defaulting to
 \code{"default"}. This option makes sweeping changes to non-data plot features
@@ -187,7 +191,10 @@ plotting functions:
 \itemize{
 \item \code{title}, \code{subtitle}, \code{caption}, \code{tag}, \code{xlab} and \code{ylab} control the plot
 title, subtitle, caption, tag, x-axis label and y-axis label, passed to
-\code{\link[ggplot2:labs]{ggplot2::labs()}} via \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.
+\code{\link[ggplot2:labs]{ggplot2::labs()}} via \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}. Any of these can
+be set to \code{NULL} to remove a default label (e.g., \code{caption = NULL}).
+Labels, including legend titles, can also be overridden by adding
+\code{\link[ggplot2:labs]{ggplot2::labs()}} to the returned plot.
 \item \code{xlim}, \code{ylim} and \code{limits} control the limits of the x-axis, y-axis and
 colorbar scales.
 \item \code{ncol} and \code{nrow} set the number of columns and rows in a faceted plot.
@@ -240,8 +247,8 @@ correlation matrices to group variables that are most similar to one another
 (if \code{cluster = TRUE}).
 
 If clustering is chosen it is also possible to add a dendrogram using the
-option \code{dendrogram = TRUE}. Note that dendrogramscan only be plotted for
-\code{type = "default"} i.e. when there is only a single panel. The dendrogram can
+option \code{dendrogram = TRUE}. Note that dendrograms can only be plotted when
+\code{type = NULL}, i.e., when there is only a single panel. The dendrogram can
 also be recovered from the plot object itself and plotted more clearly; see
 examples below.
 

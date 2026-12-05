@@ -10,12 +10,12 @@ scatterPlot(
   y = "no2",
   z = NA,
   method = "scatter",
-  group = NA,
+  group = NULL,
   avg.time = "default",
   data.thresh = 0,
   statistic = "mean",
   percentile = NA,
-  type = "default",
+  type = NULL,
   smooth = FALSE,
   spline = FALSE,
   linear = FALSE,
@@ -33,6 +33,7 @@ scatterPlot(
   x.inc = NULL,
   y.inc = NULL,
   limits = NULL,
+  breaks = NULL,
   trans = FALSE,
   windflow = NULL,
   ref.x = NULL,
@@ -56,11 +57,13 @@ factor. For example, \code{x} can be one of the \code{openair} built in types su
 
 \item{z}{Name of the numeric z-variable to plot for \code{method = "scatter"} or
 \code{method = "level"}. Note that for \code{method = "scatter"} points will be
-coloured according to a continuous colour scale, whereas for \code{method = "level"} the surface is coloured.}
+coloured according to a continuous colour scale, whereas for \code{method = "level"} the surface is coloured. Use \code{breaks} to bin this colour scale
+(and those of \code{method = "hexbin"} and \code{"density"}) into categories, e.g.,
+air quality bands. \code{breaks} aren't used when colouring by \code{group}.}
 
-\item{method}{Methods include \dQuote{scatter} (conventional scatter plot),
-\dQuote{hexbin} (hexagonal binning using the \code{hexbin} package).
-\dQuote{level} for a binned or smooth surface plot and \dQuote{density} (2D
+\item{method}{Methods include \code{"scatter"} (conventional scatter plot),
+\code{"hexbin"} (hexagonal binning using the \code{hexbin} package).
+\code{"level"} for a binned or smooth surface plot and \code{"density"} (2D
 kernel density estimates).}
 
 \item{group}{The grouping variable to use, if any. Setting this to a variable
@@ -68,7 +71,7 @@ in the data frame has the effect of plotting several series in the same
 panel using different symbols/colours etc. If set to a variable that is a
 character or factor, those categories or factor levels will be used
 directly. If set to a numeric variable, it will split that variable in to
-quantiles.}
+quantiles. If \code{NULL} (the default), the data are not grouped.}
 
 \item{avg.time}{This defines the time period to average to. Can be \code{"sec"},
 \code{"min"}, \code{"hour"}, \code{"day"}, \code{"DSTday"}, \code{"week"}, \code{"month"}, \code{"quarter"} or
@@ -83,7 +86,7 @@ the type of period:
 \itemize{
 \item \emph{Single-unit periods} (\code{"hour"}, \code{"day"}, \code{"week"}, etc.) are floored to
 the start of the enclosing unit in the data's timezone (e.g. \code{"day"}
-floors to midnight).
+floors to midnight). \code{"DSTday"} is treated as \code{"day"}.
 \item \emph{Multi-unit fixed-length periods} (\code{"3 day"}, \code{"6 hour"}, \code{"2 week"},
 etc.) use epoch-aligned arithmetic: bin boundaries are fixed multiples of
 the period length counted from 1970-01-01, so the same calendar dates
@@ -119,19 +122,26 @@ and \code{end.date} to see whether it is advisable to set these other options.}
 the mean. Can be one of \code{"mean"}, \code{"max"}, \code{"min"}, \code{"median"},
 \code{"frequency"}, \code{"sum"}, \code{"sd"}, \code{"percentile"}. Note that \code{"sd"} is the
 standard deviation, \code{"frequency"} is the number (frequency) of valid
-records in the period and \code{"data.cap"} is the percentage data capture.
+records in the period and \code{"data.cap"} is the proportion (0-1) of valid
+records in the period.
 \code{"percentile"} is the percentile level (\%) between 0-100, which can be set
-using the \code{"percentile"} option --- see below. Not used if \code{avg.time = "default"}.}
+using the \code{"percentile"} option --- see below. Not used if \code{avg.time = "default"}.
+
+Wind direction (\code{wd}) is vector-averaged for \code{"mean"} and \code{"median"}, i.e.,
+calculated from the averaged wind components. It is returned as \code{NA} for
+\code{"sd"}, \code{"percentile"} and \code{"sum"}, which have no meaningful equivalent
+for a circular variable. For other statistics \code{wd} is treated like any
+other variable.}
 
 \item{percentile}{The percentile level used when \code{statistic = "percentile"}.
 The default is 95\%.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
-before plotting. \code{"default"} produces a single panel using the entire
-dataset. Any other options will split the plot into different panels - a
-roughly square grid of panels if one \code{type} is given, or a 2D matrix of
-panels if two \code{types} are given. \code{type} is always passed to \code{\link[=cutData]{cutData()}},
-and can therefore be any of:
+before plotting. \code{NULL} (the default) produces a single panel using the
+entire dataset. Any other options will split the plot into different
+panels - a roughly square grid of panels if one \code{type} is given, or a 2D
+matrix of panels if two \code{types} are given. \code{type} is always passed to
+\code{\link[=cutData]{cutData()}}, and can therefore be any of:
 \itemize{
 \item A built-in type defined in \code{\link[=cutData]{cutData()}} (e.g., \code{"season"}, \code{"year"},
 \code{"weekday"}, etc.). For example, \code{type = "season"} will split the plot into
@@ -158,7 +168,8 @@ line between a sequence of points is required.}
 
 \item{linear}{A linear model is fitted to the data if \code{TRUE}; optionally with
 95 percent confidence intervals shown. The equation of the line and R2
-value is also shown.}
+value is also shown. The fitted coefficients are returned in the \code{fit}
+component of the output.}
 
 \item{ci}{Should the confidence intervals for the smooth/linear fit be shown?}
 
@@ -206,8 +217,8 @@ anything other than the default \code{\link[ggplot2:theme_grey]{ggplot2::theme_g
 openair theme will not be fully applied; instead, only minimal adjustments
 (such as legend positioning) will be made.}
 
-\item{plot.type}{Type of plot: \dQuote{p} (points, default), \dQuote{l}
-(lines) or \dQuote{b} (both points and lines).}
+\item{plot.type}{Type of plot: \code{"p"} (points, default), \code{"l"}
+(lines) or \code{"b"} (both points and lines).}
 
 \item{key.title}{Used to set the title of the legend. The legend title is
 passed to \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.}
@@ -233,6 +244,12 @@ For example, \code{limits = c(0, 100)} will set the colour scale to be between
 \code{100}, and those lower than \code{0} will be coloured as if they were \code{0}.
 \code{limits} can be wider than the range of the data, which can be useful for
 ensuring multiple plots share the same colour scale.}
+
+\item{breaks}{\code{breaks} bins a continuous axis into discrete bins. It can
+either take a single number (e.g., \code{breaks = 5}) to split the scale into
+quantiles, a vector of numbers (e.g., \verb{breaks = c(0, 50, 100, 200, 500}) to
+define specific break-points, or a named list. See \code{\link[=breakOpts]{breakOpts()}} for more
+details.}
 
 \item{trans}{Should a transformation be applied to the colour scale? If the
 distribution of data is skewed, the default scale may be dominated by a few
@@ -308,7 +325,13 @@ and date-time x-axes. See \code{\link[=timePlot]{timePlot()}} for details.
 }}
 }
 \value{
-an \link[=openair-package]{openair} object
+an \link[=openair-package]{openair} object. When \code{linear = TRUE} and
+\code{method} is \code{"scatter"} or \code{"hexbin"}, the object also contains \code{fit}, a
+data frame of linear model coefficients with one row per panel (and
+\code{group}, if used). It has columns for any \code{type} and \code{group} variables,
+followed by \code{intercept}, \code{intercept.se}, \code{slope}, \code{slope.se}, \code{r.squared}
+and \code{n} (the number of observations used in the fit). For \code{output <- scatterPlot(mydata, linear = TRUE)} this can be extracted using
+\code{output$fit}.
 }
 \description{
 Scatter plots with conditioning and three main approaches: conventional

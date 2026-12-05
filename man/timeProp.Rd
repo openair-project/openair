@@ -9,7 +9,7 @@ timeProp(
   pollutant = "nox",
   proportion = "wd",
   avg.time = "day",
-  type = "default",
+  type = NULL,
   cols = "Set1",
   theme = "default",
   normalise = FALSE,
@@ -38,7 +38,8 @@ chart, defaulting to \code{"wd"}. Could be \code{"cluster"} if the output from
 \code{\link[=polarCluster]{polarCluster()}} or \code{\link[=trajCluster]{trajCluster()}} is being analysed. If \code{proportion} is a
 numeric variable it is split into 4 quantiles (by default) by \code{\link[=cutData]{cutData()}}.
 If \code{proportion} is a factor or character variable then the categories are
-used directly.}
+used directly. If \code{NULL}, the bars are not split, and show the mean of
+\code{pollutant} in a single colour.}
 
 \item{avg.time}{This defines the time period to average to. Can be \code{"sec"},
 \code{"min"}, \code{"hour"}, \code{"day"}, \code{"DSTday"}, \code{"week"}, \code{"month"}, \code{"quarter"} or
@@ -52,11 +53,11 @@ time gap in the original data. For example, \code{avg.time = "day"} for hourly
 data is OK, but \code{avg.time = "hour"} for daily data is not.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
-before plotting. \code{"default"} produces a single panel using the entire
-dataset. Any other options will split the plot into different panels - a
-roughly square grid of panels if one \code{type} is given, or a 2D matrix of
-panels if two \code{types} are given. \code{type} is always passed to \code{\link[=cutData]{cutData()}},
-and can therefore be any of:
+before plotting. \code{NULL} (the default) produces a single panel using the
+entire dataset. Any other options will split the plot into different
+panels - a roughly square grid of panels if one \code{type} is given, or a 2D
+matrix of panels if two \code{types} are given. \code{type} is always passed to
+\code{\link[=cutData]{cutData()}}, and can therefore be any of:
 \itemize{
 \item A built-in type defined in \code{\link[=cutData]{cutData()}} (e.g., \code{"season"}, \code{"year"},
 \code{"weekday"}, etc.). For example, \code{type = "season"} will split the plot into
@@ -147,7 +148,7 @@ character string giving the distance between breaks like \code{"2 weeks"}, or
 \item{date.format}{This option controls the date format on the x-axis. A
 sensible format is chosen by default, but the user can set \code{date.format} to
 override this. For format types see \code{\link[=strptime]{strptime()}}. For example, to format
-the date like "Jan-2012" set \code{date.format = "\\\%b-\\\%Y"}.}
+the date like "Jan-2012" set \code{date.format = "\%b-\%Y"}.}
 
 \item{auto.text}{Either \code{TRUE} (default) or \code{FALSE}. If \code{TRUE} titles and
 axis labels will automatically try and format pollutant names and units
@@ -168,7 +169,10 @@ plotting functions:
 \itemize{
 \item \code{title}, \code{subtitle}, \code{caption}, \code{tag}, \code{xlab} and \code{ylab} control the plot
 title, subtitle, caption, tag, x-axis label and y-axis label, passed to
-\code{\link[ggplot2:labs]{ggplot2::labs()}} via \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.
+\code{\link[ggplot2:labs]{ggplot2::labs()}} via \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}. Any of these can
+be set to \code{NULL} to remove a default label (e.g., \code{caption = NULL}).
+Labels, including legend titles, can also be overridden by adding
+\code{\link[ggplot2:labs]{ggplot2::labs()}} to the returned plot.
 \item \code{xlim}, \code{ylim} and \code{limits} control the limits of the x-axis, y-axis and
 colorbar scales.
 \item \code{ncol} and \code{nrow} set the number of columns and rows in a faceted plot.

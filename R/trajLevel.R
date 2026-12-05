@@ -20,7 +20,7 @@
 #' air masses of the highest concentration trajectories compared with the
 #' trajectories on average. The comparison is made by comparing the percentage
 #' change in gridded frequencies. For example, such a plot could show that the
-#' top 10\% of concentrations of PM10 tend to originate from air-mass origins to
+#' top 10% of concentrations of PM10 tend to originate from air-mass origins to
 #' the east.
 #'
 #' If `statistic = "pscf"` then the Potential Source Contribution Function is
@@ -64,7 +64,7 @@
 #'   set of trajectories to understand the differences in frequencies of the
 #'   origin of air masses. The comparison is made by comparing the percentage
 #'   change in gridded frequencies. For example, such a plot could show that the
-#'   top 10\% of concentrations of PM10 tend to originate from air-mass origins
+#'   top 10% of concentrations of PM10 tend to originate from air-mass origins
 #'   to the east.
 #'
 #'   - `"pscf"` for a Potential Source Contribution Function map. This statistic
@@ -83,8 +83,8 @@
 #'   `lon.inc` and `lat.inc` is passed to the `binwidth` argument of
 #'   [ggplot2::geom_hex()].
 #'
-#' @param min.bin The minimum number of unique points in a grid cell. Counts
-#'   below `min.bin` are set as missing.
+#' @param min.bin The minimum number of unique points in a grid cell. Grid cells
+#'   with fewer than `min.bin` points are not shown.
 #'
 #' @param .combine When statistic is "SQTBA" it is possible to combine lots of
 #'   receptor locations to derive a single map. `.combine` identifies the column
@@ -165,7 +165,7 @@ trajLevel <- function(
   lon = "lon",
   lat = "lat",
   pollutant = "height",
-  type = "default",
+  type = NULL,
   smooth = FALSE,
   statistic = "frequency",
   percentile = 90,
@@ -201,6 +201,9 @@ trajLevel <- function(
   key = NULL,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   rlang::check_installed(c("sf", "rnaturalearth"))
   if (!map.res %in% c(10, 50, 110, "small", "medium", "large")) {
     cli::cli_abort(
@@ -243,8 +246,10 @@ trajLevel <- function(
   )
 
   # check that SQTBA is not being used with a type
-  if (statistic == "sqtba" && type != "default") {
-    cli::cli_abort("{.arg type} not available when {.arg statistic} is {.val sqtba}.")
+  if (statistic == "sqtba" && !is.null(type)) {
+    cli::cli_abort(
+      "{.arg type} not available when {.arg statistic} is {.val sqtba}."
+    )
   }
 
   # variables needed in trajectory plots
@@ -257,17 +262,21 @@ trajLevel <- function(
 
   # check data and set up
   check_type(type, max = 2)
-  mydata <- checkPrep(mydata, vars, type, remove.calm = FALSE) |>
+  mydata <- check_prep(
+    mydata,
+    vars,
+    type,
+    require_data = TRUE
+  ) |>
     check_numeric(vars = c("lat", "lon", pollutant))
+
+  # make trajectories crossing the 180th meridian continuous, before gridding
+  unwrapped <- unwrap_traj_lon(mydata, by = c("date", type, .combine))
+  mydata <- unwrapped$data
 
   # extra.args
   extra.args <- capture_dots(...)
 
-  extra.args$ylab <- extra.args$ylab %||% ""
-  extra.args$xlab <- extra.args$xlab %||% ""
-  extra.args$title <- extra.args$title %||% ""
-  extra.args$subtitle <- extra.args$subtitle %||% ""
-  extra.args$caption <- extra.args$caption %||% ""
   extra.args$border <- extra.args$border %||% NA
 
   if ("method" %in% names(extra.args)) {
@@ -278,6 +287,11 @@ trajLevel <- function(
       cli::cli_warn("Setting {.arg statistic} to {.val hexbin}.")
       statistic <- "hexbin"
     }
+  }
+
+  # without hexbin, ggplot2 drops the layer with a warning, leaving a blank plot
+  if (statistic == "hexbin") {
+    rlang::check_installed("hexbin", reason = "to use `statistic = \"hexbin\"`.")
   }
 
   if (missing(key.title)) {
@@ -385,8 +399,7 @@ trajLevel <- function(
         map_type(
           out_data,
           type = type,
-          \(x) smooth_trajgrid(x, z = pollutant),
-          .include_default = TRUE
+          \(x) smooth_trajgrid(x, z = pollutant)
         )
     }
 
@@ -425,8 +438,7 @@ trajLevel <- function(
         map_type(
           mydata,
           type = type,
-          \(x) smooth_trajgrid(x, z = pollutant),
-          .include_default = TRUE
+          \(x) smooth_trajgrid(x, z = pollutant)
         )
     }
 
@@ -473,7 +485,7 @@ trajLevel <- function(
         mydata,
         N = length(date),
         date = utils::head(date, 1),
-        count = length(which(.data[[pollutant]] > Q90)) / N,
+        count = length(which(.data[[pollutant]] > Q90)) / .data$N,
         .by = dplyr::all_of(vars)
       )
 
@@ -505,8 +517,7 @@ trajLevel <- function(
         map_type(
           out_data,
           type = type,
-          \(x) smooth_trajgrid(x, z = pollutant),
-          .include_default = TRUE
+          \(x) smooth_trajgrid(x, z = pollutant)
         )
     }
 
@@ -570,14 +581,12 @@ trajLevel <- function(
     # prep output data
     names(mydata)[names(mydata) == "n"] <- "count"
 
-    # set include_default to be FALSE as sqtba doesn't use type
     if (smooth) {
       mydata <-
         map_type(
           mydata,
           type = type,
-          \(x) smooth_trajgrid(x, z = pollutant),
-          .include_default = FALSE
+          \(x) smooth_trajgrid(x, z = pollutant)
         )
     }
 
@@ -654,8 +663,7 @@ trajLevel <- function(
         map_type(
           mydata,
           type = type,
-          \(x) smooth_trajgrid(x, z = pollutant),
-          .include_default = TRUE
+          \(x) smooth_trajgrid(x, z = pollutant)
         )
     }
 
@@ -710,11 +718,8 @@ trajLevel <- function(
 
   # to allow for basemaps to be multicoloured, we need to work out the number of
   # panels in the plot
-  n_types <- c()
-  for (i in type) {
-    n_types <- c(n_types, nlevels(mydata[[i]]))
-  }
-  n_types <- purrr::reduce(n_types, .f = `*`)
+  # (one panel if there is no `type`)
+  n_types <- prod(vapply(type, function(i) nlevels(mydata[[i]]), integer(1)))
 
   # turn data into spatial object
   out_data_sf <-
@@ -760,14 +765,10 @@ trajLevel <- function(
       auto.text = auto.text,
       wd.res = extra.args$wd.res %||% 8
     ) +
-    ggplot2::labs(
-      x = quickText(extra.args$xlab, auto.text),
-      y = quickText(extra.args$ylab, auto.text),
-      title = quickText(extra.args$title, auto.text),
-      subtitle = quickText(extra.args$subtitle, auto.text),
-      caption = quickText(extra.args$caption, auto.text),
-      tag = quickText(extra.args$tag, auto.text),
-      fill = quickText(key.title, auto.text = auto.text)
+    labs_openair(
+      extra.args,
+      auto.text,
+      fill = key.title
     )
 
   # add map if requested
@@ -782,15 +783,18 @@ trajLevel <- function(
         map.border = map.border,
         map.alpha = map.alpha,
         map.lwd = map.lwd,
-        map.lty = map.lty
+        map.lty = map.lty,
+        xlim = extra.args$xlim,
+        ylim = extra.args$ylim,
+        shift_lon = unwrapped$shifted
       )
   }
 
   # each statistic needs different handling
   is_discrete <- is.factor(out_data_sf[[pollutant]])
 
-  # discrete statistics
-  if (is_discrete && statistic != "hexbin") {
+  # gridded statistics, binned (discrete) or continuous
+  if (statistic != "hexbin") {
     thePlot <-
       thePlot +
       ggplot2::geom_sf(
@@ -799,36 +803,13 @@ trajLevel <- function(
         colour = extra.args$border,
         show.legend = TRUE
       ) +
-      ggplot2::scale_fill_manual(
-        values = resolve_colour_opts(
-          cols,
-          n = dplyr::n_distinct(levels(out_data_sf[[pollutant]]))
-        ),
-        drop = FALSE
-      ) +
-      ggplot2::guides(
-        fill = guide_openair(
-          key.position,
-          reverse = TRUE,
-          ncol = key.columns,
-          nrow = key.rows
-        )
-      )
-  }
-
-  # continuous statistics
-  if (!is_discrete && statistic != "hexbin") {
-    thePlot <-
-      thePlot +
-      ggplot2::geom_sf(
-        data = out_data_sf,
-        ggplot2::aes(fill = .data[[pollutant]]),
-        colour = extra.args$border,
-        show.legend = TRUE
-      ) +
-      ggplot2::scale_fill_gradientn(
-        colours = resolve_colour_opts(cols, 100),
-        oob = scales::oob_squish,
+      scale_fill_openair(
+        is_discrete,
+        cols = cols,
+        key.position = key.position,
+        levels = levels(out_data_sf[[pollutant]]),
+        key.columns = key.columns,
+        key.rows = key.rows,
         na.value = NA,
         limits = limits,
         transform = get_scale_transform(trans)
@@ -848,7 +829,10 @@ trajLevel <- function(
           map.border = map.border,
           map.alpha = 0,
           map.lwd = map.lwd,
-          map.lty = map.lty
+          map.lty = map.lty,
+          xlim = extra.args$xlim,
+          ylim = extra.args$ylim,
+          shift_lon = unwrapped$shifted
         )
     }
 
@@ -908,7 +892,8 @@ trajLevel <- function(
           map.border = map.border,
           map.alpha = map.alpha,
           map.lwd = map.lwd,
-          map.lty = map.lty
+          map.lty = map.lty,
+          shift_lon = unwrapped$shifted
         )
     }
 
@@ -951,28 +936,22 @@ trajLevel <- function(
         )
     } else if (is.null(break_opts$breaks)) {
       thePlot <- thePlot +
-        ggplot2::scale_fill_gradientn(
-          colours = resolve_colour_opts(cols, 100),
-          oob = scales::oob_squish,
+        scale_fill_openair(
+          FALSE,
+          cols = cols,
+          key.position = key.position,
           na.value = NA,
           limits = limits
-        ) +
-        ggplot2::guides(
-          fill = guide_openair(key.position, type = "colourbar")
         )
     } else {
+      # levels come from after_stat(), so aren't known here
       thePlot <- thePlot +
-        ggplot2::scale_fill_discrete(
-          palette = \(x) resolve_colour_opts(cols, x),
-          drop = FALSE
-        ) +
-        ggplot2::guides(
-          fill = guide_openair(
-            key.position,
-            reverse = TRUE,
-            ncol = key.columns,
-            nrow = key.rows
-          )
+        scale_fill_openair(
+          TRUE,
+          cols = cols,
+          key.position = key.position,
+          key.columns = key.columns,
+          key.rows = key.rows
         )
     }
   }
@@ -980,19 +959,11 @@ trajLevel <- function(
   # make legends full width
   thePlot <- thePlot + theme_legend_key(key.position)
 
-  if (plot) {
-    plot(thePlot)
-  }
-
-  output <-
-    list(
-      plot = thePlot,
-      data = out_data,
-      call = match.call()
-    )
-  class(output) <- "openair"
-
-  invisible(output)
+  new_openair(
+    plot = thePlot,
+    data = out_data,
+    draw = plot
+  )
 }
 
 # SQTBA functions -------------------------------------------------------

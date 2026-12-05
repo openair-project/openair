@@ -247,10 +247,8 @@ importImperial <-
     names(thedata) <- tolower(names(thedata))
 
     ## if particular pollutants have been selected
-    if (!missing(pollutant)) {
-      if (pollutant != "all") {
-        thedata <- thedata[, c("date", pollutant, "site", "code")]
-      }
+    if (!"all" %in% pollutant) {
+      thedata <- thedata[, c("date", pollutant, "site", "code")]
     }
 
     ## change units to mass units, use values in ugm3Conversion table

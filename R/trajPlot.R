@@ -87,6 +87,7 @@
 #' @param origin If true a filled circle dot is shown to mark the receptor
 #'   point.
 #'
+#' @return an [openair][openair-package] object
 #' @export
 #' @family trajectory analysis functions
 #' @author David Carslaw
@@ -128,7 +129,7 @@ trajPlot <- function(
   lon = "lon",
   lat = "lat",
   pollutant = NULL,
-  type = "default",
+  type = NULL,
   group = NULL,
   cols = "default",
   theme = "default",
@@ -155,6 +156,10 @@ trajPlot <- function(
   key = NULL,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+  group <- normalise_type(group)
+
   rlang::check_installed(c("sf", "rnaturalearth"))
   if (!map.res %in% c(10, 50, 110, "small", "medium", "large")) {
     cli::cli_abort(
@@ -199,8 +204,8 @@ trajPlot <- function(
   # if group is present, need to add that list of variables unless it is a
   # pre-defined date-based one
   if (!is.null(group)) {
-    if (group %in% dateTypes || any(type %in% dateTypes)) {
-      if (group %in% dateTypes) {
+    if (group %in% date_types || any(type %in% date_types)) {
+      if (group %in% date_types) {
         vars <- unique(c(vars, "date")) ## don't need group because it is
         ## defined by date
       } else {
@@ -213,7 +218,12 @@ trajPlot <- function(
 
   # check data and prepare for plotting
   check_type(type, max = 2)
-  mydata <- checkPrep(mydata, vars, type, remove.calm = FALSE)
+  mydata <- check_prep(
+    mydata,
+    vars,
+    type,
+    require_data = TRUE
+  )
   mydata <- cutData(mydata, type = type, ...)
 
   # prepare group, unless `pollutant` is being used; numeric groups are binned
@@ -233,6 +243,10 @@ trajPlot <- function(
 
   # remove any rows with missing lat/lon
   mydata <- dplyr::filter(mydata, !is.na(lat), !is.na(lon))
+
+  # make trajectories crossing the 180th meridian continuous
+  unwrapped <- unwrap_traj_lon(mydata, by = c("date", type))
+  mydata <- unwrapped$data
 
   # slect only full length trajectories
   mydata <- mydata[order(mydata$date, mydata$hour.inc), ]
@@ -263,16 +277,16 @@ trajPlot <- function(
   # extra.args
   extra.args <- capture_dots(...)
 
+  # check if deprecated key.header / key.footer are being used
+  if (uses_key_header(extra.args)) {
+    key.title <- check_key_header(key.title, extra.args)
+  }
+
   # aspect, size
   extra.args$plot.type <- extra.args$plot.type %||% "l"
   extra.args$size <- extra.args$size %||% 1
   extra.args$linetype <- extra.args$linetype %||% 1
   extra.args$linewidth <- extra.args$linewidth %||% 1
-  extra.args$ylab <- extra.args$ylab %||% ""
-  extra.args$xlab <- extra.args$xlab %||% ""
-  extra.args$title <- extra.args$title %||% NULL
-  extra.args$subtitle <- extra.args$subtitle %||% NULL
-  extra.args$caption <- extra.args$caption %||% NULL
   extra.args$alpha <- extra.args$alpha %||% 1
 
   # convert traj data to simple features
@@ -312,11 +326,8 @@ trajPlot <- function(
 
   # to allow for basemaps to be multicoloured, we need to work out the number of
   # panels in the plot
-  n_types <- c()
-  for (i in type) {
-    n_types <- c(n_types, nlevels(sf_lines[[i]]))
-  }
-  n_types <- purrr::reduce(n_types, .f = `*`)
+  # (one panel if there is no `type`)
+  n_types <- prod(vapply(type, function(i) nlevels(sf_lines[[i]]), integer(1)))
 
   # base plot & themes
   thePlot <- ggplot2::ggplot() +
@@ -333,14 +344,10 @@ trajPlot <- function(
       auto.text = auto.text,
       wd.res = extra.args$wd.res %||% 8
     ) +
-    ggplot2::labs(
-      x = quickText(extra.args$xlab, auto.text),
-      y = quickText(extra.args$ylab, auto.text),
-      title = quickText(extra.args$title, auto.text),
-      subtitle = quickText(extra.args$subtitle, auto.text),
-      caption = quickText(extra.args$caption, auto.text),
-      tag = quickText(extra.args$tag, auto.text),
-      colour = quickText(key.title, auto.text)
+    labs_openair(
+      extra.args,
+      auto.text,
+      colour = key.title
     )
 
   # add map if requested
@@ -355,7 +362,10 @@ trajPlot <- function(
         map.border = map.border,
         map.alpha = map.alpha,
         map.lwd = map.lwd,
-        map.lty = map.lty
+        map.lty = map.lty,
+        xlim = extra.args$xlim,
+        ylim = extra.args$ylim,
+        shift_lon = unwrapped$shifted
       )
   }
 
@@ -397,15 +407,11 @@ trajPlot <- function(
 
   # colours
   if (is.factor(mydata[[group]])) {
-    n_cols <- dplyr::n_distinct(levels(mydata[[group]]))
+    n_cols <- nlevels(mydata[[group]])
     thePlot <-
       thePlot +
-      ggplot2::scale_color_manual(
-        values = resolve_colour_opts(
-          cols,
-          n = n_cols
-        ),
-        drop = FALSE,
+      scale_discrete_openair(
+        cols,
         labels = \(x) label_openair(x, auto_text = auto.text)
       ) +
       ggplot2::guides(
@@ -441,19 +447,11 @@ trajPlot <- function(
     thePlot <- thePlot + theme_legend_key(key.position)
   }
 
-  if (plot) {
-    plot(thePlot)
-  }
-
-  output <-
-    list(
-      plot = thePlot,
-      data = dplyr::tibble(mydata),
-      call = match.call()
-    )
-  class(output) <- "openair"
-
-  invisible(output)
+  new_openair(
+    plot = thePlot,
+    data = dplyr::tibble(mydata),
+    draw = plot
+  )
 }
 
 # Function that adds a world map as an sf layer
@@ -466,9 +464,21 @@ layer_worldmap <- function(
   map.border,
   map.alpha,
   map.lwd,
-  map.lty
+  map.lty,
+  xlim = NULL,
+  ylim = NULL,
+  shift_lon = FALSE
 ) {
-  map_sf <- rnaturalearth::ne_countries(scale = map.res) |>
+  map_sf <- rnaturalearth::ne_countries(scale = map.res)
+
+  # trajectories crossing the 180th meridian are plotted with 0-360
+  # longitudes (see unwrap_traj_lon()), so lat/lon maps must match
+  if (shift_lon && isTRUE(sf::st_is_longlat(sf::st_crs(crs)))) {
+    map_sf <- shift_worldmap(map_sf)
+  }
+
+  map_sf <- map_sf |>
+    crop_worldmap(crs = crs, xlim = xlim, ylim = ylim) |>
     sf::st_transform(crs = crs)
 
   if (!map.fill) {
@@ -489,5 +499,121 @@ layer_worldmap <- function(
     alpha = map.alpha,
     linewidth = map.lwd / 10,
     linetype = map.lty
+  )
+}
+
+# If any trajectory crosses the 180th meridian (i.e., jumps by more than 180
+# degrees longitude between consecutive points), move all longitudes to 0-360
+# so trajectories are continuous, e.g., 179, 181, 183 rather than 179, -179,
+# -177. Otherwise they are drawn (and gridded) across the whole world. `by`
+# identifies individual trajectories. Returns the data and whether it changed.
+unwrap_traj_lon <- function(mydata, by = "date") {
+  crosses_180 <- mydata |>
+    dplyr::filter(!is.na(.data$lon)) |>
+    dplyr::arrange(.data$hour.inc) |>
+    dplyr::summarise(
+      jump = any(abs(diff(.data$lon)) > 180),
+      .by = dplyr::any_of(by)
+    ) |>
+    dplyr::pull("jump") |>
+    any()
+
+  if (crosses_180) {
+    mydata$lon <- mydata$lon %% 360
+  }
+
+  list(data = mydata, shifted = crosses_180)
+}
+
+# Move a lat/lon world map to 0-360 longitudes, to match trajectories that have
+# been through unwrap_traj_lon()
+shift_worldmap <- function(world) {
+  s2_was_on <- sf::sf_use_s2()
+  suppressMessages(sf::sf_use_s2(FALSE))
+  on.exit(suppressMessages(sf::sf_use_s2(s2_was_on)), add = TRUE)
+
+  # NB: repair after shifting, as shifting can make polygons invalid (e.g.,
+  # Antarctica, which spans all longitudes)
+  world |>
+    sf::st_shift_longitude() |>
+    sf::st_make_valid() |>
+    suppressWarnings() |>
+    suppressMessages()
+}
+
+# Crop the (lat/lon) world map to the plotted area before it is projected.
+# Projecting the whole world into a local projection (e.g., NZTM, EPSG:2193)
+# smears countries far from its centre, or across its edges, into bands across
+# the plot. `xlim`/`ylim` are the plot limits in `crs`. Clipping is planar
+# (GEOS) in lat/lon, as s2 rejects some Natural Earth polygons; regions crossing
+# the 180th meridian are handled by working in 0-360 longitudes. Falls back to
+# the whole map if anything goes wrong.
+crop_worldmap <- function(world, crs, xlim = NULL, ylim = NULL, expand = 0.5) {
+  # geographic coordinates don't have this problem, and the map is already
+  # split at the 180th meridian
+  if (
+    is.null(xlim) || is.null(ylim) || isTRUE(sf::st_is_longlat(sf::st_crs(crs)))
+  ) {
+    return(world)
+  }
+
+  # planar clipping in lat/lon (restore the user's s2 setting afterwards)
+  s2_was_on <- sf::sf_use_s2()
+  suppressMessages(sf::sf_use_s2(FALSE))
+  on.exit(suppressMessages(sf::sf_use_s2(s2_was_on)), add = TRUE)
+
+  tryCatch(
+    {
+      dx <- diff(xlim) * expand
+      dy <- diff(ylim) * expand
+      region <-
+        sf::st_bbox(
+          c(
+            xmin = xlim[[1]] - dx,
+            xmax = xlim[[2]] + dx,
+            ymin = ylim[[1]] - dy,
+            ymax = ylim[[2]] + dy
+          ),
+          crs = sf::st_crs(crs)
+        ) |>
+        sf::st_as_sfc() |>
+        # add vertices so the region keeps its shape in lat/lon
+        sf::st_segmentize(dfMaxLength = max(diff(xlim), diff(ylim)) / 50) |>
+        sf::st_transform(crs = 4326)
+
+      # unwrap the region's longitudes so it is one continuous polygon, even if
+      # it crosses the 180th meridian (e.g., 170 to 190 rather than 170, -170)
+      coords <- sf::st_coordinates(region)
+      lon_step <- ((diff(coords[, "X"]) + 180) %% 360) - 180
+      lon <- coords[1, "X"] + c(0, cumsum(lon_step))
+      # close the ring exactly; if it doesn't nearly close, the region encloses
+      # a pole and can't be cropped this way (falls back to the whole map)
+      stopifnot(abs(lon[length(lon)] - lon[1]) < 1e-6)
+      lon[length(lon)] <- lon[1]
+      crosses_180 <- min(lon) < -180 || max(lon) > 180
+      if (crosses_180) {
+        # put the region in 0-360 longitudes, to match a shifted world map
+        lon <- lon - 360 * floor(min(lon) / 360)
+      }
+      region <- sf::st_sfc(
+        sf::st_polygon(list(cbind(lon, coords[, "Y"]))),
+        crs = 4326
+      )
+
+      # NB: don't overwrite `world`, so the fallback returns the original
+      # NB: repair *after* shifting, as shifting can itself make polygons
+      # invalid (e.g., Antarctica, which spans all longitudes)
+      clipped <- world
+      if (crosses_180) {
+        clipped <- sf::st_shift_longitude(clipped)
+      }
+      clipped <- sf::st_make_valid(clipped)
+
+      clipped |>
+        sf::st_intersection(region) |>
+        suppressWarnings() |>
+        suppressMessages()
+    },
+    error = function(e) world
   )
 }

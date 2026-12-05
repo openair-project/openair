@@ -10,7 +10,7 @@ conditionalEval(
   mod = "mod",
   var.obs = "var.obs",
   var.mod = "var.mod",
-  type = "default",
+  type = NULL,
   bins = 31,
   statistic = "MB",
   cols = "YlOrRd",
@@ -37,11 +37,11 @@ calculated. Can be more than length one e.g. \code{var.obs = c("nox.obs", "ws.ob
 calculated. Can be more than length one e.g. \code{var.mod = c("nox.mod", "ws.mod")}.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
-before plotting. \code{"default"} produces a single panel using the entire
-dataset. Any other options will split the plot into different panels - a
-roughly square grid of panels if one \code{type} is given, or a 2D matrix of
-panels if two \code{types} are given. \code{type} is always passed to \code{\link[=cutData]{cutData()}},
-and can therefore be any of:
+before plotting. \code{NULL} (the default) produces a single panel using the
+entire dataset. Any other options will split the plot into different
+panels - a roughly square grid of panels if one \code{type} is given, or a 2D
+matrix of panels if two \code{types} are given. \code{type} is always passed to
+\code{\link[=cutData]{cutData()}}, and can therefore be any of:
 \itemize{
 \item A built-in type defined in \code{\link[=cutData]{cutData()}} (e.g., \code{"season"}, \code{"year"},
 \code{"weekday"}, etc.). For example, \code{type = "season"} will split the plot into
@@ -61,12 +61,12 @@ given, the first is used for the columns and the second for the rows.}
 \item{bins}{Number of bins to be used in calculating the different quantile
 levels.}
 
-\item{statistic}{Statistic(s) to be plotted. Can be \dQuote{MB},
-\dQuote{NMB}, \dQuote{r}, \dQuote{COE}, \dQuote{MGE}, \dQuote{NMGE},
-\dQuote{RMSE} and \dQuote{FAC2}. \code{statistic} can also be a variable
-name in the data frame or a date-based type (e.g. \dQuote{season}), in
+\item{statistic}{Statistic(s) to be plotted. Can be \code{"MB"},
+\code{"NMB"}, \code{"r"}, \code{"COE"}, \code{"MGE"}, \code{"NMGE"},
+\code{"RMSE"} and \code{"FAC2"}. \code{statistic} can also be a variable
+name in the data frame or a date-based type (e.g. \code{"season"}), in
 which case the plot shows the proportions of that variable across the
-prediction intervals. A special case is \dQuote{cluster}.}
+prediction intervals. A special case is \code{"cluster"}.}
 
 \item{cols}{Colours to use for plotting. Can be a pre-set palette (e.g.,
 \code{"turbo"}, \code{"viridis"}, \code{"tol"}, \code{"Dark2"}, etc.) or a user-defined vector
@@ -75,8 +75,8 @@ of R colours (e.g., \code{c("yellow", "green", "blue", "black")} - see
 colour palette more closely (e.g., \code{palette}, \code{direction}, \code{alpha}, etc.).
 See \code{\link[=openColours]{openColours()}} and \code{\link[=colourOpts]{colourOpts()}} for more details.}
 
-\item{col.var}{Colours for the additional variables. See \code{openColours}
-for more details.}
+\item{col.var}{Colours for the additional variables. See \code{\link[=openColours]{openColours()}}
+and \code{\link[=colourOpts]{colourOpts()}} for more details.}
 
 \item{theme}{A string representing an overall plot theme, defaulting to
 \code{"default"}. This option makes sweeping changes to non-data plot features
@@ -122,8 +122,21 @@ This may be useful when the plot \emph{data} is of more interest, or the plot is
 required to appear later (e.g., later in a Quarto document, or to be saved
 to a file).}
 
-\item{...}{Other graphical parameters passed onto \code{\link[=conditionalQuantile]{conditionalQuantile()}}
-and \code{\link[=cutData]{cutData()}}.}
+\item{...}{Additional graphical options:
+\itemize{
+\item \code{title}, \code{subtitle} and \code{caption} label the whole figure, and \code{xlab},
+\code{ylab} and \code{tag} label the right-hand panel. These are passed through
+\code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}, and can be set to \code{NULL} to remove a
+default label.
+\item \code{ncol}, \code{nrow} and \code{scales} control the faceting of the right-hand panel
+when using \code{type}.
+\item \code{fontsize} sets the overall font size.
+\item \code{lineend}, \code{linejoin} and \code{linemitre} control how lines are drawn in the
+right-hand panel.
+}}
+}
+\value{
+an \link[=openair-package]{openair} object
 }
 \description{
 This function enhances \code{\link[=conditionalQuantile]{conditionalQuantile()}} by also considering how other
@@ -155,10 +168,10 @@ speed into four quantiles and plot the proportions of each.
 Second, \code{conditionalEval} can simultaneously plot the model performance
 of other observed/predicted variable \strong{pairs} according to different
 model evaluation statistics. These statistics derive from the
-\code{\link[=modStats]{modStats()}} function and include \dQuote{MB}, \dQuote{NMB},
-\dQuote{r}, \dQuote{COE}, \dQuote{MGE}, \dQuote{NMGE}, \dQuote{RMSE} and
-\dQuote{FAC2}. More than one statistic can be supplied e.g. \code{statistic = c("NMB", "COE")}. Bootstrap samples are taken from the corresponding values
-of other variables to be plotted and their statistics with 95\\% confidence
+\code{\link[=modStats]{modStats()}} function and include \code{"MB"}, \code{"NMB"},
+\code{"r"}, \code{"COE"}, \code{"MGE"}, \code{"NMGE"}, \code{"RMSE"} and
+\code{"FAC2"}. More than one statistic can be supplied e.g. \code{statistic = c("NMB", "COE")}. Bootstrap samples are taken from the corresponding values
+of other variables to be plotted and their statistics with 95\% confidence
 intervals calculated. In this case, the model \emph{performance} of other
 variables is shown across the same intervals of \code{mod}, rather than just
 the values of single variables. In this second case the model would need to

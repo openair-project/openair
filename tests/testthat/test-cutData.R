@@ -277,3 +277,10 @@ test_that("numeric labels stay aligned when a quantile bin is empty", {
   expect_identical(as.character(out$z), c("z 0 to 2.5", "z 7.5 to 10"))
   expect_equal(nlevels(out$z), 4L)
 })
+
+test_that("cutData() with no type returns the data unchanged", {
+  d <- head(mydata, 10)
+  expect_equal(cutData(d), d)
+  expect_equal(cutData(d, type = NULL), d)
+  expect_true("default" %in% names(cutData(d, type = "default")))
+})

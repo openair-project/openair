@@ -159,6 +159,9 @@ listed. Not used when \code{data_type} is \code{"annual"}, \code{"monthly"} or \
 \item{progress}{Show a progress bar when many sites/years are being imported?
 Defaults to \code{TRUE}.}
 }
+\value{
+a \code{tibble}
+}
 \description{
 These functions act as wrappers for \code{\link[=importUKAQ]{importUKAQ()}} to import air pollution
 data from a range of UK networks including the Automatic Urban and Rural

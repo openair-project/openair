@@ -150,3 +150,46 @@ test_that("datePad preserves POSIXct timezone", {
 
   expect_equal(attr(result$date, "tzone"), attr(mydata$date, "tzone"))
 })
+
+# --- start.date / end.date parsing -------------------------------------------
+
+test_that("start.date accepts dd/mm/yyyy without misreading it", {
+  dat <- make_gappy()
+  out <- datePad(dat, start.date = "31/12/2002")
+  expect_equal(min(out$date), as.POSIXct("2002-12-31", tz = "GMT"))
+  expect_equal(out, datePad(dat, start.date = "2002-12-31"))
+})
+
+test_that("start.date/end.date work with Date columns", {
+  dd <- data.frame(date = as.Date("2020-01-05") + 0:1, x = 1:2)
+  out <- datePad(dd, start.date = "1/1/2020", end.date = "2020-01-08")
+  expect_s3_class(out$date, "Date")
+  expect_equal(out$date, as.Date("2020-01-01") + 0:7)
+})
+
+test_that("unparseable start.date/end.date give an informative error", {
+  expect_error(datePad(make_gappy(), start.date = "foo"), "start.date")
+  expect_error(datePad(make_gappy(), end.date = "12/31/2003"), "end.date")
+})
+
+# --- Date columns with intervals other than one day --------------------------
+
+test_that("Date columns with a multi-day interval are padded", {
+  dd <- data.frame(date = as.Date("2020-01-01") + c(0, 2, 6), x = 1:3)
+  out <- datePad(dd)
+  expect_equal(out$date, as.Date("2020-01-01") + c(0, 2, 4, 6))
+  expect_equal(out$x, c(1L, 2L, NA, 3L))
+
+  wk <- data.frame(date = as.Date("2020-01-01") + c(0, 7, 21), x = 1:3)
+  expect_equal(datePad(wk)$date, as.Date("2020-01-01") + c(0, 7, 14, 21))
+  expect_equal(
+    datePad(wk, interval = "2 days")$date[1:3],
+    as.Date("2020-01-01") + c(0, 2, 4)
+  )
+})
+
+test_that("sub-daily intervals give a clear error with Date columns", {
+  dd <- data.frame(date = as.Date("2020-01-01") + 0:2, x = 1:3)
+  expect_error(datePad(dd, interval = "1 hour"), "whole number of days")
+  expect_error(datePad(dd, interval = "36 hour"), "whole number of days")
+})

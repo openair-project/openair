@@ -13,7 +13,7 @@ get_facet <- function(
   wd_layout = NULL
 ) {
   fun <- NULL
-  if (any(type != "default")) {
+  if (!is.null(type)) {
     # need special handling for strip.position
     strip.position <- extra.args$strip.position %||% "top"
 
@@ -79,6 +79,121 @@ get_facet <- function(
   fun
 }
 
+# Labels ------------------------------------------------------------------
+
+# Build the labels of an openair plot as a `ggplot2::labs()` object.
+#
+# Every openair plotting function should set its labels through this function
+# so that they are all handled in the same way:
+#
+# 1. A value supplied by the user via `...` (`xlab`, `ylab`, `title`,
+#    `subtitle`, `caption`, `tag`) takes precedence over the function's
+#    default. Users can pass `NULL` (e.g., `caption = NULL`) to remove a default
+#    label.
+#
+# 2. The label is passed through `quickText()` if `auto.text` applies to that
+#    part of the plot (see `use_quicktext()`).
+#
+# Legend titles are supplied by aesthetic via `...` (e.g., `fill = key.title`)
+# and are set here rather than via `name` in a scale or `title` in a guide, so
+# that users can override them with `+ ggplot2::labs()`. Labels for aesthetics
+# that aren't used by the plot are ignored by ggplot2, so it is safe to supply
+# the legend title for every aesthetic a plot might use.
+labs_openair <- function(
+  extra.args = list(),
+  auto.text = TRUE,
+  x = NULL,
+  y = NULL,
+  title = NULL,
+  subtitle = NULL,
+  caption = NULL,
+  tag = NULL,
+  ...
+) {
+  # plot-level labels: user-supplied value (if any), else function default
+  defaults <- list(
+    x = x,
+    y = y,
+    title = title,
+    subtitle = subtitle,
+    caption = caption,
+    tag = tag
+  )
+  user_names <- c(
+    x = "xlab",
+    y = "ylab",
+    title = "title",
+    subtitle = "subtitle",
+    caption = "caption",
+    tag = "tag"
+  )
+
+  labels <- lapply(names(defaults), function(part) {
+    label <- resolve_label(extra.args, user_names[[part]], defaults[[part]])
+    label_part(label, part, auto.text)
+  })
+  names(labels) <- names(defaults)
+
+  # legend titles, supplied by aesthetic
+  legend <- lapply(rlang::list2(...), label_part, "legend", auto.text)
+
+  # build with `do.call()` so that NULL labels remove the label
+  do.call(ggplot2::labs, c(labels, legend))
+}
+
+# Overall title, subtitle and caption for a multi-panel (patchwork) openair
+# plot, resolved in the same way as `labs_openair()`. Axis labels and legend
+# titles belong to the individual panels, so are set with `labs_openair()`
+# there. `...` is passed to `patchwork::plot_annotation()` (e.g., `theme`).
+annotation_openair <- function(
+  extra.args = list(),
+  auto.text = TRUE,
+  title = NULL,
+  subtitle = NULL,
+  caption = NULL,
+  ...
+) {
+  defaults <- list(title = title, subtitle = subtitle, caption = caption)
+  labels <- purrr::imap(defaults, \(default, part) {
+    label_part(resolve_label(extra.args, part, default), part, auto.text)
+  })
+
+  patchwork::plot_annotation(
+    title = labels$title,
+    subtitle = labels$subtitle,
+    caption = labels$caption,
+    ...
+  )
+}
+
+# The value for a label: the user's value if they supplied one (even `NULL`),
+# else the default
+resolve_label <- function(extra.args, name, default) {
+  if (name %in% names(extra.args)) {
+    extra.args[[name]]
+  } else {
+    default
+  }
+}
+
+# Pass a single label through `quickText()` if `auto.text` applies to `part`
+label_part <- function(text, part, auto.text) {
+  if (is.null(text)) {
+    return(NULL)
+  }
+  quickText(text, auto.text = use_quicktext(auto.text, part))
+}
+
+# Should `quickText()` be applied to a given part of the plot?
+#
+# `part` is one of "x", "y", "title", "subtitle", "caption", "tag" or
+# "legend". Currently `auto.text` is a single `TRUE`/`FALSE` applying to all
+# parts; this is the single place to extend if `auto.text` is to target
+# specific parts of a plot.
+use_quicktext <- function(auto.text, part) {
+  isTRUE(auto.text)
+}
+
 # Guides ------------------------------------------------------------------
 
 # ggplot2 legend, colourbar or coloursteps with openair's title/text placement.
@@ -141,17 +256,127 @@ theme_legend_key <- function(
 
 # Scales ------------------------------------------------------------------
 
+# Discrete colour scale from an openair `cols` palette (see colourOpts()).
+#
+# Colours are generated for the number of levels the scale shows, so they
+# always match. `drop = FALSE` keeps levels with no data, so each level gets
+# the same colour whatever data are present. Other arguments (`breaks`,
+# `labels`, `guide`, `na.translate`...) are passed to ggplot2::discrete_scale().
+scale_discrete_openair <- function(
+  cols,
+  ...,
+  aesthetics = "colour",
+  drop = FALSE,
+  na.value = "grey50"
+) {
+  ggplot2::discrete_scale(
+    aesthetics = aesthetics,
+    palette = \(n) resolve_colour_opts(cols, n = n),
+    drop = drop,
+    na.value = na.value,
+    ...
+  )
+}
+
+# The fill scale and legend for plots coloured by a value, e.g., the surface of
+# polarPlot() or the tiles of trendLevel(). If `categorical` (i.e., `breaks`
+# were used to bin the values), a manual scale with one colour per level of
+# `levels` and a legend; otherwise a squished gradient with a colourbar. If the
+# levels aren't known when the scale is built (e.g., binned hexbin counts, from
+# after_stat()), leave `levels` as `NULL` and the colours are chosen when the
+# plot is drawn.
+#
+# Returns a list, so it can be added to a plot with `+`. `aesthetics` (e.g.,
+# both "fill" and "colour" for surfaces drawn with both) share the scale; only
+# `legend_aes` shows a legend. `transform` is a scales transform object, e.g.,
+# from get_scale_transform(). `labels` labels a continuous scale.
+#
+# By default, colourbars on a linear scale use pretty breaks, which label more
+# usefully than ggplot2's default (which can show as few as two labels). Other
+# transforms (e.g., log) keep the transform's own breaks, as pretty breaks would
+# bunch up at one end.
+scale_fill_openair <- function(
+  categorical,
+  cols,
+  key.position,
+  levels = NULL,
+  key.columns = NULL,
+  key.rows = NULL,
+  na.value = "grey50",
+  limits = NULL,
+  breaks = NULL,
+  labels = ggplot2::waiver(),
+  transform = scales::transform_identity(),
+  aesthetics = "fill",
+  legend_aes = "fill"
+) {
+  transform <- scales::as.transform(transform)
+  breaks <- breaks %||%
+    if (transform$name == "identity") {
+      scales::breaks_pretty(6)
+    } else {
+      ggplot2::waiver()
+    }
+
+  if (categorical) {
+    # `breaks = levels` keeps NA out of the key
+    scale <- scale_discrete_openair(
+      cols,
+      breaks = levels %||% ggplot2::waiver(),
+      na.value = na.value,
+      aesthetics = aesthetics
+    )
+    guide <- guide_openair(
+      key.position,
+      reverse = TRUE,
+      ncol = key.columns,
+      nrow = key.rows
+    )
+  } else {
+    scale <- ggplot2::scale_fill_gradientn(
+      colours = resolve_colour_opts(cols, n = 100),
+      limits = limits,
+      breaks = breaks,
+      labels = labels,
+      oob = scales::oob_squish,
+      na.value = na.value,
+      transform = transform,
+      aesthetics = aesthetics
+    )
+    guide <- guide_openair(key.position, type = "colourbar")
+  }
+
+  # hide the legends of any other aesthetics sharing the scale
+  others <- setdiff(aesthetics, legend_aes)
+  guides <- c(
+    rlang::set_names(list(guide), legend_aes),
+    rlang::set_names(
+      purrr::map(others, \(x) ggplot2::guide_none()),
+      others
+    )
+  )
+
+  list(scale, rlang::exec(ggplot2::guides, !!!guides))
+}
+
 # ggplot2 scale for radial plots
 scale_x_compass <- function(
   expand = ggplot2::expansion(),
   oob = scales::oob_keep,
+  points = NULL,
   ...
 ) {
+  points <- resolve_compass_points(points)
+  if (points == 0) {
+    breaks <- NULL
+  } else {
+    breaks <- seq(0, 360 - 360 / points, 360 / points)
+  }
   list(
     ggplot2::scale_x_continuous(
       limits = c(0, 360),
       labels = NULL,
-      breaks = seq(0, 360 - 90, 90),
+      breaks = breaks,
       expand = expand,
       oob = oob,
       ...,
@@ -160,6 +385,18 @@ scale_x_compass <- function(
       )
     )
   )
+}
+
+# number of compass points used for polar plot gridlines and labels; set by
+# users via `compass.points` in `...`
+resolve_compass_points <- function(points) {
+  points <- points %||% 4
+  if (!rlang::is_scalar_integerish(points) || !points %in% c(0, 4, 8, 16)) {
+    cli::cli_abort(
+      "{.arg compass.points} must be one of {.val {0}}, {.val {4}}, {.val {8}} or {.val {16}}."
+    )
+  }
+  points
 }
 
 # ggplot2 date/datetime x-axis scale using openair's `date.breaks` and
@@ -245,8 +482,15 @@ get_scale_transform <- function(
 annotate_compass_points <- function(
   size,
   theme,
-  labels = c("N", "E", "S", "W")
+  labels = c("N", "E", "S", "W"),
+  points = NULL
 ) {
+  points <- resolve_compass_points(points)
+
+  if (points == 0) {
+    return(NULL)
+  }
+
   theme <- theme %||% "default"
   if (ggplot2::is_theme(theme)) {
     theme <- "default"
@@ -270,7 +514,56 @@ annotate_compass_points <- function(
     )
   }
 
+  # (secondary) intercardinal points sit at the same radius as N/E/S/W, nudged
+  # clockwise off their gridline so they don't clash with radial axis labels
+  # (which ggplot2 draws on the anticlockwise side of `angle.scale`, often set
+  # to a diagonal).
+  intercardinal <- NULL
+  if (points > 4) {
+    radius <- 0.435
+    all_points <- c(
+      "N",
+      "NNE",
+      "NE",
+      "ENE",
+      "E",
+      "ESE",
+      "SE",
+      "SSE",
+      "S",
+      "SSW",
+      "SW",
+      "WSW",
+      "W",
+      "WNW",
+      "NW",
+      "NNW"
+    )
+    angles <- seq(0, 360 - 360 / points, 360 / points)
+    # N/E/S/W are drawn separately below
+    angles <- angles[angles %% 90 != 0]
+    point_labels <- all_points[angles / 22.5 + 1]
+    theta <- (angles + 5) * pi / 180
+    intercardinal <- purrr::map2(
+      theta,
+      point_labels,
+      \(angle, label) {
+        compass_annotate(
+          y = I(0.5 + radius * cos(angle)),
+          x = I(0.5 + radius * sin(angle)),
+          label = label
+        )
+      }
+    )
+  }
+
+  # by default, N/S sit to the right of their line and E/W above it. With more
+  # compass points, all labels sit clockwise of their line for consistency, so
+  # S moves to the left of its line and E below it.
+  clockwise <- points > 4
+
   list(
+    intercardinal,
     compass_annotate(
       y = I(0.935),
       x = I(0.52),
@@ -279,9 +572,9 @@ annotate_compass_points <- function(
     ),
     compass_annotate(
       y = I(1 - 0.935),
-      x = I(0.52),
+      x = I(if (clockwise) 0.48 else 0.52),
       label = labels[3],
-      hjust = 0
+      hjust = if (clockwise) 1 else 0
     ),
     compass_annotate(
       y = I(0.52),
@@ -290,10 +583,10 @@ annotate_compass_points <- function(
       vjust = 0
     ),
     compass_annotate(
-      y = I(0.52),
+      y = I(if (clockwise) 0.48 else 0.52),
       x = I(0.935),
       label = labels[2],
-      vjust = 0
+      vjust = if (clockwise) 1 else 0
     )
   )
 }

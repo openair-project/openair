@@ -51,7 +51,7 @@
 #'   percentile concentration, and ny is the total number of samples in the same
 #'   wind sector (see Ashbaugh et al., 1985).
 #'
-#' @param angle Default angle of \dQuote{spokes} is when `smooth = FALSE`.
+#' @param angle Default angle of "spokes" is when `smooth = FALSE`.
 #'
 #' @param mean Show the mean by wind direction as a line?
 #'
@@ -109,7 +109,7 @@ percentileRose <- function(
   pollutant = "nox",
   ws = "ws",
   wd = "wd",
-  type = "default",
+  type = NULL,
   percentile = c(25, 50, 75, 90, 95),
   smooth = FALSE,
   method = "default",
@@ -123,6 +123,7 @@ percentileRose <- function(
   fill = TRUE,
   intervals = NULL,
   angle.scale = 45,
+  compass.points = 4,
   offset = 0,
   auto.text = TRUE,
   key.title = NULL,
@@ -133,6 +134,9 @@ percentileRose <- function(
   key = NULL,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 
@@ -159,7 +163,7 @@ percentileRose <- function(
   }
 
   vars <- c(wd, pollutant)
-  if (any(type %in% dateTypes)) {
+  if (any(type %in% date_types)) {
     vars <- c(vars, "date")
   }
 
@@ -171,7 +175,13 @@ percentileRose <- function(
     }
   }
 
-  mydata <- checkPrep(mydata, vars, type, remove.calm = FALSE, wd = wd) |>
+  mydata <- check_prep(
+    mydata,
+    vars,
+    type,
+    wd = wd,
+    require_data = TRUE
+  ) |>
     check_numeric(vars = c(wd, pollutant))
 
   ## round wd
@@ -193,7 +203,7 @@ percentileRose <- function(
 
   # if more than one pollutant, need to stack the data and set type = "variable"
   # this case is most relevent for model-measurement compasrions where data are in columns
-  # Can also do more than one pollutant and a single type that is not "default", in which
+  # Can also do more than one pollutant and a single type, in which
   # case pollutant becomes a conditioning variable
   if (length(pollutant) > 1) {
     if (length(type) > 1) {
@@ -210,29 +220,13 @@ percentileRose <- function(
     )
     ## now set pollutant to "value"
     pollutant <- "value"
-    if (type == "default") {
-      type <- "variable"
-    } else {
-      type <- c(type, "variable")
-    }
+    type <- c(type, "variable")
   }
 
   check_type(type, max = 2)
 
   # extra.args setup
   extra.args <- capture_dots(...)
-
-  # label controls
-  extra.args$xlab <- quickText(extra.args$xlab, auto.text)
-  extra.args$ylab <- quickText(extra.args$ylab, auto.text)
-  extra.args$title <- quickText(extra.args$title, auto.text)
-  extra.args$subtitle <- quickText(extra.args$subtitle, auto.text)
-  extra.args$tag <- quickText(extra.args$tag, auto.text)
-
-  # separate handling for being overwritten
-  if ("caption" %in% names(extra.args)) {
-    extra.args$caption <- quickText(extra.args$caption, auto.text)
-  }
 
   extra.args$linewidth <- extra.args$linewidth %||% 2
 
@@ -433,8 +427,7 @@ percentileRose <- function(
     map_type(
       mydata,
       type = type,
-      fun = prepare.grid,
-      .include_default = TRUE
+      fun = prepare.grid
     )
 
   results.grid <- dplyr::filter(
@@ -520,7 +513,7 @@ percentileRose <- function(
       ggplot2::coord_radial(r.axis.inside = angle.scale),
       inner_radius = c(offset / 100, 1) * 0.475
     ) +
-    scale_x_compass() +
+    scale_x_compass(points = compass.points) +
     ggplot2::scale_y_continuous(
       expand = ggplot2::expansion(c(0, 0.1)),
       limits = c(0, ifelse(is.null(intervals), NA, max(intervals))),
@@ -533,13 +526,13 @@ percentileRose <- function(
       extra.args = extra.args,
       panel.ontop = TRUE
     ) +
-    ggplot2::labs(
-      x = extra.args$xlab,
-      y = extra.args$ylab,
-      title = extra.args$title,
-      subtitle = extra.args$subtitle,
-      caption = extra.args$caption %||% sub,
-      tag = extra.args$tag
+    labs_openair(
+      extra.args,
+      auto.text,
+      caption = sub,
+      # percentiles are filled areas or coloured lines
+      fill = if (fill) key.title,
+      colour = if (!fill) key.title
     ) +
     ggplot2::scale_colour_manual(
       values = c(
@@ -547,7 +540,6 @@ percentileRose <- function(
         mean.col
       ),
       breaks = fct_labels,
-      name = quickText(key.title, auto.text = auto.text),
       aesthetics = c("colour", "fill")
     ) +
     ggplot2::guides(
@@ -611,6 +603,7 @@ percentileRose <- function(
   # add compass points
   thePlot <- thePlot +
     annotate_compass_points(
+      points = compass.points,
       size = ifelse(
         extra.args$annotate %||% TRUE,
         if (is.null(extra.args$fontsize)) 3 else extra.args$fontsize / 3,
@@ -619,21 +612,13 @@ percentileRose <- function(
       theme = theme
     )
 
-  if (plot) {
-    plot(thePlot)
-  }
-
   # standardise output data
   out_data <- dplyr::ungroup(results.grid)
   names(out_data)[names(out_data) == wd] <- "wd"
 
-  # output
-  output <- list(
+  new_openair(
     plot = thePlot,
     data = out_data,
-    call = match.call()
+    draw = plot
   )
-  class(output) <- "openair"
-
-  invisible(output)
 }

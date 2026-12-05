@@ -44,12 +44,18 @@ polarDiff <- function(
   pollutant = "nox",
   x = "ws",
   wd = "wd",
-  type = "default",
+  type = NULL,
   limits = NULL,
   auto.text = TRUE,
   plot = TRUE,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
+  # only one `type` is supported, as each level is plotted as a facet
+  check_type(type, max = 1)
+
   # extra args setup
   extra.args <- capture_dots(...)
 
@@ -67,12 +73,14 @@ polarDiff <- function(
   call <- rlang::current_env()
   prepare <- function(data, period) {
     data <- cutData(data, type = type) |>
-      checkPrep(vars, type, remove.calm = FALSE) |>
+      check_prep(
+        vars,
+        type,
+        require_data = TRUE,
+        call = call
+      ) |>
       check_numeric(vars = vars, call = call) |>
       dplyr::mutate(period = period)
-    if (type == "default") {
-      data$default <- "default"
-    }
     data
   }
 
@@ -83,11 +91,10 @@ polarDiff <- function(
 
   # map over type levels - subtract 'before' surface from 'after' surface
   polar_data <-
-    purrr::map(
-      .x = unique(c(before[[type]], after[[type]])),
-      .f = function(i) {
-        theData <- all_data[all_data[[type]] == i, ]
-
+    map_type(
+      all_data,
+      type = type,
+      fun = function(theData) {
         polar_plt <- polarPlot(
           theData,
           pollutant = pollutant,
@@ -111,12 +118,8 @@ polarDiff <- function(
             wd = 180 * atan2(.data$u, .data$v) / pi,
             wd = ifelse(.data$wd < 0, .data$wd + 360, .data$wd)
           )
-
-        out[[type]] <- theData[[type]][1]
-        out
       }
-    ) |>
-    purrr::list_rbind()
+    )
 
   # resolve limits: user-supplied or symmetric pretty range
   resolved_limits <- if (is.null(limits)) {
@@ -138,8 +141,7 @@ polarDiff <- function(
       key.position = "right",
       par.settings = list(axis.line = list(col = "black")),
       alpha = 1,
-      key.title = paste("Difference", pollutant_name, sep = " "),
-      title = ""
+      key.title = paste("Difference", pollutant_name, sep = " ")
     ),
     extra.args[intersect(
       names(extra.args),
@@ -149,13 +151,23 @@ polarDiff <- function(
         "par.settings",
         "alpha",
         "key.title",
-        "title"
+        "title",
+        "angle.scale",
+        "compass.points"
       )
     )]
   )
 
+  # pass on plot labels, handled by polarPlot() via labs_openair(). Not merged
+  # with modifyList(), which would drop NULLs (e.g., `caption = NULL`).
+  label_args <- extra.args[intersect(
+    names(extra.args),
+    c("xlab", "ylab", "title", "subtitle", "caption", "tag")
+  )]
+  plot_args[names(label_args)] <- label_args
+
   # for non-default types, rename type column to avoid polarPlot date coercion
-  if (type != "default") {
+  if (!is.null(type)) {
     names(polar_data)[names(polar_data) == type] <- "finaltype"
     plot_args$type <- "finaltype"
   }
@@ -177,11 +189,9 @@ polarDiff <- function(
     )
   )
 
-  if (plot) {
-    plot(plt$plot)
-  }
-
-  out <- list(plot = plt$plot, data = polar_data, call = match.call())
-  class(out) <- "openair"
-  invisible(out)
+  new_openair(
+    plot = plt$plot,
+    data = polar_data,
+    draw = plot
+  )
 }

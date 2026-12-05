@@ -95,6 +95,8 @@
 #'   name is supplied [cutData()] will split the data into four quantiles.
 #'   Factors levels will be used to split the data without any adjustment.
 #'
+#'   If `NULL` (the default), the data are returned unchanged.
+#'
 #' @param names By default, the columns created by [cutData()] are named after
 #'   their `type` option. Specifying `names` defines other names for the
 #'   columns, which map onto the `type` options in the same order they are
@@ -175,7 +177,7 @@
 #' head(mydata)
 cutData <- function(
   x,
-  type = "default",
+  type = NULL,
   names = NULL,
   suffix = NULL,
   hemisphere = "northern",
@@ -220,7 +222,7 @@ cutData <- function(
     }
 
     # reserved types
-    conds <- c("default", "wd", dateTypes)
+    conds <- c("default", "wd", date_types)
 
     # if conditioning type already built in, is present in data frame and is a
     # factor

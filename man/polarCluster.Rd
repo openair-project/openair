@@ -14,6 +14,7 @@ polarCluster(
   cols = "Paired",
   theme = "default",
   angle.scale = 315,
+  compass.points = 4,
   units = x,
   auto.text = TRUE,
   plot = TRUE,
@@ -32,7 +33,7 @@ data frame should be supplied e.g. \code{pollutant = "nox"}. Only one pollutant
 can be chosen.}
 
 \item{x}{Name of variable to plot against wind direction in polar
-coordinates, the default is wind speed, \dQuote{ws}.}
+coordinates, the default is wind speed, \code{"ws"}.}
 
 \item{wd}{The name of the column in \code{mydata} representing the decimal wind
 direction, 0 to 360 where 0/360 are North and 180 is South. Defaults to
@@ -91,6 +92,12 @@ chosen, sometimes the placement of the scale may interfere with an
 interesting feature. \code{angle.scale} can take any value between \code{0} and \code{360}
 to place the scale at a different angle, or \code{FALSE} to move it to the side
 of the plots.}
+
+\item{compass.points}{In radial plots (e.g., \code{\link[=polarPlot]{polarPlot()}}), the number of
+compass directions to label and draw gridlines for. The default, \code{4}, shows
+N/E/S/W. \code{8} adds the intercardinal directions (NE/SE/SW/NW) and \code{16}
+further adds the secondary intercardinal directions (NNE/ENE/ESE/etc.). \code{0}
+displays no gridlines.}
 
 \item{units}{The units shown on the polar axis scale.}
 
@@ -179,8 +186,8 @@ correspond to. Nevertheless, the appropriateness of different clusters is
 best determined by post-processing the data. The Carslaw and Beevers (2012)
 paper discusses these issues in more detail.
 
-Note that unlike most other \code{openair} functions only a single \code{type}
-\dQuote{default} is allowed.
+Note that, unlike most other \code{openair} functions, \code{polarCluster()} does
+not support \code{type}.
 }
 \examples{
 \dontrun{

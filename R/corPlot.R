@@ -21,8 +21,8 @@
 #' (if `cluster = TRUE`).
 #'
 #' If clustering is chosen it is also possible to add a dendrogram using the
-#' option `dendrogram = TRUE`. Note that dendrogramscan only be plotted for
-#' `type = "default"` i.e. when there is only a single panel. The dendrogram can
+#' option `dendrogram = TRUE`. Note that dendrograms can only be plotted when
+#' `type = NULL`, i.e., when there is only a single panel. The dendrogram can
 #' also be recovered from the plot object itself and plotted more clearly; see
 #' examples below.
 #'
@@ -57,7 +57,7 @@
 #' - `"none"`, no annotation.
 #'
 #' @param dendrogram Should a dendrogram be plotted? When `TRUE` a dendrogram is
-#'   shown on the plot. Note that this will only work for `type = "default"`.
+#'   shown on the plot. Note that this will only work for `type = NULL`.
 #'   Defaults to `FALSE`.
 #'
 #' @param diagonal Should the 'diagonal' of the correlation plot be shown? The
@@ -66,6 +66,9 @@
 #'
 #' @param triangle Which 'triangles' of the correlation plot should be shown?
 #'   Can be `"both"`, `"lower"` or `"upper"`. Defaults to `"both"`.
+#'
+#' @param col.na Colour used for correlations that can't be calculated, e.g.,
+#'   when two variables have no data at the same times.
 #'
 #' @param r.thresh Values of greater than `r.thresh` will be shown in bold type.
 #'   This helps to highlight high correlations.
@@ -104,7 +107,7 @@
 corPlot <- function(
   mydata,
   pollutants = NULL,
-  type = "default",
+  type = NULL,
   cluster = TRUE,
   method = "pearson",
   use = "pairwise.complete.obs",
@@ -115,6 +118,7 @@ corPlot <- function(
   breaks = NULL,
   trans = FALSE,
   cols = "default",
+  col.na = "grey",
   theme = "default",
   r.thresh = 0.8,
   text.col = c("black", "black"),
@@ -127,12 +131,18 @@ corPlot <- function(
   key = NULL,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 
   # default colour based on theme
   if (missing(cols)) {
     cols <- get_theme_cols(cols, theme, "seq")
+  }
+  if (missing(col.na)) {
+    col.na <- get_theme_col_na(col.na, theme)
   }
 
   check_type(type, max = 1)
@@ -169,20 +179,12 @@ corPlot <- function(
     }
   }
 
-  # label controls
-  extra.args$xlab <- quickText(extra.args$xlab %||% NULL, auto.text)
-  extra.args$ylab <- quickText(extra.args$ylab %||% NULL, auto.text)
-  extra.args$title <- quickText(extra.args$title %||% NULL, auto.text)
-  extra.args$subtitle <- quickText(extra.args$subtitle, auto.text)
-  extra.args$caption <- quickText(extra.args$caption, auto.text)
-  extra.args$tag <- quickText(extra.args$tag, auto.text)
-
   # check triangle is set properly
   triangle <- rlang::arg_match(triangle)
   annotate <- rlang::arg_match(annotate)
 
   # if not clustering or type isn't default, can't add dendrogram
-  if (!cluster || !all(type == "default")) {
+  if (!cluster || !is.null(type)) {
     dendrogram <- FALSE
   }
 
@@ -202,11 +204,10 @@ corPlot <- function(
   }
 
   # check input data
-  mydata <- checkPrep(
+  mydata <- check_prep(
     mydata,
     pollutants,
-    type = type,
-    remove.calm = FALSE
+    type = type
   )
 
   # cut data depending on type
@@ -222,8 +223,7 @@ corPlot <- function(
         df[, sapply(df, function(x) {
           dplyr::n_distinct(x, na.rm = TRUE) > 1L
         })]
-      },
-      .include_default = TRUE
+      }
     )
 
   # proper names of labelling
@@ -268,19 +268,24 @@ corPlot <- function(
           dplyr::rowwise() |>
           # calculate correlation test scores
           dplyr::mutate(
-            test = list(suppressWarnings(stats::cor.test(
-              df[[.data$x]],
-              df[[.data$y]],
-              use = use,
-              method = method,
-              ...
-            ))),
-            cor = .data$test$estimate,
+            # NA if it can't be calculated, e.g., no overlapping data
+            test = list(tryCatch(
+              suppressWarnings(stats::cor.test(
+                df[[.data$x]],
+                df[[.data$y]],
+                use = use,
+                method = method,
+                ...
+              )),
+              error = function(e) list(estimate = NA_real_, p.value = NA_real_)
+            )),
+            cor = unname(.data$test$estimate),
             pval = .data$test$p.value,
             psig = dplyr::if_else(
               .data$pval < 0.05,
               "X",
-              ""
+              "",
+              missing = ""
             ),
             pstars = dplyr::case_when(
               .data$pval < 0.001 ~ "\U2736\U2736\U2736",
@@ -299,6 +304,9 @@ corPlot <- function(
             df |>
             dplyr::select(dplyr::all_of(vars)) |>
             stats::cor(use = use, method = method)
+
+          # treat correlations that can't be calculated as uncorrelated
+          cor_matrix[is.na(cor_matrix)] <- 0
 
           # cluster the matrix
           hc <- stats::hclust(
@@ -344,7 +352,6 @@ corPlot <- function(
           )
         )
       },
-      .include_default = TRUE,
       .row_bind = FALSE
     )
 
@@ -386,8 +393,13 @@ corPlot <- function(
     plotdata |>
     dplyr::rowwise() |>
     dplyr::mutate(
-      # if nearly 1, set to a high value - makes the ellipse visible
-      cor_dummy = dplyr::if_else(dplyr::near(.data$cor, 1), 0.999, .data$cor),
+      # if nearly 1, set to a high value - makes the ellipse visible; if
+      # missing, draw a circle (filled with `col.na`)
+      cor_dummy = dplyr::case_when(
+        is.na(.data$cor) ~ 0,
+        dplyr::near(.data$cor, 1) ~ 0.999,
+        .default = .data$cor
+      ),
       # construct ellipse data
       ellipse_data = list(
         ellipse(.data$cor_dummy) |>
@@ -480,7 +492,15 @@ corPlot <- function(
       key.position,
       extra.args = extra.args
     ) +
-    ggplot2::theme(panel.grid = ggplot2::element_blank(), aspect.ratio = 1) +
+    # themes set the specific gridline elements, so blank each one; blanking
+    # `panel.grid` alone doesn't override them
+    ggplot2::theme(
+      panel.grid.major.x = ggplot2::element_blank(),
+      panel.grid.major.y = ggplot2::element_blank(),
+      panel.grid.minor.x = ggplot2::element_blank(),
+      panel.grid.minor.y = ggplot2::element_blank(),
+      aspect.ratio = 1
+    ) +
     x_axis_scale(
       labels = label_openair(
         remove_tag(levels(plotdata$x)),
@@ -495,44 +515,24 @@ corPlot <- function(
       ),
       expand = ggplot2::expansion(c(0.01, 0.01))
     ) +
-    ggplot2::labs(
-      x = extra.args$xlab,
-      y = extra.args$ylab,
-      title = extra.args$title,
-      subtitle = extra.args$subtitle,
-      caption = extra.args$caption,
-      tag = extra.args$tag,
+    labs_openair(
+      extra.args,
+      auto.text,
       fill = key.title
     )
 
-  if (categorical) {
-    thePlot <-
-      thePlot +
-      ggplot2::scale_fill_manual(
-        values = resolve_colour_opts(cols, n = nlevels(ellipse_data$cor)),
-        drop = FALSE
-      ) +
-      ggplot2::guides(
-        fill = guide_openair(
-          key.position,
-          reverse = TRUE,
-          ncol = key.columns,
-          nrow = key.rows
-        )
-      )
-  } else {
-    thePlot <-
-      thePlot +
-      ggplot2::scale_fill_gradientn(
-        colours = resolve_colour_opts(cols, n = 100),
-        limits = c(-1, 1),
-        oob = scales::oob_squish,
-        transform = get_scale_transform(trans)
-      ) +
-      ggplot2::guides(
-        fill = guide_openair(key.position, type = "colourbar")
-      )
-  }
+  thePlot <- thePlot +
+    scale_fill_openair(
+      categorical,
+      cols = cols,
+      key.position = key.position,
+      levels = levels(ellipse_data$cor),
+      key.columns = key.columns,
+      key.rows = key.rows,
+      na.value = col.na,
+      limits = c(-1, 1),
+      transform = get_scale_transform(trans)
+    )
 
   # if dendrogram, need to use legendry to switch dendro to the opposite side of
   # the plot. else just use the base ggplot2 guides to check overlaps
@@ -554,7 +554,14 @@ corPlot <- function(
 
   # add text annotations, if requested
   if (annotate != "none") {
-    ellipse_data$cor_fmt <- round(ellipse_data$cor_dummy * 100)
+    # one label per cell (ellipse_data has a row per polygon point), and none
+    # for correlations that couldn't be calculated. x/y include the type tag,
+    # so are unique per panel
+    label_data <-
+      ellipse_data |>
+      dplyr::distinct(.data$x, .data$y, .keep_all = TRUE) |>
+      dplyr::filter(!is.na(.data$cor)) |>
+      dplyr::mutate(cor_fmt = round(.data$cor_dummy * 100))
 
     annotation_column <-
       dplyr::case_when(
@@ -566,7 +573,7 @@ corPlot <- function(
 
     thePlot <- thePlot +
       ggplot2::geom_text(
-        data = dplyr::filter(ellipse_data, abs(.data$cor_dummy) < r.thresh),
+        data = dplyr::filter(label_data, abs(.data$cor_dummy) < r.thresh),
         ggplot2::aes(
           x = as.numeric(.data$x),
           y = as.numeric(.data$y),
@@ -574,11 +581,10 @@ corPlot <- function(
           color = factor(sign(.data$cor_dummy), c("-1", "0", "1"))
         ),
         size = 3,
-        check_overlap = TRUE,
         show.legend = FALSE
       ) +
       ggplot2::geom_text(
-        data = dplyr::filter(ellipse_data, abs(.data$cor_dummy) >= r.thresh),
+        data = dplyr::filter(label_data, abs(.data$cor_dummy) >= r.thresh),
         ggplot2::aes(
           x = as.numeric(.data$x),
           y = as.numeric(.data$y),
@@ -586,7 +592,6 @@ corPlot <- function(
           color = factor(sign(.data$cor_dummy), c("-1", "0", "1"))
         ),
         size = 3,
-        check_overlap = TRUE,
         fontface = "bold",
         show.legend = FALSE
       ) +
@@ -605,11 +610,6 @@ corPlot <- function(
   # make key full width/height
   thePlot <- thePlot + theme_legend_key(key.position)
 
-  # plot
-  if (plot) {
-    plot(thePlot)
-  }
-
   # tidy newdata for output
   newdata <- plotdata
   rownames(newdata) <- NULL
@@ -622,15 +622,12 @@ corPlot <- function(
     dplyr::select(-"type1", -"type2", -"tag")
 
   # main handling
-  output <-
-    list(
-      plot = thePlot,
-      data = dplyr::tibble(newdata),
-      call = match.call(),
-      clust = hc
-    )
-  class(output) <- "openair"
-  invisible(output)
+  new_openair(
+    plot = thePlot,
+    data = dplyr::tibble(newdata),
+    clust = hc,
+    draw = plot
+  )
 }
 
 # from ellipse package

@@ -127,7 +127,7 @@ trendLevel <- function(
   pollutant = "nox",
   x = "month",
   y = "hour",
-  type = "default",
+  type = NULL,
   rotate.axis = c(90, 0),
   n.levels = c(10, 10, 4),
   windflow = NULL,
@@ -161,6 +161,9 @@ trendLevel <- function(
   key = NULL,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 
@@ -320,7 +323,9 @@ trendLevel <- function(
 
       if (statistic == "percentile") {
         if (percentile < 0 || percentile > 100) {
-          cli::cli_abort("{.arg percentile} must be between {.val {0}} and {.val {100}}.")
+          cli::cli_abort(
+            "{.arg percentile} must be between {.val {0}} and {.val {100}}."
+          )
         }
         probs <- percentile / 100
         stat.fun <- function(x, ...) {
@@ -328,16 +333,7 @@ trendLevel <- function(
         }
         stat.args <- list(na.rm = TRUE)
 
-        lastnum <- substr(percentile, nchar(percentile), nchar(percentile))
-        numend <- dplyr::recode_values(
-          lastnum,
-          "1" ~ "st",
-          "2" ~ "nd",
-          "3" ~ "rd",
-          default = "th"
-        )
-
-        stat.name <- paste0(percentile, numend, " Perc.")
+        stat.name <- paste(ordinal(percentile), "Perc.")
       }
     } else {
       # user defined function handling
@@ -367,9 +363,9 @@ trendLevel <- function(
     )
   }
 
-  # checkPrep
+  # check_prep
   temp <- c(pollutant)
-  if (x %in% dateTypes || y %in% dateTypes || any(type %in% dateTypes)) {
+  if (x %in% date_types || y %in% date_types || any(type %in% date_types)) {
     temp <- c(temp, "date")
   }
   if (windflow$windflow) {
@@ -377,11 +373,11 @@ trendLevel <- function(
   }
 
   # all of x, y, temp need to be handled as type here
-  mydata <- checkPrep(
+  mydata <- check_prep(
     mydata,
     temp,
     type = c(x, y, type),
-    remove.calm = FALSE
+    require_data = TRUE
   ) |>
     check_numeric(vars = setdiff(temp, "date"))
 
@@ -511,7 +507,8 @@ trendLevel <- function(
     ) +
     ggplot2::geom_tile(
       colour = extra.args$border %||% "transparent",
-      show.legend = TRUE
+      # keep out of the windflow legend
+      show.legend = c(fill = TRUE, ws = FALSE)
     ) +
     ggplot2::coord_cartesian(clip = "off", expand = FALSE) +
     theme_openair(
@@ -526,14 +523,12 @@ trendLevel <- function(
       panel.grid.minor.x = ggplot2::element_blank(),
       panel.grid.minor.y = ggplot2::element_blank()
     ) +
-    ggplot2::labs(
-      x = quickText(extra.args$xlab %||% x, auto.text = auto.text),
-      y = quickText(extra.args$ylab %||% y, auto.text = auto.text),
-      title = quickText(extra.args$title %||% "", auto.text = auto.text),
-      subtitle = quickText(extra.args$subtitle %||% "", auto.text = auto.text),
-      caption = quickText(extra.args$caption %||% "", auto.text = auto.text),
-      tag = quickText(extra.args$tag, auto.text = auto.text),
-      fill = quickText(key.title, auto.text = auto.text)
+    labs_openair(
+      extra.args,
+      auto.text,
+      x = x,
+      y = y,
+      fill = key.title
     ) +
     ggplot2::guides(
       x = ggplot2::guide_axis(check.overlap = TRUE, angle = rotate.axis[1]),
@@ -551,57 +546,29 @@ trendLevel <- function(
   thePlot <- thePlot + theme_legend_key(key.position)
 
   # colours
-  if (categorical) {
-    thePlot <-
-      thePlot +
-      ggplot2::scale_fill_manual(
-        values = resolve_colour_opts(
-          cols,
-          n = dplyr::n_distinct(levels(newdata[[pollutant]]))
-        ),
-        na.value = col.na,
-        breaks = levels(newdata[[pollutant]]),
-        drop = FALSE
-      ) +
-      ggplot2::guides(
-        fill = guide_openair(
-          key.position,
-          reverse = TRUE,
-          nrow = key.rows,
-          ncol = key.columns
-        )
-      )
-  } else {
-    thePlot <-
-      thePlot +
-      ggplot2::scale_fill_gradientn(
-        colours = resolve_colour_opts(cols, 100),
-        na.value = col.na,
-        oob = scales::oob_squish,
-        limit = limits,
-        transform = get_scale_transform(trans)
-      ) +
-      ggplot2::guides(
-        fill = guide_openair(key.position, type = "colourbar")
-      )
-  }
+  thePlot <- thePlot +
+    scale_fill_openair(
+      categorical,
+      cols = cols,
+      key.position = key.position,
+      levels = levels(newdata[[pollutant]]),
+      key.columns = key.columns,
+      key.rows = key.rows,
+      na.value = col.na,
+      limits = limits,
+      transform = get_scale_transform(trans)
+    )
 
   if (windflow$windflow) {
     thePlot <- thePlot +
-      layer_windflow_opts(newdata, windflow)
+      layer_windflow_opts(newdata, windflow, auto.text = auto.text)
   }
 
-  if (plot) {
-    plot(thePlot)
-  }
-
-  output <- list(
+  new_openair(
     plot = thePlot,
     data = dplyr::tibble(newdata),
-    call = match.call()
+    draw = plot
   )
-  class(output) <- "openair"
-  invisible(output)
 }
 
 num_convert <- function(x) {

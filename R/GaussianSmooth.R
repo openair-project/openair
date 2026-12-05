@@ -38,12 +38,15 @@ GaussianSmooth <- function(
   mydata,
   pollutant = "o3",
   sigma = 24L,
-  type = "default",
+  type = NULL,
   data.thresh = 0,
   new.name = NULL,
   date.pad = FALSE,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # check inputs
 
   # data.thresh must be between 0 & 100
@@ -116,14 +119,10 @@ GaussianSmooth <- function(
   mydata <- map_type(
     mydata,
     type = type,
-    fun = calc.rolling,
-    .include_default = TRUE
+    fun = calc.rolling
   )
 
   # drop default column
-  if (any(type == "default")) {
-    mydata$default <- NULL
-  }
 
   # return
   return(mydata)

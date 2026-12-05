@@ -464,6 +464,7 @@ importUKAQ <-
 #'   sites in the network.
 #'
 #' @inheritParams importUKAQ
+#' @return a `tibble`
 #' @rdname importUKAQ-wrapper
 #' @order 1
 #' @family import functions

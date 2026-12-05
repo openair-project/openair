@@ -44,12 +44,15 @@ calcPercentile <- function(
   pollutant = "o3",
   avg.time = "month",
   percentile = 50,
-  type = "default",
+  type = NULL,
   data.thresh = 0,
   start.date = NA,
   end.date = NA,
   prefix = "percentile."
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # check pollutant is present and numeric
   mydata <- check_numeric(mydata, vars = pollutant)
 
@@ -57,7 +60,7 @@ calcPercentile <- function(
   mydata <- purrr::map(
     .x = percentile,
     .f = function(x) {
-      make.percentile(
+      make_percentile(
         mydata,
         pollutant = pollutant,
         avg.time = avg.time,
@@ -72,7 +75,7 @@ calcPercentile <- function(
   )
 
   # get joining columns
-  by <- append("date", type[type != "default"])
+  by <- append("date", type)
 
   # bind into one
   mydata <- purrr::reduce(mydata, function(x, y) {
@@ -85,7 +88,7 @@ calcPercentile <- function(
 
 #' Use timeAverage to calculate percentiles, with some custom naming
 #' @noRd
-make.percentile <- function(
+make_percentile <- function(
   mydata,
   pollutant,
   avg.time,
@@ -114,7 +117,7 @@ make.percentile <- function(
   names(mydata)[names(mydata) == pollutant] <- new.name
 
   # columns to return
-  cols <- c("date", type[type != "default"], new.name)
+  cols <- c("date", type, new.name)
 
   # construct new dataframe with just new column & date
   results <- mydata[, cols]

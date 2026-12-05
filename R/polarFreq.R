@@ -1,7 +1,7 @@
 #' Function to plot wind speed/direction frequencies and other statistics
 #'
 #' `polarFreq` primarily plots wind speed-direction frequencies in
-#' \sQuote{bins}. Each bin is colour-coded depending on the frequency of
+#' "bins". Each bin is colour-coded depending on the frequency of
 #' measurements. Bins can also be used to show the concentration of pollutants
 #' using a range of commonly used statistics.
 #'
@@ -9,7 +9,7 @@
 #' frequencies. In this respect it is similar to [windRose()], but considers
 #' wind direction intervals of 10 degrees and a user-specified wind speed
 #' interval. The frequency of wind speeds/directions formed by these
-#' \sQuote{bins} is represented on a colour scale.
+#' "bins" is represented on a colour scale.
 #'
 #' The `polarFreq` function is more flexible than either [windRose()] or
 #' [polarPlot()]. It can, for example, also consider pollutant concentrations
@@ -138,10 +138,11 @@ polarFreq <- function(
   trans = "sqrt",
   cols = "default",
   theme = "default",
-  type = "default",
+  type = NULL,
   min.bin = 1,
   ws.upper = NA,
   angle.scale = 45,
+  compass.points = 4,
   offset = 10,
   border.col = "transparent",
   key.title = paste(statistic, pollutant, sep = " "),
@@ -153,6 +154,9 @@ polarFreq <- function(
   key = NULL,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 
@@ -163,7 +167,7 @@ polarFreq <- function(
 
   # extract necessary data
   vars <- c(wd, ws)
-  if (any(type %in% dateTypes)) {
+  if (any(type %in% date_types)) {
     vars <- c(vars, "date")
   }
 
@@ -175,14 +179,6 @@ polarFreq <- function(
   # extra.args setup
   extra.args <- capture_dots(...)
 
-  # label controls
-  extra.args$xlab <- quickText(extra.args$xlab, auto.text)
-  extra.args$ylab <- quickText(extra.args$ylab, auto.text)
-  extra.args$title <- quickText(extra.args$title, auto.text)
-  extra.args$subtitle <- quickText(extra.args$subtitle, auto.text)
-  extra.args$caption <- quickText(extra.args$caption, auto.text)
-  extra.args$tag <- quickText(extra.args$tag, auto.text)
-
   # deal with breaks
   break_opts <- resolve_break_opts(breaks, extra.args)
 
@@ -191,7 +187,14 @@ polarFreq <- function(
   }
 
   # data checks
-  mydata <- checkPrep(mydata, vars, type, remove.calm = FALSE) |>
+  mydata <- check_prep(
+    mydata,
+    vars,
+    type,
+    ws = ws,
+    wd = wd,
+    require_data = TRUE
+  ) |>
     check_numeric(vars = c(wd, ws, pollutant))
 
   # to make first interval easier to work with, set ws = 0 + e
@@ -305,8 +308,7 @@ polarFreq <- function(
     map_type(
       mydata,
       type = type,
-      fun = prepare.grid,
-      .include_default = TRUE
+      fun = prepare.grid
     )
 
   results.grid <- stats::na.omit(results.grid)
@@ -349,7 +351,7 @@ polarFreq <- function(
       ),
       inner_radius = c(offset / 100, 1) * 0.475
     ) +
-    scale_x_compass() +
+    scale_x_compass(points = compass.points) +
     ggplot2::scale_y_continuous(
       oob = scales::oob_keep,
       breaks = seq(0, max.ws, by = grid.line),
@@ -362,14 +364,10 @@ polarFreq <- function(
       extra.args = extra.args,
       panel.ontop = TRUE
     ) +
-    ggplot2::labs(
-      y = extra.args$ylab,
-      x = extra.args$xlab,
-      title = extra.args$title,
-      subtitle = extra.args$subtitle,
-      caption = extra.args$caption,
-      tag = extra.args$tag,
-      fill = quickText(key.title, auto.text = auto.text)
+    labs_openair(
+      extra.args,
+      auto.text,
+      fill = key.title
     ) +
     get_facet(
       type,
@@ -378,42 +376,21 @@ polarFreq <- function(
       wd.res = extra.args$wd.res %||% 8
     )
 
-  if (categorical) {
-    thePlot <-
-      thePlot +
-      ggplot2::scale_fill_manual(
-        values = resolve_colour_opts(
-          cols,
-          n = dplyr::n_distinct(levels(results.grid$weights))
-        ),
-        breaks = levels(results.grid$weights),
-        drop = FALSE
-      ) +
-      ggplot2::guides(
-        fill = guide_openair(
-          key.position,
-          reverse = TRUE,
-          ncol = key.columns,
-          nrow = key.rows
-        )
+  thePlot <- thePlot +
+    scale_fill_openair(
+      categorical,
+      cols = cols,
+      key.position = key.position,
+      levels = levels(results.grid$weights),
+      key.columns = key.columns,
+      key.rows = key.rows,
+      limits = limits,
+      breaks = scales::breaks_pretty(6),
+      transform = get_scale_transform(
+        trans,
+        default = scales::transform_sqrt()
       )
-  } else {
-    thePlot <-
-      thePlot +
-      ggplot2::scale_fill_gradientn(
-        colours = resolve_colour_opts(cols, 100),
-        transform = get_scale_transform(
-          trans,
-          default = scales::transform_sqrt()
-        ),
-        oob = scales::oob_squish,
-        breaks = scales::pretty_breaks(6),
-        limits = limits
-      ) +
-      ggplot2::guides(
-        fill = guide_openair(key.position, type = "colourbar")
-      )
-  }
+    )
 
   # make key full width/height
   thePlot <- thePlot + theme_legend_key(key.position)
@@ -421,6 +398,7 @@ polarFreq <- function(
   # add compass points
   thePlot <- thePlot +
     annotate_compass_points(
+      points = compass.points,
       size = ifelse(
         extra.args$annotate %||% TRUE,
         if (is.null(extra.args$fontsize)) 3 else extra.args$fontsize / 3,
@@ -429,16 +407,9 @@ polarFreq <- function(
       theme = theme
     )
 
-  if (plot) {
-    plot(thePlot)
-  }
-
-  output <- list(
+  new_openair(
     plot = thePlot,
     data = results.grid,
-    call = match.call()
+    draw = plot
   )
-  class(output) <- "openair"
-
-  invisible(output)
 }

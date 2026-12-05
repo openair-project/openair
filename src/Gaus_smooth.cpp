@@ -8,7 +8,7 @@ using namespace Rcpp;
 //' @param x Numeric vector to smooth
 //' @param sigma Standard deviation of the Gaussian kernel
 //' @param threshold Min fraction of valid data in window (0-1)
-//' @keywords internal
+//' @noRd
 // [[Rcpp::export]]
 List rolling_gaussian_cpp(NumericVector x, double sigma, double threshold = 0.5) {
     int n = x.size();

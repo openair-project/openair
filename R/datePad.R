@@ -21,11 +21,13 @@
 #' @param interval `NULL` or character string describing target interval (e.g.
 #'   "1 min", "1 hour"). If `NULL`, the native interval is used.
 #'
-#' @param start.date Optional start date/time. If `NULL`, the group's minimum
-#'   date is used.
+#' @param start.date Optional start date/time. Can be a `Date`, a `POSIXct`, or a
+#'   string in the format yyyy-mm-dd, yyyy/mm/dd or dd/mm/yyyy, optionally
+#'   followed by HH:MM or HH:MM:SS. If `NULL`, the group's minimum date is
+#'   used.
 #'
-#' @param end.date Optional end date/time. If `NULL`, the group's maximum date
-#'   is used.
+#' @param end.date Optional end date/time, in any of the forms accepted by
+#'   `start.date`. If `NULL`, the group's maximum date is used.
 #'
 #' @param fill Logical; when `TRUE` performs block-based filling described
 #'   above. When `FALSE` just completes the sequence leaving `NA` values.
@@ -54,6 +56,9 @@ datePad <- function(
   print.int = FALSE,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # Basic validation
   if (nrow(mydata) < 2) {
     return(mydata)
@@ -79,24 +84,40 @@ datePad <- function(
     }
   }
 
+  # seq() on Dates only accepts whole days or longer, but intervals may be
+  # given (or detected) in seconds, e.g., "172800 sec" for every other day
+  if (inherits(mydata$date, "Date")) {
+    native_interval <- as_date_interval(native_interval)
+    target_interval <- as_date_interval(target_interval)
+  }
+
   # 3. Handle Timezones/Dates
   tz_str <- attr(mydata$date, "tzone") %||% "GMT" # Helper if NULL
 
-  align_date <- function(input, ref, tz) {
+  # read start/end dates strictly, in the time zone of the data, and match
+  # the class of `mydata$date`
+  call <- rlang::current_env()
+  align_date <- function(input, ref, tz, arg) {
     if (is.null(input)) {
       return(NULL)
     }
-    if (inherits(ref, "POSIXt")) {
-      return(as.POSIXct(input, tz = tz))
-    }
+    out <- as_strict_datetime(
+      input,
+      formats = date_formats,
+      tz = tz,
+      arg = arg,
+      call = call
+    )
     if (inherits(ref, "Date")) {
-      return(as.Date(input))
+      out <- as.Date(out, tz = lubridate::tz(out))
+    } else {
+      out <- lubridate::with_tz(out, tz)
     }
-    input
+    out
   }
 
-  start.date <- align_date(start.date, mydata$date, tz_str)
-  end.date <- align_date(end.date, mydata$date, tz_str)
+  start.date <- align_date(start.date, mydata$date, tz_str, "start.date")
+  end.date <- align_date(end.date, mydata$date, tz_str, "end.date")
 
   # -----------------------------------------------------------------------
   # Core Logic Helper
@@ -150,8 +171,7 @@ datePad <- function(
   out <- map_type(
     mydata,
     type = type,
-    fun = process_group,
-    .include_default = FALSE
+    fun = process_group
   )
 
   # 5. Restore Timezone
@@ -160,4 +180,46 @@ datePad <- function(
   }
 
   return(out)
+}
+
+#' Convert a `seq()` interval to one that `seq.Date()` accepts
+#'
+#' `seq.Date()` only accepts intervals of whole days or longer (e.g., "2 days",
+#' "week", "month"). Intervals in seconds, minutes or hours (e.g., "172800
+#' sec", as returned by `find_time_interval()`) are converted to days if they
+#' are a whole number of days, and are otherwise an error.
+#' @noRd
+as_date_interval <- function(interval, call = rlang::caller_env()) {
+  if (!is.character(interval)) {
+    return(interval)
+  }
+
+  parts <- regmatches(
+    interval,
+    regexec(
+      "^[[:space:]]*([0-9.]+)?[[:space:]]*(sec|min|hour)s?[[:space:]]*$",
+      interval
+    )
+  )[[1]]
+
+  # not a sub-day unit; leave for seq.Date() to handle
+  if (length(parts) == 0L) {
+    return(interval)
+  }
+
+  n <- if (nzchar(parts[2])) as.numeric(parts[2]) else 1
+  seconds <- n * c(sec = 1, min = 60, hour = 3600)[[parts[3]]]
+  days <- seconds / 86400
+
+  if (days < 1 || days != round(days)) {
+    cli::cli_abort(
+      c(
+        "x" = "An interval of {.val {interval}} can't be used with a {.cls Date} column.",
+        "i" = "{.code mydata$date} has no time of day, so intervals must be a whole number of days (e.g., {.val 1 day}, {.val 2 days}, {.val 1 month})."
+      ),
+      call = call
+    )
+  }
+
+  paste(days, "days")
 }

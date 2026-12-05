@@ -55,7 +55,7 @@
 #'
 #'   - *Single-unit periods* (`"hour"`, `"day"`, `"week"`, etc.) are floored to
 #'   the start of the enclosing unit in the data's timezone (e.g. `"day"`
-#'   floors to midnight).
+#'   floors to midnight). `"DSTday"` is treated as `"day"`.
 #'
 #'   - *Multi-unit fixed-length periods* (`"3 day"`, `"6 hour"`, `"2 week"`,
 #'   etc.) use epoch-aligned arithmetic: bin boundaries are fixed multiples of
@@ -92,10 +92,17 @@
 #'   the mean. Can be one of `"mean"`, `"max"`, `"min"`, `"median"`,
 #'   `"frequency"`, `"sum"`, `"sd"`, `"percentile"`. Note that `"sd"` is the
 #'   standard deviation, `"frequency"` is the number (frequency) of valid
-#'   records in the period and `"data.cap"` is the percentage data capture.
+#'   records in the period and `"data.cap"` is the proportion (0-1) of valid
+#'   records in the period.
 #'   `"percentile"` is the percentile level (%) between 0-100, which can be set
 #'   using the `"percentile"` option --- see below. Not used if `avg.time =
 #'   "default"`.
+#'
+#'   Wind direction (`wd`) is vector-averaged for `"mean"` and `"median"`, i.e.,
+#'   calculated from the averaged wind components. It is returned as `NA` for
+#'   `"sd"`, `"percentile"` and `"sum"`, which have no meaningful equivalent
+#'   for a circular variable. For other statistics `wd` is treated like any
+#'   other variable.
 #'
 #' @param type `type` allows [timeAverage()] to be applied to cases where there
 #'   are groups of data that need to be split and the function applied to each
@@ -108,21 +115,22 @@
 #' @param percentile The percentile level used when `statistic = "percentile"`.
 #'   The default is 95%.
 #'
-#' @param start.date A string giving a start date to use. This is sometimes
-#'   useful if a time series starts between obvious intervals. Input in the format
-#'   yyyy-mm-dd HH:MM. Note
-#'   that this option does not truncate a time series if it already starts
-#'   earlier than `start.date`; see [selectByDate()] for that functionality.
+#' @param start.date A start date to use. This is sometimes useful if a time
+#'   series starts between obvious intervals. Can be a `Date`, a `POSIXct`, or a
+#'   string in the format yyyy-mm-dd, yyyy/mm/dd or dd/mm/yyyy, optionally
+#'   followed by HH:MM or HH:MM:SS. Note that this option does not truncate a
+#'   time series if it already starts earlier than `start.date`; see
+#'   [selectByDate()] for that functionality.
 #'
-#' @param end.date A string giving an end date to use. This is sometimes useful
+#' @param end.date An end date to use. This is sometimes useful
 #'   to make sure a time series extends to a known end point and is useful when
 #'   `data.thresh > 0` but the input time series does not extend up to the final
 #'   full interval. For example, if a time series ends sometime in October but
 #'   annual means are required with a data capture of >75 % then it is necessary
-#'   to extend the time series up until the end of the year. Input in the format
-#'   yyyy-mm-dd HH:MM. Note that this option does not truncate a time series if
-#'   it already ends later than `end.date`; see [selectByDate()] for that
-#'   functionality.
+#'   to extend the time series up until the end of the year. Accepts the same
+#'   inputs as `start.date`. Note that this option does not truncate a time
+#'   series if it already ends later than `end.date`; see [selectByDate()] for
+#'   that functionality.
 #'
 #' @param interval The [timeAverage()] function tries to determine the interval
 #'   of the original time series (e.g. hourly) by calculating the most common
@@ -147,7 +155,7 @@
 #'   and 2m/s for the second hour. The scalar average of the wind speed is
 #'   simply the arithmetic average = 2m/s and the vector average is 0m/s.
 #'   Vector-averaged wind speeds will always be lower than scalar-averaged
-#'   values.
+#'   values. Only used when `statistic` is `"mean"` or `"median"`.
 #'
 #' @param fill When time series are expanded, i.e., when a time interval is less
 #'   than the original time series, data are 'padded out' with `NA`. To
@@ -202,7 +210,7 @@ timeAverage <- function(
   avg.time = "day",
   data.thresh = 0,
   statistic = "mean",
-  type = "default",
+  type = NULL,
   percentile = NA,
   start.date = NA,
   end.date = NA,
@@ -212,6 +220,9 @@ timeAverage <- function(
   progress = TRUE,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # validate function inputs
   inputs <- validate_timeaverage_inputs(
     data.thresh = data.thresh,
@@ -227,148 +238,27 @@ timeAverage <- function(
     )
   }
 
-  # flag whether a time series has already been padded to fill time gaps
-  padded <- FALSE
+  # "DSTday" is the same as "day", which is already floored to local midnight
+  avg.time <- sub("DSTday", "day", avg.time, fixed = TRUE)
+  avg <- parse_avg_time(avg.time)
 
   # extract variables of interest
   vars <- unique(c("date", names(mydata)))
-  mydata <- checkPrep(
-    mydata,
-    vars,
-    type = "default",
-    remove.calm = FALSE
-  )
+  mydata <- check_prep(mydata, vars, type = NULL)
 
   # time zone of data (replace missing w/ GMT)
   TZ <- attr(mydata$date, "tzone") %||% "GMT"
 
-  # get an appropriate function for the statistic
-  # FUN <- get_statistic_function(statistic = statistic, percentile = percentile)
-
-  # function to calculate means
-  #
-  # need to check whether avg.time is > or < actual time gap of data
-  # then data will be expanded or aggregated accordingly
-  calc.mean <- function(mydata, start.date, end.date) {
-    # deal with start/end date arguments
-    mydata <- bind_start_and_end_dates(
-      mydata = mydata,
-      type = type,
-      start.date = start.date,
-      end.date = end.date,
-      TZ = TZ
+  # read start/end dates strictly, in the time zone of the data
+  if (!is.null(start.date) && !all(is.na(start.date))) {
+    start.date <- as_strict_datetime(
+      start.date,
+      formats = date_formats,
+      tz = TZ
     )
-
-    # obtain time parameters; seconds in the avg.time interval and seconds in
-    # the data interval
-    time_params <- get_time_parameters(mydata = mydata, avg.time = avg.time)
-    seconds_data_interval <- time_params$seconds_data_interval
-    seconds_avgtime_interval <- time_params$seconds_avgtime_interval
-
-    # check to see if we need to expand data rather than aggregate it
-    # i.e., chosen time interval less than that of data
-
-    if (seconds_avgtime_interval < seconds_data_interval) {
-      mydata <- datePad(mydata, type = type, interval = avg.time, fill = fill)
-      return(mydata)
-    }
-
-    # if interval specified, then use it to pad the data
-    if (!is.na(interval)) {
-      mydata <-
-        map_type(
-          mydata,
-          type = type,
-          fun = \(df) pad_dates_timeavg(df, type = type, interval = interval),
-          .include_default = TRUE
-        )
-
-      padded <- TRUE
-    }
-
-    # calculate Uu & Vv if "wd" (& "ws") are in mydata
-    mydata <- calculate_wind_components(mydata = mydata, vector.ws)
-
-    # if a data threshold has been set and data hasn't already been padded,
-    # pad the data to ensure that DC% calculation is accurate
-    if (data.thresh != 0 && !padded) {
-      mydata <- datePad(mydata, type = type)
-    }
-
-    ## variables to split by
-    vars <- c(type, "date")
-
-    # bin date column into periods
-
-    by2 <- strsplit(avg.time, " ", fixed = TRUE)[[1]]
-    n_units <- if (length(by2) > 1L) as.numeric(by2[1L]) else 1L
-    unit_name <- by2[length(by2)]
-    secs_per_unit <- switch(
-      unit_name,
-      "sec" = 1,
-      "min" = 60,
-      "hour" = 3600,
-      "day" = 86400,
-      "DSTday" = 86400,
-      "week" = 604800,
-      NULL
-    )
-    if (!is.null(secs_per_unit) && n_units > 1L) {
-      # Multi-unit fixed-length period: use epoch-aligned arithmetic so bins
-      # run continuously across month boundaries (floor_date resets monthly)
-      period_secs <- n_units * secs_per_unit
-      mydata$date <- lubridate::as_datetime(
-        floor(as.numeric(mydata$date) / period_secs) * period_secs,
-        tz = TZ
-      )
-    } else {
-      # Single-unit or calendar period (month, quarter, year): floor_date is correct
-      mydata$date <- lubridate::floor_date(mydata$date, unit = avg.time)
-    }
-
-    # cpp version
-    avmet <- dateAggregate(
-      mydata,
-      date_col = "date",
-      statistic = statistic,
-      threshold = data.thresh,
-      probs = percentile
-    ) |>
-      dplyr::mutate(date = lubridate::as_datetime(date, tz = TZ)) |>
-      dplyr::as_tibble()
-
-    # need to add season back in if used - FIX ME
-
-    #  if (avg.time == "season") {
-    #   avmet <- cutData(avmet, type = "season")
-    #  }
-
-    if ("wd" %in% names(mydata)) {
-      # vector avergaing is only need for some statistics
-      if (!statistic %in% c("data.cap", "max", "min", "sum", "frequency")) {
-        if (is.numeric(mydata$wd)) {
-          ## mean wd
-          avmet <-
-            avmet |>
-            dplyr::mutate(
-              wd = (atan2(.data$Uu, .data$Vv) * 180 / pi) %% 360
-            )
-
-          ## vector average ws
-          if ("ws" %in% names(mydata) && vector.ws) {
-            avmet <- dplyr::mutate(avmet, ws = (.data$Uu^2 + .data$Vv^2)^0.5)
-          }
-        }
-      }
-      avmet <- dplyr::select(avmet, -dplyr::any_of(c("Uu", "Vv")))
-    }
-
-    ## fill missing gaps - but only for non-dst data
-    if (avg.time != "season" && !any(lubridate::dst(avmet$date))) {
-      avmet <- pad_dates_timeavg(avmet, type = type, interval = avg.time)
-    }
-
-    avmet
+  }
+  if (!is.null(end.date) && !all(is.na(end.date))) {
+    end.date <- as_strict_datetime(end.date, formats = date_formats, tz = TZ)
   }
 
   # cut data into intervals
@@ -387,34 +277,32 @@ timeAverage <- function(
       })
     )
 
-  # calculate stats split by type
   if (progress) {
     progress <- "Calculating Time Averages"
   }
 
-  # calculate averages
-  mydata <-
-    map_type(
-      mydata,
-      type = type,
-      fun = \(df) {
-        calc.mean(
-          df,
-          start.date = start.date,
-          end.date = end.date
-        )
-      },
-      .include_default = TRUE,
-      .progress = progress
-    )
-
-  # drop default column if it exists
-  if ("default" %in% names(mydata)) {
-    mydata$default <- NULL
-  }
-
-  # return
-  return(mydata)
+  map_type(
+    mydata,
+    type = type,
+    fun = \(df) {
+      time_average_group(
+        df,
+        avg = avg,
+        avg.time = avg.time,
+        type = type,
+        statistic = statistic,
+        data.thresh = data.thresh,
+        percentile = percentile,
+        start.date = start.date,
+        end.date = end.date,
+        interval = interval,
+        vector.ws = vector.ws,
+        fill = fill,
+        tz = TZ
+      )
+    },
+    .progress = progress
+  )
 }
 
 #' Checks relevant timeAverage inputs
@@ -452,45 +340,154 @@ validate_timeaverage_inputs <- function(data.thresh, percentile, statistic) {
   return(list(data.thresh = data.thresh, percentile = percentile))
 }
 
-#' Add start.date and end.date, if they exist
+# Length of each `avg.time` unit in seconds. Fixed-length units are exact and
+# are used for epoch-aligned binning of multi-unit periods (e.g., "3 day").
+# Calendar units use their longest length (31-day month, 366-day year); for
+# these the value is only used to decide whether `avg.time` is shorter than the
+# interval of the data, i.e., whether to expand rather than aggregate.
+avg_time_unit_seconds <- c(
+  sec = 1,
+  min = 60,
+  hour = 3600,
+  day = 86400,
+  week = 7 * 86400,
+  month = 31 * 86400,
+  quarter = 3 * 31 * 86400,
+  season = 3 * 31 * 86400,
+  year = 366 * 86400
+)
+
+#' Parse and validate `avg.time`, e.g., "day" or "3 day"
+#' @return A list with `n` (number of units), `unit`, `seconds` (see
+#'   `avg_time_unit_seconds`) and `fixed_length` (`TRUE` for sec to week).
 #' @noRd
-bind_start_and_end_dates <- function(mydata, type, start.date, end.date, TZ) {
-  if (!is.na(start.date)) {
-    firstLine <- data.frame(date = as.POSIXct(start.date, tz = TZ))
-    mydata <- map_type(
-      mydata,
-      type = type,
-      fun = \(df) {
-        newline <- firstLine
-        newline[type] <- df[1, type]
-        if (!any(df$date == newline$date)) {
-          df <- dplyr::bind_rows(newline, df)
-        }
-        df
-      }
+parse_avg_time <- function(avg.time, call = rlang::caller_env()) {
+  parts <- strsplit(avg.time, " ", fixed = TRUE)[[1]]
+  n <- if (length(parts) > 1L) as.numeric(parts[1L]) else 1
+  unit <- parts[length(parts)]
+
+  if (!unit %in% names(avg_time_unit_seconds)) {
+    cli::cli_abort(
+      c(
+        "x" = "Date unit {.val {unit}} not recognised.",
+        "i" = "Possible options: {.code {names(avg_time_unit_seconds)}}."
+      ),
+      call = call
     )
   }
 
-  if (!is.na(end.date)) {
-    lastLine <- data.frame(date = as.POSIXct(end.date, tz = TZ))
-    mydata <- map_type(
-      mydata,
+  list(
+    n = n,
+    unit = unit,
+    seconds = n * avg_time_unit_seconds[[unit]],
+    fixed_length = unit %in% c("sec", "min", "hour", "day", "week")
+  )
+}
+
+#' Average (or expand) the data for a single `type` group
+#'
+#' Arguments are as for [timeAverage()], after validation: `avg` is the output
+#' of `parse_avg_time()`, `data.thresh` and `percentile` are proportions (0-1),
+#' and `tz` is the time zone of `mydata$date`.
+#' @noRd
+time_average_group <- function(
+  mydata,
+  avg,
+  avg.time,
+  type,
+  statistic,
+  data.thresh,
+  percentile,
+  start.date,
+  end.date,
+  interval,
+  vector.ws,
+  fill,
+  tz
+) {
+  mydata <- bind_start_and_end_dates(
+    mydata,
+    type = type,
+    start.date = start.date,
+    end.date = end.date,
+    tz = tz
+  )
+
+  # expand rather than aggregate if avg.time is shorter than the data interval
+  seconds_data_interval <- find_time_interval(
+    mydata$date,
+    return_seconds = TRUE
+  )
+  if (is.na(seconds_data_interval)) {
+    seconds_data_interval <- avg$seconds # only one distinct date
+  }
+  if (avg$seconds < seconds_data_interval) {
+    return(datePad(mydata, type = type, interval = avg.time, fill = fill))
+  }
+
+  # pad to a regular series so data capture is calculated correctly, using
+  # `interval` if given, otherwise the detected interval of the data
+  if (!is.na(interval)) {
+    mydata <- pad_dates_timeavg(mydata, type = type, interval = interval)
+  }
+  mydata <- calculate_wind_components(mydata, vector.ws)
+  if (is.na(interval) && data.thresh != 0) {
+    mydata <- datePad(mydata, type = type)
+  }
+
+  mydata$date <- bin_dates(mydata$date, avg = avg, avg.time = avg.time, tz = tz)
+
+  avmet <- aggregate_by_date(
+    mydata,
+    statistic = statistic,
+    threshold = data.thresh,
+    probs = percentile,
+    tz = tz
+  )
+
+  avmet <- average_wind_direction(
+    avmet,
+    has_wd = "wd" %in% names(mydata) && is.numeric(mydata$wd),
+    has_ws = "ws" %in% names(mydata),
+    statistic = statistic,
+    vector.ws = vector.ws
+  )
+
+  # add NA rows for missing periods, stepping in the same way as the bins
+  if (avg.time != "season") {
+    avmet <- pad_dates_timeavg(
+      avmet,
       type = type,
-      fun = \(df) {
-        newline <- lastLine
-        newline[type] <- df[1, type]
-        if (!any(df$date == newline$date)) {
-          df <- dplyr::bind_rows(df, newline)
-        }
-        df
-      }
+      interval = pad_step(avg, avg.time)
     )
   }
 
-  # check this is necessary
-  mydata$date <- lubridate::as_datetime(mydata$date, tz = TZ)
+  avmet
+}
 
-  return(mydata)
+#' Add rows for `start.date` and `end.date` (if given and not already present)
+#' to a single `type` group, so that padding covers the full period
+#' @noRd
+bind_start_and_end_dates <- function(mydata, type, start.date, end.date, tz) {
+  add_row <- function(df, date, at_start) {
+    if (is.null(date) || is.na(date) || any(df$date == date)) {
+      return(df)
+    }
+    newline <- data.frame(date = lubridate::with_tz(date, tz))
+    newline[type] <- df[1, type]
+    if (at_start) {
+      dplyr::bind_rows(newline, df)
+    } else {
+      dplyr::bind_rows(df, newline)
+    }
+  }
+
+  mydata <- add_row(mydata, start.date, at_start = TRUE)
+  mydata <- add_row(mydata, end.date, at_start = FALSE)
+
+  # bind_rows() can drop the time zone if `mydata` was empty
+  mydata$date <- lubridate::as_datetime(mydata$date, tz = tz)
+  mydata
 }
 
 #' Pad the data
@@ -504,7 +501,7 @@ pad_dates_timeavg <- function(mydata, type = NULL, interval = "month") {
   end.date <- max(mydata$date, na.rm = TRUE)
 
   # interval is in seconds, so convert to days if Date class and not POSIXct
-  if (class(mydata$date)[1] == "Date") {
+  if (class(mydata$date)[1] == "Date" && is.character(interval)) {
     interval <- paste(
       as.numeric(strsplit(interval, " ")[[1]][1]) / 3600 / 24,
       "days"
@@ -525,68 +522,18 @@ pad_dates_timeavg <- function(mydata, type = NULL, interval = "month") {
   return(mydata)
 }
 
-#' Get the intervals in the original data and in the avg.time period
+#' The `seq()` step that generates every period start made by `bin_dates()`
+#'
+#' Multi-unit fixed-length periods are epoch-aligned, so step in seconds. Days
+#' and weeks are floored to local midnight, so step in local days ("DSTday";
+#' `seq()` treats "day" and "week" as fixed numbers of seconds, which drift by
+#' an hour across a DST change). Other units step by `avg.time` itself.
 #' @noRd
-get_time_parameters <- function(mydata, avg.time) {
-  # Time diff in seconds of original data
-  seconds_data_interval <- find_time_interval(
-    mydata$date,
-    return.seconds = TRUE
-  )
-
-  # Parse time diff of new interval
-  by2 <- strsplit(avg.time, " ", fixed = TRUE)[[1]]
-
-  seconds_avgtime_interval <- 1
-  if (length(by2) > 1) {
-    seconds_avgtime_interval <- as.numeric(by2[1])
+pad_step <- function(avg, avg.time) {
+  if (avg$fixed_length && avg$n > 1) {
+    return(avg$seconds)
   }
-  units <- by2[length(by2)]
-
-  # Convert units to seconds
-  int <- switch(
-    units,
-    "sec" = 1,
-    "min" = 60,
-    "hour" = 3600,
-    "day" = 3600 * 24,
-    "week" = 3600 * 24 * 7,
-    "month" = 3600 * 24 * 31,
-    "quarter" = 3600 * 24 * 31 * 3,
-    "season" = 3600 * 24 * 31 * 3,
-    "year" = 3600 * 8784
-  )
-
-  if (length(int) == 0L) {
-    opts <-
-      c(
-        "sec",
-        "min",
-        "hour",
-        "day",
-        "week",
-        "month",
-        "quarter",
-        "season",
-        "year"
-      )
-    cli::cli_abort(c(
-      "x" = "Date unit {.val {units}} not recognised.",
-      "i" = "Possible options: {.code {opts}}."
-    ))
-  }
-
-  seconds_avgtime_interval <- seconds_avgtime_interval * int # interval in seconds
-  if (is.na(seconds_data_interval)) {
-    seconds_data_interval <- seconds_avgtime_interval # when only one row
-  }
-
-  return(
-    list(
-      seconds_data_interval = seconds_data_interval,
-      seconds_avgtime_interval = seconds_avgtime_interval
-    )
-  )
+  switch(avg$unit, day = "DSTday", week = "7 DSTday", avg.time)
 }
 
 #' Calculate Uu and Vv if wd & ws are in the data
@@ -611,4 +558,85 @@ calculate_wind_components <- function(mydata, vector.ws) {
   }
 
   return(mydata)
+}
+
+#' Assign each date to the start of its `avg.time` period
+#'
+#' Multi-unit fixed-length periods (e.g., "3 day") are aligned to the epoch so
+#' that bins run continuously across month boundaries; everything else is
+#' floored to the enclosing unit in the data's time zone.
+#' @noRd
+bin_dates <- function(date, avg, avg.time, tz) {
+  if (avg$fixed_length && avg$n > 1) {
+    lubridate::as_datetime(
+      floor(as.numeric(date) / avg$seconds) * avg$seconds,
+      tz = tz
+    )
+  } else {
+    lubridate::floor_date(date, unit = avg.time)
+  }
+}
+
+#' Aggregate all numeric columns of `mydata` by its (already binned) `date`
+#'
+#' Groups on the numeric value of `date`, not its printed form, so that
+#' repeated clock times (e.g., 01:00 BST and 01:00 GMT when clocks go back)
+#' stay separate. Output is sorted by date.
+#' @noRd
+aggregate_by_date <- function(mydata, statistic, threshold, probs, tz) {
+  date_num <- as.numeric(mydata$date)
+  bins <- sort(unique(date_num))
+  group <- match(date_num, bins)
+
+  # double and integer columns, matching what the C++ code accepts
+  is_value <- vapply(mydata, typeof, character(1)) %in% c("double", "integer")
+  is_value[names(mydata) == "date"] <- FALSE
+
+  stats <- groupAggregate(
+    as.list(mydata[is_value]),
+    group = group,
+    n_groups = length(bins),
+    statistic = statistic,
+    threshold = threshold,
+    probs = probs
+  )
+
+  # one original date per bin keeps its class (Date or POSIXct)
+  dates <- mydata$date[match(bins, date_num)]
+  dplyr::as_tibble(c(
+    list(date = lubridate::as_datetime(dates, tz = tz)),
+    stats
+  ))
+}
+
+#' Post-process aggregated wind direction (and optionally wind speed)
+#'
+#' - `"mean"` and `"median"`: `wd` (and `ws` if `vector.ws = TRUE`) are
+#' recalculated from the aggregated wind components `Uu` and `Vv`.
+#' - `"sd"`, `"percentile"` and `"sum"` have no meaningful equivalent for a
+#' circular variable, so `wd` is `NA`. (Applying them to the components gave,
+#' e.g., `sd` directions that were always between 0 and 90 degrees.)
+#' - `"max"`, `"min"`, `"frequency"` and `"data.cap"` are left as the statistic
+#' of `wd` itself.
+#'
+#' `Uu` and `Vv` are then dropped.
+#' @noRd
+average_wind_direction <- function(
+  avmet,
+  has_wd,
+  has_ws,
+  statistic,
+  vector.ws
+) {
+  if (has_wd) {
+    if (statistic %in% c("mean", "median")) {
+      avmet$wd <- (atan2(avmet$Uu, avmet$Vv) * 180 / pi) %% 360
+      if (has_ws && vector.ws) {
+        avmet$ws <- (avmet$Uu^2 + avmet$Vv^2)^0.5
+      }
+    } else if (statistic %in% c("sd", "percentile", "sum")) {
+      avmet$wd <- NA_real_
+    }
+  }
+  dplyr::select(avmet, -dplyr::any_of(c("Uu", "Vv")))
 }

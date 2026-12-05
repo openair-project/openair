@@ -57,6 +57,9 @@
 #'   labels will use the minimum number of decimal places possible to ensure the
 #'   breakpoints are unique, dropping all trailing zeroes.
 #'
+#' @return A list of options that can be passed to the `breaks` argument of
+#'   plotting functions like [polarPlot()].
+#'
 #' @export
 breakOpts <- function(
   breaks = NULL,
@@ -171,8 +174,8 @@ cut_plot_breaks <- function(x, opts) {
     # width - get range of values w/ width "breaks"
     if (method == "width") {
       # ensure start/end divide into breaks
-      x_range_floor <- floor(x_range[1] / breaks) * breaks
-      x_range_ceil <- ceiling(x_range[2] / breaks) * breaks
+      x_range_floor <- round_any(x_range[1], breaks, floor)
+      x_range_ceil <- round_any(x_range[2], breaks, ceiling)
       breaks <- seq(x_range_floor, x_range_ceil, by = breaks)
       breaks[1] <- x_range[1]
       breaks[length(breaks)] <- x_range[2]

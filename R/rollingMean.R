@@ -51,13 +51,16 @@ rollingMean <- function(
   mydata,
   pollutant = "o3",
   width = 8L,
-  type = "default",
+  type = NULL,
   data.thresh = 75,
   align = c("centre", "center", "left", "right"),
   new.name = NULL,
   date.pad = FALSE,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # check inputs
   align <- rlang::arg_match(align, multiple = FALSE)
 
@@ -132,14 +135,10 @@ rollingMean <- function(
   mydata <- map_type(
     mydata,
     type = type,
-    fun = calc.rolling,
-    .include_default = TRUE
+    fun = calc.rolling
   )
 
   # drop default column
-  if (any(type == "default")) {
-    mydata$default <- NULL
-  }
 
   # return
   return(mydata)

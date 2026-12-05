@@ -90,6 +90,7 @@ test_that("avg.time = 'day' reduces row count to number of days", {
 # --- method variants ---------------------------------------------------------
 
 test_that("method = 'hexbin' returns an openair object with a ggplot", {
+  skip_if_not_installed("hexbin")
   result <- scatterPlot(
     dat,
     x = "nox",
@@ -174,4 +175,155 @@ test_that("date.format and date.breaks work with Date and POSIXct x-axes", {
     labels <- labels[!is.na(labels)]
     expect_true(all(grepl("^[0-9]{2} Jan$", labels)))
   }
+})
+
+# =============================================================================
+# linear = TRUE — fit coefficients (#454)
+# =============================================================================
+
+test_that("linear = TRUE returns a table of fit coefficients", {
+  result <- scatterPlot(dat, x = "nox", y = "no2", linear = TRUE, plot = FALSE)
+  expect_named(result, c("plot", "data", "call", "fit"))
+  expect_s3_class(result$fit, "tbl_df")
+  expect_named(
+    result$fit,
+    c("intercept", "intercept.se", "slope", "slope.se", "r.squared", "n")
+  )
+
+  mod <- stats::lm(no2 ~ nox, data = dat)
+  expect_equal(result$fit$intercept, unname(coef(mod)[1]))
+  expect_equal(result$fit$slope, unname(coef(mod)[2]))
+  expect_equal(result$fit$r.squared, summary(mod)$r.squared)
+  expect_equal(result$fit$n, stats::nobs(mod))
+})
+
+test_that("fit has one row per panel and group", {
+  result <- scatterPlot(
+    dat,
+    x = "nox",
+    y = "no2",
+    type = "weekend",
+    group = "ws",
+    linear = TRUE,
+    plot = FALSE
+  )
+  expect_true(all(c("weekend", "ws") %in% names(result$fit)))
+  expect_equal(
+    nrow(result$fit),
+    nrow(dplyr::distinct(result$fit, .data$weekend, .data$ws))
+  )
+  expect_gt(nrow(result$fit), 1L)
+})
+
+test_that("fit is returned for method = 'hexbin'", {
+  skip_if_not_installed("hexbin")
+  result <- scatterPlot(
+    dat,
+    x = "nox",
+    y = "no2",
+    method = "hexbin",
+    linear = TRUE,
+    plot = FALSE
+  )
+  expect_s3_class(result$fit, "tbl_df")
+  expect_equal(nrow(result$fit), 1L)
+})
+
+test_that("no fit is returned when linear = FALSE", {
+  expect_null(sp_default$fit)
+})
+
+# =============================================================================
+# Shared axes, scales and fits
+# =============================================================================
+
+test_that("dates can be on the y axis as well as the x axis", {
+  result <- scatterPlot(dat, x = "no2", y = "date", plot = FALSE)
+  built <- suppressWarnings(ggplot2::ggplot_build(result$plot))
+  expect_s3_class(built$layout$panel_scales_y[[1]], "ScaleContinuousDatetime")
+})
+
+test_that("hexbin linear fits don't message about the formula", {
+  skip_if_not_installed("hexbin")
+  result <- scatterPlot(
+    dat,
+    x = "nox",
+    y = "no2",
+    method = "hexbin",
+    linear = TRUE,
+    plot = FALSE
+  )
+  expect_no_message(suppressWarnings(ggplot2::ggplot_build(result$plot)))
+})
+
+test_that("reference lines work with the density method", {
+  result <- scatterPlot(
+    dat,
+    x = "nox",
+    y = "no2",
+    method = "density",
+    ref.x = 100,
+    plot = FALSE
+  )
+  geoms <- purrr::map_chr(result$plot$layers, \(l) class(l$geom)[1])
+  expect_true("GeomVline" %in% geoms)
+  expect_no_error(suppressWarnings(ggplot2::ggplotGrob(result$plot)))
+})
+
+test_that("continuous colour scales don't use the qualitative 'hue' palette", {
+  skip_if_not_installed("hexbin")
+  for (method in c("hexbin", "density")) {
+    result <- scatterPlot(dat, x = "nox", y = "no2", method = method, plot = FALSE)
+    built <- suppressWarnings(ggplot2::ggplot_build(result$plot))
+    fill_scale <- built$plot$scales$get_scales("fill")
+    expect_equal(
+      fill_scale$palette(c(0, 1)),
+      scales::pal_gradient_n(resolve_colour_opts("default", 200))(c(0, 1))
+    )
+  }
+})
+
+test_that("`...` is passed to cutData() for `type`, without averaging", {
+  result <- scatterPlot(
+    selectByDate(mydata, year = 2003),
+    x = "nox",
+    y = "no2",
+    type = "season",
+    hemisphere = "southern",
+    plot = FALSE
+  )
+  expect_true("summer (DJF)" %in% result$data$season)
+})
+
+# --- breaks --------------------------------------------------------------------
+
+test_that("breaks bin the z colour scale into a legend", {
+  b <- breakOpts(c(0, 10, 20, 100), labels = c("low", "mid", "high"))
+  result <- scatterPlot(dat, x = "nox", y = "no2", z = "o3", breaks = b, plot = FALSE)
+  expect_s3_class(result$data$o3, "factor")
+  expect_equal(levels(result$data$o3), c("low", "mid", "high"))
+
+  guides <- ggplot2::ggplot_build(result$plot)$plot$guides$guides
+  expect_length(guides, 1L)
+  expect_s3_class(guides[[1]], "GuideLegend")
+})
+
+test_that("breaks work with the level, hexbin and density methods", {
+  skip_if_not_installed("hexbin")
+  skip_if_not_installed("KernSmooth")
+  b <- c(0, 10, 20, 100)
+  results <- list(
+    scatterPlot(dat_day, x = "nox", y = "no2", z = "o3", method = "level", breaks = b, plot = FALSE),
+    scatterPlot(tidyr::drop_na(dat, "nox", "no2"), x = "nox", y = "no2", method = "hexbin", breaks = c(0, 2, 5, 100), plot = FALSE),
+    scatterPlot(dat, x = "nox", y = "no2", method = "density", breaks = 3, plot = FALSE)
+  )
+  for (result in results) {
+    guides <- ggplot2::ggplot_build(result$plot)$plot$guides$guides
+    expect_s3_class(guides[[1]], "GuideLegend")
+  }
+})
+
+test_that("without breaks, colour scales stay continuous", {
+  guides <- ggplot2::ggplot_build(sp_z$plot)$plot$guides$guides
+  expect_s3_class(guides[[1]], "GuideColourbar")
 })

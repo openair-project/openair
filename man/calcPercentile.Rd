@@ -9,7 +9,7 @@ calcPercentile(
   pollutant = "o3",
   avg.time = "month",
   percentile = 50,
-  type = "default",
+  type = NULL,
   data.thresh = 0,
   start.date = NA,
   end.date = NA,
@@ -36,7 +36,7 @@ the type of period:
 \itemize{
 \item \emph{Single-unit periods} (\code{"hour"}, \code{"day"}, \code{"week"}, etc.) are floored to
 the start of the enclosing unit in the data's timezone (e.g. \code{"day"}
-floors to midnight).
+floors to midnight). \code{"DSTday"} is treated as \code{"day"}.
 \item \emph{Multi-unit fixed-length periods} (\code{"3 day"}, \code{"6 hour"}, \code{"2 week"},
 etc.) use epoch-aligned arithmetic: bin boundaries are fixed multiples of
 the period length counted from 1970-01-01, so the same calendar dates
@@ -79,21 +79,22 @@ will mean that all data will need to be present for the average to be
 calculated, else it is recorded as \code{NA}. See also \code{interval}, \code{start.date}
 and \code{end.date} to see whether it is advisable to set these other options.}
 
-\item{start.date}{A string giving a start date to use. This is sometimes
-useful if a time series starts between obvious intervals. Input in the format
-yyyy-mm-dd HH:MM. Note
-that this option does not truncate a time series if it already starts
-earlier than \code{start.date}; see \code{\link[=selectByDate]{selectByDate()}} for that functionality.}
+\item{start.date}{A start date to use. This is sometimes useful if a time
+series starts between obvious intervals. Can be a \code{Date}, a \code{POSIXct}, or a
+string in the format yyyy-mm-dd, yyyy/mm/dd or dd/mm/yyyy, optionally
+followed by HH:MM or HH:MM:SS. Note that this option does not truncate a
+time series if it already starts earlier than \code{start.date}; see
+\code{\link[=selectByDate]{selectByDate()}} for that functionality.}
 
-\item{end.date}{A string giving an end date to use. This is sometimes useful
+\item{end.date}{An end date to use. This is sometimes useful
 to make sure a time series extends to a known end point and is useful when
 \code{data.thresh > 0} but the input time series does not extend up to the final
 full interval. For example, if a time series ends sometime in October but
 annual means are required with a data capture of >75 \% then it is necessary
-to extend the time series up until the end of the year. Input in the format
-yyyy-mm-dd HH:MM. Note that this option does not truncate a time series if
-it already ends later than \code{end.date}; see \code{\link[=selectByDate]{selectByDate()}} for that
-functionality.}
+to extend the time series up until the end of the year. Accepts the same
+inputs as \code{start.date}. Note that this option does not truncate a time
+series if it already ends later than \code{end.date}; see \code{\link[=selectByDate]{selectByDate()}} for
+that functionality.}
 
 \item{prefix}{Each new column is named by appending a \code{prefix} to
 \code{percentile}. For example, the default \code{"percentile."} will name the new

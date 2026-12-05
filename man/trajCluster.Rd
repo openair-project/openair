@@ -8,7 +8,7 @@ trajCluster(
   traj,
   method = "Euclid",
   n.cluster = 5,
-  type = "default",
+  type = NULL,
   split.after = FALSE,
   by.type = FALSE,
   crs = 4326,
@@ -23,17 +23,17 @@ trajCluster(
 \code{\link[=importTraj]{importTraj()}}.}
 
 \item{method}{Method used to calculate the distance matrix for the back
-trajectories. There are two methods available: \dQuote{Euclid} and
-\dQuote{Angle}.}
+trajectories. There are two methods available: \code{"Euclid"} and
+\code{"Angle"}.}
 
 \item{n.cluster}{Number of clusters to calculate.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
-before plotting. \code{"default"} produces a single panel using the entire
-dataset. Any other options will split the plot into different panels - a
-roughly square grid of panels if one \code{type} is given, or a 2D matrix of
-panels if two \code{types} are given. \code{type} is always passed to \code{\link[=cutData]{cutData()}},
-and can therefore be any of:
+before plotting. \code{NULL} (the default) produces a single panel using the
+entire dataset. Any other options will split the plot into different
+panels - a roughly square grid of panels if one \code{type} is given, or a 2D
+matrix of panels if two \code{types} are given. \code{type} is always passed to
+\code{\link[=cutData]{cutData()}}, and can therefore be any of:
 \itemize{
 \item A built-in type defined in \code{\link[=cutData]{cutData()}} (e.g., \code{"season"}, \code{"year"},
 \code{"weekday"}, etc.). For example, \code{type = "season"} will split the plot into
@@ -50,8 +50,8 @@ possible pollutant source is active or not).
 Most \code{openair} plotting functions can take two \code{type} arguments. If two are
 given, the first is used for the columns and the second for the rows.}
 
-\item{split.after}{For \code{type} other than \dQuote{default} e.g.
-\dQuote{season}, the trajectories can either be calculated for each level
+\item{split.after}{When \code{type} is used (e.g., \code{type = "season"}), the
+trajectories can either be calculated for each level
 of \code{type} independently or extracted after the cluster calculations have
 been applied to the whole data set.}
 

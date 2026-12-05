@@ -12,7 +12,7 @@ windRose(
   wd2 = NA,
   ws.int = 2,
   angle = 30,
-  type = "default",
+  type = NULL,
   calm.thresh = 0,
   bias.corr = TRUE,
   cols = "default",
@@ -36,6 +36,7 @@ windRose(
   pollutant = NULL,
   annotate = TRUE,
   angle.scale = 315,
+  compass.points = 4,
   border = NA,
   plot = TRUE,
   key = NULL,
@@ -59,16 +60,16 @@ direction values with which the first can be compared. See
 \item{ws.int}{The Wind speed interval. Default is 2 m/s but for low met masts
 with low mean wind speeds a value of 1 or 0.5 m/s may be better.}
 
-\item{angle}{Default angle of \dQuote{spokes} is 30. Other potentially useful
+\item{angle}{Default angle of "spokes" is 30. Other potentially useful
 angles are 45 and 10. Note that the width of the wind speed interval may
 need adjusting using \code{width}.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
-before plotting. \code{"default"} produces a single panel using the entire
-dataset. Any other options will split the plot into different panels - a
-roughly square grid of panels if one \code{type} is given, or a 2D matrix of
-panels if two \code{types} are given. \code{type} is always passed to \code{\link[=cutData]{cutData()}},
-and can therefore be any of:
+before plotting. \code{NULL} (the default) produces a single panel using the
+entire dataset. Any other options will split the plot into different
+panels - a roughly square grid of panels if one \code{type} is given, or a 2D
+matrix of panels if two \code{types} are given. \code{type} is always passed to
+\code{\link[=cutData]{cutData()}}, and can therefore be any of:
 \itemize{
 \item A built-in type defined in \code{\link[=cutData]{cutData()}} (e.g., \code{"season"}, \code{"year"},
 \code{"weekday"}, etc.). For example, \code{type = "season"} will split the plot into
@@ -195,11 +196,11 @@ will be left and right inclusive. Passed to the \code{include.lowest} argument
 of \code{\link[=cut]{cut()}}.}
 
 \item{statistic}{The \code{statistic} to be applied to each data bin in the plot.
-Options currently include \dQuote{prop.count}, \dQuote{prop.mean} and
-\dQuote{abs.count}. The default \dQuote{prop.count} sizes bins according to
+Options currently include \code{"prop.count"}, \code{"prop.mean"} and
+\code{"abs.count"}. The default \code{"prop.count"} sizes bins according to
 the proportion of the frequency of measurements.  Similarly,
-\dQuote{prop.mean} sizes bins according to their relative contribution to
-the mean. \dQuote{abs.count} provides the absolute count of measurements in
+\code{"prop.mean"} sizes bins according to their relative contribution to
+the mean. \code{"abs.count"} provides the absolute count of measurements in
 each bin.}
 
 \item{pollutant}{Alternative data series to be sampled instead of wind speed.
@@ -216,6 +217,12 @@ chosen, sometimes the placement of the scale may interfere with an
 interesting feature. \code{angle.scale} can take any value between \code{0} and \code{360}
 to place the scale at a different angle, or \code{FALSE} to move it to the side
 of the plots.}
+
+\item{compass.points}{In radial plots (e.g., \code{\link[=polarPlot]{polarPlot()}}), the number of
+compass directions to label and draw gridlines for. The default, \code{4}, shows
+N/E/S/W. \code{8} adds the intercardinal directions (NE/SE/SW/NW) and \code{16}
+further adds the secondary intercardinal directions (NNE/ENE/ESE/etc.). \code{0}
+displays no gridlines.}
 
 \item{border}{Border colour for shaded areas. Default is no border.}
 
@@ -234,7 +241,10 @@ plotting functions:
 \itemize{
 \item \code{title}, \code{subtitle}, \code{caption}, \code{tag}, \code{xlab} and \code{ylab} control the plot
 title, subtitle, caption, tag, x-axis label and y-axis label, passed to
-\code{\link[ggplot2:labs]{ggplot2::labs()}} via \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.
+\code{\link[ggplot2:labs]{ggplot2::labs()}} via \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}. Any of these can
+be set to \code{NULL} to remove a default label (e.g., \code{caption = NULL}).
+Labels, including legend titles, can also be overridden by adding
+\code{\link[ggplot2:labs]{ggplot2::labs()}} to the returned plot.
 \item \code{xlim}, \code{ylim} and \code{limits} control the limits of the x-axis, y-axis and
 colorbar scales.
 \item \code{ncol} and \code{nrow} set the number of columns and rows in a faceted plot.

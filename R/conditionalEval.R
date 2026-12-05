@@ -29,11 +29,11 @@
 #' Second, `conditionalEval` can simultaneously plot the model performance
 #' of other observed/predicted variable **pairs** according to different
 #' model evaluation statistics. These statistics derive from the
-#' [modStats()] function and include \dQuote{MB}, \dQuote{NMB},
-#' \dQuote{r}, \dQuote{COE}, \dQuote{MGE}, \dQuote{NMGE}, \dQuote{RMSE} and
-#' \dQuote{FAC2}. More than one statistic can be supplied e.g. `statistic =
+#' [modStats()] function and include `"MB"`, `"NMB"`,
+#' `"r"`, `"COE"`, `"MGE"`, `"NMGE"`, `"RMSE"` and
+#' `"FAC2"`. More than one statistic can be supplied e.g. `statistic =
 #' c("NMB", "COE")`. Bootstrap samples are taken from the corresponding values
-#' of other variables to be plotted and their statistics with 95\% confidence
+#' of other variables to be plotted and their statistics with 95% confidence
 #' intervals calculated. In this case, the model *performance* of other
 #' variables is shown across the same intervals of `mod`, rather than just
 #' the values of single variables. In this second case the model would need to
@@ -71,22 +71,35 @@
 #'   calculated. Can be more than length one e.g. `var.mod = c("nox.mod",
 #'   "ws.mod")`.
 #'
-#' @param statistic Statistic(s) to be plotted. Can be \dQuote{MB},
-#'   \dQuote{NMB}, \dQuote{r}, \dQuote{COE}, \dQuote{MGE}, \dQuote{NMGE},
-#'   \dQuote{RMSE} and \dQuote{FAC2}. `statistic` can also be a variable
-#'   name in the data frame or a date-based type (e.g. \dQuote{season}), in
+#' @param statistic Statistic(s) to be plotted. Can be `"MB"`,
+#'   `"NMB"`, `"r"`, `"COE"`, `"MGE"`, `"NMGE"`,
+#'   `"RMSE"` and `"FAC2"`. `statistic` can also be a variable
+#'   name in the data frame or a date-based type (e.g. `"season"`), in
 #'   which case the plot shows the proportions of that variable across the
-#'   prediction intervals. A special case is \dQuote{cluster}.
+#'   prediction intervals. A special case is `"cluster"`.
 #'
-#' @param col.var Colours for the additional variables. See `openColours`
-#'   for more details.
+#' @param col.var Colours for the additional variables. See [openColours()]
+#'   and [colourOpts()] for more details.
 #'
 #' @param var.names Variable names to be shown in the legend for `var.obs`
 #'   and `var.mod`.
 #'
-#' @param ... Other graphical parameters passed onto [conditionalQuantile()]
-#'   and [cutData()].
+#' @param ... Additional graphical options:
 #'
+#'   - `title`, `subtitle` and `caption` label the whole figure, and `xlab`,
+#'   `ylab` and `tag` label the right-hand panel. These are passed through
+#'   [quickText()] if `auto.text = TRUE`, and can be set to `NULL` to remove a
+#'   default label.
+#'
+#'   - `ncol`, `nrow` and `scales` control the faceting of the right-hand panel
+#'   when using `type`.
+#'
+#'   - `fontsize` sets the overall font size.
+#'
+#'   - `lineend`, `linejoin` and `linemitre` control how lines are drawn in the
+#'   right-hand panel.
+#'
+#' @return an [openair][openair-package] object
 #' @export
 #' @author David Carslaw
 #' @family model evaluation functions
@@ -101,7 +114,7 @@ conditionalEval <- function(
   mod = "mod",
   var.obs = "var.obs",
   var.mod = "var.mod",
-  type = "default",
+  type = NULL,
   bins = 31,
   statistic = "MB",
   cols = "YlOrRd",
@@ -112,6 +125,9 @@ conditionalEval <- function(
   plot = TRUE,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # default colour based on theme
   if (missing(cols)) {
     cols <- get_theme_cols(cols, theme, "seq")
@@ -123,11 +139,16 @@ conditionalEval <- function(
 
   extra.args <- capture_dots(...)
 
+  # title, subtitle and caption label the whole figure (see below), so are
+  # removed from the right-hand panel's labels
+  panel_label_args <- extra.args
+  panel_label_args[c("title", "subtitle", "caption")] <- list(NULL)
+
   # Determine mode: "other" (variable/date) or model-eval statistic
   other <- FALSE
 
-  if (any(statistic %in% dateTypes)) {
-    statistic <- statistic[statistic %in% dateTypes][1]
+  if (any(statistic %in% date_types)) {
+    statistic <- statistic[statistic %in% date_types][1]
     mydata <- cutData(mydata, type = statistic)
     other <- TRUE
   } else if (any(statistic %in% names(mydata))) {
@@ -157,7 +178,7 @@ conditionalEval <- function(
   if (other) {
     vars <- c(vars, statistic)
   }
-  if (any(type %in% dateTypes)) {
+  if (any(type %in% date_types)) {
     vars <- c("date", vars)
   }
 
@@ -168,7 +189,12 @@ conditionalEval <- function(
     }
   }
 
-  mydata <- checkPrep(mydata, vars, type, remove.calm = FALSE) |>
+  mydata <- check_prep(
+    mydata,
+    vars,
+    type,
+    require_data = TRUE
+  ) |>
     check_numeric(vars = c(mod, obs, var.obs, var.mod))
   mydata <- stats::na.omit(mydata)
 
@@ -221,17 +247,11 @@ conditionalEval <- function(
         dplyr::select(-"n")
     }
 
-    other_results <- mydata |>
-      dplyr::group_by(dplyr::across(dplyr::all_of(type))) |>
-      dplyr::group_nest() |>
-      dplyr::mutate(
-        res = purrr::map(.data$data, compute_other),
-        .keep = "unused"
-      ) |>
-      tidyr::unnest("res")
-
-    stat_levels <- levels(other_results[[statistic]])
-    cols <- openColours(col.var, length(stat_levels))
+    other_results <- map_type(
+      mydata,
+      type = type,
+      fun = compute_other
+    )
 
     right_plt <- ggplot2::ggplot(
       other_results,
@@ -242,9 +262,10 @@ conditionalEval <- function(
       )
     ) +
       ggplot2::geom_col(width = bin_width, position = "stack", color = NA) +
-      ggplot2::scale_fill_manual(
-        values = stats::setNames(cols, stat_levels),
-        labels = \(x) label_openair(x, auto_text = auto.text)
+      scale_discrete_openair(
+        col.var,
+        labels = \(x) label_openair(x, auto_text = auto.text),
+        aesthetics = "fill"
       ) +
       ggplot2::coord_cartesian(expand = FALSE) +
       ggplot2::scale_x_continuous(
@@ -267,12 +288,17 @@ conditionalEval <- function(
         extra.args = extra.args
       ) +
       ggplot2::guides(
-        fill = ggplot2::guide_legend(direction = "vertical")
+        fill = guide_openair(
+          "bottom",
+          var_text_position = FALSE,
+          direction = "vertical"
+        )
       ) +
-      ggplot2::labs(
-        fill = quickText(statistic, auto.text),
-        x = quickText(extra.args$xlab, auto.text),
-        y = quickText("proportion", auto.text)
+      labs_openair(
+        panel_label_args,
+        auto.text,
+        y = "proportion",
+        fill = statistic
       )
 
     return_data <- other_results
@@ -300,9 +326,11 @@ conditionalEval <- function(
               upper = NA_real_
             ))
           }
+          # e.g., "MB" -> stat_mb(), defined in modStats.R
+          stat_fun <- get(paste0("stat_", tolower(stat)))
           boots <- purrr::map(1:200, \(i) {
             samp <- x[sample(nrow(x), nrow(x), replace = TRUE), ]
-            get(stat)(samp, obs = v_obs, mod = v_mod)
+            stat_fun(samp, obs = v_obs, mod = v_mod)
           }) |>
             dplyr::bind_rows()
           val <- boots[[stat]]
@@ -323,19 +351,16 @@ conditionalEval <- function(
     )
     combs$var_mod <- var.mod[match(combs$var_obs, var.obs)]
 
-    results <- mydata |>
-      dplyr::group_by(dplyr::across(dplyr::all_of(type))) |>
-      dplyr::group_nest() |>
-      dplyr::mutate(
-        res = purrr::map(.data$data, \(df) {
-          purrr::pmap(combs, \(var_obs, stat, var_mod) {
-            compute_stat(df, stat, var_obs, var_mod)
-          }) |>
-            dplyr::bind_rows()
-        }),
-        .keep = "unused"
-      ) |>
-      tidyr::unnest("res")
+    results <- map_type(
+      mydata,
+      type = type,
+      fun = \(df) {
+        purrr::pmap(combs, \(var_obs, stat, var_mod) {
+          compute_stat(df, stat, var_obs, var_mod)
+        }) |>
+          dplyr::bind_rows()
+      }
+    )
 
     # Replace infinite values with NA
     results <- dplyr::mutate(
@@ -347,8 +372,6 @@ conditionalEval <- function(
 
     results$statistic <- factor(results$statistic, levels = stat_list)
     results$group <- factor(results$group, levels = var.obs)
-
-    myColors <- openColours(col.var, length(var.obs))
 
     display_names <- if (is.null(var.names)) var.obs else var.names
     display_names <- lapply(display_names, quickText, auto.text)
@@ -367,7 +390,7 @@ conditionalEval <- function(
 
     # Faceting for right panel
     multi_stat <- length(stat_list) > 1
-    multi_type <- type != "default"
+    multi_type <- !is.null(type)
 
     right_facet <- if (multi_stat && multi_type) {
       ggplot2::facet_grid(
@@ -425,8 +448,8 @@ conditionalEval <- function(
         linejoin = extra.args$linejoin %||% "round",
         linemitre = extra.args$linemitre %||% 10
       ) +
-      ggplot2::scale_color_manual(
-        values = stats::setNames(myColors, var.obs),
+      scale_discrete_openair(
+        col.var,
         labels = display_names,
         aesthetics = c("colour", "fill")
       ) +
@@ -440,40 +463,47 @@ conditionalEval <- function(
         key.position = "bottom",
         extra.args = extra.args
       ) +
-      ggplot2::labs(
-        x = quickText(extra.args$xlab, auto.text),
-        y = quickText(extra.args$ylab, auto.text),
-        color = quickText("variable", auto.text),
-        fill = quickText("variable", auto.text)
+      labs_openair(
+        panel_label_args,
+        auto.text,
+        colour = "variable",
+        fill = "variable"
       ) +
       ggplot2::guides(
-        fill = ggplot2::guide_legend(direction = "vertical"),
-        color = ggplot2::guide_legend(direction = "vertical")
+        fill = guide_openair(
+          "bottom",
+          var_text_position = FALSE,
+          direction = "vertical"
+        ),
+        colour = guide_openair(
+          "bottom",
+          var_text_position = FALSE,
+          direction = "vertical"
+        )
       )
 
     return_data <- results
   }
 
-  if ("title" %in% names(extra.args)) {
-    title <- quickText(extra.args$title, auto.text)
-    cq_plt <- cq_plt + ggplot2::labs(title = title)
-    right_plt <- right_plt + ggplot2::labs(title = title)
-  }
-
+  # title, subtitle and caption apply to the whole figure
   thePlot <- patchwork::wrap_plots(
     cq_plt,
     right_plt
-  )
+  ) +
+    annotation_openair(
+      extra.args,
+      auto.text,
+      theme = theme_openair(
+        theme = theme,
+        coord = "cartesian",
+        key.position = "bottom",
+        extra.args = extra.args
+      )
+    )
 
-  if (plot) {
-    plot(thePlot)
-  }
-
-  output <- list(
+  new_openair(
     plot = thePlot,
     data = return_data,
-    call = match.call()
+    draw = plot
   )
-  class(output) <- "openair"
-  invisible(output)
 }

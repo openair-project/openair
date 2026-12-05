@@ -59,7 +59,7 @@ binData <- function(
   mydata,
   bin = "nox",
   uncer = "no2",
-  type = "default",
+  type = NULL,
   n = 40,
   interval = NA,
   breaks = NA,
@@ -67,6 +67,9 @@ binData <- function(
   B = 250,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # bin and uncer must be present and numeric
   mydata <- check_numeric(mydata, vars = c(bin, uncer))
 
@@ -116,9 +119,6 @@ binData <- function(
   mydata <- dplyr::inner_join(means, uncert, by = by)
 
   # drop type column if default
-  if (any(type == "default")) {
-    mydata$default <- NULL
-  }
 
   # return
   return(mydata)
@@ -140,7 +140,7 @@ bootMeanDF <- function(x, conf.int = 0.95, B = 1000) {
   # x must be numeric; check_numeric() works on data frames
   x <- check_numeric(data.frame(x = x), vars = "x")$x
 
-  res <- bootMean(x = x, conf.int = conf.int, B = B)
+  res <- boot_mean(x = x, conf.int = conf.int, B = B)
   res <- data.frame(
     mean = res[1],
     min = res[2],
@@ -153,7 +153,7 @@ bootMeanDF <- function(x, conf.int = 0.95, B = 1000) {
 #' bootstrap confidence intervals in the mean of a vector
 #' uses a fast CLT-based method for large samples and a bootstrap method for small samples
 #' @noRd
-bootMean <- function(
+boot_mean <- function(
   x,
   conf.int = 0.95,
   B = 500, # number of bootstrap samples
@@ -202,7 +202,7 @@ bootMean <- function(
 
 #' difference between bootmeans
 #' @noRd
-bootMeanDiff <- function(
+boot_mean_diff <- function(
   mydata,
   x = "x",
   y = "y",
@@ -248,8 +248,8 @@ bootMeanDiff <- function(
     return(res)
   }
 
-  x <- bootMean(x, B = B)
-  y <- bootMean(y, B = B)
+  x <- boot_mean(x, B = B)
+  y <- boot_mean(y, B = B)
   quant1 <- stats::quantile(
     x,
     c((1 - conf.int) / 2, (1 + conf.int) / 2),

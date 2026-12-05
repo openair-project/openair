@@ -109,18 +109,19 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// dateAggregate
-DataFrame dateAggregate(DataFrame df, std::string date_col, std::string statistic, double threshold, double probs);
-RcppExport SEXP _openair_dateAggregate(SEXP dfSEXP, SEXP date_colSEXP, SEXP statisticSEXP, SEXP thresholdSEXP, SEXP probsSEXP) {
+// groupAggregate
+List groupAggregate(List cols, IntegerVector group, int n_groups, std::string statistic, double threshold, double probs);
+RcppExport SEXP _openair_groupAggregate(SEXP colsSEXP, SEXP groupSEXP, SEXP n_groupsSEXP, SEXP statisticSEXP, SEXP thresholdSEXP, SEXP probsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< DataFrame >::type df(dfSEXP);
-    Rcpp::traits::input_parameter< std::string >::type date_col(date_colSEXP);
+    Rcpp::traits::input_parameter< List >::type cols(colsSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type group(groupSEXP);
+    Rcpp::traits::input_parameter< int >::type n_groups(n_groupsSEXP);
     Rcpp::traits::input_parameter< std::string >::type statistic(statisticSEXP);
     Rcpp::traits::input_parameter< double >::type threshold(thresholdSEXP);
     Rcpp::traits::input_parameter< double >::type probs(probsSEXP);
-    rcpp_result_gen = Rcpp::wrap(dateAggregate(df, date_col, statistic, threshold, probs));
+    rcpp_result_gen = Rcpp::wrap(groupAggregate(cols, group, n_groups, statistic, threshold, probs));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -162,7 +163,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_openair_kza_cpp", (DL_FUNC) &_openair_kza_cpp, 5},
     {"_openair_rolling_average_cpp", (DL_FUNC) &_openair_rolling_average_cpp, 6},
     {"_openair_calc_sqtba_cpp", (DL_FUNC) &_openair_calc_sqtba_cpp, 7},
-    {"_openair_dateAggregate", (DL_FUNC) &_openair_dateAggregate, 5},
+    {"_openair_groupAggregate", (DL_FUNC) &_openair_groupAggregate, 6},
     {"_openair_whittaker_baseline", (DL_FUNC) &_openair_whittaker_baseline, 6},
     {"_openair_whittaker_smooth", (DL_FUNC) &_openair_whittaker_smooth, 3},
     {NULL, NULL, 0}

@@ -79,7 +79,7 @@
 #'   deviation of the observations? The statistics can be normalised (and
 #'   non-dimensionalised) by dividing both the RMS difference and the standard
 #'   deviation of the `mod` values by the standard deviation of the observations
-#'   (`obs`). In this case the \dQuote{observed} point is plotted on the x-axis
+#'   (`obs`). In this case the "observed" point is plotted on the x-axis
 #'   at unit distance from the origin. This makes it possible to plot statistics
 #'   for different species (maybe with different units) on the same plot. The
 #'   normalisation is done by each `group`/`type` combination.
@@ -209,7 +209,7 @@ TaylorDiagram <- function(
   obs = "obs",
   mod = "mod",
   group = NULL,
-  type = "default",
+  type = NULL,
   normalise = FALSE,
   pos.cor = NULL,
   cols = "brewer1",
@@ -228,6 +228,10 @@ TaylorDiagram <- function(
   key = NULL,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+  group <- normalise_type(group)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 
@@ -241,29 +245,18 @@ TaylorDiagram <- function(
   # extra.args setup
   extra.args <- capture_dots(...)
 
-  # label controls
-  extra.args$xlab <- quickText(
-    extra.args$xlab %||%
-      ifelse(
-        normalise,
-        "standard deviation (normalised)",
-        "standard deviation"
-      ),
-    auto.text
+  # check if deprecated key.header / key.footer are being used
+  if (uses_key_header(extra.args)) {
+    key.title <- check_key_header(key.title, extra.args)
+  }
+
+  # default axis label
+  sd_lab <- ifelse(
+    normalise,
+    "standard deviation (normalised)",
+    "standard deviation"
   )
-  extra.args$ylab <- quickText(
-    extra.args$ylab %||%
-      ifelse(
-        normalise,
-        "standard deviation (normalised)",
-        "standard deviation"
-      ),
-    auto.text
-  )
-  extra.args$title <- quickText(extra.args$title, auto.text)
-  extra.args$subtitle <- quickText(extra.args$subtitle, auto.text)
-  extra.args$caption <- quickText(extra.args$caption, auto.text)
-  extra.args$tag <- quickText(extra.args$tag, auto.text)
+
   extra.args$shape <- extra.args$shape %||% 20
   extra.args$size <- extra.args$size %||% 2
   extra.args$fontsize <- extra.args$fontsize %||% 11
@@ -278,7 +271,7 @@ TaylorDiagram <- function(
   }
 
   # set up variables to be used in the function
-  if (any(type %in% dateTypes)) {
+  if (any(type %in% date_types)) {
     vars <- c("date", obs, mod)
   } else {
     vars <- c(obs, mod)
@@ -289,15 +282,18 @@ TaylorDiagram <- function(
 
   # check that group is not also in type because this will cause problems with
   # the way the data are processed
-  if (!missing(group)) {
+  if (!is.null(group)) {
     if (any(group %in% type)) {
       cli::cli_abort("Can't have {.arg group} also in {.arg type}.")
     }
   }
 
+  # check there is data before cutData(), which fails on empty data
+  check_has_data(mydata, c(obs, mod))
+
   mydata <- cutData(mydata, type, ...)
 
-  if (missing(group)) {
+  if (is.null(group)) {
     if ((!"group" %in% type) && (!"group" %in% c(obs, mod))) {
       mydata$group <- factor("modelled")
       group <- "group"
@@ -310,7 +306,7 @@ TaylorDiagram <- function(
 
   # if group is present, need to add that list of variables unless it is
   # a pre-defined date-based one
-  if (!missing(group)) {
+  if (!is.null(group)) {
     npol <- length(unique((mydata[[group[1]]])))
 
     # if group is of length 2
@@ -332,7 +328,7 @@ TaylorDiagram <- function(
       group <- "newgrp"
     }
 
-    if (group %in% dateTypes || any(type %in% dateTypes)) {
+    if (group %in% date_types || any(type %in% date_types)) {
       vars <- unique(c(vars, "date", group))
     } else {
       vars <- unique(c(vars, group))
@@ -340,7 +336,13 @@ TaylorDiagram <- function(
   }
 
   # data checks, for base and new data if necessary
-  mydata <- checkPrep(mydata, vars, type)
+  mydata <- check_prep(
+    mydata,
+    vars,
+    type,
+    remove_calms = TRUE,
+    require_data = TRUE
+  )
 
   # check mod and obs are numbers
   mydata <- check_numeric(mydata, vars = c(obs, mod))
@@ -349,7 +351,7 @@ TaylorDiagram <- function(
   mydata <- stats::na.omit(mydata)
 
   # function to calculate stats for TD
-  calcStats <- function(mydata, obs = obs, mod = mod) {
+  calc_stats <- function(mydata, obs = obs, mod = mod) {
     R <- stats::cor(mydata[[obs]], mydata[[mod]], use = "pairwise")
     sd.obs <- stats::sd(mydata[[obs]])
     sd.mod <- stats::sd(mydata[[mod]])
@@ -368,8 +370,7 @@ TaylorDiagram <- function(
     map_type(
       mydata,
       type = vars,
-      fun = \(x) calcStats(x, obs = obs, mod = mod[1]),
-      .include_default = TRUE
+      fun = \(x) calc_stats(x, obs = obs, mod = mod[1])
     )
 
   # handle quadrants
@@ -383,8 +384,7 @@ TaylorDiagram <- function(
       map_type(
         mydata,
         type = vars,
-        fun = \(x) calcStats(x, obs = obs, mod = mod[2]),
-        .include_default = TRUE
+        fun = \(x) calc_stats(x, obs = obs, mod = mod[2])
       )
 
     results <-
@@ -589,16 +589,16 @@ TaylorDiagram <- function(
       panel.grid.minor = ggplot2::element_blank(),
       panel.grid.major.y = ggplot2::element_line()
     ) +
-    ggplot2::labs(
-      x = extra.args$xlab,
-      y = if (!positive_only) NULL else extra.args$ylab,
-      title = extra.args$title,
-      subtitle = extra.args$subtitle,
-      caption = extra.args$caption,
-      tag = extra.args$tag,
-      color = quickText(key.title, auto.text = auto.text),
-      shape = quickText(key.title, auto.text = auto.text)
+    labs_openair(
+      extra.args,
+      auto.text,
+      x = sd_lab,
+      y = sd_lab,
+      colour = key.title,
+      shape = key.title
     ) +
+    # no y axis title when the diagram extends to negative correlations
+    (if (!positive_only) ggplot2::labs(y = NULL)) +
     ggplot2::scale_shape_manual(
       values = c(shapes, 20),
       breaks = c(levels(results[[group]]), text.obs)
@@ -672,13 +672,10 @@ TaylorDiagram <- function(
       )
   }
 
-  if (plot) {
-    plot(thePlot)
-  }
-
   newdata <- results
-  output <- list(plot = thePlot, data = newdata, call = match.call())
-  class(output) <- "openair"
-
-  invisible(output)
+  new_openair(
+    plot = thePlot,
+    data = newdata,
+    draw = plot
+  )
 }

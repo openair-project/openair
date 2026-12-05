@@ -16,7 +16,7 @@ smoothTrend(
   simulate = FALSE,
   n = 200,
   autocor = FALSE,
-  type = "default",
+  type = NULL,
   cols = "brewer1",
   theme = "default",
   ref.x = NULL,
@@ -56,7 +56,7 @@ the type of period:
 \itemize{
 \item \emph{Single-unit periods} (\code{"hour"}, \code{"day"}, \code{"week"}, etc.) are floored to
 the start of the enclosing unit in the data's timezone (e.g. \code{"day"}
-floors to midnight).
+floors to midnight). \code{"DSTday"} is treated as \code{"day"}.
 \item \emph{Multi-unit fixed-length periods} (\code{"3 day"}, \code{"6 hour"}, \code{"2 week"},
 etc.) use epoch-aligned arithmetic: bin boundaries are fixed multiples of
 the period length counted from 1970-01-01, so the same calendar dates
@@ -88,40 +88,49 @@ will mean that all data will need to be present for the average to be
 calculated, else it is recorded as \code{NA}. See also \code{interval}, \code{start.date}
 and \code{end.date} to see whether it is advisable to set these other options.}
 
-\item{statistic}{Statistic used for calculating monthly values. Default is
-\code{"mean"}, but can also be \code{"percentile"}. See \code{\link[=timeAverage]{timeAverage()}} for more
-details.}
+\item{statistic}{Statistic used for calculating the averaged (by default,
+monthly) values. Default is \code{"mean"}; any statistic accepted by
+\code{\link[=timeAverage]{timeAverage()}} can be used (e.g., \code{"median"}, \code{"max"} or \code{"percentile"}).}
 
-\item{percentile}{Percentile value(s) to use if \code{statistic = "percentile"} is
-chosen. Can be a vector of numbers e.g. \code{percentile = c(5, 50, 95)} will
-plot the 5th, 50th and 95th percentile values together on the same plot.}
+\item{percentile}{Percentile value(s) to use with \code{statistic = "percentile"}. Supplying \code{percentile} sets \code{statistic = "percentile"}
+automatically. Can be a vector of numbers e.g. \code{percentile = c(5, 50, 95)}
+will plot the 5th, 50th and 95th percentile values together on the same
+plot (only with a single \code{pollutant}).}
 
-\item{k}{This is the smoothing parameter used by the \code{\link[mgcv:gam]{mgcv::gam()}} function
-in package \code{mgcv}. By default it is not used and the amount of smoothing is
-optimised automatically. However, sometimes it is useful to set the
-smoothing amount manually using \code{k}.}
+\item{k}{The basis dimension of the smooth fitted by \code{\link[mgcv:gam]{mgcv::gam()}}, which
+sets the maximum flexibility ("wiggliness") of the trend. By default \code{k} is
+chosen by \code{mgcv} (10), and the amount of smoothing within that limit is
+optimised automatically. Setting a lower \code{k} forces a smoother trend. \code{k}
+must be smaller than the number of averaged values in each panel. If a GAM
+cannot be fitted (e.g., too few data for \code{k}), a loess smooth is used
+instead, with a warning.}
 
-\item{deseason}{Should the data be de-deasonalized first? If \code{TRUE} the
-function \code{stl} is used (seasonal trend decomposition using loess). Note
-that if \code{TRUE} missing data are first imputed using a linear regression by month because \code{stl} cannot handle missing data. In this case the plot shows where the missing data have been imputed as a grey filled circle.}
+\item{deseason}{Should the data be deseasonalised first? If \code{TRUE} the
+function \code{stl} is used (seasonal trend decomposition using loess). This
+requires monthly data (\code{avg.time = "month"}) and more than 2 years of it;
+with less, a warning is given and the data are not deseasonalised. Note
+that if \code{TRUE} missing data are first imputed using a linear regression by
+month because \code{stl} cannot handle missing data. In this case the plot shows
+where the missing data have been imputed as a grey filled circle.}
 
-\item{simulate}{Should simulations be carried out to determine the
-Mann-Kendall tau and p-value. The default is \code{FALSE}. If \code{TRUE}, bootstrap
-simulations are undertaken, which also account for autocorrelation.}
+\item{simulate}{Should bootstrap simulations (residual resampling) be used to
+estimate the confidence intervals of the trend? The default is \code{FALSE},
+which uses the standard errors of the GAM.}
 
 \item{n}{Number of bootstrap simulations if \code{simulate = TRUE}.}
 
 \item{autocor}{Should autocorrelation be considered in the trend uncertainty
-estimates? The default is \code{FALSE}. Generally, accounting for
-autocorrelation increases the uncertainty of the trend estimate sometimes
-by a large amount.}
+estimates? The default is \code{FALSE}. Only used when \code{simulate = TRUE}, when a
+block bootstrap is used. Generally, accounting for autocorrelation
+increases the uncertainty of the trend estimate sometimes by a large
+amount.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
-before plotting. \code{"default"} produces a single panel using the entire
-dataset. Any other options will split the plot into different panels - a
-roughly square grid of panels if one \code{type} is given, or a 2D matrix of
-panels if two \code{types} are given. \code{type} is always passed to \code{\link[=cutData]{cutData()}},
-and can therefore be any of:
+before plotting. \code{NULL} (the default) produces a single panel using the
+entire dataset. Any other options will split the plot into different
+panels - a roughly square grid of panels if one \code{type} is given, or a 2D
+matrix of panels if two \code{types} are given. \code{type} is always passed to
+\code{\link[=cutData]{cutData()}}, and can therefore be any of:
 \itemize{
 \item A built-in type defined in \code{\link[=cutData]{cutData()}} (e.g., \code{"season"}, \code{"year"},
 \code{"weekday"}, etc.). For example, \code{type = "season"} will split the plot into
@@ -211,7 +220,7 @@ character string giving the distance between breaks like \code{"2 weeks"}, or
 \item{date.format}{This option controls the date format on the x-axis. A
 sensible format is chosen by default, but the user can set \code{date.format} to
 override this. For format types see \code{\link[=strptime]{strptime()}}. For example, to format
-the date like "Jan-2012" set \code{date.format = "\\\%b-\\\%Y"}.}
+the date like "Jan-2012" set \code{date.format = "\%b-\%Y"}.}
 
 \item{auto.text}{Either \code{TRUE} (default) or \code{FALSE}. If \code{TRUE} titles and
 axis labels will automatically try and format pollutant names and units
@@ -237,7 +246,10 @@ plotting functions:
 \itemize{
 \item \code{title}, \code{subtitle}, \code{caption}, \code{tag}, \code{xlab} and \code{ylab} control the plot
 title, subtitle, caption, tag, x-axis label and y-axis label, passed to
-\code{\link[ggplot2:labs]{ggplot2::labs()}} via \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.
+\code{\link[ggplot2:labs]{ggplot2::labs()}} via \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}. Any of these can
+be set to \code{NULL} to remove a default label (e.g., \code{caption = NULL}).
+Labels, including legend titles, can also be overridden by adding
+\code{\link[ggplot2:labs]{ggplot2::labs()}} to the returned plot.
 \item \code{xlim}, \code{ylim} and \code{limits} control the limits of the x-axis, y-axis and
 colorbar scales.
 \item \code{ncol} and \code{nrow} set the number of columns and rows in a faceted plot.
@@ -265,28 +277,34 @@ labels and any other annotations.
 }}
 }
 \value{
-an \link[=openair-package]{openair} object
+an \link[=openair-package]{openair} object. Its \code{data} is a list of two
+data frames: \code{data}, the averaged (and, if \code{deseason = TRUE},
+deseasonalised) values that are plotted, with an \code{imputed} column flagging
+gap-filled values; and \code{fit}, the fitted trend (\code{pred}) and its confidence
+interval (\code{lower}, \code{upper}), with a \code{method} column recording whether a
+\code{"gam"} or \code{"loess"} smooth was used (or \code{"none"} if neither could be
+fitted).
 }
 \description{
 Use non-parametric methods to calculate time series trends
 }
 \details{
 The \code{\link[=smoothTrend]{smoothTrend()}} function provides a flexible way of estimating the trend
-in the concentration of a pollutant or other variable. Monthly mean values
-are calculated from an hourly (or higher resolution) or daily time series.
-There is the option to deseasonalise the data if there is evidence of a
-seasonal cycle.
+in the concentration of a pollutant or other variable. The data are first
+averaged (by default, monthly means; see \code{avg.time} and \code{statistic}) from an
+hourly (or higher resolution) or daily time series. There is the option to
+deseasonalise monthly data if there is evidence of a seasonal cycle.
 
-\code{\link[=smoothTrend]{smoothTrend()}} uses a Generalized Additive Model (GAM) from the
-\code{\link[mgcv:gam]{mgcv::gam()}} package to find the most appropriate level of smoothing. The
-function is particularly suited to situations where trends are not monotonic
-(see discussion with \code{\link[=TheilSen]{TheilSen()}} for more details on this). The
-\code{\link[=smoothTrend]{smoothTrend()}} function is particularly useful as an exploratory technique
-e.g. to check how linear or non-linear trends are.
+\code{\link[=smoothTrend]{smoothTrend()}} uses a Generalized Additive Model (GAM) fitted with
+\code{\link[mgcv:gam]{mgcv::gam()}} to find the most appropriate level of smoothing. The function
+is particularly suited to situations where trends are not monotonic (see
+discussion with \code{\link[=TheilSen]{TheilSen()}} for more details on this). The \code{\link[=smoothTrend]{smoothTrend()}}
+function is particularly useful as an exploratory technique e.g. to check
+how linear or non-linear trends are.
 
-95\% confidence intervals are shown by shading. Bootstrap estimates of the
-confidence intervals are also available through the \code{simulate} option.
-Residual resampling is used.
+95\% confidence intervals are shown by shading (see \code{ci}). Bootstrap
+estimates of the confidence intervals are also available through the
+\code{simulate} option. Residual resampling is used.
 
 Trends can be considered in a very wide range of ways, controlled by setting
 \code{type} - see examples below.

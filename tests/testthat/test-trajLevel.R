@@ -4,6 +4,7 @@ if (!identical(Sys.getenv("NOT_CRAN"), "true")) {
 }
 skip_if_not_installed("sf")
 skip_if_not_installed("rnaturalearthdata")
+skip_if_not_installed("hexbin")
 
 traj <- tryCatch(
   {

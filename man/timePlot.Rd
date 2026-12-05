@@ -3,7 +3,7 @@
 \name{timePlot}
 \alias{timePlot}
 \title{Plot time series, perhaps for multiple pollutants, grouped or in separate
-panels.}
+panels}
 \usage{
 timePlot(
   mydata,
@@ -16,7 +16,7 @@ timePlot(
   statistic = "mean",
   percentile = NA,
   date.pad = FALSE,
-  type = "default",
+  type = NULL,
   cols = "brewer1",
   theme = "default",
   log = FALSE,
@@ -91,7 +91,7 @@ the type of period:
 \itemize{
 \item \emph{Single-unit periods} (\code{"hour"}, \code{"day"}, \code{"week"}, etc.) are floored to
 the start of the enclosing unit in the data's timezone (e.g. \code{"day"}
-floors to midnight).
+floors to midnight). \code{"DSTday"} is treated as \code{"day"}.
 \item \emph{Multi-unit fixed-length periods} (\code{"3 day"}, \code{"6 hour"}, \code{"2 week"},
 etc.) use epoch-aligned arithmetic: bin boundaries are fixed multiples of
 the period length counted from 1970-01-01, so the same calendar dates
@@ -127,12 +127,19 @@ and \code{end.date} to see whether it is advisable to set these other options.}
 the mean. Can be one of \code{"mean"}, \code{"max"}, \code{"min"}, \code{"median"},
 \code{"frequency"}, \code{"sum"}, \code{"sd"}, \code{"percentile"}. Note that \code{"sd"} is the
 standard deviation, \code{"frequency"} is the number (frequency) of valid
-records in the period and \code{"data.cap"} is the percentage data capture.
+records in the period and \code{"data.cap"} is the proportion (0-1) of valid
+records in the period.
 \code{"percentile"} is the percentile level (\%) between 0-100, which can be set
-using the \code{"percentile"} option --- see below. Not used if \code{avg.time = "default"}.}
+using the \code{"percentile"} option --- see below. Not used if \code{avg.time = "default"}.
+
+Wind direction (\code{wd}) is vector-averaged for \code{"mean"} and \code{"median"}, i.e.,
+calculated from the averaged wind components. It is returned as \code{NA} for
+\code{"sd"}, \code{"percentile"} and \code{"sum"}, which have no meaningful equivalent
+for a circular variable. For other statistics \code{wd} is treated like any
+other variable.}
 
 \item{percentile}{The percentile level in percent used when \code{statistic = "percentile"} and when aggregating the data with \code{avg.time}. More than one
-percentile level is allowed for \code{type = "default"} e.g. \code{percentile = c(50, 95)}. Not used if \code{avg.time = "default"}.}
+percentile level is allowed for \code{type = NULL} e.g. \code{percentile = c(50, 95)}. Not used if \code{avg.time = "default"}.}
 
 \item{date.pad}{Should missing data be padded-out? This is useful where a
 data frame consists of two or more "chunks" of data with time gaps between
@@ -142,11 +149,11 @@ irregular data, set to \code{FALSE}. Note, this should not be set for \code{type
 other than \code{default}.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
-before plotting. \code{"default"} produces a single panel using the entire
-dataset. Any other options will split the plot into different panels - a
-roughly square grid of panels if one \code{type} is given, or a 2D matrix of
-panels if two \code{types} are given. \code{type} is always passed to \code{\link[=cutData]{cutData()}},
-and can therefore be any of:
+before plotting. \code{NULL} (the default) produces a single panel using the
+entire dataset. Any other options will split the plot into different
+panels - a roughly square grid of panels if one \code{type} is given, or a 2D
+matrix of panels if two \code{types} are given. \code{type} is always passed to
+\code{\link[=cutData]{cutData()}}, and can therefore be any of:
 \itemize{
 \item A built-in type defined in \code{\link[=cutData]{cutData()}} (e.g., \code{"season"}, \code{"year"},
 \code{"weekday"}, etc.). For example, \code{type = "season"} will split the plot into
@@ -269,7 +276,7 @@ character string giving the distance between breaks like \code{"2 weeks"}, or
 \item{date.format}{This option controls the date format on the x-axis. A
 sensible format is chosen by default, but the user can set \code{date.format} to
 override this. For format types see \code{\link[=strptime]{strptime()}}. For example, to format
-the date like "Jan-2012" set \code{date.format = "\\\%b-\\\%Y"}.}
+the date like "Jan-2012" set \code{date.format = "\%b-\%Y"}.}
 
 \item{auto.text}{Either \code{TRUE} (default) or \code{FALSE}. If \code{TRUE} titles and
 axis labels will automatically try and format pollutant names and units
@@ -290,7 +297,10 @@ plotting functions:
 \itemize{
 \item \code{title}, \code{subtitle}, \code{caption}, \code{tag}, \code{xlab} and \code{ylab} control the plot
 title, subtitle, caption, tag, x-axis label and y-axis label, passed to
-\code{\link[ggplot2:labs]{ggplot2::labs()}} via \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.
+\code{\link[ggplot2:labs]{ggplot2::labs()}} via \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}. Any of these can
+be set to \code{NULL} to remove a default label (e.g., \code{caption = NULL}).
+Labels, including legend titles, can also be overridden by adding
+\code{\link[ggplot2:labs]{ggplot2::labs()}} to the returned plot.
 \item \code{xlim}, \code{ylim} and \code{limits} control the limits of the x-axis, y-axis and
 colorbar scales.
 \item \code{ncol} and \code{nrow} set the number of columns and rows in a faceted plot.

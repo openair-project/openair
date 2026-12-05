@@ -1,5 +1,5 @@
 #' Plot time series, perhaps for multiple pollutants, grouped or in separate
-#' panels.
+#' panels
 #'
 #' The [timePlot()] is the basic time series plotting function in `openair`. Its
 #' purpose is to make it quick and easy to plot time series for pollutants and
@@ -65,7 +65,7 @@
 #'
 #' @param percentile The percentile level in percent used when `statistic =
 #'   "percentile"` and when aggregating the data with `avg.time`. More than one
-#'   percentile level is allowed for `type = "default"` e.g. `percentile = c(50,
+#'   percentile level is allowed for `type = NULL` e.g. `percentile = c(50,
 #'   95)`. Not used if `avg.time = "default"`.
 #'
 #' @param date.pad Should missing data be padded-out? This is useful where a
@@ -187,7 +187,7 @@ timePlot <- function(
   statistic = "mean",
   percentile = NA,
   date.pad = FALSE,
-  type = "default",
+  type = NULL,
   cols = "brewer1",
   theme = "default",
   log = FALSE,
@@ -210,6 +210,9 @@ timePlot <- function(
   key = NULL,
   ...
 ) {
+  # no conditioning is NULL ("default" is accepted for compatibility)
+  type <- normalise_type(type)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 
@@ -220,6 +223,11 @@ timePlot <- function(
 
   # Args setup
   extra.args <- capture_dots(...)
+
+  # check if deprecated key.header / key.footer are being used
+  if (uses_key_header(extra.args)) {
+    key.title <- check_key_header(key.title, extra.args)
+  }
 
   # detect if group is a column name rather than a boolean
   group_is_col <- is.character(group) && length(group) == 1
@@ -255,7 +263,7 @@ timePlot <- function(
   }
 
   if (group_is_col) {
-    if (!group %in% names(mydata) && !group %in% dateTypes) {
+    if (!group %in% names(mydata) && !group %in% date_types) {
       cli::cli_abort("Column {.val {group}} not found in {.arg mydata}.")
     }
     if (group %in% type) {
@@ -314,24 +322,15 @@ timePlot <- function(
     group <- TRUE
   }
 
-  # label controls
-  extra.args$title <- quickText(extra.args$title, auto.text)
-  extra.args$subtitle <- quickText(extra.args$subtitle, auto.text)
-  extra.args$caption <- quickText(extra.args$caption, auto.text)
-  extra.args$tag <- quickText(extra.args$tag, auto.text)
-  extra.args$xlab <- quickText(extra.args$xlab %||% "", auto.text)
-  extra.args$ylab <- quickText(
-    extra.args$ylab %||%
-      dplyr::case_when(
-        !is.null(normalise) ~
-          paste("normalised", paste(pollutant, collapse = ", ")),
-        .default = paste(pollutant, collapse = ", ")
-      ),
-    auto.text
+  # default y axis label
+  default_ylab <- dplyr::case_when(
+    !is.null(normalise) ~
+      paste("normalised", paste(pollutant, collapse = ", ")),
+    .default = paste(pollutant, collapse = ", ")
   )
 
   # if stacking of plots by year is needed
-  if (stack || all(type == "year")) {
+  if (stack || identical(type, "year")) {
     mydata$year <- as.character(lubridate::year(mydata$date))
     if (is.null(extra.args$nrow) && is.null(extra.args$ncol)) {
       extra.args$ncol <- 1
@@ -359,9 +358,9 @@ timePlot <- function(
   colour_by_type <- !group_is_col &&
     !isTRUE(group) &&
     npol == 1 &&
-    !all(type == "default")
+    !is.null(type)
   type_colour_col <- if (colour_by_type) {
-    type[type != "default"][1L]
+    type[1L]
   } else {
     NULL
   }
@@ -377,15 +376,15 @@ timePlot <- function(
     n_groups <- npol
   }
 
-  extra.args$linetype <- recycle_to_length(extra.args$linetype %||% 1, n_groups)
-  extra.args$linewidth <- recycle_to_length(
+  extra.args$linetype <- rep(extra.args$linetype %||% 1, length.out = n_groups)
+  extra.args$linewidth <- rep(
     extra.args$linewidth %||% 0.5,
-    n_groups
+    length.out = n_groups
   )
 
   use_shape <- !all(is.na(extra.args$shape))
   if (use_shape) {
-    extra.args$shape <- recycle_to_length(extra.args$shape, n_groups)
+    extra.args$shape <- rep(extra.args$shape, length.out = n_groups)
   }
 
   # stack vertically
@@ -394,7 +393,7 @@ timePlot <- function(
       is.null(extra.args$ncol) &&
       !isTRUE(group) &&
       !stack &&
-      all(type == "default")
+      is.null(type)
   ) {
     extra.args$ncol <- 1L
     extra.args$nrow <- npol
@@ -411,16 +410,20 @@ timePlot <- function(
     type <- c(type, "year")
   }
 
-  if (length(type) > 1) {
-    type <- type[type != "default"]
-  }
 
-  theGuide <- guide_openair(
-    key.position,
-    var_text_position = FALSE,
-    ncol = key.columns,
-    nrow = key.rows
-  )
+  # no legend for a single series, but keep the legend area if the windflow
+  # legend needs it
+  theGuide <- if (n_groups == 1) {
+    "none"
+  } else {
+    guide_openair(
+      key.position,
+      var_text_position = FALSE,
+      ncol = key.columns,
+      nrow = key.rows
+    )
+  }
+  show_key <- n_groups > 1 || isTRUE(windflow$legend)
 
   # aesthetic column: group column name when group is a string, the type column
   # when colouring by type (single pollutant + conditioning), else "variable"
@@ -435,9 +438,9 @@ timePlot <- function(
   if (missing(key.title)) {
     legend_title <-
       if (group_is_col) {
-        quickText(group, auto.text)
+        group
       } else if (colour_by_type) {
-        quickText(type_colour_col, auto.text)
+        type_colour_col
       } else {
         NULL
       }
@@ -476,7 +479,14 @@ timePlot <- function(
       lineend = extra.args$lineend %||% "butt",
       linejoin = extra.args$linejoin %||% "round",
       linemitre = extra.args$linemitre %||% 10,
-      show.legend = TRUE
+      # keep out of the windflow legend
+      show.legend = c(
+        colour = TRUE,
+        fill = TRUE,
+        linetype = TRUE,
+        linewidth = TRUE,
+        ws = FALSE
+      )
     ) +
     {
       if (use_shape) {
@@ -500,16 +510,13 @@ timePlot <- function(
     theme_openair(
       theme = theme,
       coord = "cartesian",
-      key.position = ifelse(n_groups == 1, "none", key.position),
+      key.position = if (show_key) key.position else "none",
       extra.args = extra.args
     ) +
-    ggplot2::labs(
-      x = extra.args$xlab,
-      y = extra.args$ylab,
-      title = extra.args$title,
-      subtitle = extra.args$subtitle,
-      caption = extra.args$caption,
-      tag = extra.args$tag,
+    labs_openair(
+      extra.args,
+      auto.text,
+      y = default_ylab,
       fill = legend_title,
       colour = legend_title,
       linetype = legend_title,
@@ -540,10 +547,9 @@ timePlot <- function(
       },
       transform = ifelse(log, "log10", "identity")
     ) +
-    ggplot2::scale_color_manual(
-      values = resolve_colour_opts(cols, n = n_groups),
-      drop = FALSE,
-      label = \(x) label_openair(x, auto_text = auto.text),
+    scale_discrete_openair(
+      cols,
+      labels = \(x) label_openair(x, auto_text = auto.text),
       aesthetics = c("fill", "colour")
     ) +
     ggplot2::scale_linetype_manual(
@@ -594,18 +600,18 @@ timePlot <- function(
   if (windflow$windflow) {
     thePlot <-
       thePlot +
-      layer_windflow_opts(data = NULL, windflow_opts = windflow)
+      layer_windflow_opts(
+        data = NULL,
+        windflow_opts = windflow,
+        auto.text = auto.text
+      )
   }
 
-  # output
-  if (plot) {
-    plot(thePlot)
-  }
-
-  output <- list(plot = thePlot, data = mydata, call = match.call())
-  class(output) <- "openair"
-
-  invisible(output)
+  new_openair(
+    plot = thePlot,
+    data = mydata,
+    draw = plot
+  )
 }
 
 #' Prepare data for the timeplot function
@@ -626,13 +632,19 @@ prepare_timeplot_data <- function(
     vars <- unique(c(vars, "wd", "ws"))
   }
   if (is.character(group)) {
-    if (!group %in% dateTypes) {
+    if (!group %in% date_types) {
       vars <- unique(c(vars, group))
     }
   }
 
   # standard data checks
-  mydata <- checkPrep(mydata, vars, type, remove.calm = FALSE) |>
+  mydata <- check_prep(
+    mydata,
+    vars,
+    type,
+    require_data = TRUE,
+    call = rlang::caller_env()
+  ) |>
     check_numeric(
       vars = setdiff(vars, c("date", group)),
       call = rlang::caller_env()
@@ -645,7 +657,8 @@ prepare_timeplot_data <- function(
 
   # cut data
   names <- type
-  if (windflow$windflow) {
+  # NB: guard against NULL `type`, which would become `character(0)`
+  if (windflow$windflow && !is.null(type)) {
     names[names == "ws"] <- "ws_type"
     names[names == "wd"] <- "wd_type"
   }
@@ -718,10 +731,6 @@ time_average_timeplot_data <- function(
     }
   }
 
-  # timeAverage drops type if default
-  if (any(type == "default")) {
-    mydata$default <- "default"
-  }
 
   # need to flag if ws/wd are being plotted *and* used for windflow
   flag_wind_pollutant <- windflow$windflow &&
