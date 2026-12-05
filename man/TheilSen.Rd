@@ -25,7 +25,7 @@ TheilSen(
   slope.text = NULL,
   cols = "brewer1",
   theme = "default",
-  key.title = group,
+  key.title = NULL,
   key.columns = NULL,
   key.rows = NULL,
   key.position = "bottom",
