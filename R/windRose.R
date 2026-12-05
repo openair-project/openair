@@ -559,6 +559,9 @@ windRose <- function(
         )
     }
 
+    # make the colourbar full width/height
+    thePlot <- thePlot + theme_legend_key(key.position)
+
     if (key.position %in% c("top", "bottom")) {
       thePlot <- thePlot +
         ggplot2::theme(legend.key.height = ggplot2::rel(0.5))
