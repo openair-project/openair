@@ -84,25 +84,24 @@ requires monthly data.}
 monthly) values. Default is \code{"mean"}; any statistic accepted by
 \code{\link[=timeAverage]{timeAverage()}} can be used (e.g., \code{"median"}, \code{"max"} or \code{"percentile"}).}
 
-\item{percentile}{Percentile value(s) to use with \code{statistic = "percentile"}. Supplying \code{percentile} sets \code{statistic = "percentile"}
-automatically. Can be a vector of numbers e.g. \code{percentile = c(5, 50, 95)}
-will plot the 5th, 50th and 95th percentile values together on the same
-plot (only with a single \code{pollutant}).}
+\item{percentile}{Percentile value to use with \code{statistic = "percentile"}.
+Supplying \code{percentile} sets \code{statistic = "percentile"} automatically. Can be
+several values, e.g., \code{percentile = c(5, 50, 95)} plots the 5th, 50th and
+95th percentiles together (only with a single \code{pollutant} and no \code{group}).}
 
-\item{data.thresh}{The data capture threshold to use (\%). A value of zero
-means that all available data will be used in a particular period
-regardless if of the number of values available. Conversely, a value of 100
-will mean that all data will need to be present for the average to be
-calculated, else it is recorded as \code{NA}. See also \code{interval}, \code{start.date}
-and \code{end.date} to see whether it is advisable to set these other options.}
+\item{data.thresh}{The data capture threshold to use (\%) when averaging the
+data using \code{avg.time}. A value of zero means that all available data will be
+used in a particular period regardless of the number of values available.
+Conversely, a value of 100 will mean that all data will need to be present
+for the average to be calculated, else it is recorded as \code{NA}.}
 
 \item{deseason}{Should the data be deseasonalised first? If \code{TRUE} the
 function \code{stl} is used (seasonal trend decomposition using loess). This
 requires monthly data (\code{avg.time = "month"}) and more than 2 years of it;
-with less, a warning is given and the data are not deseasonalised. Note
-that if \code{TRUE} missing data are first imputed using a linear regression by
-month because \code{stl} cannot handle missing data. In this case the plot shows
-where the missing data have been imputed as a grey filled circle.}
+otherwise, a warning is given and the data are not deseasonalised. Note that
+if \code{TRUE} missing data are first imputed using a linear regression by month
+because \code{stl} cannot handle missing data. In this case the plot shows where
+the missing data have been imputed as a grey filled circle.}
 
 \item{k}{The basis dimension of the smooth fitted by \code{\link[mgcv:gam]{mgcv::gam()}}, which
 sets the maximum flexibility ("wiggliness") of the trend. By default \code{k} is
@@ -123,7 +122,8 @@ estimates? The default is \code{FALSE}. If \code{TRUE}, a block bootstrap is use
 which generally increases the uncertainty of the trend estimate, sometimes
 by a large amount. Only used when \code{simulate = TRUE}.}
 
-\item{ci}{Should confidence intervals be plotted? The default is \code{TRUE}.}
+\item{ci}{Should the confidence interval of the trend be shown? The default
+is \code{TRUE}.}
 
 \item{ref.x}{Either a single value or values representing the x axis
 intercepts to draw lines, or a list such as that provided by \code{\link[=refOpts]{refOpts()}} to

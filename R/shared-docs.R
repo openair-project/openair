@@ -220,3 +220,32 @@
 #' @keywords internal
 #' @aliases NULL
 NULL
+
+#' @name shared_trend_params
+#' @title Shared parameters of openair's trend functions
+#' @description Parameters common to [smoothTrend()] and [TheilSen()], so that
+#'   they are described consistently.
+#'
+#' @param data.thresh The data capture threshold to use (%) when averaging the
+#'   data using `avg.time`. A value of zero means that all available data will be
+#'   used in a particular period regardless of the number of values available.
+#'   Conversely, a value of 100 will mean that all data will need to be present
+#'   for the average to be calculated, else it is recorded as `NA`.
+#'
+#' @param deseason Should the data be deseasonalised first? If `TRUE` the
+#'   function `stl` is used (seasonal trend decomposition using loess). This
+#'   requires monthly data (`avg.time = "month"`) and more than 2 years of it;
+#'   otherwise, a warning is given and the data are not deseasonalised. Note that
+#'   if `TRUE` missing data are first imputed using a linear regression by month
+#'   because `stl` cannot handle missing data. In this case the plot shows where
+#'   the missing data have been imputed as a grey filled circle.
+#'
+#' @param statistic Statistic used for calculating the averaged (by default,
+#'   monthly) values. Default is `"mean"`; any statistic accepted by
+#'   [timeAverage()] can be used (e.g., `"median"`, `"max"` or `"percentile"`).
+#'
+#' @param ci Should the confidence interval of the trend be shown? The default
+#'   is `TRUE`.
+#'
+#' @keywords internal
+NULL
