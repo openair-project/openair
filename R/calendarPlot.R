@@ -586,40 +586,18 @@ calendarPlot <-
       )
 
     # colours
-    if (categorical) {
-      thePlot <-
-        thePlot +
-        ggplot2::scale_fill_manual(
-          values = resolve_colour_opts(
-            cols,
-            n = dplyr::n_distinct(levels(newdata$conc.mat))
-          ),
-          na.value = col.na,
-          breaks = levels(newdata$conc.mat),
-          drop = FALSE
-        ) +
-        ggplot2::guides(
-          fill = guide_openair(
-            key.position,
-            reverse = TRUE,
-            ncol = key.columns,
-            nrow = key.rows
-          )
-        )
-    } else {
-      thePlot <-
-        thePlot +
-        ggplot2::scale_fill_gradientn(
-          colours = resolve_colour_opts(cols, 100),
-          na.value = col.na,
-          oob = scales::oob_squish,
-          limit = limits,
-          transform = get_scale_transform(trans)
-        ) +
-        ggplot2::guides(
-          fill = guide_openair(key.position, type = "colourbar")
-        )
-    }
+    thePlot <- thePlot +
+      scale_fill_openair(
+        categorical,
+        cols = cols,
+        key.position = key.position,
+        levels = levels(newdata$conc.mat),
+        key.columns = key.columns,
+        key.rows = key.rows,
+        na.value = col.na,
+        limits = limits,
+        transform = get_scale_transform(trans)
+      )
 
     # make key full width/height
     thePlot <- thePlot + theme_legend_key(key.position)

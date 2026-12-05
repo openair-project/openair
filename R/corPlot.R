@@ -493,34 +493,17 @@ corPlot <- function(
       fill = key.title
     )
 
-  if (categorical) {
-    thePlot <-
-      thePlot +
-      ggplot2::scale_fill_manual(
-        values = resolve_colour_opts(cols, n = nlevels(ellipse_data$cor)),
-        drop = FALSE
-      ) +
-      ggplot2::guides(
-        fill = guide_openair(
-          key.position,
-          reverse = TRUE,
-          ncol = key.columns,
-          nrow = key.rows
-        )
-      )
-  } else {
-    thePlot <-
-      thePlot +
-      ggplot2::scale_fill_gradientn(
-        colours = resolve_colour_opts(cols, n = 100),
-        limits = c(-1, 1),
-        oob = scales::oob_squish,
-        transform = get_scale_transform(trans)
-      ) +
-      ggplot2::guides(
-        fill = guide_openair(key.position, type = "colourbar")
-      )
-  }
+  thePlot <- thePlot +
+    scale_fill_openair(
+      categorical,
+      cols = cols,
+      key.position = key.position,
+      levels = levels(ellipse_data$cor),
+      key.columns = key.columns,
+      key.rows = key.rows,
+      limits = c(-1, 1),
+      transform = get_scale_transform(trans)
+    )
 
   # if dendrogram, need to use legendry to switch dendro to the opposite side of
   # the plot. else just use the base ggplot2 guides to check overlaps

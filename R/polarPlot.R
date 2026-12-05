@@ -1043,42 +1043,18 @@ polarPlot <-
         limits = range(pretty(plot_data$x, 20)),
         expand = ggplot2::expansion()
       ) +
-      {
-        if (categorical) {
-          list(
-            ggplot2::scale_color_manual(
-              values = resolve_colour_opts(cols, nlevels(plot_data$z)),
-              aesthetics = c("fill", "colour"),
-              na.value = col.na,
-              drop = FALSE
-            ),
-            ggplot2::guides(
-              fill = guide_openair(
-                key.position,
-                reverse = TRUE,
-                ncol = key.columns,
-                nrow = key.rows
-              ),
-              color = ggplot2::guide_none()
-            )
-          )
-        } else {
-          list(
-            ggplot2::scale_color_gradientn(
-              colours = resolve_colour_opts(cols, 100),
-              aesthetics = c("fill", "colour"),
-              oob = scales::oob_squish,
-              na.value = col.na,
-              limits = limits,
-              trans = get_scale_transform(trans)
-            ),
-            ggplot2::guides(
-              fill = guide_openair(key.position, type = "colourbar"),
-              color = ggplot2::guide_none()
-            )
-          )
-        }
-      } +
+      scale_fill_openair(
+        categorical,
+        cols = cols,
+        key.position = key.position,
+        levels = levels(plot_data$z),
+        key.columns = key.columns,
+        key.rows = key.rows,
+        na.value = col.na,
+        limits = limits,
+        transform = get_scale_transform(trans),
+        aesthetics = c("fill", "colour")
+      ) +
       theme_openair(
         theme = theme,
         coord = "radial",

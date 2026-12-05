@@ -256,6 +256,81 @@ theme_legend_key <- function(
 
 # Scales ------------------------------------------------------------------
 
+# The fill scale and legend for plots coloured by a value, e.g., the surface of
+# polarPlot() or the tiles of trendLevel(). If `categorical` (i.e., `breaks`
+# were used to bin the values), a manual scale with one colour per level of
+# `levels` and a legend; otherwise a squished gradient with a colourbar.
+#
+# Returns a list, so it can be added to a plot with `+`. `aesthetics` other than
+# "fill" (e.g., "colour" for surfaces drawn with both) share the scale, and
+# their legends are hidden. `transform` is a scales transform object, e.g., from
+# get_scale_transform().
+#
+# By default, colourbars on a linear scale use pretty breaks, which label more
+# usefully than ggplot2's default (which can show as few as two labels). Other
+# transforms (e.g., log) keep the transform's own breaks, as pretty breaks would
+# bunch up at one end.
+scale_fill_openair <- function(
+  categorical,
+  cols,
+  key.position,
+  levels = NULL,
+  key.columns = NULL,
+  key.rows = NULL,
+  na.value = "grey50",
+  limits = NULL,
+  breaks = NULL,
+  transform = scales::transform_identity(),
+  aesthetics = "fill"
+) {
+  transform <- scales::as.transform(transform)
+  breaks <- breaks %||%
+    if (transform$name == "identity") {
+      scales::breaks_pretty(6)
+    } else {
+      ggplot2::waiver()
+    }
+
+  if (categorical) {
+    scale <- ggplot2::scale_fill_manual(
+      values = resolve_colour_opts(cols, n = length(levels)),
+      breaks = levels,
+      na.value = na.value,
+      drop = FALSE,
+      aesthetics = aesthetics
+    )
+    guide <- guide_openair(
+      key.position,
+      reverse = TRUE,
+      ncol = key.columns,
+      nrow = key.rows
+    )
+  } else {
+    scale <- ggplot2::scale_fill_gradientn(
+      colours = resolve_colour_opts(cols, n = 100),
+      limits = limits,
+      breaks = breaks,
+      oob = scales::oob_squish,
+      na.value = na.value,
+      transform = transform,
+      aesthetics = aesthetics
+    )
+    guide <- guide_openair(key.position, type = "colourbar")
+  }
+
+  # hide the legends of any other aesthetics sharing the scale
+  others <- setdiff(aesthetics, "fill")
+  guides <- c(
+    list(fill = guide),
+    rlang::set_names(
+      purrr::map(others, \(x) ggplot2::guide_none()),
+      others
+    )
+  )
+
+  list(scale, rlang::exec(ggplot2::guides, !!!guides))
+}
+
 # ggplot2 scale for radial plots
 scale_x_compass <- function(
   expand = ggplot2::expansion(),

@@ -793,8 +793,8 @@ trajLevel <- function(
   # each statistic needs different handling
   is_discrete <- is.factor(out_data_sf[[pollutant]])
 
-  # discrete statistics
-  if (is_discrete && statistic != "hexbin") {
+  # gridded statistics, binned (discrete) or continuous
+  if (statistic != "hexbin") {
     thePlot <-
       thePlot +
       ggplot2::geom_sf(
@@ -803,36 +803,13 @@ trajLevel <- function(
         colour = extra.args$border,
         show.legend = TRUE
       ) +
-      ggplot2::scale_fill_manual(
-        values = resolve_colour_opts(
-          cols,
-          n = dplyr::n_distinct(levels(out_data_sf[[pollutant]]))
-        ),
-        drop = FALSE
-      ) +
-      ggplot2::guides(
-        fill = guide_openair(
-          key.position,
-          reverse = TRUE,
-          ncol = key.columns,
-          nrow = key.rows
-        )
-      )
-  }
-
-  # continuous statistics
-  if (!is_discrete && statistic != "hexbin") {
-    thePlot <-
-      thePlot +
-      ggplot2::geom_sf(
-        data = out_data_sf,
-        ggplot2::aes(fill = .data[[pollutant]]),
-        colour = extra.args$border,
-        show.legend = TRUE
-      ) +
-      ggplot2::scale_fill_gradientn(
-        colours = resolve_colour_opts(cols, 100),
-        oob = scales::oob_squish,
+      scale_fill_openair(
+        is_discrete,
+        cols = cols,
+        key.position = key.position,
+        levels = levels(out_data_sf[[pollutant]]),
+        key.columns = key.columns,
+        key.rows = key.rows,
         na.value = NA,
         limits = limits,
         transform = get_scale_transform(trans)
@@ -959,16 +936,15 @@ trajLevel <- function(
         )
     } else if (is.null(break_opts$breaks)) {
       thePlot <- thePlot +
-        ggplot2::scale_fill_gradientn(
-          colours = resolve_colour_opts(cols, 100),
-          oob = scales::oob_squish,
+        scale_fill_openair(
+          FALSE,
+          cols = cols,
+          key.position = key.position,
           na.value = NA,
           limits = limits
-        ) +
-        ggplot2::guides(
-          fill = guide_openair(key.position, type = "colourbar")
         )
     } else {
+      # levels come from after_stat(), so aren't known here; use a palette
       thePlot <- thePlot +
         ggplot2::scale_fill_discrete(
           palette = \(x) resolve_colour_opts(cols, x),

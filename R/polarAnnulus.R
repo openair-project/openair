@@ -627,43 +627,18 @@ polarAnnulus <-
           linewidth = 0.25
         )
       ) +
-      {
-        if (categorical) {
-          list(
-            ggplot2::scale_fill_manual(
-              values = resolve_colour_opts(cols, nlevels(results.grid$pred)),
-              aesthetics = c("colour", "fill"),
-              na.value = col.na,
-              drop = FALSE
-            ),
-            ggplot2::guides(
-              fill = guide_openair(
-                key.position,
-                reverse = TRUE,
-                ncol = key.columns,
-                nrow = key.rows
-              ),
-              color = ggplot2::guide_none()
-            )
-          )
-        } else {
-          list(
-            ggplot2::scale_fill_gradientn(
-              colours = resolve_colour_opts(cols, 100),
-              aesthetics = c("colour", "fill"),
-              limits = limits,
-              oob = scales::oob_squish,
-              breaks = scales::breaks_pretty(6),
-              na.value = col.na,
-              transform = get_scale_transform(trans)
-            ),
-            ggplot2::guides(
-              fill = guide_openair(key.position, type = "colourbar"),
-              color = ggplot2::guide_none()
-            )
-          )
-        }
-      } +
+      scale_fill_openair(
+        categorical,
+        cols = cols,
+        key.position = key.position,
+        levels = levels(results.grid$pred),
+        key.columns = key.columns,
+        key.rows = key.rows,
+        na.value = col.na,
+        limits = limits,
+        transform = get_scale_transform(trans),
+        aesthetics = c("colour", "fill")
+      ) +
       labs_openair(
         extra.args,
         auto.text,

@@ -546,40 +546,18 @@ trendLevel <- function(
   thePlot <- thePlot + theme_legend_key(key.position)
 
   # colours
-  if (categorical) {
-    thePlot <-
-      thePlot +
-      ggplot2::scale_fill_manual(
-        values = resolve_colour_opts(
-          cols,
-          n = dplyr::n_distinct(levels(newdata[[pollutant]]))
-        ),
-        na.value = col.na,
-        breaks = levels(newdata[[pollutant]]),
-        drop = FALSE
-      ) +
-      ggplot2::guides(
-        fill = guide_openair(
-          key.position,
-          reverse = TRUE,
-          nrow = key.rows,
-          ncol = key.columns
-        )
-      )
-  } else {
-    thePlot <-
-      thePlot +
-      ggplot2::scale_fill_gradientn(
-        colours = resolve_colour_opts(cols, 100),
-        na.value = col.na,
-        oob = scales::oob_squish,
-        limit = limits,
-        transform = get_scale_transform(trans)
-      ) +
-      ggplot2::guides(
-        fill = guide_openair(key.position, type = "colourbar")
-      )
-  }
+  thePlot <- thePlot +
+    scale_fill_openair(
+      categorical,
+      cols = cols,
+      key.position = key.position,
+      levels = levels(newdata[[pollutant]]),
+      key.columns = key.columns,
+      key.rows = key.rows,
+      na.value = col.na,
+      limits = limits,
+      transform = get_scale_transform(trans)
+    )
 
   if (windflow$windflow) {
     thePlot <- thePlot +

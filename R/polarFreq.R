@@ -376,42 +376,21 @@ polarFreq <- function(
       wd.res = extra.args$wd.res %||% 8
     )
 
-  if (categorical) {
-    thePlot <-
-      thePlot +
-      ggplot2::scale_fill_manual(
-        values = resolve_colour_opts(
-          cols,
-          n = dplyr::n_distinct(levels(results.grid$weights))
-        ),
-        breaks = levels(results.grid$weights),
-        drop = FALSE
-      ) +
-      ggplot2::guides(
-        fill = guide_openair(
-          key.position,
-          reverse = TRUE,
-          ncol = key.columns,
-          nrow = key.rows
-        )
+  thePlot <- thePlot +
+    scale_fill_openair(
+      categorical,
+      cols = cols,
+      key.position = key.position,
+      levels = levels(results.grid$weights),
+      key.columns = key.columns,
+      key.rows = key.rows,
+      limits = limits,
+      breaks = scales::breaks_pretty(6),
+      transform = get_scale_transform(
+        trans,
+        default = scales::transform_sqrt()
       )
-  } else {
-    thePlot <-
-      thePlot +
-      ggplot2::scale_fill_gradientn(
-        colours = resolve_colour_opts(cols, 100),
-        transform = get_scale_transform(
-          trans,
-          default = scales::transform_sqrt()
-        ),
-        oob = scales::oob_squish,
-        breaks = scales::pretty_breaks(6),
-        limits = limits
-      ) +
-      ggplot2::guides(
-        fill = guide_openair(key.position, type = "colourbar")
-      )
-  }
+    )
 
   # make key full width/height
   thePlot <- thePlot + theme_legend_key(key.position)

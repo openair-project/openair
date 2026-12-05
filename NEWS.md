@@ -16,6 +16,10 @@
 
 ## New Features
 
+- Colour scales are now shared across `calendarPlot()`, `corPlot()`, `polarAnnulus()`, `polarFreq()`, `polarPlot()`, `trajLevel()` and `trendLevel()`, so behave consistently:
+  - Continuous colour keys now use "pretty" breaks, which typically label more values (e.g., `polarPlot(mydata, "nox")` previously labelled only 100 and 200). Keys on a transformed scale (e.g., `trans = TRUE`) use breaks suited to that transform; `polarAnnulus()` previously used linear breaks here, which bunched up on a log scale.
+  - Missing grid cells in `trajLevel()` are now transparent when `breaks` are used, as they already were for continuous scales, rather than grey.
+
 - `timeAverage()` is substantially faster, particularly for large datasets with many sites: around 18x for hourly data from 20 sites with `data.thresh`. The duplicate date check used by several functions is also much faster.
 
 - Polar plots (`windRose()`, `pollutionRose()`, `polarPlot()`, `polarFreq()`, `percentileRose()`, `polarAnnulus()`, `polarCluster()`, `polarDiff()`) gain `compass.points`: `8` adds NE/SE/SW/NW, `16` adds NNE/ENE/etc., and `0` removes all compass labels (#398).
