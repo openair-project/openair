@@ -467,9 +467,45 @@ test_that("`key = FALSE` removes the legend, as in other functions", {
   expect_equal(ts_key$plot$theme$legend.position, "none")
 })
 
-test_that("only one percentile is allowed", {
+# =============================================================================
+# consistency with smoothTrend()
+# =============================================================================
+
+test_that("several pollutants are each given a trend, in the order given", {
+  res <- TheilSen(dat, pollutant = c("nox", "no2"), plot = FALSE, progress = FALSE)
+  expect_equal(levels(res$data$res2$variable), c("nox", "no2"))
+  expect_equal(nrow(res$data$res2), 2L)
+  expect_true(all(c("nox", "no2") %in% res$data$main.data$variable))
+})
+
+test_that("several percentiles are each given a trend", {
+  res <- suppressMessages(
+    TheilSen(dat, pollutant = "no2", percentile = c(5, 95), plot = FALSE, progress = FALSE)
+  )
+  expect_equal(nrow(res$data$res2), 2L)
+  expect_match(as.character(res$data$res2$variable), "percentile")
+})
+
+test_that("several pollutants or percentiles can't be used with group", {
   expect_error(
-    TheilSen(dat, pollutant = "nox", percentile = c(5, 95), plot = FALSE),
+    TheilSen(dat, pollutant = c("nox", "no2"), group = "weekend", plot = FALSE),
     "single"
+  )
+  expect_error(
+    suppressMessages(TheilSen(dat, pollutant = "nox", percentile = c(5, 95), group = "weekend", plot = FALSE)),
+    "single"
+  )
+})
+
+test_that("several pollutants and percentiles use the first percentile", {
+  expect_warning(
+    suppressMessages(TheilSen(
+      dat,
+      pollutant = c("nox", "no2"),
+      percentile = c(5, 95),
+      plot = FALSE,
+      progress = FALSE
+    )),
+    "multiple values"
   )
 })

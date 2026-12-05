@@ -66,6 +66,7 @@
 
 - `TheilSen()` refinements, bringing it in line with `smoothTrend()`:
   - Gains `group`, to fit a trend for each group in the same panel, with each group's estimate labelled at the top. Also gains `key.title`, `key.columns`, `key.rows` and `key.position`.
+  - Accepts several `pollutant`s or `percentile`s, e.g., `pollutant = c("nox", "no2")` or `percentile = c(5, 50, 95)`, each given its own trend and estimate in the same panel.
   - Colours are set with `cols` (default `"brewer1"`) and follow `theme`. `data.col` and `text.col` are deprecated.
   - The data are drawn as in `smoothTrend()`, as open points and thin lines styled with `size`, `shape`, `linewidth` and `linetype` (one value per `group`, if wanted), under a bolder trend line. The trend and confidence lines span the period of the data, and `ci = FALSE` hides the confidence lines.
   - `trend` takes `{ggplot2}` names, e.g., `list(linetype = c(1, 5), linewidth = c(1.25, 0.75))`, for the trend and confidence lines respectively. `lty` and `lwd` still work; `col` is ignored.
