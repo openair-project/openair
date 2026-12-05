@@ -7,21 +7,22 @@
 smoothTrend(
   mydata,
   pollutant = "nox",
+  type = NULL,
+  group = NULL,
   avg.time = "month",
-  data.thresh = 0,
   statistic = "mean",
   percentile = NA,
-  k = NULL,
+  data.thresh = 0,
   deseason = FALSE,
+  k = NULL,
   simulate = FALSE,
   n = 200,
   autocor = FALSE,
-  type = NULL,
-  group = NULL,
-  cols = "brewer1",
-  theme = "default",
+  ci = TRUE,
   ref.x = NULL,
   ref.y = NULL,
+  cols = "brewer1",
+  theme = "default",
   key.title = NULL,
   key.columns = NULL,
   key.rows = NULL,
@@ -30,7 +31,6 @@ smoothTrend(
   date.breaks = 7,
   date.format = NULL,
   auto.text = TRUE,
-  ci = TRUE,
   progress = TRUE,
   plot = TRUE,
   key = NULL,
@@ -44,6 +44,36 @@ least one variable to plot.}
 \item{pollutant}{Name of variable to plot. Two or more pollutants can be
 plotted, in which case a form like \code{pollutant = c("nox", "co")} should be
 used.}
+
+\item{type}{Character string(s) defining how data should be split/conditioned
+before plotting. \code{NULL} (the default) produces a single panel using the
+entire dataset. Any other options will split the plot into different
+panels - a roughly square grid of panels if one \code{type} is given, or a 2D
+matrix of panels if two \code{types} are given. \code{type} is always passed to
+\code{\link[=cutData]{cutData()}}, and can therefore be any of:
+\itemize{
+\item A built-in type defined in \code{\link[=cutData]{cutData()}} (e.g., \code{"season"}, \code{"year"},
+\code{"weekday"}, etc.). For example, \code{type = "season"} will split the plot into
+four panels, one for each season.
+\item The name of a numeric column in \code{mydata}, which will be split into
+\code{n.levels} quantiles (defaulting to 4).
+\item The name of a character or factor column in \code{mydata}, which will be used
+as-is. Commonly this could be a variable like \code{"site"} to ensure data from
+different monitoring sites are handled and presented separately. It could
+equally be any arbitrary column created by the user (e.g., whether a nearby
+possible pollutant source is active or not).
+}
+
+Most \code{openair} plotting functions can take two \code{type} arguments. If two are
+given, the first is used for the columns and the second for the rows.}
+
+\item{group}{The grouping variable to use, if any. Setting this to a variable
+in the data frame has the effect of fitting and plotting a separate trend
+for each group in the same panel using different colours, in the same way
+as several pollutants are shown. If set to a variable that is a character
+or factor, those categories or factor levels will be used directly. If set
+to a numeric variable, it will split that variable in to quantiles. \code{group}
+can only be used with a single \code{pollutant} and \code{percentile}.}
 
 \item{avg.time}{This defines the time period to average to. Can be \code{"sec"},
 \code{"min"}, \code{"hour"}, \code{"day"}, \code{"DSTday"}, \code{"week"}, \code{"month"}, \code{"quarter"} or
@@ -83,13 +113,6 @@ consistent time gaps between successive intervals so that \code{\link[=timeAvera
 can work out how much 'padding' to apply. To pad-out data in this way
 choose \code{fill = TRUE}.}
 
-\item{data.thresh}{The data capture threshold to use (\%). A value of zero
-means that all available data will be used in a particular period
-regardless if of the number of values available. Conversely, a value of 100
-will mean that all data will need to be present for the average to be
-calculated, else it is recorded as \code{NA}. See also \code{interval}, \code{start.date}
-and \code{end.date} to see whether it is advisable to set these other options.}
-
 \item{statistic}{Statistic used for calculating the averaged (by default,
 monthly) values. Default is \code{"mean"}; any statistic accepted by
 \code{\link[=timeAverage]{timeAverage()}} can be used (e.g., \code{"median"}, \code{"max"} or \code{"percentile"}).}
@@ -99,13 +122,12 @@ automatically. Can be a vector of numbers e.g. \code{percentile = c(5, 50, 95)}
 will plot the 5th, 50th and 95th percentile values together on the same
 plot (only with a single \code{pollutant}).}
 
-\item{k}{The basis dimension of the smooth fitted by \code{\link[mgcv:gam]{mgcv::gam()}}, which
-sets the maximum flexibility ("wiggliness") of the trend. By default \code{k} is
-chosen by \code{mgcv} (10), and the amount of smoothing within that limit is
-optimised automatically. Setting a lower \code{k} forces a smoother trend. \code{k}
-must be smaller than the number of averaged values in each panel. If a GAM
-cannot be fitted (e.g., too few data for \code{k}), a loess smooth is used
-instead, with a warning.}
+\item{data.thresh}{The data capture threshold to use (\%). A value of zero
+means that all available data will be used in a particular period
+regardless if of the number of values available. Conversely, a value of 100
+will mean that all data will need to be present for the average to be
+calculated, else it is recorded as \code{NA}. See also \code{interval}, \code{start.date}
+and \code{end.date} to see whether it is advisable to set these other options.}
 
 \item{deseason}{Should the data be deseasonalised first? If \code{TRUE} the
 function \code{stl} is used (seasonal trend decomposition using loess). This
@@ -114,6 +136,14 @@ with less, a warning is given and the data are not deseasonalised. Note
 that if \code{TRUE} missing data are first imputed using a linear regression by
 month because \code{stl} cannot handle missing data. In this case the plot shows
 where the missing data have been imputed as a grey filled circle.}
+
+\item{k}{The basis dimension of the smooth fitted by \code{\link[mgcv:gam]{mgcv::gam()}}, which
+sets the maximum flexibility ("wiggliness") of the trend. By default \code{k} is
+chosen by \code{mgcv} (10), and the amount of smoothing within that limit is
+optimised automatically. Setting a lower \code{k} forces a smoother trend. \code{k}
+must be smaller than the number of averaged values in each panel. If a GAM
+cannot be fitted (e.g., too few data for \code{k}), a loess smooth is used
+instead, with a warning.}
 
 \item{simulate}{Should bootstrap simulations (residual resampling) be used to
 estimate the confidence intervals of the trend? The default is \code{FALSE},
@@ -127,35 +157,17 @@ block bootstrap is used. Generally, accounting for autocorrelation
 increases the uncertainty of the trend estimate sometimes by a large
 amount.}
 
-\item{type}{Character string(s) defining how data should be split/conditioned
-before plotting. \code{NULL} (the default) produces a single panel using the
-entire dataset. Any other options will split the plot into different
-panels - a roughly square grid of panels if one \code{type} is given, or a 2D
-matrix of panels if two \code{types} are given. \code{type} is always passed to
-\code{\link[=cutData]{cutData()}}, and can therefore be any of:
-\itemize{
-\item A built-in type defined in \code{\link[=cutData]{cutData()}} (e.g., \code{"season"}, \code{"year"},
-\code{"weekday"}, etc.). For example, \code{type = "season"} will split the plot into
-four panels, one for each season.
-\item The name of a numeric column in \code{mydata}, which will be split into
-\code{n.levels} quantiles (defaulting to 4).
-\item The name of a character or factor column in \code{mydata}, which will be used
-as-is. Commonly this could be a variable like \code{"site"} to ensure data from
-different monitoring sites are handled and presented separately. It could
-equally be any arbitrary column created by the user (e.g., whether a nearby
-possible pollutant source is active or not).
-}
+\item{ci}{Should confidence intervals be plotted? The default is \code{TRUE}.}
 
-Most \code{openair} plotting functions can take two \code{type} arguments. If two are
-given, the first is used for the columns and the second for the rows.}
+\item{ref.x}{Either a single value or values representing the x axis
+intercepts to draw lines, or a list such as that provided by \code{\link[=refOpts]{refOpts()}} to
+customise the colour/width/type/etc. of each line. See \code{\link[=refOpts]{refOpts()}} for more
+details.}
 
-\item{group}{The grouping variable to use, if any. Setting this to a variable
-in the data frame has the effect of fitting and plotting a separate trend
-for each group in the same panel using different colours, in the same way
-as several pollutants are shown. If set to a variable that is a character
-or factor, those categories or factor levels will be used directly. If set
-to a numeric variable, it will split that variable in to quantiles. \code{group}
-can only be used with a single \code{pollutant} and \code{percentile}.}
+\item{ref.y}{Either a single value or values representing the y axis
+intercepts to draw lines, or a list such as that provided by \code{\link[=refOpts]{refOpts()}} to
+customise the colour/width/type/etc. of each line. See \code{\link[=refOpts]{refOpts()}} for more
+details.}
 
 \item{cols}{Colours to use for plotting. Can be a pre-set palette (e.g.,
 \code{"turbo"}, \code{"viridis"}, \code{"tol"}, \code{"Dark2"}, etc.) or a user-defined vector
@@ -195,16 +207,6 @@ anything other than the default \code{\link[ggplot2:theme_grey]{ggplot2::theme_g
 openair theme will not be fully applied; instead, only minimal adjustments
 (such as legend positioning) will be made.}
 
-\item{ref.x}{Either a single value or values representing the x axis
-intercepts to draw lines, or a list such as that provided by \code{\link[=refOpts]{refOpts()}} to
-customise the colour/width/type/etc. of each line. See \code{\link[=refOpts]{refOpts()}} for more
-details.}
-
-\item{ref.y}{Either a single value or values representing the y axis
-intercepts to draw lines, or a list such as that provided by \code{\link[=refOpts]{refOpts()}} to
-customise the colour/width/type/etc. of each line. See \code{\link[=refOpts]{refOpts()}} for more
-details.}
-
 \item{key.title}{Used to set the title of the legend. The legend title is
 passed to \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.}
 
@@ -238,8 +240,6 @@ the date like "Jan-2012" set \code{date.format = "\%b-\%Y"}.}
 \item{auto.text}{Either \code{TRUE} (default) or \code{FALSE}. If \code{TRUE} titles and
 axis labels will automatically try and format pollutant names and units
 properly, e.g., by subscripting the "2" in "NO2". Passed to \code{\link[=quickText]{quickText()}}.}
-
-\item{ci}{Should confidence intervals be plotted? The default is \code{TRUE}.}
 
 \item{progress}{Show a progress bar when many groups make up \code{type}? Defaults
 to \code{TRUE}.}

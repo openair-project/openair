@@ -7,35 +7,35 @@
 TheilSen(
   mydata,
   pollutant = "nox",
-  deseason = FALSE,
   type = NULL,
   group = NULL,
   avg.time = "month",
   statistic = "mean",
   percentile = NA,
   data.thresh = 0,
+  deseason = FALSE,
   alpha = 0.05,
+  slope.percent = FALSE,
+  autocor = FALSE,
+  ci = TRUE,
+  trend = list(linetype = c(1, 5), linewidth = c(1.25, 0.75), alpha = 1),
   dec.place = 2,
+  slope.text = NULL,
   lab.frac = 0.99,
   lab.cex = 0.8,
   ref.x = NULL,
   ref.y = NULL,
-  trend = list(linetype = c(1, 5), linewidth = c(1.25, 0.75), alpha = 1),
-  ci = TRUE,
-  slope.text = NULL,
   cols = "brewer1",
   theme = "default",
   key.title = NULL,
   key.columns = NULL,
   key.rows = NULL,
   key.position = "bottom",
-  auto.text = TRUE,
-  autocor = FALSE,
-  slope.percent = FALSE,
   date.breaks = 7,
   date.format = NULL,
-  plot = TRUE,
+  auto.text = TRUE,
   silent = FALSE,
+  plot = TRUE,
   ...
 )
 }
@@ -45,14 +45,6 @@ parameter for which a trend test is required; typically (but not
 necessarily) a pollutant.}
 
 \item{pollutant}{The parameter for which a trend test is required. Mandatory.}
-
-\item{deseason}{Should the data be deseasonalised first? If \code{TRUE} the
-function \code{stl} is used (seasonal trend decomposition using loess). This
-requires monthly data (\code{avg.time = "month"}) and more than 2 years of it;
-otherwise, a warning is given and the data are not deseasonalised. Note
-that if \code{TRUE} missing data are first imputed using a linear regression by
-month because \code{stl} cannot handle missing data. In this case the plot shows
-where the missing data have been imputed as a grey filled circle.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
 before plotting. \code{NULL} (the default) produces a single panel using the
@@ -103,12 +95,57 @@ be used in a particular period regardless if of the number of values
 available. Conversely, a value of 100 will mean that all data will need to
 be present for the average to be calculated, else it is recorded as \code{NA}.}
 
+\item{deseason}{Should the data be deseasonalised first? If \code{TRUE} the
+function \code{stl} is used (seasonal trend decomposition using loess). This
+requires monthly data (\code{avg.time = "month"}) and more than 2 years of it;
+otherwise, a warning is given and the data are not deseasonalised. Note
+that if \code{TRUE} missing data are first imputed using a linear regression by
+month because \code{stl} cannot handle missing data. In this case the plot shows
+where the missing data have been imputed as a grey filled circle.}
+
 \item{alpha}{For the confidence interval calculations of the slope. The
 default is 0.05. To show 99\% confidence intervals for the value of the
 trend, choose alpha = 0.01 etc.}
 
+\item{slope.percent}{Should the slope and the slope uncertainties be
+expressed as a percentage change per year? The default is \code{FALSE} and the
+slope is expressed as an average units/year change e.g. ppb. Percentage
+changes can often be confusing and should be clearly defined. Here the
+percentage change is expressed as 100 * (C.end/C.start - 1) / (end.year -
+start.year). Where C.start is the concentration at the start date and C.end
+is the concentration at the end date.
+
+For \code{avg.time = "year"} (end.year - start.year) will be the total number of
+years - 1. For example, given a concentration in year 1 of 100 units and a
+percentage reduction of 5\%/yr, after 5 years there will be 75 units but the
+actual time span will be 6 years i.e. year 1 is used as a reference year.
+Things are slightly different for monthly values e.g. \code{avg.time = "month"},
+which will use the total number of months as a basis of the time span and
+is therefore able to deal with partial years. There can be slight
+differences in the \%/yr trend estimate therefore, depending on whether
+monthly or annual values are considered.}
+
+\item{autocor}{Should autocorrelation be considered in the trend uncertainty
+estimates? The default is \code{FALSE}. Generally, accounting for
+autocorrelation increases the uncertainty of the trend estimate ---
+sometimes by a large amount.}
+
+\item{ci}{Should the confidence interval lines of the trend be shown? The
+default is \code{TRUE}.}
+
+\item{trend}{A named list controlling the appearance of the trend line and
+its confidence interval lines. Can contain \code{linetype}, \code{linewidth} and
+\code{alpha}. Each can be a single value, applied to all lines, or two values;
+the first for the main trend line and the second for the confidence
+interval lines. Any options not provided use the defaults, so (e.g.)
+\code{trend = list(linewidth = 2)} only changes the line widths. The colour of
+the lines is set using \code{cols}.}
+
 \item{dec.place}{The number of decimal places to display the trend estimate
 at. The default is 2.}
+
+\item{slope.text}{The text shown for the slope (default is
+"units/year").}
 
 \item{lab.frac}{Fraction along the y-axis that the trend information should
 be printed at, default 0.99. When \code{group} is used, the trend information
@@ -125,20 +162,6 @@ details.}
 intercepts to draw lines, or a list such as that provided by \code{\link[=refOpts]{refOpts()}} to
 customise the colour/width/type/etc. of each line. See \code{\link[=refOpts]{refOpts()}} for more
 details.}
-
-\item{trend}{A named list controlling the appearance of the trend line and
-its confidence interval lines. Can contain \code{linetype}, \code{linewidth} and
-\code{alpha}. Each can be a single value, applied to all lines, or two values;
-the first for the main trend line and the second for the confidence
-interval lines. Any options not provided use the defaults, so (e.g.)
-\code{trend = list(linewidth = 2)} only changes the line widths. The colour of
-the lines is set using \code{cols}.}
-
-\item{ci}{Should the confidence interval lines of the trend be shown? The
-default is \code{TRUE}.}
-
-\item{slope.text}{The text shown for the slope (default is
-"units/year").}
 
 \item{cols}{Colours to use for the data, trend lines and trend estimates.
 One colour is used per \code{group}. See \code{\link[=openColours]{openColours()}} for more details.}
@@ -186,33 +209,6 @@ columns by setting \code{key.columns} to be less than the number of categories.}
 arguments include \code{"top"}, \code{"right"}, \code{"bottom"}, \code{"left"} and \code{"none"},
 the last of which removes the legend entirely.}
 
-\item{auto.text}{Either \code{TRUE} (default) or \code{FALSE}. If \code{TRUE} titles and
-axis labels will automatically try and format pollutant names and units
-properly, e.g., by subscripting the "2" in "NO2". Passed to \code{\link[=quickText]{quickText()}}.}
-
-\item{autocor}{Should autocorrelation be considered in the trend uncertainty
-estimates? The default is \code{FALSE}. Generally, accounting for
-autocorrelation increases the uncertainty of the trend estimate ---
-sometimes by a large amount.}
-
-\item{slope.percent}{Should the slope and the slope uncertainties be
-expressed as a percentage change per year? The default is \code{FALSE} and the
-slope is expressed as an average units/year change e.g. ppb. Percentage
-changes can often be confusing and should be clearly defined. Here the
-percentage change is expressed as 100 * (C.end/C.start - 1) / (end.year -
-start.year). Where C.start is the concentration at the start date and C.end
-is the concentration at the end date.
-
-For \code{avg.time = "year"} (end.year - start.year) will be the total number of
-years - 1. For example, given a concentration in year 1 of 100 units and a
-percentage reduction of 5\%/yr, after 5 years there will be 75 units but the
-actual time span will be 6 years i.e. year 1 is used as a reference year.
-Things are slightly different for monthly values e.g. \code{avg.time = "month"},
-which will use the total number of months as a basis of the time span and
-is therefore able to deal with partial years. There can be slight
-differences in the \%/yr trend estimate therefore, depending on whether
-monthly or annual values are considered.}
-
 \item{date.breaks}{Either a number of major x-axis intervals to use, or a
 character string giving the distance between breaks like \code{"2 weeks"}, or
 \code{"10 years"}. Valid specifications are \code{"sec"}, \code{"min"}, \code{"hour"}, \code{"day"},
@@ -225,14 +221,18 @@ sensible format is chosen by default, but the user can set \code{date.format} to
 override this. For format types see \code{\link[=strptime]{strptime()}}. For example, to format
 the date like "Jan-2012" set \code{date.format = "\%b-\%Y"}.}
 
+\item{auto.text}{Either \code{TRUE} (default) or \code{FALSE}. If \code{TRUE} titles and
+axis labels will automatically try and format pollutant names and units
+properly, e.g., by subscripting the "2" in "NO2". Passed to \code{\link[=quickText]{quickText()}}.}
+
+\item{silent}{When \code{FALSE} the function will give updates on trend-fitting
+progress.}
+
 \item{plot}{When \code{openair} plots are created they are automatically printed
 to the active graphics device. \code{plot = FALSE} deactivates this behaviour.
 This may be useful when the plot \emph{data} is of more interest, or the plot is
 required to appear later (e.g., later in a Quarto document, or to be saved
 to a file).}
-
-\item{silent}{When \code{FALSE} the function will give updates on trend-fitting
-progress.}
 
 \item{...}{Addition options are passed on to \code{\link[=cutData]{cutData()}} for \code{type} handling.
 Some additional arguments are also available, varying somewhat in different
