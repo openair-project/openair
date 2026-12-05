@@ -525,3 +525,12 @@ test_that("name.pol renames the series in the legend and trend estimates", {
   expect_match(labels[1], "first")
   expect_match(labels[2], "second")
 })
+
+test_that("TheilSen() doesn't reset the user's random seed, but is reproducible", {
+  set.seed(42)
+  expected <- runif(1)
+  set.seed(42)
+  res <- TheilSen(dat, pollutant = "nox", plot = FALSE, progress = FALSE)
+  expect_identical(runif(1), expected)
+  expect_identical(res$data$res2, ts_res$data$res2)
+})
