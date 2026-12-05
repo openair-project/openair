@@ -60,6 +60,11 @@
 
 ### New Features
 
+- [`conditionalEval()`](https://openair-project.github.io/openair/reference/conditionalEval.md)’s
+  `col.var` now accepts
+  [`colourOpts()`](https://openair-project.github.io/openair/reference/colourOpts.md),
+  like `cols` in other functions.
+
 - [`scatterPlot()`](https://openair-project.github.io/openair/reference/scatterPlot.md)
   gains `breaks`, to bin its continuous colour scales into categories,
   e.g., air quality bands. This applies to `z` and to

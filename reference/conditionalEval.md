@@ -121,8 +121,11 @@ conditionalEval(
 
 - col.var:
 
-  Colours for the additional variables. See `openColours` for more
-  details.
+  Colours for the additional variables. See
+  [`openColours()`](https://openair-project.github.io/openair/reference/openColours.md)
+  and
+  [`colourOpts()`](https://openair-project.github.io/openair/reference/colourOpts.md)
+  for more details.
 
 - theme:
 
