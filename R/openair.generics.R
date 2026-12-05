@@ -1,7 +1,42 @@
+#' Build the object returned by openair's plotting functions
+#'
+#' Draws the plot (if `draw = TRUE`) and returns an invisible "openair" object,
+#' a list of `plot`, `data` and the matched `call` of the calling function,
+#' plus any extra components given in `...` (`NULL` components are dropped).
+#'
+#' @param plot The plot, usually a ggplot2 object.
+#' @param data The data used to make the plot.
+#' @param ... Further named components of the output, e.g., model fits.
+#' @param draw Draw the plot? Usually the plotting function's `plot` argument.
+#' @param drawn The plot to draw, if not `plot` (e.g., when `plot` is a list).
+#' @param call The call to record. Defaults to the matched call of the function
+#'   calling `new_openair()`.
 #' @noRd
-openair <- function(x) {
-  class(x) <- "openair"
-  x
+new_openair <- function(
+  plot,
+  data,
+  ...,
+  draw = FALSE,
+  drawn = plot,
+  call = NULL
+) {
+  call <- call %||%
+    match.call(
+      sys.function(sys.parent()),
+      sys.call(sys.parent()),
+      envir = parent.frame(2L)
+    )
+
+  if (draw) {
+    plot(drawn)
+  }
+
+  output <- c(
+    list(plot = plot, data = data, call = call),
+    purrr::discard(list(...), is.null)
+  )
+  class(output) <- "openair"
+  invisible(output)
 }
 
 #' @noRd

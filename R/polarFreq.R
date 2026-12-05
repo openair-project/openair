@@ -407,16 +407,9 @@ polarFreq <- function(
       theme = theme
     )
 
-  if (plot) {
-    plot(thePlot)
-  }
-
-  output <- list(
+  new_openair(
     plot = thePlot,
     data = results.grid,
-    call = match.call()
+    draw = plot
   )
-  class(output) <- "openair"
-
-  invisible(output)
 }

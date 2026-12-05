@@ -415,11 +415,9 @@ conditionalQuantile <- function(
       fill = NULL
     )
 
-  if (plot) {
-    plot(plt)
-  }
-
-  output <- list(plot = plt, data = all_res, call = match.call())
-  class(output) <- "openair"
-  invisible(output)
+  new_openair(
+    plot = plt,
+    data = all_res,
+    draw = plot
+  )
 }

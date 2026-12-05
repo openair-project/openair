@@ -440,16 +440,12 @@ scatterPlot <- function(
     extra.args = extra.args
   )
 
-  if (plot) {
-    print(thePlot)
-  }
-
-  output <- list(plot = thePlot, data = built$data, call = match.call())
-  if (linear && !is.null(built$fit)) {
-    output$fit <- built$fit
-  }
-  class(output) <- "openair"
-  invisible(output)
+  new_openair(
+    plot = thePlot,
+    data = built$data,
+    fit = if (linear) built$fit,
+    draw = plot
+  )
 }
 
 

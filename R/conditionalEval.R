@@ -505,15 +505,9 @@ conditionalEval <- function(
       )
     )
 
-  if (plot) {
-    plot(thePlot)
-  }
-
-  output <- list(
+  new_openair(
     plot = thePlot,
     data = return_data,
-    call = match.call()
+    draw = plot
   )
-  class(output) <- "openair"
-  invisible(output)
 }

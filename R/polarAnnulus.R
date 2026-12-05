@@ -721,11 +721,9 @@ polarAnnulus <-
     thePlot <- thePlot + theme_legend_key(key.position)
 
     # outputs
-    if (plot) {
-      plot(thePlot)
-    }
-    output <- list(plot = thePlot, data = results.grid, call = match.call())
-    class(output) <- "openair"
-
-    invisible(output)
+    new_openair(
+      plot = thePlot,
+      data = results.grid,
+      draw = plot
+    )
   }

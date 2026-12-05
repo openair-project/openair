@@ -451,19 +451,11 @@ trajPlot <- function(
     thePlot <- thePlot + theme_legend_key(key.position)
   }
 
-  if (plot) {
-    plot(thePlot)
-  }
-
-  output <-
-    list(
-      plot = thePlot,
-      data = dplyr::tibble(mydata),
-      call = match.call()
-    )
-  class(output) <- "openair"
-
-  invisible(output)
+  new_openair(
+    plot = thePlot,
+    data = dplyr::tibble(mydata),
+    draw = plot
+  )
 }
 
 # Function that adds a world map as an sf layer

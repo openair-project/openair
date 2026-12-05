@@ -189,11 +189,9 @@ polarDiff <- function(
     )
   )
 
-  if (plot) {
-    plot(plt$plot)
-  }
-
-  out <- list(plot = plt$plot, data = polar_data, call = match.call())
-  class(out) <- "openair"
-  invisible(out)
+  new_openair(
+    plot = plt$plot,
+    data = polar_data,
+    draw = plot
+  )
 }

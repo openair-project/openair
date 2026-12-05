@@ -458,18 +458,13 @@ smoothTrend <- function(
     )
 
   # plot
-  if (plot) {
-    plot(thePlot)
-  }
 
   # return
-  output <- list(
+  new_openair(
     plot = thePlot,
     data = list(data = newdata, fit = fit),
-    call = match.call()
+    draw = plot
   )
-  class(output) <- "openair"
-  invisible(output)
 }
 
 #' Prepares smoothtrend data - check, cut, timeavg, reshape

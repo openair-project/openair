@@ -416,16 +416,10 @@ distPlot <- function(
     )
 
   # outputs
-  if (plot) {
-    plot(thePlot)
-  }
 
-  output <- list(
+  new_openair(
     plot = thePlot,
     data = mydata,
-    call = match.call()
+    draw = plot
   )
-  class(output) <- "openair"
-
-  invisible(output)
 }

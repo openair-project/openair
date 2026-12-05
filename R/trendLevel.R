@@ -564,17 +564,11 @@ trendLevel <- function(
       layer_windflow_opts(newdata, windflow, auto.text = auto.text)
   }
 
-  if (plot) {
-    plot(thePlot)
-  }
-
-  output <- list(
+  new_openair(
     plot = thePlot,
     data = dplyr::tibble(newdata),
-    call = match.call()
+    draw = plot
   )
-  class(output) <- "openair"
-  invisible(output)
 }
 
 num_convert <- function(x) {

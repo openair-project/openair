@@ -440,17 +440,11 @@ timeVariation <- function(
     }
   }
 
-  if (plot) {
-    plot(thePlot)
-  }
-
-  output <- list(
+  new_openair(
     plot = append(plots, list(subsets = panels)),
     data = append(datum, list(subsets = panels)),
-    call = match.call(),
-    main.plot = thePlot
+    main.plot = thePlot,
+    draw = plot,
+    drawn = thePlot
   )
-  class(output) <- "openair"
-
-  invisible(output)
 }

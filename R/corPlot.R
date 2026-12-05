@@ -610,11 +610,6 @@ corPlot <- function(
   # make key full width/height
   thePlot <- thePlot + theme_legend_key(key.position)
 
-  # plot
-  if (plot) {
-    plot(thePlot)
-  }
-
   # tidy newdata for output
   newdata <- plotdata
   rownames(newdata) <- NULL
@@ -627,15 +622,12 @@ corPlot <- function(
     dplyr::select(-"type1", -"type2", -"tag")
 
   # main handling
-  output <-
-    list(
-      plot = thePlot,
-      data = dplyr::tibble(newdata),
-      call = match.call(),
-      clust = hc
-    )
-  class(output) <- "openair"
-  invisible(output)
+  new_openair(
+    plot = thePlot,
+    data = dplyr::tibble(newdata),
+    clust = hc,
+    draw = plot
+  )
 }
 
 # from ellipse package

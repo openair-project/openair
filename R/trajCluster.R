@@ -250,22 +250,13 @@ trajCluster <- function(
       nudge_y = 1
     )
 
-  # plot if requested
-  if (plot) {
-    plot(thePlot)
-  }
-
-  # create output with plot
-  output <-
-    list(
-      data = list(
-        traj = traj,
-        results = dplyr::left_join(newdata, clusters, by = c("cluster", type)),
-        subsets = c("traj", "results")
-      ),
-      plot = thePlot,
-      call = match.call()
-    )
-  class(output) <- "openair"
-  invisible(output)
+  new_openair(
+    plot = thePlot,
+    data = list(
+      traj = traj,
+      results = dplyr::left_join(newdata, clusters, by = c("cluster", type)),
+      subsets = c("traj", "results")
+    ),
+    draw = plot
+  )
 }

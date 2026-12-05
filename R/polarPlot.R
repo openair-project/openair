@@ -1085,23 +1085,15 @@ polarPlot <-
         wd.res = extra.args$wd.res %||% 8
       )
 
-    if (plot) {
-      plot(thePlot)
-    }
-
     newdata <- plot_data
 
     # return attribute of scale used - useful for data with negative scales such as air_temp
     attr(newdata, "radial_scale") <- range(radial_scale)
-    output <- list(
+    new_openair(
       plot = thePlot,
       data = dplyr::tibble(newdata),
-      call = match.call()
+      draw = plot
     )
-    class(output) <- "openair"
-
-    # Final return
-    invisible(output)
   }
 
 

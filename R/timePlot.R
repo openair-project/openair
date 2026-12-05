@@ -608,15 +608,11 @@ timePlot <- function(
       )
   }
 
-  # output
-  if (plot) {
-    plot(thePlot)
-  }
-
-  output <- list(plot = thePlot, data = mydata, call = match.call())
-  class(output) <- "openair"
-
-  invisible(output)
+  new_openair(
+    plot = thePlot,
+    data = mydata,
+    draw = plot
+  )
 }
 
 #' Prepare data for the timeplot function

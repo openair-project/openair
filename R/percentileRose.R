@@ -612,21 +612,13 @@ percentileRose <- function(
       theme = theme
     )
 
-  if (plot) {
-    plot(thePlot)
-  }
-
   # standardise output data
   out_data <- dplyr::ungroup(results.grid)
   names(out_data)[names(out_data) == wd] <- "wd"
 
-  # output
-  output <- list(
+  new_openair(
     plot = thePlot,
     data = out_data,
-    call = match.call()
+    draw = plot
   )
-  class(output) <- "openair"
-
-  invisible(output)
 }

@@ -854,18 +854,12 @@ variationPlot <- function(
       other_type = "numeric"
     )
 
-  if (plot) {
-    plot(thePlot)
-  }
-
-  output <- list(
+  new_openair(
     plot = thePlot,
     data = dplyr::tibble(mydata) |>
       dplyr::mutate(statistic = statistic),
-    call = match.call()
+    draw = plot
   )
-  class(output) <- "openair"
-  invisible(output)
 }
 
 # validate timevar inputs

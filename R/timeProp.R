@@ -294,15 +294,9 @@ timeProp <- function(
   thePlot <- thePlot +
     theme_legend_key(key.position, size = ggplot2::rel(2), spacing = NULL)
 
-  if (plot) {
-    plot(thePlot)
-  }
-
-  output <- list(
+  new_openair(
     plot = thePlot,
     data = results,
-    call = match.call()
+    draw = plot
   )
-  class(output) <- "openair"
-  invisible(output)
 }

@@ -580,13 +580,11 @@ windRose <- function(
         )
     }
 
-    if (plot) {
-      plot(thePlot)
-    }
-
-    output <- list(plot = thePlot, data = diff_results, call = match.call())
-    class(output) <- "openair"
-    return(invisible(output))
+    return(new_openair(
+      plot = thePlot,
+      data = diff_results,
+      draw = plot
+    ))
   }
 
   if (length(breaks) == 1) {
@@ -974,11 +972,6 @@ windRose <- function(
       )
   }
 
-  # output
-  if (plot) {
-    plot(thePlot)
-  }
-
   # Pivot back to wide format for output compatibility (Interval1, Interval2, ...)
   newdata <- results |>
     dplyr::filter(!is.na(.data$interval)) |>
@@ -999,10 +992,11 @@ windRose <- function(
     tidyr::pivot_wider(names_from = ".iname", values_from = "cum_val")
   attr(newdata, "intervals") <- interval_labels
 
-  # output
-  output <- list(plot = thePlot, data = newdata, call = match.call())
-  class(output) <- "openair"
-  invisible(output)
+  new_openair(
+    plot = thePlot,
+    data = newdata,
+    draw = plot
+  )
 }
 
 #' Pollution rose variation of the traditional wind rose plot

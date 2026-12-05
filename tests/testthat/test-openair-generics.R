@@ -74,3 +74,18 @@ test_that("as.data.frame() and as_tibble() return the data", {
 
   expect_warning(as.data.frame(pp, subset = "hour"), "ignored")
 })
+
+# --- new_openair() -------------------------------------------------------------
+
+test_that("new_openair() records the calling function's matched call", {
+  f <- function(x, plot = FALSE) new_openair(ggplot2::ggplot(), data = x)
+  out <- f(1)
+  expect_s3_class(out, "openair")
+  expect_equal(out$call, quote(f(x = 1)))
+})
+
+test_that("new_openair() keeps extra components, dropping NULL ones", {
+  p <- ggplot2::ggplot()
+  out <- new_openair(p, data = 1, fit = NULL, main.plot = p, call = quote(f()))
+  expect_equal(names(unclass(out)), c("plot", "data", "call", "main.plot"))
+})

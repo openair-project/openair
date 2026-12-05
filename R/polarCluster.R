@@ -374,11 +374,6 @@ polarCluster <-
         )
       )
 
-    # output
-    if (plot) {
-      plot(thePlot)
-    }
-
     out_data <- results
     # currently conflicts with length(n.clusters) > 1 - resolve
     if (is.function(out_data)) {
@@ -429,25 +424,11 @@ polarCluster <-
       out_data <- results.grid
     }
 
-    # output
-    if (is.data.frame(after)) {
-      output <-
-        list(
-          plot = thePlot,
-          data = out_data,
-          after = after,
-          call = match.call(),
-          clust_stats = clust_stats
-        )
-    } else {
-      output <- list(
-        plot = thePlot,
-        data = out_data,
-        call = match.call(),
-        clust_stats = clust_stats
-      )
-    }
-
-    class(output) <- "openair"
-    invisible(output)
+    new_openair(
+      plot = thePlot,
+      data = out_data,
+      after = if (is.data.frame(after)) after,
+      clust_stats = clust_stats,
+      draw = plot
+    )
   }

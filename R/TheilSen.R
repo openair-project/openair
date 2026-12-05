@@ -333,22 +333,15 @@ TheilSen <- function(
     theme = theme
   )
 
-  if (plot) {
-    plot(thePlot)
-  }
-
-  output <- list(
+  new_openair(
     plot = thePlot,
     data = list(
       main.data = dplyr::tibble(split.data),
       res2 = dplyr::tibble(res2),
       subsets = c("main.data", "res2")
     ),
-    call = match.call()
+    draw = plot
   )
-  class(output) <- "openair"
-
-  invisible(output)
 }
 
 # -----------------------------------------------------------------------------

@@ -672,13 +672,10 @@ TaylorDiagram <- function(
       )
   }
 
-  if (plot) {
-    plot(thePlot)
-  }
-
   newdata <- results
-  output <- list(plot = thePlot, data = newdata, call = match.call())
-  class(output) <- "openair"
-
-  invisible(output)
+  new_openair(
+    plot = thePlot,
+    data = newdata,
+    draw = plot
+  )
 }

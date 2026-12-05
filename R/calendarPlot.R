@@ -651,19 +651,11 @@ calendarPlot <-
         )
     }
 
-    # plot
-    if (plot) {
-      plot(thePlot)
-    }
-
-    # return
-    output <- list(
+    new_openair(
       plot = thePlot,
       data = newdata |> dplyr::select(-dplyr::any_of("conc.labs")),
-      call = match.call()
+      draw = plot
     )
-    class(output) <- "openair"
-    invisible(output)
   }
 
 #' @noRd
