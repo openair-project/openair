@@ -355,3 +355,17 @@ test_that("the data and fit are returned as subsets, with a group column", {
   expect_true("weekend" %in% names(st_grp$data$data))
   expect_true("weekend" %in% names(st_grp$data$fit))
 })
+
+test_that("deseason with seasonal data warns rather than errors", {
+  expect_warning(
+    smoothTrend(
+      dat,
+      pollutant = "nox",
+      avg.time = "season",
+      deseason = TRUE,
+      plot = FALSE,
+      progress = FALSE
+    ),
+    "not been deseasonalised"
+  )
+})

@@ -173,10 +173,10 @@ smoothTrend <- function(
 
   # validation checks
   # deseasonalising treats the data as a monthly time series (frequency = 12).
-  # yearly data were always silently left as-is, so warn (as `TheilSen()`
-  # does); anything else used to crash, so error
+  # seasonal and yearly data are left as-is with a warning (as in `TheilSen()`);
+  # anything else used to crash, so error
   if (deseason && !avg.time %in% c("month", "1 month")) {
-    if (avg.time %in% c("year", "1 year")) {
+    if (avg.time %in% c("season", "year", "1 year")) {
       cli::cli_warn(
         c(
           "!" = "{.arg deseason} requires monthly data, but {.arg avg.time} is {.val {avg.time}}; the data have not been deseasonalised.",
@@ -221,7 +221,7 @@ smoothTrend <- function(
   interval <- find_time_interval(mydata$date)
 
   # equivalent number of days, used to refine interval for month/year
-  days <- as.numeric(strsplit(interval, split = " ")[[1]][1]) / 24 / 3600
+  days <- floor(as.numeric(strsplit(interval, split = " ")[[1]][1]) / 24 / 3600)
 
   # better interval, most common interval in a year
   interval <-

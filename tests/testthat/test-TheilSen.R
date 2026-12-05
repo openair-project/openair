@@ -460,3 +460,23 @@ test_that("too few data give an error rather than NULL", {
 test_that("there is no x-axis label by default", {
   expect_null(ts_res$plot$labels$x)
 })
+
+test_that("name.pol renames the series in the legend and trend estimates", {
+  res <- TheilSen(
+    dat,
+    pollutant = c("nox", "no2"),
+    name.pol = c("first", "second"),
+    plot = FALSE,
+    progress = FALSE
+  )
+  labels <- ggplot2::ggplot_build(res$plot)$data
+  labels <- labels[[length(labels)]]$label
+  expect_match(labels[1], "first")
+  expect_match(labels[2], "second")
+})
+
+test_that("the series are returned in `variable`, as in smoothTrend()", {
+  expect_equal(unique(as.character(ts_res$data$res2$variable)), "nox")
+  res <- TheilSen(dat, pollutant = "nox", group = "weekend", plot = FALSE, progress = FALSE)
+  expect_equal(as.character(res$data$res2$variable), as.character(res$data$res2$weekend))
+})

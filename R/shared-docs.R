@@ -256,6 +256,11 @@ NULL
 #'   automatically. Several values, e.g., `percentile = c(5, 50, 95)`, are each
 #'   given their own trend in the same panel (only with a single `pollutant`).
 #'
+#' @param name.pol Alternative names for the series shown in the legend (and,
+#'   for [TheilSen()], the trend estimates), in the order they are plotted;
+#'   i.e., the pollutants, percentiles or `group` levels. For example,
+#'   `pollutant = c("nox", "no2"), name.pol = c("NOx", "NO2")`.
+#'
 #' @param group The grouping variable to use, if any. Setting this to a
 #'   variable in the data frame fits and plots a separate trend for each group in
 #'   the same panel, in different colours. If set to a variable that is a
