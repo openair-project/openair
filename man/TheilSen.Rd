@@ -45,7 +45,9 @@ TheilSen(
 parameter for which a trend test is required; typically (but not
 necessarily) a pollutant.}
 
-\item{pollutant}{The parameter for which a trend test is required. Mandatory.}
+\item{pollutant}{The name of the pollutant(s) to plot. Several pollutants,
+e.g., \code{pollutant = c("nox", "no2")}, are each given their own trend in the
+same panel.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
 before plotting. \code{NULL} (the default) produces a single panel using the
@@ -74,7 +76,8 @@ variable in the data frame fits and plots a separate trend for each group in
 the same panel, in different colours. If set to a variable that is a
 character or factor, those categories or factor levels will be used
 directly. If set to a numeric variable, it will split that variable in to
-quantiles. Each group's trend estimate is labelled at the top of the panel.}
+quantiles. \code{group} can only be used with a single \code{pollutant} and
+\code{percentile}.}
 
 \item{avg.time}{Can be \code{"month"} (the default), \code{"season"} or
 \code{"year"}. Determines the time over which data should be averaged. Note
@@ -86,9 +89,9 @@ December is considered as belonging to winter of the following year.}
 monthly) values. Default is \code{"mean"}; any statistic accepted by
 \code{\link[=timeAverage]{timeAverage()}} can be used (e.g., \code{"median"}, \code{"max"} or \code{"percentile"}).}
 
-\item{percentile}{Percentile value to use with \code{statistic = "percentile"}.
-Supplying \code{percentile} sets \code{statistic = "percentile"} automatically. Only a
-single value can be used.}
+\item{percentile}{Percentile value(s) to use with \code{statistic = "percentile"}. Supplying \code{percentile} sets \code{statistic = "percentile"}
+automatically. Several values, e.g., \code{percentile = c(5, 50, 95)}, are each
+given their own trend in the same panel (only with a single \code{pollutant}).}
 
 \item{data.thresh}{The data capture threshold to use (\%) when averaging the
 data using \code{avg.time}. A value of zero means that all available data will be

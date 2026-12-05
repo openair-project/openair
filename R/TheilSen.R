@@ -42,17 +42,11 @@
 #'   parameter for which a trend test is required; typically (but not
 #'   necessarily) a pollutant.
 #'
-#' @param pollutant The parameter for which a trend test is required. Mandatory.
-#'
 #' @param avg.time Can be `"month"` (the default), `"season"` or
 #'   `"year"`. Determines the time over which data should be averaged. Note
 #'   that for `"year"`, six or more years are required. For `"season"`
 #'   the data are split up into spring: March, April, May etc. Note that
 #'   December is considered as belonging to winter of the following year.
-#'
-#' @param percentile Percentile value to use with `statistic = "percentile"`.
-#'   Supplying `percentile` sets `statistic = "percentile"` automatically. Only a
-#'   single value can be used.
 #'
 #' @param alpha For the confidence interval calculations of the slope. The
 #'   default is 0.05. To show 99% confidence intervals for the value of the
@@ -60,13 +54,6 @@
 #'
 #' @param dec.place The number of decimal places to display the trend estimate
 #'   at. The default is 2.
-#'
-#' @param group The grouping variable to use, if any. Setting this to a
-#'   variable in the data frame fits and plots a separate trend for each group in
-#'   the same panel, in different colours. If set to a variable that is a
-#'   character or factor, those categories or factor levels will be used
-#'   directly. If set to a numeric variable, it will split that variable in to
-#'   quantiles. Each group's trend estimate is labelled at the top of the panel.
 #'
 #' @param lab.frac Fraction along the y-axis that the trend information should
 #'   be printed at, default 0.99. When `group` is used, the trend information
@@ -225,15 +212,15 @@ TheilSen <- function(
     deseason <- FALSE
   }
 
-  # a single percentile; supplying one sets the statistic, as in smoothTrend()
-  if (length(percentile) > 1L) {
-    cli::cli_abort(
-      c(
-        "x" = "{.fun TheilSen} takes a single {.arg percentile}.",
-        "i" = "Use {.arg type} or {.fun smoothTrend} to compare several percentiles."
-      )
+  # several pollutants or percentiles, but not both, as in smoothTrend()
+  if (length(pollutant) > 1 && length(percentile) > 1) {
+    cli::cli_warn(
+      "You cannot choose multiple values of both {.arg percentile} and {.arg pollutant}; using {.code percentile = {percentile[1]}}."
     )
+    percentile <- percentile[1]
   }
+
+  # supplying a percentile sets the statistic
   if (!missing(percentile) && statistic != "percentile") {
     cli::cli_inform(
       "{.arg percentile} provided ({.val {percentile}}); setting {.arg statistic} to {.val percentile}."
@@ -300,6 +287,24 @@ TheilSen <- function(
         "{.arg group} variable {.val {group}} is also used in {.arg type}. Choose one or the other."
       )
     }
+    # several pollutants or percentiles are shown as groups, so can't be used
+    # with `group`
+    if (length(pollutant) > 1L || length(percentile) > 1L) {
+      cli::cli_abort(
+        c(
+          "x" = "{.arg group} can only be used with a single {.arg pollutant} and {.arg percentile}.",
+          "i" = "Use {.arg type} to show several pollutants by {.val {group}} in separate panels."
+        )
+      )
+    }
+  }
+
+  # "variable" is used internally for the pollutant names, so move a `type` or
+  # `group` column of that name out of the way
+  if ("variable" %in% c(type, group)) {
+    mydata <- dplyr::rename(mydata, theVar = "variable")
+    type[type == "variable"] <- "theVar"
+    if (identical(group, "variable")) group <- "theVar"
   }
 
   # all variables the data are split by
@@ -316,28 +321,31 @@ TheilSen <- function(
     interval <- "year"
   }
 
-  mydata <- check_prep(
-    mydata,
-    c("date", pollutant),
-    vars,
-    require_data = TRUE
-  ) |>
-    check_numeric(vars = pollutant)
-
   # numeric groups are binned by cutData() so are treated as ordered in the key
   group_is_binned <- !is.null(group) && is.numeric(mydata[[group]])
-  mydata <- cutData(mydata, vars, ...)
 
-  mydata <- timeAverage(
+  # check, cut and average the data, as in smoothTrend(); the averaged values
+  # are in `value`, and `variable` names each pollutant (or percentile)
+  mydata <- prepare_trend_data(
     mydata,
+    pollutant = pollutant,
     type = vars,
     avg.time = avg.time,
     statistic = statistic,
     percentile = percentile,
     data.thresh = data.thresh,
     interval = interval,
-    progress = progress
+    progress = progress,
+    ...
   )
+
+  # several pollutants or percentiles are each given a trend, as groups
+  if (length(pollutant) > 1L || length(percentile) > 1L) {
+    group <- "variable"
+    vars <- c(type, group)
+  } else {
+    mydata$variable <- NULL
+  }
 
   # 3. Calculate Theil-Sen statistics (Bootstrap)
   split.data <- mydata |>
@@ -347,7 +355,7 @@ TheilSen <- function(
       data = purrr::map(
         .data$data,
         process_theilsen_subset,
-        pollutant = pollutant,
+        pollutant = "value",
         avg.time = avg.time,
         deseason = deseason,
         alpha = alpha,
@@ -929,7 +937,7 @@ build_theilsen_plot <- function(
     labs_openair(
       extra.args,
       auto.text,
-      y = pollutant,
+      y = paste(pollutant, collapse = ", "),
       colour = key.title,
       shape = key.title,
       size = key.title,

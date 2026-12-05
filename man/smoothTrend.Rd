@@ -41,9 +41,9 @@ smoothTrend(
 \item{mydata}{A data frame of time series. Must include a \code{date} field and at
 least one variable to plot.}
 
-\item{pollutant}{Name of variable to plot. Two or more pollutants can be
-plotted, in which case a form like \code{pollutant = c("nox", "co")} should be
-used.}
+\item{pollutant}{The name of the pollutant(s) to plot. Several pollutants,
+e.g., \code{pollutant = c("nox", "no2")}, are each given their own trend in the
+same panel.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
 before plotting. \code{NULL} (the default) produces a single panel using the
@@ -84,10 +84,9 @@ requires monthly data.}
 monthly) values. Default is \code{"mean"}; any statistic accepted by
 \code{\link[=timeAverage]{timeAverage()}} can be used (e.g., \code{"median"}, \code{"max"} or \code{"percentile"}).}
 
-\item{percentile}{Percentile value to use with \code{statistic = "percentile"}.
-Supplying \code{percentile} sets \code{statistic = "percentile"} automatically. Can be
-several values, e.g., \code{percentile = c(5, 50, 95)} plots the 5th, 50th and
-95th percentiles together (only with a single \code{pollutant} and no \code{group}).}
+\item{percentile}{Percentile value(s) to use with \code{statistic = "percentile"}. Supplying \code{percentile} sets \code{statistic = "percentile"}
+automatically. Several values, e.g., \code{percentile = c(5, 50, 95)}, are each
+given their own trend in the same panel (only with a single \code{pollutant}).}
 
 \item{data.thresh}{The data capture threshold to use (\%) when averaging the
 data using \code{avg.time}. A value of zero means that all available data will be

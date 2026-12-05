@@ -247,5 +247,22 @@ NULL
 #' @param ci Should the confidence interval of the trend be shown? The default
 #'   is `TRUE`.
 #'
+#' @param pollutant The name of the pollutant(s) to plot. Several pollutants,
+#'   e.g., `pollutant = c("nox", "no2")`, are each given their own trend in the
+#'   same panel.
+#'
+#' @param percentile Percentile value(s) to use with `statistic =
+#'   "percentile"`. Supplying `percentile` sets `statistic = "percentile"`
+#'   automatically. Several values, e.g., `percentile = c(5, 50, 95)`, are each
+#'   given their own trend in the same panel (only with a single `pollutant`).
+#'
+#' @param group The grouping variable to use, if any. Setting this to a
+#'   variable in the data frame fits and plots a separate trend for each group in
+#'   the same panel, in different colours. If set to a variable that is a
+#'   character or factor, those categories or factor levels will be used
+#'   directly. If set to a numeric variable, it will split that variable in to
+#'   quantiles. `group` can only be used with a single `pollutant` and
+#'   `percentile`.
+#'
 #' @keywords internal
 NULL

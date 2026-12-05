@@ -31,11 +31,6 @@
 #'   (the default), `"season"` or `"year"`. Note that `deseason = TRUE`
 #'   requires monthly data.
 #'
-#' @param percentile Percentile value to use with `statistic = "percentile"`.
-#'   Supplying `percentile` sets `statistic = "percentile"` automatically. Can be
-#'   several values, e.g., `percentile = c(5, 50, 95)` plots the 5th, 50th and
-#'   95th percentiles together (only with a single `pollutant` and no `group`).
-#'
 #' @param simulate Should bootstrap simulations (residual resampling) be used to
 #'   estimate the confidence intervals of the trend? The default is `FALSE`,
 #'   which uses the standard errors of the GAM.
@@ -49,14 +44,6 @@
 #'
 #' @param progress Show progress bars while the data are averaged? Defaults to
 #'   `TRUE`.
-#'
-#' @param group The grouping variable to use, if any. Setting this to a
-#'   variable in the data frame fits and plots a separate trend for each group in
-#'   the same panel, in different colours. If set to a variable that is a
-#'   character or factor, those categories or factor levels will be used
-#'   directly. If set to a numeric variable, it will split that variable in to
-#'   quantiles. `group` can only be used with a single `pollutant` and
-#'   `percentile`.
 #'
 #' @param k The basis dimension of the smooth fitted by [mgcv::gam()], which
 #'   sets the maximum flexibility ("wiggliness") of the trend. By default `k` is
@@ -247,7 +234,7 @@ smoothTrend <- function(
 
   # prepare data
   mydata <-
-    prepare_smoothtrend_data(
+    prepare_trend_data(
       mydata,
       pollutant = pollutant,
       type = c(type, group),
@@ -505,9 +492,11 @@ smoothTrend <- function(
   )
 }
 
-#' Prepares smoothtrend data - check, cut, timeavg, reshape
+#' Prepares trend data for smoothTrend() and TheilSen() - check, cut, average
+#' and reshape. Returns the averaged values in `value`, with `variable` naming
+#' each pollutant (or percentile)
 #' @noRd
-prepare_smoothtrend_data <- function(
+prepare_trend_data <- function(
   mydata,
   pollutant,
   type,
@@ -540,8 +529,9 @@ prepare_smoothtrend_data <- function(
     cols = dplyr::all_of(pollutant),
     names_to = "variable",
     values_to = "value",
+    # keep the order the pollutants were given in, rather than alphabetical
     names_transform = list(
-      variable = factor
+      variable = \(x) factor(x, levels = pollutant)
     )
   )
 
