@@ -394,3 +394,34 @@ test_that("`key = FALSE` removes the legend, as in other functions", {
   ))
   expect_equal(ts_key$plot$theme$legend.position, "none")
 })
+
+# =============================================================================
+# consistency with smoothTrend()
+# =============================================================================
+
+test_that("supplying percentile sets statistic, and only one is allowed", {
+  expect_message(
+    TheilSen(dat, pollutant = "nox", percentile = 95, plot = FALSE, progress = FALSE),
+    "percentile"
+  )
+  expect_error(
+    TheilSen(dat, pollutant = "nox", percentile = c(5, 95), plot = FALSE),
+    "single"
+  )
+})
+
+test_that("too few data give an error rather than NULL", {
+  expect_error(
+    TheilSen(
+      selectByDate(dat, year = 2001, month = 1),
+      pollutant = "nox",
+      plot = FALSE,
+      progress = FALSE
+    ),
+    "too few data"
+  )
+})
+
+test_that("there is no x-axis label by default", {
+  expect_null(ts_res$plot$labels$x)
+})

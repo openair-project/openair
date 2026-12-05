@@ -57,12 +57,13 @@
 #'   the data are split up into spring: March, April, May etc. Note that
 #'   December is considered as belonging to winter of the following year.
 #'
-#' @param statistic Statistic used for calculating monthly values. Default is
-#'   `"mean"`, but can also be `"percentile"`. See [timeAverage()] for
-#'   more details.
+#' @param statistic Statistic used for calculating the averaged (by default,
+#'   monthly) values. Default is `"mean"`; any statistic accepted by
+#'   [timeAverage()] can be used (e.g., `"median"`, `"max"` or `"percentile"`).
 #'
-#' @param percentile Single percentile value to use if `statistic =
-#'   "percentile"` is chosen.
+#' @param percentile A single percentile value to use with `statistic =
+#'   "percentile"`. Supplying `percentile` sets `statistic = "percentile"`
+#'   automatically.
 #'
 #' @param data.thresh The data capture threshold to use (%) when aggregating the
 #'   data using `avg.time`. A value of zero means that all available data will
@@ -246,6 +247,22 @@ TheilSen <- function(
     deseason <- FALSE
   }
 
+  # a single percentile; supplying one sets the statistic, as in smoothTrend()
+  if (length(percentile) > 1L) {
+    cli::cli_abort(
+      c(
+        "x" = "{.fun TheilSen} takes a single {.arg percentile}.",
+        "i" = "Use {.arg type} or {.fun smoothTrend} to compare several percentiles."
+      )
+    )
+  }
+  if (!missing(percentile) && statistic != "percentile") {
+    cli::cli_inform(
+      "{.arg percentile} provided ({.val {percentile}}); setting {.arg statistic} to {.val percentile}."
+    )
+    statistic <- "percentile"
+  }
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 
@@ -364,7 +381,12 @@ TheilSen <- function(
     dplyr::ungroup()
 
   if (nrow(split.data) < 2) {
-    return(NULL)
+    cli::cli_abort(
+      c(
+        "x" = "There are too few data to calculate a trend.",
+        "i" = "After averaging to {.val {avg.time}}, fewer than 2 values remain."
+      )
+    )
   }
 
   split.data <- dplyr::mutate(
@@ -916,7 +938,7 @@ build_theilsen_plot <- function(
       type,
       extra.args,
       auto.text = auto.text,
-      drop = FALSE,
+      drop = TRUE,
       wd.res = extra.args$wd.res %||% 8
     ) +
     scale_x_openair_date(
@@ -929,7 +951,6 @@ build_theilsen_plot <- function(
     labs_openair(
       extra.args,
       auto.text,
-      x = "year",
       y = pollutant,
       colour = key.title,
       shape = key.title,

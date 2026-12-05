@@ -342,3 +342,16 @@ test_that("key.title sets the legend title", {
   )
   expect_equal(st_kt$plot$labels$colour, "pollutant")
 })
+
+test_that("the data and fit are returned as subsets, with a group column", {
+  st_grp <- smoothTrend(
+    dat,
+    pollutant = "nox",
+    group = "weekend",
+    plot = FALSE,
+    progress = FALSE
+  )
+  expect_equal(st_grp$data$subsets, c("data", "fit"))
+  expect_true("weekend" %in% names(st_grp$data$data))
+  expect_true("weekend" %in% names(st_grp$data$fit))
+})

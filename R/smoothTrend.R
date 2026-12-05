@@ -33,6 +33,11 @@
 #'   month because `stl` cannot handle missing data. In this case the plot shows
 #'   where the missing data have been imputed as a grey filled circle.
 #'
+#' @param avg.time The period the data are averaged to before the trend is
+#'   fitted. Can be any `avg.time` accepted by [timeAverage()], e.g., `"month"`
+#'   (the default), `"season"` or `"year"`. Note that `deseason = TRUE`
+#'   requires monthly data.
+#'
 #' @param statistic Statistic used for calculating the averaged (by default,
 #'   monthly) values. Default is `"mean"`; any statistic accepted by
 #'   [timeAverage()] can be used (e.g., `"median"`, `"max"` or `"percentile"`).
@@ -327,6 +332,12 @@ smoothTrend <- function(
     nrow = key.rows
   )
 
+  # groups are fitted as the "variable"; also name them as in TheilSen()
+  if (!is.null(group)) {
+    newdata[[group]] <- newdata$variable
+    fit[[group]] <- fit$variable
+  }
+
   # one legend entry per pollutant, shared by the colour, shape, size, etc. scales
   pol_levels <- levels(newdata$variable)
   n_pol <- length(pol_levels)
@@ -504,7 +515,7 @@ smoothTrend <- function(
   # return
   new_openair(
     plot = thePlot,
-    data = list(data = newdata, fit = fit),
+    data = list(data = newdata, fit = fit, subsets = c("data", "fit")),
     draw = plot
   )
 }

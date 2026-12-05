@@ -52,7 +52,7 @@
 
 - `runRegression()` gains `type`, so rolling regressions can be calculated separately for each site (e.g., `type = "site"`) or any other `cutData()` option, without windows spanning groups. Previously, data from several sites gave an error.
 
-- `smoothTrend()` gains `group`, which fits and plots a separate trend for each group in the same panel, as `TheilSen()` now does. As each group is shown in place of a pollutant, `group` can only be used with a single `pollutant` and `percentile`. `smoothTrend()` also gains `key.title`, to add a title to its legend.
+- `smoothTrend()` gains `group`, which fits and plots a separate trend for each group in the same panel, as `TheilSen()` now does. As each group is shown in place of a pollutant, `group` can only be used with a single `pollutant` and `percentile`. `smoothTrend()` also gains `key.title`, to add a title to its legend. Its returned `data` now lists its `subsets` (`"data"` and `"fit"`), as for `TheilSen()`, so `head()`, `summary()`, etc. treat each separately, and with `group` both include a column named after the group.
 
 - `TheilSen()` refinements:
 
@@ -65,6 +65,8 @@
     - The data are now drawn in the same way as in `smoothTrend()`, as open points joined by thin lines, with a bolder trend line. As in `smoothTrend()`, they are controlled with `size`, `shape`, `linewidth` and `linetype`, each of which can be a single value or one value per `group`. The trend and its confidence interval lines now span the period of the data rather than the full width of the panel. As in `smoothTrend()`, the confidence interval can be turned off with the new `ci` argument.
 
     - `silent` is deprecated in favour of `progress`, in line with `smoothTrend()` and `timeAverage()`; `silent = TRUE` is equivalent to `progress = FALSE`. `progress = FALSE` now also hides the bootstrap progress bar, which `silent = TRUE` previously did not. `TheilSen()` also gains the deprecated `key` argument, for consistency with other plotting functions.
+
+    - To behave like `smoothTrend()`: supplying `percentile` now sets `statistic = "percentile"` (previously `percentile` was ignored unless `statistic` was also set), and only a single `percentile` is accepted; any `statistic` accepted by `timeAverage()` can be used; there is no longer an x-axis label ("year"); empty panels are dropped when using two `type`s; and too few data now give an informative error rather than silently returning `NULL`.
 
     - `trend` now takes `{ggplot2}` names, e.g., `trend = list(linetype = c(1, 5), linewidth = c(1.25, 0.75), alpha = 1)`, where the first value applies to the main trend line and the second to the confidence interval lines. Partial lists are merged with the defaults. The previous `lty` and `lwd` names are still accepted, but `col` is ignored with a warning as colours are now set using `cols`.
 
