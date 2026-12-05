@@ -64,6 +64,18 @@
   - The returned data name the pollutant in a `variable` column.
   - No x-axis label by default, and empty panels are dropped with two `type`s.
 
+- `TheilSen()` refinements:
+
+    - Gains the `group` argument, which fits and plots a separate trend for each group in the same panel. The trend estimates for each group are stacked at the top of each panel, each prefixed with the group's name.
+
+    - Gains the `key.title`, `key.columns`, `key.rows` and `key.position` arguments, which control the legend shown when `group` is used. As in `smoothTrend()`, the legend is at the bottom with no title by default.
+
+    - Colours are now set using `cols` (defaulting to `"brewer1"`) and respond to `theme`, in line with other `{openair}` functions. The data, trend lines and trend estimates of each group share a single colour. The `data.col` and `text.col` arguments are deprecated; `data.col` will be passed to `cols` with a warning, and `text.col` is ignored with a warning.
+
+    - The data are now drawn in the same way as in `smoothTrend()`, as open points joined by thin lines, with a bolder trend line. As in `smoothTrend()`, they are controlled with `size`, `shape`, `linewidth` and `linetype`, each of which can be a single value or one value per `group`. The trend and its confidence interval lines now span the period of the data rather than the full width of the panel. As in `smoothTrend()`, the confidence interval can be turned off with the new `ci` argument.
+
+    - `trend` now takes `{ggplot2}` names, e.g., `trend = list(linetype = c(1, 5), linewidth = c(1.25, 0.75), alpha = 1)`, where the first value applies to the main trend line and the second to the confidence interval lines. Partial lists are merged with the defaults. The previous `lty` and `lwd` names are still accepted, but `col` is ignored with a warning as colours are now set using `cols`.
+
 ## Bug Fixes
 
 ### Across functions
@@ -268,18 +280,6 @@
 - Numeric inputs (e.g., `pollutant`, `ws`, `wd`, `obs` and `mod`) are now checked consistently across `{openair}`. Numbers stored as text or factors are converted with a warning, and anything that can't be converted to numbers, such as dates or site names, raises an informative error. Previously, most functions failed with an unhelpful error, produced an empty plot, or (for `windRose()`, `pollutionRose()` and `TaylorDiagram()`) silently converted these values to `NA`. This applies to all plotting functions that take numeric variables, as well as `aqStats()`, `binData()`, `bootMeanDF()`, `calcPercentile()`, `GaussianSmooth()`, `kzFilter()`, `kzaFilter()`, `modStats()`, `rollingMean()`, `rollingQuantile()`, `runRegression()`, `selectRunning()` and `WhittakerSmooth()`.
 
 - The number of `type` values is now checked consistently across all plotting functions, with a single informative error if too many are provided. Previously, `percentileRose()`, `polarFreq()`, `pollutionRose()`, `scatterPlot()`, `smoothTrend()`, `TaylorDiagram()`, `TheilSen()`, `timeProp()`, `trajLevel()`, `trajPlot()` and `windRose()` silently accepted three or more `type`s and produced overplotted panels, as only the first two were used for faceting. `trendLevel()` now errors rather than warning and dropping any `type`s beyond the first two, and `variationPlot()` no longer incorrectly says only one `type` is allowed when more than two are given.
-
-- `TheilSen()` refinements:
-
-    - Gains the `group` argument, which fits and plots a separate trend for each group in the same panel. The trend estimates for each group are stacked at the top of each panel, each prefixed with the group's name.
-    
-    - Gains the `key.title`, `key.columns`, `key.rows` and `key.position` arguments, which control the legend shown when `group` is used.
-    
-    - Colours are now set using `cols` (defaulting to `"brewer1"`) and respond to `theme`, in line with other `{openair}` functions. The data, trend lines and trend estimates of each group share a single colour. The `data.col` and `text.col` arguments are deprecated; `data.col` will be passed to `cols` with a warning, and `text.col` is ignored with a warning.
-
-    - To distinguish the data from the trend, the data are now drawn as semi-transparent filled points and lines (controlled with `alpha`, `size`, `shape`, `linewidth` and `linetype`), with a bolder trend line. The trend and its confidence interval lines now span the period of the data rather than the full width of the panel. As in `smoothTrend()`, the confidence interval can be turned off with the new `ci` argument.
-    
-    - `trend` now takes `{ggplot2}` names, e.g., `trend = list(linetype = c(1, 5), linewidth = c(1.25, 0.5), alpha = 1)`, where the first value applies to the main trend line and the second to the confidence interval lines. Partial lists are merged with the defaults. The previous `lty` and `lwd` names are still accepted, but `col` is ignored with a warning as colours are now set using `cols`.
 
 ## Bug Fixes
 
@@ -984,7 +984,6 @@
 - NEW `importEurope` to provide access to some the data from the
   `saqgetr` package.
 
-
 ## openair 2.6-6
 
 - fix bug in `TheilSen` when no missing data and `deseason = TRUE`
@@ -1214,7 +1213,6 @@ supplied)
 - refine check on DST
 - Always report data capture % in `aqStats`
 
-
 # openair 1.6 
 
 - Don't force integer results for `importAURN`
@@ -1420,7 +1418,6 @@ not)
 	changes
 *	Allow method = "density" in `trajLevel`
 
-
 # openair 0.8-0 
 
 *	make sure missing dates are plotted properly in `scatterPlot`
@@ -1524,7 +1521,6 @@ not)
 *	Allow better annotation of `calendarPlot` - highlight values
 	above/below a certain threshold.
 
-
 # openair 0.5-25 
 
 *	Fix bug when type = "wd" - would add missing data to north
@@ -1568,7 +1564,6 @@ not)
 
 # openair 0.5-17 
 
-
 *	Update to [IN DEVELOPMENT] GoogleMapsPlot.
         (1 lat,lon default handling)
 
@@ -1584,7 +1579,6 @@ not)
 *	Add vector averaging option to `timeAverage` for wind speed.
 
 # openair 0.5-14 
-
 
 - NEW FUNCTION polarCluster for undertaking k-means clustering of
 bivariate polar plots
@@ -1795,7 +1789,6 @@ bivariate polar plots
 
 # openair 0.4-12 
 
-
 *	Added y.relation option to `smoothTrend` and MannKendall to
          allow flexible y-scales.
 *	NEW FUNCTION '`percentileRose`' for flexible plotting of
@@ -1811,15 +1804,12 @@ bivariate polar plots
 *	 Removed dependency of date for polar functions where
          time-based types are not required.
 
-
 # openair 0.4-11 
-
 
 *	More consistent use of strips in default plot (remove them)
 *	Add percentage units to `windRose` and `pollutionRose` on radial scale
 
 # openair 0.4-10 
-
 
 *	Fixed `calendarPlot` main/quickText handling.
 *	Fixed `calendarPlot` first day of month error.
@@ -1835,12 +1825,10 @@ bivariate polar plots
 *	Added new cutData type option 'daylight', enabled using new function
 	cutDaylight.
 
-
 # openair 0.4-7 
 
 *     Added new function conditionalQuantile for model
       evaluation purposes.
 *     Fixed `importAURN` to account for a change in web domain
       address at AEA.
-
 
