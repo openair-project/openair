@@ -62,10 +62,12 @@
   - `trend` takes `{ggplot2}` names, e.g., `list(linetype = c(1, 5), linewidth = c(1.25, 0.75))`, for the trend and confidence lines respectively. `lty` and `lwd` still work; `col` is ignored.
   - `silent` is deprecated in favour of `progress`, which also hides the bootstrap progress bar. Gains the deprecated `key` argument.
   - `percentile` now sets `statistic = "percentile"`, and `statistic` accepts anything `timeAverage()` does.
-  - Too few data now give an error rather than returning `NULL`.
+  - Too few data now give an error rather than returning `NULL`, and panels with too few data for a trend (fewer than 6 values) give a warning naming them, as in `smoothTrend()`.
   - No x-axis label by default, and empty panels are dropped with two `type`s.
 
 ## Bug Fixes
+
+- `TheilSen()` no longer resets the random seed for the rest of the session. Its bootstrap is still reproducible, but your random number stream is now restored afterwards.
 
 - `timeAverage()` no longer merges repeated clock times when the clocks go back, e.g., 01:00 BST and 01:00 GMT in data in `"Europe/London"` time, which were previously averaged as one period. Output is now always sorted by date.
 
