@@ -88,7 +88,7 @@ December is considered as belonging to winter of the following year.}
 monthly) values. Default is \code{"mean"}; any statistic accepted by
 \code{\link[=timeAverage]{timeAverage()}} can be used (e.g., \code{"median"}, \code{"max"} or \code{"percentile"}).}
 
-\item{percentile}{Single percentile value to use with \code{statistic = "percentile"}. Supplying \code{percentile} sets \code{statistic = "percentile"}
+\item{percentile}{A single percentile value to use with \code{statistic = "percentile"}. Supplying \code{percentile} sets \code{statistic = "percentile"}
 automatically.}
 
 \item{data.thresh}{The data capture threshold to use (\%) when aggregating the
