@@ -14,6 +14,8 @@
 
 - `rollingQuantile()` now names its count column `n_<pollutant>` (e.g., `n_o3`) rather than `counts`, consistent with `rollingMean()`.
 
+- `smoothTrend()` and `TheilSen()` now share one argument order: data and grouping first (`pollutant`, `type`, `group`), then averaging (`avg.time`, `statistic`, `percentile`, `data.thresh`, `deseason`), then the model, then plot styling. Arguments passed by position after `pollutant` (e.g., `TheilSen(mydata, "nox", TRUE)` for `deseason`) need naming. `TheilSen()`'s default plot also looks different; see New Features.
+
 ## New Features
 
 - `conditionalEval()`'s `col.var` now accepts `colourOpts()`, like `cols` in other functions.
@@ -52,7 +54,22 @@
 
 - `runRegression()` gains `type`, so rolling regressions can be calculated separately for each site (e.g., `type = "site"`) or any other `cutData()` option, without windows spanning groups. Previously, data from several sites gave an error.
 
+- `smoothTrend()` gains `group`, to fit a trend for each group in the same panel (with a single `pollutant` and `percentile`), and `key.title`. Its returned `data` now lists its `subsets` (`"data"` and `"fit"`), and includes a column named after any `group`. Several pollutants are now shown in the order given, rather than alphabetically.
+
+- `TheilSen()` refinements, bringing it in line with `smoothTrend()`:
+  - Gains `group`, to fit a trend for each group in the same panel, with each group's estimate labelled at the top. Also gains `key.title`, `key.columns`, `key.rows` and `key.position`.
+  - Accepts several `pollutant`s or `percentile`s, e.g., `pollutant = c("nox", "no2")` or `percentile = c(5, 50, 95)`, each given its own trend and estimate in the same panel. As in `smoothTrend()`, `name.pol` renames them, and the returned data name each trend's series (pollutant, percentile or group) in `variable`.
+  - Colours are set with `cols` (default `"brewer1"`) and follow `theme`. `data.col` and `text.col` are deprecated.
+  - The data are drawn as in `smoothTrend()`, as open points and thin lines styled with `size`, `shape`, `linewidth` and `linetype` (one value per `group`, if wanted), under a bolder trend line. The trend and confidence lines span the period of the data, and `ci = FALSE` hides the confidence lines.
+  - `trend` takes `{ggplot2}` names, e.g., `list(linetype = c(1, 5), linewidth = c(1.25, 0.75))`, for the trend and confidence lines respectively. `lty` and `lwd` still work; `col` is ignored.
+  - `silent` is deprecated in favour of `progress`, which also hides the bootstrap progress bar. Gains the deprecated `key` argument.
+  - `percentile` now sets `statistic = "percentile"`, and `statistic` accepts anything `timeAverage()` does.
+  - Too few data now give an error rather than returning `NULL`, and panels with too few data for a trend (fewer than 6 values) give a warning naming them, as in `smoothTrend()`.
+  - No x-axis label by default, and empty panels are dropped with two `type`s.
+
 ## Bug Fixes
+
+- `TheilSen()` no longer resets the random seed for the rest of the session. Its bootstrap is still reproducible, but your random number stream is now restored afterwards.
 
 - `timeAverage()` no longer merges repeated clock times when the clocks go back, e.g., 01:00 BST and 01:00 GMT in data in `"Europe/London"` time, which were previously averaged as one period. Output is now always sorted by date.
 
@@ -85,7 +102,7 @@
 - `TheilSen()` with `deseason = TRUE` now warns when the data aren't deseasonalised, i.e., when `avg.time` is `"season"` or `"year"`, or there are 2 years or fewer of monthly data. Previously `deseason` was silently ignored. Imputed months are also now drawn at the same `size` as other points, and gaps in the data no longer give "Removed rows containing missing values" warnings.
 
 - `smoothTrend()` fixes:
-  - `deseason = TRUE` now warns when `avg.time = "year"` or there are too few data to deseasonalise, rather than silently skipping it. Other non-monthly `avg.time` values (e.g., `"week"`) now give a clear error, rather than an obscure one.
+  - `deseason = TRUE` now warns when `avg.time` is `"season"` or `"year"`, or there are too few data to deseasonalise, rather than silently skipping it. Other non-monthly `avg.time` values (e.g., `"week"`) now give a clear error, rather than an obscure one.
   - Imputed months (shown when `deseason = TRUE`) are now drawn at the same size as other points, rather than at the default size with an "empty aesthetic" warning.
   - With `simulate = TRUE`, the bootstrap refits now use `k`. Previously only the first fit did, so the confidence intervals came from a different model to the trend line.
   - When a GAM can't be fitted (e.g., too few data for `k`), the fall back to a loess smooth now gives a warning naming the affected panels, and the returned `fit` data gain a `method` column (`"gam"`, `"loess"` or `"none"`). Previously this happened silently, which was common with `type = "season"` and only a few years of data.

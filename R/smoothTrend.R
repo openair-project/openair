@@ -22,26 +22,14 @@
 #' Trends can be considered in a very wide range of ways, controlled by setting
 #' `type` - see examples below.
 #'
+#' @inheritParams shared_trend_params
 #' @inheritParams timePlot
 #' @inheritParams timeAverage
 #'
-#' @param deseason Should the data be deseasonalised first? If `TRUE` the
-#'   function `stl` is used (seasonal trend decomposition using loess). This
-#'   requires monthly data (`avg.time = "month"`) and more than 2 years of it;
-#'   with less, a warning is given and the data are not deseasonalised. Note
-#'   that if `TRUE` missing data are first imputed using a linear regression by
-#'   month because `stl` cannot handle missing data. In this case the plot shows
-#'   where the missing data have been imputed as a grey filled circle.
-#'
-#' @param statistic Statistic used for calculating the averaged (by default,
-#'   monthly) values. Default is `"mean"`; any statistic accepted by
-#'   [timeAverage()] can be used (e.g., `"median"`, `"max"` or `"percentile"`).
-#'
-#' @param percentile Percentile value(s) to use with `statistic =
-#'   "percentile"`. Supplying `percentile` sets `statistic = "percentile"`
-#'   automatically. Can be a vector of numbers e.g. `percentile = c(5, 50, 95)`
-#'   will plot the 5th, 50th and 95th percentile values together on the same
-#'   plot (only with a single `pollutant`).
+#' @param avg.time The period the data are averaged to before the trend is
+#'   fitted. Can be any `avg.time` accepted by [timeAverage()], e.g., `"month"`
+#'   (the default), `"season"` or `"year"`. Note that `deseason = TRUE`
+#'   requires monthly data.
 #'
 #' @param simulate Should bootstrap simulations (residual resampling) be used to
 #'   estimate the confidence intervals of the trend? The default is `FALSE`,
@@ -50,12 +38,12 @@
 #' @param n Number of bootstrap simulations if `simulate = TRUE`.
 #'
 #' @param autocor Should autocorrelation be considered in the trend uncertainty
-#'   estimates? The default is `FALSE`. Only used when `simulate = TRUE`, when a
-#'   block bootstrap is used. Generally, accounting for autocorrelation
-#'   increases the uncertainty of the trend estimate sometimes by a large
-#'   amount.
+#'   estimates? The default is `FALSE`. If `TRUE`, a block bootstrap is used,
+#'   which generally increases the uncertainty of the trend estimate, sometimes
+#'   by a large amount. Only used when `simulate = TRUE`.
 #'
-#' @param ci Should confidence intervals be plotted? The default is `TRUE`.
+#' @param progress Show progress bars while the data are averaged? Defaults to
+#'   `TRUE`.
 #'
 #' @param k The basis dimension of the smooth fitted by [mgcv::gam()], which
 #'   sets the maximum flexibility ("wiggliness") of the trend. By default `k` is
@@ -83,6 +71,11 @@
 #' \dontrun{
 #' smoothTrend(mydata, pollutant = "o3", type = "wd", ylab = "o3 (ppb)")
 #'
+#' # separate trends for weekdays and weekends in the same panel
+#' \dontrun{
+#' smoothTrend(mydata, pollutant = "nox", group = "weekend")
+#' }
+#'
 #' # several pollutants, no plotting symbol
 #' smoothTrend(mydata, pollutant = c("no2", "o3", "pm10", "pm25"), shape = NA)
 #'
@@ -101,20 +94,23 @@
 smoothTrend <- function(
   mydata,
   pollutant = "nox",
+  type = NULL,
+  group = NULL,
   avg.time = "month",
-  data.thresh = 0,
   statistic = "mean",
   percentile = NA,
-  k = NULL,
+  data.thresh = 0,
   deseason = FALSE,
+  k = NULL,
   simulate = FALSE,
   n = 200,
   autocor = FALSE,
-  type = NULL,
-  cols = "brewer1",
-  theme = "default",
+  ci = TRUE,
   ref.x = NULL,
   ref.y = NULL,
+  cols = "brewer1",
+  theme = "default",
+  key.title = NULL,
   key.columns = NULL,
   key.rows = NULL,
   key.position = "bottom",
@@ -122,7 +118,6 @@ smoothTrend <- function(
   date.breaks = 7,
   date.format = NULL,
   auto.text = TRUE,
-  ci = TRUE,
   progress = TRUE,
   plot = TRUE,
   key = NULL,
@@ -141,22 +136,47 @@ smoothTrend <- function(
 
   check_type(type, max = 2)
 
-  # "variable" is used internally for the pollutant names, so move a `type`
-  # column of that name out of the way
-  if ("variable" %in% type) {
+  # validate group; groups take the place of pollutants in the legend, so only
+  # one pollutant (and percentile) can be used with them
+  if (!is.null(group)) {
+    if (length(group) != 1L) {
+      cli::cli_abort("{.arg group} must be a single variable name.")
+    }
+    if (group %in% type) {
+      cli::cli_abort(
+        "{.arg group} variable {.val {group}} is also used in {.arg type}. Choose one or the other."
+      )
+    }
+    if (length(pollutant) > 1L || length(percentile) > 1L) {
+      cli::cli_abort(
+        c(
+          "x" = "{.arg group} can only be used with a single {.arg pollutant} and {.arg percentile}.",
+          "i" = "Use {.arg type} to show several pollutants by {.val {group}} in separate panels."
+        )
+      )
+    }
+  }
+
+  # "variable" is used internally for the pollutant names, so move a `type` or
+  # `group` column of that name out of the way
+  if ("variable" %in% c(type, group)) {
     mydata <- dplyr::rename(mydata, theVar = "variable")
     type[type == "variable"] <- "theVar"
+    if (identical(group, "variable")) group <- "theVar"
   }
+
+  # numeric groups are binned by cutData() so are treated as ordered in the key
+  group_is_binned <- !is.null(group) && is.numeric(mydata[[group]])
 
   # extra.args setup
   extra.args <- capture_dots(...)
 
   # validation checks
   # deseasonalising treats the data as a monthly time series (frequency = 12).
-  # yearly data were always silently left as-is, so warn (as `TheilSen()`
-  # does); anything else used to crash, so error
+  # seasonal and yearly data are left as-is with a warning (as in `TheilSen()`);
+  # anything else used to crash, so error
   if (deseason && !avg.time %in% c("month", "1 month")) {
-    if (avg.time %in% c("year", "1 year")) {
+    if (avg.time %in% c("season", "year", "1 year")) {
       cli::cli_warn(
         c(
           "!" = "{.arg deseason} requires monthly data, but {.arg avg.time} is {.val {avg.time}}; the data have not been deseasonalised.",
@@ -201,7 +221,7 @@ smoothTrend <- function(
   interval <- find_time_interval(mydata$date)
 
   # equivalent number of days, used to refine interval for month/year
-  days <- as.numeric(strsplit(interval, split = " ")[[1]][1]) / 24 / 3600
+  days <- floor(as.numeric(strsplit(interval, split = " ")[[1]][1]) / 24 / 3600)
 
   # better interval, most common interval in a year
   interval <-
@@ -214,10 +234,10 @@ smoothTrend <- function(
 
   # prepare data
   mydata <-
-    prepare_smoothtrend_data(
+    prepare_trend_data(
       mydata,
       pollutant = pollutant,
-      type = type,
+      type = c(type, group),
       avg.time = avg.time,
       statistic = statistic,
       percentile = percentile,
@@ -226,6 +246,11 @@ smoothTrend <- function(
       progress = progress,
       ...
     )
+
+  # each group is fitted and shown as a separate "variable", as for pollutants
+  if (!is.null(group)) {
+    mydata$variable <- as.factor(mydata[[group]])
+  }
 
   # set new variables
   vars <- c(type, "variable")
@@ -273,10 +298,17 @@ smoothTrend <- function(
   # create a guide for both fill and colour using openair styling
   color_guide <- guide_openair(
     key.position,
+    reverse = group_is_binned,
     var_text_position = FALSE,
     ncol = key.columns,
     nrow = key.rows
   )
+
+  # groups are fitted as the "variable"; also name them as in TheilSen()
+  if (!is.null(group)) {
+    newdata[[group]] <- newdata$variable
+    fit[[group]] <- fit$variable
+  }
 
   # one legend entry per pollutant, shared by the colour, shape, size, etc. scales
   pol_levels <- levels(newdata$variable)
@@ -434,12 +466,12 @@ smoothTrend <- function(
       extra.args,
       auto.text,
       y = paste(pollutant, collapse = ", "),
-      colour = NULL,
-      fill = NULL,
-      shape = NULL,
-      linetype = NULL,
-      linewidth = NULL,
-      size = NULL
+      colour = key.title,
+      fill = key.title,
+      shape = key.title,
+      linetype = key.title,
+      linewidth = key.title,
+      size = key.title
     ) +
     ggplot2::guides(
       fill = color_guide,
@@ -455,14 +487,16 @@ smoothTrend <- function(
   # return
   new_openair(
     plot = thePlot,
-    data = list(data = newdata, fit = fit),
+    data = list(data = newdata, fit = fit, subsets = c("data", "fit")),
     draw = plot
   )
 }
 
-#' Prepares smoothtrend data - check, cut, timeavg, reshape
+#' Prepares trend data for smoothTrend() and TheilSen() - check, cut, average
+#' and reshape. Returns the averaged values in `value`, with `variable` naming
+#' each pollutant (or percentile)
 #' @noRd
-prepare_smoothtrend_data <- function(
+prepare_trend_data <- function(
   mydata,
   pollutant,
   type,
@@ -495,8 +529,9 @@ prepare_smoothtrend_data <- function(
     cols = dplyr::all_of(pollutant),
     names_to = "variable",
     values_to = "value",
+    # keep the order the pollutants were given in, rather than alphabetical
     names_transform = list(
-      variable = factor
+      variable = \(x) factor(x, levels = pollutant)
     )
   )
 

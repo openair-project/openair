@@ -20,7 +20,18 @@ regci <- function(
   x <- as.matrix(xy[, 1:p, drop = FALSE])
   y <- xy[, p1]
 
+  # a fixed seed makes the bootstrap reproducible; restore the user's random
+  # number stream afterwards rather than resetting it
   if (SEED) {
+    old_seed <- get0(".Random.seed", envir = globalenv(), inherits = FALSE)
+    on.exit(
+      if (is.null(old_seed)) {
+        rm(".Random.seed", envir = globalenv())
+      } else {
+        assign(".Random.seed", old_seed, envir = globalenv())
+      },
+      add = TRUE
+    )
     set.seed(2)
   }
 

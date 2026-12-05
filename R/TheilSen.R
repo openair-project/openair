@@ -35,40 +35,18 @@
 #' The slope estimate and confidence intervals in the slope are plotted and
 #' numerical information presented.
 #'
+#' @inheritParams shared_trend_params
 #' @inheritParams shared_openair_params
 #'
 #' @param mydata A data frame containing the field `date` and at least one other
 #'   parameter for which a trend test is required; typically (but not
 #'   necessarily) a pollutant.
 #'
-#' @param pollutant The parameter for which a trend test is required. Mandatory.
-#'
-#' @param deseason Should the data be deseasonalised first? If `TRUE` the
-#'   function `stl` is used (seasonal trend decomposition using loess). This
-#'   requires monthly data (`avg.time = "month"`) and more than 2 years of it;
-#'   otherwise, a warning is given and the data are not deseasonalised. Note
-#'   that if `TRUE` missing data are first imputed using a linear regression by
-#'   month because `stl` cannot handle missing data. In this case the plot shows
-#'   where the missing data have been imputed as a grey filled circle.
-#'
 #' @param avg.time Can be `"month"` (the default), `"season"` or
 #'   `"year"`. Determines the time over which data should be averaged. Note
 #'   that for `"year"`, six or more years are required. For `"season"`
 #'   the data are split up into spring: March, April, May etc. Note that
 #'   December is considered as belonging to winter of the following year.
-#'
-#' @param statistic Statistic used for calculating monthly values. Default is
-#'   `"mean"`, but can also be `"percentile"`. See [timeAverage()] for
-#'   more details.
-#'
-#' @param percentile Single percentile value to use if `statistic =
-#'   "percentile"` is chosen.
-#'
-#' @param data.thresh The data capture threshold to use (%) when aggregating the
-#'   data using `avg.time`. A value of zero means that all available data will
-#'   be used in a particular period regardless if of the number of values
-#'   available. Conversely, a value of 100 will mean that all data will need to
-#'   be present for the average to be calculated, else it is recorded as `NA`.
 #'
 #' @param alpha For the confidence interval calculations of the slope. The
 #'   default is 0.05. To show 99% confidence intervals for the value of the
@@ -78,27 +56,29 @@
 #'   at. The default is 2.
 #'
 #' @param lab.frac Fraction along the y-axis that the trend information should
-#'   be printed at, default 0.99.
+#'   be printed at, default 0.99. When `group` is used, the trend information
+#'   for each group is stacked downwards from this position.
 #'
 #' @param lab.cex Size of text for trend information.
 #'
-#' @param data.col Colour name for the data
-#'
-#' @param trend list containing information on the line width, line type and
-#'   line colour for the main trend line and confidence intervals respectively.
-#'
-#' @param text.col Colour name for the slope/uncertainty numeric estimates
+#' @param trend A named list controlling the appearance of the trend line and
+#'   its confidence interval lines. Can contain `linetype`, `linewidth` and
+#'   `alpha`. Each can be a single value, applied to all lines, or two values;
+#'   the first for the main trend line and the second for the confidence
+#'   interval lines. Any options not provided use the defaults, so (e.g.)
+#'   `trend = list(linewidth = 2)` only changes the line widths. The colour of
+#'   the lines is set using `cols`.
 #'
 #' @param slope.text The text shown for the slope (default is
 #'   "units/year").
 #'
-#' @param cols Predefined colour scheme, currently only enabled for
-#'   `"greyscale"`.
+#' @param cols Colours to use for the data, trend lines and trend estimates.
+#'   One colour is used per `group`. See [openColours()] for more details.
 #'
 #' @param autocor Should autocorrelation be considered in the trend uncertainty
-#'   estimates? The default is `FALSE`. Generally, accounting for
-#'   autocorrelation increases the uncertainty of the trend estimate ---
-#'   sometimes by a large amount.
+#'   estimates? The default is `FALSE`. If `TRUE`, a block bootstrap is used,
+#'   which generally increases the uncertainty of the trend estimate, sometimes
+#'   by a large amount.
 #'
 #' @param slope.percent Should the slope and the slope uncertainties be
 #'   expressed as a percentage change per year? The default is `FALSE` and the
@@ -118,8 +98,9 @@
 #'   differences in the %/yr trend estimate therefore, depending on whether
 #'   monthly or annual values are considered.
 #'
-#' @param silent When `FALSE` the function will give updates on trend-fitting
-#'   progress.
+#' @param progress Show progress bars while the data are averaged and the
+#'   trends are bootstrapped? Defaults to `TRUE`. Replaces the deprecated
+#'   `silent` argument (`silent = TRUE` is equivalent to `progress = FALSE`).
 #'
 #' @export TheilSen
 #'
@@ -170,6 +151,11 @@
 #' TheilSen(mydata, pollutant = "o3", type = "wd", ylab = "o3 (ppb)")
 #' }
 #'
+#' # separate trends for weekdays and weekends in the same panel
+#' \dontrun{
+#' TheilSen(mydata, pollutant = "nox", group = "weekend")
+#' }
+#'
 #' # and for a subset of data (from year 2000 onwards)
 #' \dontrun{
 #' TheilSen(selectByDate(mydata, year = 2000:2005), pollutant = "o3", ylab = "o3 (ppb)")
@@ -177,31 +163,37 @@
 TheilSen <- function(
   mydata,
   pollutant = "nox",
-  deseason = FALSE,
   type = NULL,
+  group = NULL,
   avg.time = "month",
   statistic = "mean",
   percentile = NA,
   data.thresh = 0,
+  deseason = FALSE,
   alpha = 0.05,
+  slope.percent = FALSE,
+  autocor = FALSE,
+  ci = TRUE,
+  trend = list(linetype = c(1, 5), linewidth = c(1.25, 0.75), alpha = 1),
   dec.place = 2,
+  slope.text = NULL,
   lab.frac = 0.99,
   lab.cex = 0.8,
   ref.x = NULL,
   ref.y = NULL,
-  data.col = "cornflowerblue",
-  trend = list(lty = c(1, 5), lwd = c(2, 1), col = c("red", "red")),
-  text.col = "darkgreen",
-  slope.text = NULL,
-  cols = NULL,
+  cols = "brewer1",
   theme = "default",
-  auto.text = TRUE,
-  autocor = FALSE,
-  slope.percent = FALSE,
+  key.title = NULL,
+  key.columns = NULL,
+  key.rows = NULL,
+  key.position = "bottom",
+  name.pol = NULL,
   date.breaks = 7,
   date.format = NULL,
+  auto.text = TRUE,
+  progress = TRUE,
   plot = TRUE,
-  silent = FALSE,
+  key = NULL,
   ...
 ) {
   # no conditioning is NULL ("default" is accepted for compatibility)
@@ -221,16 +213,103 @@ TheilSen <- function(
     deseason <- FALSE
   }
 
-  if (length(cols) == 1 && cols == "greyscale") {
-    trend$col <- c("black", "black")
-    data.col <- "darkgrey"
-    text.col <- "black"
+  # several pollutants or percentiles, but not both, as in smoothTrend()
+  if (length(pollutant) > 1 && length(percentile) > 1) {
+    cli::cli_warn(
+      "You cannot choose multiple values of both {.arg percentile} and {.arg pollutant}; using {.code percentile = {percentile[1]}}."
+    )
+    percentile <- percentile[1]
+  }
+
+  # supplying a percentile sets the statistic
+  if (!missing(percentile) && statistic != "percentile") {
+    cli::cli_inform(
+      "{.arg percentile} provided ({.val {percentile}}); setting {.arg statistic} to {.val percentile}."
+    )
+    statistic <- "percentile"
+  }
+
+  # check key.position
+  key.position <- check_key_position(key.position, key)
+
+  # default colour based on theme
+  cols_missing <- missing(cols)
+  if (cols_missing) {
+    cols <- get_theme_cols(cols, theme, "qual")
   }
 
   check_type(type, max = 2)
 
   # extra.args setup
   extra.args <- capture_dots(...)
+
+  # deprecated colour arguments
+  if ("data.col" %in% names(extra.args)) {
+    cli::cli_warn(
+      "{.arg data.col} is deprecated. Please use {.arg cols} to set the colour of the data and trend."
+    )
+    if (cols_missing) {
+      cols <- extra.args$data.col
+    }
+  }
+  if ("text.col" %in% names(extra.args)) {
+    cli::cli_warn(
+      "{.arg text.col} is deprecated and will be ignored. The trend estimates now use the colours given by {.arg cols}."
+    )
+  }
+  extra.args[c("data.col", "text.col")] <- NULL
+
+  # `silent` has been replaced by `progress`, in line with smoothTrend()
+  if ("silent" %in% names(extra.args)) {
+    cli::cli_warn(
+      "{.arg silent} is deprecated. Please use {.arg progress} instead."
+    )
+    if (missing(progress)) {
+      progress <- !isTRUE(extra.args$silent)
+    }
+    extra.args$silent <- NULL
+  }
+
+  # style of the data, as in smoothTrend(); each can be one value per group
+  extra.args$linetype <- extra.args$linetype %||% 1L
+  extra.args$linewidth <- extra.args$linewidth %||% 1L
+  extra.args$shape <- extra.args$shape %||% 1L
+  extra.args$size <- extra.args$size %||% 5L
+
+  trend <- resolve_theilsen_trend(trend)
+
+  # validate group
+  if (!is.null(group)) {
+    if (length(group) != 1L) {
+      cli::cli_abort("{.arg group} must be a single variable name.")
+    }
+    if (group %in% type) {
+      cli::cli_abort(
+        "{.arg group} variable {.val {group}} is also used in {.arg type}. Choose one or the other."
+      )
+    }
+    # several pollutants or percentiles are shown as groups, so can't be used
+    # with `group`
+    if (length(pollutant) > 1L || length(percentile) > 1L) {
+      cli::cli_abort(
+        c(
+          "x" = "{.arg group} can only be used with a single {.arg pollutant} and {.arg percentile}.",
+          "i" = "Use {.arg type} to show several pollutants by {.val {group}} in separate panels."
+        )
+      )
+    }
+  }
+
+  # "variable" is used internally for the pollutant names, so move a `type` or
+  # `group` column of that name out of the way
+  if ("variable" %in% c(type, group)) {
+    mydata <- dplyr::rename(mydata, theVar = "variable")
+    type[type == "variable"] <- "theVar"
+    if (identical(group, "variable")) group <- "theVar"
+  }
+
+  # all variables the data are split by
+  vars <- c(type, group)
 
   # 2. Time Interval & Data Preparation
   interval <- find_time_interval(mydata$date)
@@ -243,49 +322,59 @@ TheilSen <- function(
     interval <- "year"
   }
 
-  mydata <- check_prep(
-    mydata,
-    c("date", pollutant),
-    type,
-    require_data = TRUE
-  ) |>
-    check_numeric(vars = pollutant)
-  mydata <- cutData(mydata, type, ...)
+  # numeric groups are binned by cutData() so are treated as ordered in the key
+  group_is_binned <- !is.null(group) && is.numeric(mydata[[group]])
 
-  mydata <- timeAverage(
+  # check, cut and average the data, as in smoothTrend(); the averaged values
+  # are in `value`, and `variable` names each pollutant (or percentile)
+  mydata <- prepare_trend_data(
     mydata,
-    type = type,
+    pollutant = pollutant,
+    type = vars,
     avg.time = avg.time,
     statistic = statistic,
     percentile = percentile,
     data.thresh = data.thresh,
     interval = interval,
-    progress = !silent
+    progress = progress,
+    ...
   )
 
+  # several pollutants or percentiles are each given a trend, as groups;
+  # `variable` always names the series of each trend, as in smoothTrend()
+  if (length(pollutant) > 1L || length(percentile) > 1L) {
+    group <- "variable"
+  } else if (!is.null(group)) {
+    mydata$variable <- as.factor(mydata[[group]])
+  }
+  vars <- unique(c(type, group, "variable"))
 
   # 3. Calculate Theil-Sen statistics (Bootstrap)
+  # NB: calculated outside of mutate() so that any warnings aren't wrapped
   split.data <- mydata |>
-    dplyr::group_by(dplyr::across(dplyr::all_of(type))) |>
+    dplyr::group_by(dplyr::across(dplyr::all_of(vars))) |>
     tidyr::nest() |>
-    dplyr::mutate(
-      data = purrr::map(
-        .data$data,
-        process_theilsen_subset,
-        pollutant = pollutant,
-        avg.time = avg.time,
-        deseason = deseason,
-        alpha = alpha,
-        autocor = autocor,
-        silent = silent,
-        .progress = "Taking Bootstrap Samples"
-      )
-    ) |>
-    tidyr::unnest(cols = c("data")) |>
     dplyr::ungroup()
+  split.data$data <- purrr::map(
+    split.data$data,
+    process_theilsen_subset,
+    pollutant = "value",
+    name = pollutant,
+    avg.time = avg.time,
+    deseason = deseason,
+    alpha = alpha,
+    autocor = autocor,
+    .progress = if (progress) "Taking Bootstrap Samples" else FALSE
+  )
+  split.data <- tidyr::unnest(split.data, cols = c("data"))
 
   if (nrow(split.data) < 2) {
-    return(NULL)
+    cli::cli_abort(
+      c(
+        "x" = "There are too few data to calculate a trend.",
+        "i" = "After averaging to {.val {avg.time}}, fewer than 2 values remain."
+      )
+    )
   }
 
   split.data <- dplyr::mutate(
@@ -298,31 +387,41 @@ TheilSen <- function(
     upper = 365 * .data$upper.b
   )
 
+  # tell the user (once) about any panels with too few data for a trend
+  warn_theilsen_no_trend(split.data, vars)
+
   # 4. Aggregate Results & Calculate Percentage Trends
   res2 <- dplyr::summarise(
     split.data,
     dplyr::across(dplyr::everything(), ~ mean(.x, na.rm = TRUE)),
-    .by = dplyr::all_of(c(type, "p.stars"))
+    .by = dplyr::all_of(c(vars, "p.stars"))
   ) |>
     tidyr::drop_na()
 
-  percent_data <- add_percentage_change(split.data, type)
-  split.data <- join_by_type(dplyr::left_join, split.data, percent_data, type)
-  res2 <- join_by_type(dplyr::left_join, res2, percent_data, type)
+  percent_data <- add_percentage_change(split.data, vars)
+  split.data <- join_by_type(dplyr::left_join, split.data, percent_data, vars)
+  res2 <- join_by_type(dplyr::left_join, res2, percent_data, vars)
 
   # 5. Build and output plot
   thePlot <- build_theilsen_plot(
     split.data = split.data,
     res2 = res2,
     type = type,
+    group = group,
+    group_is_binned = group_is_binned,
     slope.percent = slope.percent,
     dec.place = dec.place,
     slope.text = slope.text,
     lab.cex = lab.cex,
     lab.frac = lab.frac,
-    text.col = text.col,
-    data.col = data.col,
     trend = trend,
+    ci = ci,
+    cols = cols,
+    key.title = key.title,
+    key.columns = key.columns,
+    key.rows = key.rows,
+    key.position = key.position,
+    name.pol = name.pol,
     extra.args = extra.args,
     pollutant = pollutant,
     ref.x = ref.x,
@@ -352,11 +451,11 @@ TheilSen <- function(
 process_theilsen_subset <- function(
   mydata,
   pollutant,
+  name,
   avg.time,
   deseason,
   alpha,
-  autocor,
-  silent
+  autocor
 ) {
   if (all(is.na(mydata[[pollutant]]))) {
     return(data.frame(
@@ -387,7 +486,7 @@ process_theilsen_subset <- function(
     # can't deseason less than 2 years of data
     if (deseason && nrow(mydata) <= 24) {
       cli::cli_warn(
-        "{.arg deseason} needs more than 2 years of monthly data; trend calculated using data that have not been deseasonalised."
+        "{.arg deseason} needs more than 2 years of monthly data; trend fitted to data that have not been deseasonalised."
       )
       deseason <- FALSE
     }
@@ -402,7 +501,7 @@ process_theilsen_subset <- function(
 
       was_na <- is.na(myts)
       if (anyNA(myts)) {
-        myts <- fill_ts_gaps(myts, pollutant)
+        myts <- fill_ts_gaps(myts, name)
       }
 
       ssd <- stats::stl(myts, s.window = 11, robust = TRUE, s.degree = 1)
@@ -445,10 +544,33 @@ process_theilsen_subset <- function(
     results$date,
     results$conc,
     alpha,
-    autocor,
-    silent = silent
+    autocor
   )
   dplyr::full_join(all.results, MKresults, by = "date")
+}
+
+# Warn once about any panels with too few data for a trend
+warn_theilsen_no_trend <- function(split.data, vars) {
+  no_trend <- split.data |>
+    dplyr::summarise(none = all(is.na(.data$b)), .by = dplyr::all_of(vars)) |>
+    dplyr::filter(.data$none)
+
+  if (nrow(no_trend) == 0) {
+    return(invisible())
+  }
+
+  # name panels by their type and series, as smoothTrend() does
+  panels <- no_trend |>
+    dplyr::select(dplyr::all_of(vars)) |>
+    dplyr::mutate(dplyr::across(dplyr::everything(), as.character)) |>
+    purrr::pmap_chr(\(...) paste(c(...), collapse = ", "))
+
+  cli::cli_warn(
+    c(
+      "!" = "Too few data to calculate a trend for {length(panels)} panel{?s}: {.val {panels}}.",
+      "i" = "A trend needs at least 6 averaged values."
+    )
+  )
 }
 
 # Add percentage change per year
@@ -500,15 +622,75 @@ pct_per_year <- function(slope, intercept, date_start, date_end) {
   100 * 365 * (c_end / c_start - 1) / (d_end - d_start)
 }
 
+# Merge user `trend` options with the defaults, mapping the legacy lattice names
+# and recycling each option to length 2 (main trend, confidence lines)
+resolve_theilsen_trend <- function(trend) {
+  if (
+    !rlang::is_list(trend) || (length(trend) > 0 && !rlang::is_named(trend))
+  ) {
+    cli::cli_abort(
+      "{.arg trend} must be a named list, e.g., {.code list(linetype = c(1, 5), linewidth = c(1.25, 0.75))}."
+    )
+  }
+
+  if ("col" %in% names(trend)) {
+    cli::cli_warn(
+      "{.code trend$col} is no longer used and will be ignored. The trend lines now use the colours given by {.arg cols}."
+    )
+  }
+
+  # lattice lwd was previously halved to give the ggplot2 linewidth
+  trend$linetype <- trend$linetype %||% trend$lty
+  if (!is.null(trend$lwd)) {
+    trend$linewidth <- trend$linewidth %||% (trend$lwd / 2)
+  }
+
+  defaults <- list(linetype = c(1, 5), linewidth = c(1.25, 0.75), alpha = 1)
+  purrr::imap(defaults, \(default, nm) rep_len(trend[[nm]] %||% default, 2L))
+}
+
+# Predicted trend and upper/lower confidence lines over the data period of each
+# subset
+build_theilsen_fit <- function(split.data, res2, vars) {
+  date_range <- split.data |>
+    dplyr::filter(!is.na(.data$conc)) |>
+    dplyr::summarise(
+      start = min(.data$date),
+      end = max(.data$date),
+      .by = dplyr::all_of(vars)
+    )
+
+  res2 |>
+    dplyr::select(dplyr::all_of(c(
+      vars,
+      "a",
+      "b",
+      "upper.a",
+      "upper.b",
+      "lower.a",
+      "lower.b"
+    ))) |>
+    dplyr::inner_join(date_range, by = vars) |>
+    dplyr::mutate(
+      date = purrr::map2(.data$start, .data$end, \(s, e) c(s, e))
+    ) |>
+    tidyr::unnest("date") |>
+    dplyr::mutate(
+      x = as.numeric(.data$date),
+      pred = .data$a + .data$b * .data$x,
+      upper = .data$upper.a + .data$upper.b * .data$x,
+      lower = .data$lower.a + .data$lower.b * .data$x
+    )
+}
+
 # Function to calculate Theil-Sen slope estimates, confidence intervals, and p values
-mk_stats <- function(x, y, alpha, autocor, silent) {
+mk_stats <- function(x, y, alpha, autocor) {
   # Run the bootstrap regression on the RAW uncentered data
   estimates <- regci(
     as.numeric(x),
     y,
     alpha = alpha,
-    autocor = autocor,
-    pr = silent
+    autocor = autocor
   )$regci
   p <- estimates[2, 5]
 
@@ -539,14 +721,21 @@ build_theilsen_plot <- function(
   split.data,
   res2,
   type,
+  group,
+  group_is_binned,
   slope.percent,
   dec.place,
   slope.text,
   lab.cex,
   lab.frac,
-  text.col,
-  data.col,
   trend,
+  ci,
+  cols,
+  key.title,
+  key.columns,
+  key.rows,
+  key.position,
+  name.pol,
   extra.args,
   pollutant,
   ref.x,
@@ -563,14 +752,104 @@ build_theilsen_plot <- function(
 
   x_type <- if (lubridate::is.Date(split.data$date)) "date" else "datetime"
 
+  # without a group, use a single dummy group so the plot is built the same way
+  has_group <- !is.null(group)
+  group_var <- group %||% ".group"
+  if (!has_group) {
+    split.data[[group_var]] <- "all"
+    res2[[group_var]] <- "all"
+  }
+
+  group_levels <- levels(as.factor(split.data[[group_var]]))
+  n_groups <- length(group_levels)
+  split.data[[group_var]] <- factor(split.data[[group_var]], group_levels)
+  res2[[group_var]] <- factor(res2[[group_var]], group_levels)
+
+  # trend labels are plotmath strings so that group names are formatted the
+  # same way as in the legend; the group name is included so the labels don't
+  # rely on colour alone
+  trend_text <- paste0(
+    round(res2[[slope_var]], dec.place),
+    " [",
+    round(res2[[lower_var]], dec.place),
+    ", ",
+    round(res2[[upper_var]], dec.place),
+    "] ",
+    slope.text %||% paste0(units_str, "/year"),
+    " ",
+    res2$p.stars
+  )
+  trend_text <- vapply(trend_text, deparse, character(1), USE.NAMES = FALSE)
+  res2$.label <- if (has_group) {
+    # name.pol renames the groups, in order
+    group_text <- vapply(
+      (name.pol %||% group_levels)[as.integer(res2[[group_var]])],
+      .fmt_varname,
+      character(1),
+      auto.text = auto.text,
+      USE.NAMES = FALSE
+    )
+    # quickText() pads its output with a trailing space
+    group_text <- sub(" \"\\)$", "\")", group_text)
+    paste0("paste(", group_text, ", ': ', ", trend_text, ")")
+  } else {
+    trend_text
+  }
+  # fontface is ignored by parsed labels, so embolden in plotmath
+  res2$.label <- paste0("bold(", res2$.label, ")")
+
+  # binned groups are reversed in side legends; stack labels in the same order
+  reverse_key <- group_is_binned && key.position %in% c("left", "right")
+
+  # stack trend labels within each panel, one line per group
+  res2 <- dplyr::mutate(
+    res2,
+    .g_idx = dplyr::dense_rank(
+      as.integer(.data[[group_var]]) * if (reverse_key) -1L else 1L
+    ),
+    .by = dplyr::all_of(type)
+  )
+
+  theGuide <- guide_openair(
+    key.position,
+    reverse = group_is_binned,
+    ncol = key.columns,
+    nrow = key.rows,
+    var_text_position = FALSE
+  )
+
+  # one legend entry per group, shared by the colour, shape, size, etc. scales
+  group_labels <- lapply(name.pol %||% group_levels, \(x) {
+    label_openair(x, auto_text = auto.text)
+  })
+  group_scale <- function(fn, values) {
+    fn(
+      values = rep(values, length.out = n_groups),
+      breaks = group_levels,
+      labels = group_labels,
+      drop = FALSE,
+      guide = theGuide
+    )
+  }
+
+  # trend and confidence lines, drawn over the period of each group's data
+  fit_data <- build_theilsen_fit(split.data, res2, c(type, group_var))
+
+  # the data are styled as in smoothTrend(); the trend lines are bolder
   ggplot2::ggplot() +
     ggplot2::geom_line(
       data = split.data,
-      mapping = ggplot2::aes(x = .data$date, y = .data$conc),
-      colour = data.col,
-      linewidth = extra.args$linewidth[1] %||% 0.75,
-      linetype = extra.args$linetype[1] %||% 1,
-      alpha = extra.args$alpha %||% 1,
+      mapping = ggplot2::aes(
+        x = .data$date,
+        y = .data$conc,
+        colour = .data[[group_var]],
+        linetype = .data[[group_var]],
+        linewidth = ggplot2::stage(
+          .data[[group_var]],
+          after_scale = .data$linewidth * 1 / 2
+        )
+      ),
+      show.legend = FALSE,
       lineend = extra.args$lineend %||% "butt",
       linejoin = extra.args$linejoin %||% "round",
       linemitre = extra.args$linemitre %||% 10,
@@ -579,45 +858,56 @@ build_theilsen_plot <- function(
     ) +
     ggplot2::geom_point(
       data = split.data,
-      mapping = ggplot2::aes(x = .data$date, y = .data$conc),
-      size = extra.args$size[1] %||% 3,
-      shape = extra.args$shape[1] %||% 1,
-      alpha = extra.args$alpha[1] %||% 1,
-      colour = data.col,
+      mapping = ggplot2::aes(
+        x = .data$date,
+        y = .data$conc,
+        colour = .data[[group_var]],
+        shape = .data[[group_var]],
+        size = .data[[group_var]]
+      ),
       na.rm = TRUE
     ) +
     ggplot2::geom_point(
       data = dplyr::filter(split.data, .data$imputed),
       mapping = ggplot2::aes(x = .data$date, y = .data$conc),
-      # NB: match the other points; `cex` is remapped to `size` by capture_dots()
-      size = extra.args$size[1] %||% 3,
+      # NB: `cex` is remapped to `size` by capture_dots()
+      size = max(extra.args$size, na.rm = TRUE),
       shape = 21,
       fill = "grey50",
-      colour = "grey20"
+      colour = "grey20",
+      show.legend = FALSE
     ) +
-    ggplot2::geom_abline(
-      data = res2,
-      mapping = ggplot2::aes(intercept = .data$a, slope = .data$b),
-      color = trend$col[1],
-      linewidth = trend$lwd[1] / 2,
-      linetype = trend$lty[1],
+    {
+      if (ci) {
+        purrr::map(c("upper", "lower"), \(bound) {
+          ggplot2::geom_line(
+            data = fit_data,
+            mapping = ggplot2::aes(
+              x = .data$date,
+              y = .data[[bound]],
+              colour = .data[[group_var]]
+            ),
+            linewidth = trend$linewidth[2],
+            linetype = trend$linetype[2],
+            alpha = trend$alpha[2],
+            show.legend = FALSE,
+            na.rm = TRUE
+          )
+        })
+      }
+    } +
+    ggplot2::geom_line(
+      data = fit_data,
+      mapping = ggplot2::aes(
+        x = .data$date,
+        y = .data$pred,
+        colour = .data[[group_var]]
+      ),
+      linewidth = trend$linewidth[1],
+      linetype = trend$linetype[1],
+      alpha = trend$alpha[1],
+      show.legend = FALSE,
       # NB: no trend (NA) in panels with too few data
-      na.rm = TRUE
-    ) +
-    ggplot2::geom_abline(
-      data = res2,
-      mapping = ggplot2::aes(intercept = .data$upper.a, slope = .data$upper.b),
-      color = trend$col[2],
-      linewidth = trend$lwd[2] / 2,
-      linetype = trend$lty[2],
-      na.rm = TRUE
-    ) +
-    ggplot2::geom_abline(
-      data = res2,
-      mapping = ggplot2::aes(intercept = .data$lower.a, slope = .data$lower.b),
-      color = trend$col[2],
-      linewidth = trend$lwd[2] / 2,
-      linetype = trend$lty[2],
       na.rm = TRUE
     ) +
     layer_ref(
@@ -637,37 +927,37 @@ build_theilsen_plot <- function(
     ggplot2::geom_text(
       data = res2,
       mapping = ggplot2::aes(
-        label = paste(
-          round(.data[[slope_var]], dec.place),
-          " [",
-          round(.data[[lower_var]], dec.place),
-          ", ",
-          round(.data[[upper_var]], dec.place),
-          "] ",
-          slope.text %||% paste0(units_str, "/year"),
-          " ",
-          .data$p.stars,
-          sep = ""
-        )
+        label = .data$.label,
+        colour = .data[[group_var]],
+        vjust = 1 + (.data$.g_idx - 1) * 1.5
       ),
       size = lab.cex * 5,
-      color = text.col,
       y = I(lab.frac),
       x = I(0.5),
-      vjust = 1,
-      fontface = "bold"
+      parse = TRUE,
+      show.legend = FALSE
     ) +
+    scale_discrete_openair(
+      cols,
+      breaks = group_levels,
+      labels = group_labels,
+      guide = theGuide
+    ) +
+    group_scale(ggplot2::scale_shape_manual, extra.args$shape) +
+    group_scale(ggplot2::scale_size_manual, extra.args$size) +
+    group_scale(ggplot2::scale_linetype_manual, extra.args$linetype) +
+    group_scale(ggplot2::scale_linewidth_manual, extra.args$linewidth) +
     theme_openair(
       theme = theme,
       coord = "cartesian",
-      key.position = "none",
+      key.position = if (has_group) key.position else "none",
       extra.args
     ) +
     get_facet(
       type,
       extra.args,
       auto.text = auto.text,
-      drop = FALSE,
+      drop = TRUE,
       wd.res = extra.args$wd.res %||% 8
     ) +
     scale_x_openair_date(
@@ -680,7 +970,11 @@ build_theilsen_plot <- function(
     labs_openair(
       extra.args,
       auto.text,
-      x = "year",
-      y = pollutant
+      y = paste(pollutant, collapse = ", "),
+      colour = key.title,
+      shape = key.title,
+      size = key.title,
+      linetype = key.title,
+      linewidth = key.title
     )
 }

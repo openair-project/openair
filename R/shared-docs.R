@@ -220,3 +220,54 @@
 #' @keywords internal
 #' @aliases NULL
 NULL
+
+#' @name shared_trend_params
+#' @title Shared parameters of openair's trend functions
+#' @description Parameters common to [smoothTrend()] and [TheilSen()], so that
+#'   they are described consistently.
+#'
+#' @param data.thresh The data capture threshold to use (%) when averaging the
+#'   data using `avg.time`. A value of zero means that all available data will be
+#'   used in a particular period regardless of the number of values available.
+#'   Conversely, a value of 100 will mean that all data will need to be present
+#'   for the average to be calculated, else it is recorded as `NA`.
+#'
+#' @param deseason Should the data be deseasonalised first? If `TRUE` the
+#'   function `stl` is used (seasonal trend decomposition using loess). This
+#'   requires monthly data (`avg.time = "month"`) and more than 2 years of it;
+#'   otherwise, a warning is given and the data are not deseasonalised. Note that
+#'   if `TRUE` missing data are first imputed using a linear regression by month
+#'   because `stl` cannot handle missing data. In this case the plot shows where
+#'   the missing data have been imputed as a grey filled circle.
+#'
+#' @param statistic Statistic used for calculating the averaged (by default,
+#'   monthly) values. Default is `"mean"`; any statistic accepted by
+#'   [timeAverage()] can be used (e.g., `"median"`, `"max"` or `"percentile"`).
+#'
+#' @param ci Should the confidence interval of the trend be shown? The default
+#'   is `TRUE`.
+#'
+#' @param pollutant The name of the pollutant(s) to plot. Several pollutants,
+#'   e.g., `pollutant = c("nox", "no2")`, are each given their own trend in the
+#'   same panel.
+#'
+#' @param percentile Percentile value(s) to use with `statistic =
+#'   "percentile"`. Supplying `percentile` sets `statistic = "percentile"`
+#'   automatically. Several values, e.g., `percentile = c(5, 50, 95)`, are each
+#'   given their own trend in the same panel (only with a single `pollutant`).
+#'
+#' @param name.pol Alternative names for the series shown in the legend (and,
+#'   for [TheilSen()], the trend estimates), in the order they are plotted;
+#'   i.e., the pollutants, percentiles or `group` levels. For example,
+#'   `pollutant = c("nox", "no2"), name.pol = c("NOx", "NO2")`.
+#'
+#' @param group The grouping variable to use, if any. Setting this to a
+#'   variable in the data frame fits and plots a separate trend for each group in
+#'   the same panel, in different colours. If set to a variable that is a
+#'   character or factor, those categories or factor levels will be used
+#'   directly. If set to a numeric variable, it will split that variable in to
+#'   quantiles. `group` can only be used with a single `pollutant` and
+#'   `percentile`.
+#'
+#' @keywords internal
+NULL
