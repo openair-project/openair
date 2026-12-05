@@ -135,8 +135,8 @@ options include \code{"sqrt"}, \code{"log10"}, \code{"log2"}, \code{"log1p"}, \c
 and \code{"reverse"}.
 }}
 
-\item{min.bin}{The minimum number of unique points in a grid cell. Counts
-below \code{min.bin} are set as missing.}
+\item{min.bin}{The minimum number of unique points in a grid cell. Grid cells
+with fewer than \code{min.bin} points are not shown.}
 
 \item{.combine}{When statistic is "SQTBA" it is possible to combine lots of
 receptor locations to derive a single map. \code{.combine} identifies the column

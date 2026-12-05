@@ -83,8 +83,8 @@
 #'   `lon.inc` and `lat.inc` is passed to the `binwidth` argument of
 #'   [ggplot2::geom_hex()].
 #'
-#' @param min.bin The minimum number of unique points in a grid cell. Counts
-#'   below `min.bin` are set as missing.
+#' @param min.bin The minimum number of unique points in a grid cell. Grid cells
+#'   with fewer than `min.bin` points are not shown.
 #'
 #' @param .combine When statistic is "SQTBA" it is possible to combine lots of
 #'   receptor locations to derive a single map. `.combine` identifies the column
