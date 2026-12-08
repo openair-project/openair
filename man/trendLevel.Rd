@@ -155,9 +155,8 @@ the last of which removes the legend entirely.}
 \item{statistic}{The statistic to apply when aggregating the data; default is
 the mean. Can be one of \code{"mean"}, \code{"max"}, \code{"min"}, \code{"median"},
 \code{"frequency"}, \code{"sum"}, \code{"sd"}, \code{"percentile"}. Note that \code{"sd"} is the
-standard deviation, \code{"frequency"} is the number (frequency) of valid
-records in the period and \code{"data.cap"} is the percentage data capture.
-\code{"percentile"} is the percentile level (\%) between 0-100, which can be set
+standard deviation and \code{"frequency"} is the number (frequency) of valid
+records in the period. \code{"percentile"} is the percentile level (\%) between 0-100, which can be set
 using the \code{"percentile"} option. Functions can also be sent directly via
 \code{statistic}; see 'Details' for more information.}
 
@@ -281,11 +280,22 @@ trendLevel(mydata, pollutant = "nox", statistic = my.mean)
 trendLevel(mydata,
   pollutant = "no2",
   border = "white", statistic = "max",
-  breaks = c(0, 50, 100, 500),
-  labels = c("low", "medium", "high"),
+  breaks = breakOpts(
+    c(0, 50, 100, 500),
+    labels = c("low", "medium", "high")
+  ),
   cols = c("forestgreen", "yellow", "red")
 )
 }
+}
+\seealso{
+Other time series and trend functions:
+\code{\link[=TheilSen]{TheilSen()}},
+\code{\link[=calendarPlot]{calendarPlot()}},
+\code{\link[=smoothTrend]{smoothTrend()}},
+\code{\link[=timePlot]{timePlot()}},
+\code{\link[=timeProp]{timeProp()}},
+\code{\link[=timeVariation]{timeVariation()}}
 }
 \author{
 Karl Ropkins
@@ -294,3 +304,4 @@ David Carslaw
 
 Jack Davison
 }
+\concept{time series and trend functions}

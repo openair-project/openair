@@ -562,7 +562,8 @@ calendarPlot <-
         type,
         extra.args,
         auto.text = auto.text,
-        drop = remove.empty
+        drop = remove.empty,
+        wd.res = extra.args$wd.res %||% 8
       ) +
       ggplot2::coord_cartesian(expand = FALSE, ratio = 1) +
       theme_openair(

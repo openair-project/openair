@@ -62,9 +62,8 @@
 #' @param statistic The statistic to apply when aggregating the data; default is
 #'   the mean. Can be one of `"mean"`, `"max"`, `"min"`, `"median"`,
 #'   `"frequency"`, `"sum"`, `"sd"`, `"percentile"`. Note that `"sd"` is the
-#'   standard deviation, `"frequency"` is the number (frequency) of valid
-#'   records in the period and `"data.cap"` is the percentage data capture.
-#'   `"percentile"` is the percentile level (%) between 0-100, which can be set
+#'   standard deviation and `"frequency"` is the number (frequency) of valid
+#'   records in the period. `"percentile"` is the percentile level (%) between 0-100, which can be set
 #'   using the `"percentile"` option. Functions can also be sent directly via
 #'   `statistic`; see 'Details' for more information.
 #'
@@ -99,6 +98,7 @@
 #' @author Karl Ropkins
 #' @author David Carslaw
 #' @author Jack Davison
+#' @family time series and trend functions
 #' @examples
 #' # basic use
 #' # default statistic = "mean"
@@ -117,8 +117,10 @@
 #' trendLevel(mydata,
 #'   pollutant = "no2",
 #'   border = "white", statistic = "max",
-#'   breaks = c(0, 50, 100, 500),
-#'   labels = c("low", "medium", "high"),
+#'   breaks = breakOpts(
+#'     c(0, 50, 100, 500),
+#'     labels = c("low", "medium", "high")
+#'   ),
 #'   cols = c("forestgreen", "yellow", "red")
 #' )
 #' }

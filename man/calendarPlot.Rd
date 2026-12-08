@@ -359,7 +359,8 @@ Other time series and trend functions:
 \code{\link[=smoothTrend]{smoothTrend()}},
 \code{\link[=timePlot]{timePlot()}},
 \code{\link[=timeProp]{timeProp()}},
-\code{\link[=timeVariation]{timeVariation()}}
+\code{\link[=timeVariation]{timeVariation()}},
+\code{\link[=trendLevel]{trendLevel()}}
 }
 \author{
 David Carslaw

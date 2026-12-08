@@ -230,7 +230,8 @@ Other time series and trend functions:
 \code{\link[=calendarPlot]{calendarPlot()}},
 \code{\link[=smoothTrend]{smoothTrend()}},
 \code{\link[=timePlot]{timePlot()}},
-\code{\link[=timeVariation]{timeVariation()}}
+\code{\link[=timeVariation]{timeVariation()}},
+\code{\link[=trendLevel]{trendLevel()}}
 
 Other cluster analysis functions:
 \code{\link[=polarCluster]{polarCluster()}},
