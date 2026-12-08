@@ -335,7 +335,7 @@ trendLevel <- function(
         }
         stat.args <- list(na.rm = TRUE)
 
-        stat.name <- paste(ordinal(percentile), "Perc.")
+        stat.name <- paste(ordinal(percentile), "percentile")
       }
     } else {
       # user defined function handling
