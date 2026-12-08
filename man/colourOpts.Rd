@@ -46,11 +46,10 @@ desaturated, i.e., grey) and \code{1} (completely saturated). The default is
 \code{0.5} will make the colours more desaturated (greyer), and values greater
 than \code{0.5} will make the colours more saturated (vibrant).}
 
-\item{lightness}{The lightness of the colours, between \code{0} (completely
-black) and \code{1} (completely white). The default is \code{0.5}, which gives the
-original lightness of the colours. Values less than \code{0.5} will make the
-colours darker, and values greater than \code{0.5} will make the colours
-brighter.}
+\item{lightness}{The lightness of the colours, between \code{0} (completely black)
+and \code{1} (completely white). The default is \code{0.5}, which gives the original
+lightness of the colours. Values less than \code{0.5} will make the colours
+darker, and values greater than \code{0.5} will make the colours brighter.}
 }
 \value{
 A list of options that can be passed to the \code{cols} argument of

@@ -275,10 +275,29 @@ test_that("palette_type combinations return the union of the requested types", {
   expect_false("sequential" %in% openSchemes(palette_type = "div")$type)
 })
 
-test_that("all three palette_type values together equals the default", {
-  all_explicit <- openSchemes(palette_type = c("seq", "div", "qual"))
+test_that("all palette_type values together equals the default", {
+  all_explicit <- openSchemes(
+    palette_type = c("seq", "multiseq", "div", "cyclic", "qual")
+  )
   all_default <- openSchemes()
   expect_equal(all_explicit, all_default)
+})
+
+test_that("multi-sequential and cyclic palettes are categorised", {
+  multi <- openSchemes(palette_type = "multiseq")
+  expect_setequal(multi$palette, c("bukavu", "fes", "oleron"))
+  expect_true(all(multi$type == "multi-sequential"))
+
+  cyc <- openSchemes(palette_type = "cyclic")
+  expect_setequal(
+    cyc$palette,
+    c("bamO", "batlowO", "brocO", "corkO", "romaO", "vikO")
+  )
+  expect_true(all(cyc$type == "cyclic"))
+
+  expect_false(any(c(multi$palette, cyc$palette) %in% openSchemes("seq")$palette))
+  expect_no_error(openColours("fes", 5))
+  expect_no_error(openColours("vikO", 5))
 })
 
 test_that("n filters qualitative schemes that are too small", {

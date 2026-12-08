@@ -96,7 +96,26 @@ maxcolors <- c(
   "roma",
   "bam",
   "vanimo",
-  "managua"
+  "managua",
+  "delphi",
+  "ston"
+)
+
+# Multi-sequential palette names
+.multiseq_schemes <- c(
+  "bukavu",
+  "fes",
+  "oleron"
+)
+
+# Cyclic palette names
+.cyclic_schemes <- c(
+  "bamO",
+  "batlowO",
+  "brocO",
+  "corkO",
+  "romaO",
+  "vikO"
 )
 
 # Sequential palette names (excluding brewer)
@@ -117,15 +136,12 @@ maxcolors <- c(
   "mako",
   "gaf.seq",
   "acton",
-  "bamO",
   "bamako",
   "batlow",
   "batlowK",
   "batlowW",
   "bilbao",
-  "brocO",
   "buda",
-  "corkO",
   "davos",
   "devon",
   "glasgow",
@@ -139,15 +155,15 @@ maxcolors <- c(
   "naviaW",
   "nuuk",
   "oslo",
-  "romaO",
   "tokyo",
-  "turku",
-  "vikO"
+  "turku"
 )
 
 # All known scheme names
 .all_schemes <- unname(c(
   .seq_schemes,
+  .multiseq_schemes,
+  .cyclic_schemes,
   .brewer_seq_schemes,
   .div_schemes,
   .brewer_div_schemes,
@@ -271,11 +287,10 @@ maxcolors <- c(
 #' @param direction The order of the colours. `1` is the default and gives the
 #'   normal order. `-1` will reverse the order of the colours.
 #'
-#' @param lightness The lightness of the colours, between `0` (completely
-#'   black) and `1` (completely white). The default is `0.5`, which gives the
-#'   original lightness of the colours. Values less than `0.5` will make the
-#'   colours darker, and values greater than `0.5` will make the colours
-#'   brighter.
+#' @param lightness The lightness of the colours, between `0` (completely black)
+#'   and `1` (completely white). The default is `0.5`, which gives the original
+#'   lightness of the colours. Values less than `0.5` will make the colours
+#'   darker, and values greater than `0.5` will make the colours brighter.
 #'
 #' @param saturation The saturation of the colours, between `0` (completely
 #'   desaturated, i.e., grey) and `1` (completely saturated). The default is
@@ -298,11 +313,11 @@ maxcolors <- c(
 #'   UK Government Analysis Function:
 #'   <https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-colours-in-charts/>
 #'
-#'   Fabio Crameri's Color Schemes: Crameri, F. 2023. Scientific Colour Maps
-#'   (version 8.0.1). Zenodo. DOI: \doi{doi:10.5281/zenodo.1243862}.
+#'   Fabio Crameri's Color Schemes: Crameri, F. 2023. Scientific Colour Maps.
+#'   Zenodo. DOI: \doi{doi:10.5281/zenodo.1243862}.
+#'
 #'
 #' @examples
-#'
 #' # to return 5 colours from the "jet" scheme:
 #' cols <- openColours("jet", 5)
 #' cols
@@ -389,7 +404,10 @@ openColours <- function(
     .hue_palette(n_out, direction, begin, end, alpha, lightness, saturation)
   } else if (scheme == "greyscale") {
     .grey_palette(n_out, direction, begin, end, alpha, lightness, saturation)
-  } else if (scheme %in% c(.div_schemes, .seq_schemes)) {
+  } else if (
+    scheme %in%
+      c(.div_schemes, .seq_schemes, .multiseq_schemes, .cyclic_schemes)
+  ) {
     .seq_palette(
       n_out,
       scheme,
@@ -420,9 +438,10 @@ openColors <- openColours
 #' can provide a certain number of colours.
 #'
 #' @param palette_type A character vector specifying which types of palettes to
-#'   include in the output. Options are `"seq"` for sequential, `"div"` for
-#'   diverging, and `"qual"` for qualitative. Multiple options can be selected
-#'   (e.g., `c("seq", "div")`). All three are returned by default.
+#'   include in the output. Options are `"seq"` for sequential, `"multiseq"` for
+#'   multi-sequential, `"div"` for diverging, `"cyclic"` for cyclic, and
+#'   `"qual"` for qualitative. Multiple options can be selected (e.g.,
+#'   `c("seq", "div")`). All are returned by default.
 #'
 #' @param n An optional whole number to filter the schemes by their maximum
 #'   number of colours. Only schemes that can provide at least `n` colours will
@@ -431,18 +450,21 @@ openColors <- openColours
 #'   colours.
 #'
 #' @return A `tibble` with one row per colour scheme and columns `palette`
-#'   (the scheme name), `type` (`"sequential"`, `"diverging"` or
-#'   `"qualitative"`) and `max_n` (the maximum number of colours a qualitative
-#'   scheme supports; `NA` otherwise).
+#'   (the scheme name), `type` (`"sequential"`, `"multi-sequential"`,
+#'   `"diverging"`, `"cyclic"` or `"qualitative"`) and `max_n` (the maximum
+#'   number of colours a qualitative scheme supports; `NA` otherwise).
 #'
 #' @family colour functions
 #' @author Jack Davison
 #'
 #' @export
-openSchemes <- function(palette_type = c("seq", "div", "qual"), n = NULL) {
+openSchemes <- function(
+  palette_type = c("seq", "multiseq", "div", "cyclic", "qual"),
+  n = NULL
+) {
   palette_type <- rlang::arg_match(
     palette_type,
-    c("seq", "div", "qual"),
+    c("seq", "multiseq", "div", "cyclic", "qual"),
     multiple = TRUE
   )
 
@@ -463,12 +485,34 @@ openSchemes <- function(palette_type = c("seq", "div", "qual"), n = NULL) {
     )
   }
 
+  if (any(palette_type == "multiseq")) {
+    out <- dplyr::bind_rows(
+      out,
+      dplyr::tibble(
+        palette = .multiseq_schemes,
+        type = "multi-sequential",
+        max_n = NA
+      )
+    )
+  }
+
   if (any(palette_type == "div")) {
     out <- dplyr::bind_rows(
       out,
       dplyr::tibble(
         palette = unique(unname(c(.div_schemes, .brewer_div_schemes))),
         type = "diverging",
+        max_n = NA
+      )
+    )
+  }
+
+  if (any(palette_type == "cyclic")) {
+    out <- dplyr::bind_rows(
+      out,
+      dplyr::tibble(
+        palette = .cyclic_schemes,
+        type = "cyclic",
         max_n = NA
       )
     )
@@ -864,64 +908,64 @@ openSchemes <- function(palette_type = c("seq", "div", "qual"), n = NULL) {
     ),
     gaf.seq = c("#092135", "#12436D", "#2073BC", "#6BACE6", "#ADD1F1"),
     bam = c(
-      '#65024B',
-      '#9E3C85',
-      '#C86FB1',
-      '#E4AED6',
-      '#F5E3EF',
-      '#EFF3E5',
-      '#C1DAA2',
-      '#7BA755',
-      '#457B2A',
-      '#0D4C00'
+      '#2B420E',
+      '#616C2A',
+      '#949345',
+      '#C5C28E',
+      '#EEEDDF',
+      '#F3E0E2',
+      '#DDA8AD',
+      '#B9737D',
+      '#8A4B5E',
+      '#541E3C'
     ),
     berlin = c(
-      '#9EB0FF',
-      '#5AA3DA',
-      '#2D7597',
-      '#1A4256',
-      '#11181D',
-      '#270D01',
-      '#501803',
-      '#8A3F2A',
-      '#C37469',
-      '#FFADAD'
+      '#D5DDFA',
+      '#85A5CE',
+      '#4276A8',
+      '#254868',
+      '#0C1721',
+      '#1F110C',
+      '#5E3226',
+      '#926056',
+      '#BD908C',
+      '#F7D0D5'
     ),
     broc = c(
-      '#2C1A4C',
-      '#284477',
-      '#4A759F',
-      '#8BA7C2',
-      '#CED9E5',
-      '#E8E8D2',
-      '#C5C58F',
-      '#8C8C55',
-      '#555527',
-      '#262600'
+      '#402911',
+      '#6A562A',
+      '#928242',
+      '#BFB47C',
+      '#E9E5D2',
+      '#DDF3F4',
+      '#7DD0D6',
+      '#319AA5',
+      '#1B6C7A',
+      '#033C4D'
     ),
     cork = c(
-      '#2C194C',
-      '#284578',
-      '#48739E',
-      '#83A1BE',
-      '#CBD7E3',
-      '#D2E1D2',
-      '#8EB38D',
-      '#4E884D',
-      '#1C5B19',
-      '#0F2903'
+      '#002133',
+      '#0B586B',
+      '#158EA1',
+      '#51CEDD',
+      '#D8F4F8',
+      '#ECF2D9',
+      '#B8D06F',
+      '#739713',
+      '#44640A',
+      '#132E00'
     ),
     lisbon = c(
-      '#E6E5FF',
-      '#9AAED2',
-      '#5177A4',
-      '#1E4368',
-      '#111D2B',
-      '#262419',
-      '#575134',
-      '#8D8556',
-      '#C8C28F',
-      '#FFFFD9'
+      '#AA9C51',
+      '#85743B',
+      '#634F26',
+      '#3E2911',
+      '#160E06',
+      '#01151B',
+      '#043E4E',
+      '#186775',
+      '#2B8D99',
+      '#42BBC4'
     ),
     managua = c(
       '#FFCF67',
@@ -948,40 +992,40 @@ openSchemes <- function(palette_type = c("seq", "div", "qual"), n = NULL) {
       '#033198'
     ),
     tofino = c(
-      '#DED9FF',
-      '#92A3DD',
-      '#4A6BAD',
-      '#273C65',
-      '#111825',
-      '#112113',
-      '#244D28',
-      '#3F8144',
-      '#87B86F',
-      '#DBE69B'
+      '#CDEEFF',
+      '#45C8DB',
+      '#0E8998',
+      '#09545D',
+      '#051B1E',
+      '#161B03',
+      '#3C4D09',
+      '#65810F',
+      '#95BD31',
+      '#D0FFB1'
     ),
     vanimo = c(
-      '#FFCDFD',
-      '#D280C3',
-      '#A1498E',
-      '#5C244F',
-      '#22141C',
-      '#1B1D11',
-      '#36491A',
-      '#5A7C2A',
-      '#84B44C',
-      '#BEFDA5'
+      '#9E9947',
+      '#6C762A',
+      '#3A520E',
+      '#172B01',
+      '#081000',
+      '#12060D',
+      '#371427',
+      '#71304A',
+      '#A55263',
+      '#D8737D'
     ),
     vik = c(
-      '#001261',
-      '#033E7D',
-      '#1D6E9C',
-      '#71A8C4',
-      '#CADDE7',
-      '#EACEBE',
-      '#D39774',
-      '#BD6432',
-      '#8B2706',
-      '#590008'
+      '#020A27',
+      '#274261',
+      '#487493',
+      '#80A6BD',
+      '#D3DFE8',
+      '#E9D8D1',
+      '#C59A84',
+      '#9C654D',
+      '#63362C',
+      '#270408'
     ),
     acton = c(
       '#260D40',
@@ -1008,16 +1052,16 @@ openSchemes <- function(palette_type = c("seq", "div", "qual"), n = NULL) {
       '#FFE5AD'
     ),
     bamO = c(
-      '#4F3043',
-      '#874979',
-      '#B776A6',
-      '#D7B0C9',
-      '#D6CBC6',
-      '#BAC4A2',
-      '#839165',
-      '#606448',
-      '#4C423B',
-      '#4E3042'
+      '#382512',
+      '#554B1E',
+      '#807938',
+      '#AFAA70',
+      '#D8D4C1',
+      '#E5C6C8',
+      '#D78D93',
+      '#A95B5E',
+      '#6A3933',
+      '#382513'
     ),
     batlow = c(
       '#011959',
@@ -1068,76 +1112,76 @@ openSchemes <- function(palette_type = c("seq", "div", "qual"), n = NULL) {
       '#FFFFFF'
     ),
     brocO = c(
-      '#372F38',
-      '#384164',
-      '#547199',
-      '#8AA3BF',
-      '#C1CCD0',
-      '#CACBAB',
-      '#9E9E6C',
-      '#6A683C',
-      '#443F29',
-      '#372F37'
+      '#343530',
+      '#594522',
+      '#86753B',
+      '#B7AB6F',
+      '#E6E2CD',
+      '#C9EAED',
+      '#59BAC3',
+      '#26828F',
+      '#194F5D',
+      '#343531'
     ),
     buda = c(
-      '#B301B3',
-      '#B32B9E',
-      '#B94792',
-      '#C2618A',
-      '#CA7982',
-      '#D0917B',
-      '#D7AA75',
-      '#DDC36E',
-      '#E5DE68',
+      '#B302B3',
+      '#BB3B90',
+      '#CE507D',
+      '#DF616D',
+      '#ED725F',
+      '#ED8C5E',
+      '#EBA560',
+      '#E9BC62',
+      '#E7D565',
       '#FFFF66'
     ),
     corkO = c(
-      '#3F3E3A',
-      '#3E445D',
-      '#536D93',
-      '#849EBA',
-      '#ADC4C7',
-      '#A1C4A6',
-      '#73A36F',
-      '#4E723A',
-      '#434F2C',
-      '#3F3E3A'
+      '#162D20',
+      '#0B4453',
+      '#117A8D',
+      '#3EB1C2',
+      '#B7DCDF',
+      '#D0D9B6',
+      '#9CB84C',
+      '#608210',
+      '#324F0A',
+      '#162E1F'
     ),
     davos = c(
-      '#00054A',
-      '#112C71',
-      '#285190',
-      '#43709D',
-      '#5E8598',
-      '#78968D',
-      '#99AD88',
-      '#C9D29E',
-      '#F2F2D1',
-      '#FEFEFE'
+      '#070717',
+      '#1A2341',
+      '#34436F',
+      '#55648A',
+      '#6F7C8F',
+      '#808B8A',
+      '#959C84',
+      '#BBBB90',
+      '#E8E4C3',
+      '#FDFCF5'
     ),
     devon = c(
-      '#2C1A4C',
-      '#293467',
-      '#275085',
-      '#3669AD',
-      '#6181D0',
-      '#979AE6',
-      '#BAB3F1',
-      '#D0CCF5',
-      '#E7E4FA',
+      '#121E19',
+      '#21333C',
+      '#324A63',
+      '#4B5C94',
+      '#736EB5',
+      '#9D7CBB',
+      '#C595C7',
+      '#DBBCDB',
+      '#EFE0EF',
       '#FFFFFF'
     ),
     glasgow = c(
-      '#361338',
-      '#4F1A22',
-      '#6A250B',
-      '#744500',
-      '#716311',
-      '#687B47',
-      '#60927D',
-      '#74A9B0',
-      '#A5BDD7',
-      '#DBD3FF'
+      '#310136',
+      '#451121',
+      '#562213',
+      '#654010',
+      '#6D6022',
+      '#747F4E',
+      '#7A9A85',
+      '#90B4B8',
+      '#B8C7DD',
+      '#E9DAFF'
     ),
     grayC = c(
       '#000000',
@@ -1152,27 +1196,27 @@ openSchemes <- function(palette_type = c("seq", "div", "qual"), n = NULL) {
       '#FFFFFF'
     ),
     hawaii = c(
-      '#8C0273',
-      '#922A58',
-      '#964642',
-      '#996330',
-      '#9D831E',
-      '#97A829',
-      '#80C55F',
-      '#65D89C',
-      '#6BEADA',
-      '#B3F2FD'
+      '#8A0079',
+      '#993659',
+      '#A05047',
+      '#A76839',
+      '#AD842E',
+      '#B1A832',
+      '#A6D060',
+      '#8DE7A9',
+      '#90EADE',
+      '#AEE6FC'
     ),
     imola = c(
       '#1A33B3',
-      '#2446A9',
-      '#2D599F',
-      '#396B94',
-      '#497B85',
-      '#5F927B',
-      '#7BAE74',
-      '#98CB6D',
-      '#C3E967',
+      '#2B54A2',
+      '#306E99',
+      '#2A8197',
+      '#239496',
+      '#1DAB94',
+      '#41C389',
+      '#81D675',
+      '#C0EA67',
       '#FFFF66'
     ),
     lajolla = c(
@@ -1188,16 +1232,16 @@ openSchemes <- function(palette_type = c("seq", "div", "qual"), n = NULL) {
       '#FFFECB'
     ),
     lapaz = c(
-      '#1A0C64',
-      '#232D7B',
-      '#2A4B8E',
-      '#36679D',
-      '#4C80A3',
-      '#6D95A1',
-      '#94A298',
-      '#BFB199',
-      '#EED2BF',
-      '#FEF2F3'
+      '#1F0B57',
+      '#25377C',
+      '#285B95',
+      '#2F7BA1',
+      '#4194A1',
+      '#69A696',
+      '#97AD85',
+      '#C5B885',
+      '#F0D6B8',
+      '#FFF1F0'
     ),
     lipari = c(
       '#031326',
@@ -1236,40 +1280,40 @@ openSchemes <- function(palette_type = c("seq", "div", "qual"), n = NULL) {
       '#FEFEFD'
     ),
     nuuk = c(
-      '#05598C',
-      '#296283',
-      '#497183',
-      '#6F878D',
-      '#929C96',
-      '#ABAD96',
-      '#BAB98D',
-      '#C7C684',
-      '#DFDF8D',
-      '#FEFEB2'
+      '#1A495F',
+      '#385E71',
+      '#55707E',
+      '#707B81',
+      '#858583',
+      '#959486',
+      '#A8A78B',
+      '#BFBD90',
+      '#DAD798',
+      '#F9F8BE'
     ),
     oslo = c(
-      '#010101',
-      '#0D1B29',
-      '#133250',
-      '#1F4C7B',
-      '#3869A8',
-      '#6489C6',
-      '#89A0CA',
-      '#AAB6CA',
-      '#D3D5DA',
-      '#FFFFFF'
+      '#010203',
+      '#0F1E2E',
+      '#143D61',
+      '#1C5D99',
+      '#3B7AC5',
+      '#7694CC',
+      '#A1A3C4',
+      '#C5B2C2',
+      '#ECD7DA',
+      '#FFFEFE'
     ),
     romaO = c(
-      '#733957',
-      '#874036',
-      '#A2662C',
-      '#C3A34B',
-      '#D5D893',
-      '#B4DEC5',
-      '#74BBCD',
-      '#4F87B8',
-      '#5B538B',
-      '#723959'
+      '#6C2B50',
+      '#842F1F',
+      '#A2641E',
+      '#C0A239',
+      '#DBE89E',
+      '#A1EDDE',
+      '#3CB3D0',
+      '#2177B5',
+      '#3D408E',
+      '#6B2B52'
     ),
     tokyo = c(
       '#1C0E34',
@@ -1284,28 +1328,100 @@ openSchemes <- function(palette_type = c("seq", "div", "qual"), n = NULL) {
       '#EFFCDD'
     ),
     turku = c(
-      '#000000',
-      '#242420',
-      '#414135',
-      '#5F5F44',
-      '#7E7C52',
-      '#A89864',
-      '#CFA67C',
-      '#EAAD98',
-      '#FCC6C2',
-      '#FFE6E6'
+      '#040407',
+      '#212231',
+      '#3F434F',
+      '#535A57',
+      '#67705B',
+      '#838A62',
+      '#ADA270',
+      '#D1AD84',
+      '#EDBEAB',
+      '#FEE2E0'
     ),
     vikO = c(
-      '#4F1A3D',
-      '#3A3567',
-      '#3A6696',
-      '#759EBC',
-      '#BEC2C5',
-      '#D9AE97',
-      '#C57C56',
-      '#943D24',
-      '#681922',
-      '#50193C'
+      '#3D2330',
+      '#283650',
+      '#2C6484',
+      '#5696B4',
+      '#ABCAD7',
+      '#DFD3CB',
+      '#D8A187',
+      '#AC674A',
+      '#72392E',
+      '#3E232F'
+    ),
+    batlowO = c(
+      '#918AB3',
+      '#51608A',
+      '#1D4757',
+      '#1E4B38',
+      '#4A671F',
+      '#8C8618',
+      '#D29F45',
+      '#F4B596',
+      '#D5B4C3',
+      '#938CB4'
+    ),
+    bukavu = c(
+      '#1C152B',
+      '#2F2EA2',
+      '#0F76E2',
+      '#24B8EA',
+      '#77F0E2',
+      '#02301A',
+      '#2D6407',
+      '#898021',
+      '#D5AF7F',
+      '#F2E8E7'
+    ),
+    delphi = c(
+      '#1E272E',
+      '#46555D',
+      '#6A7D87',
+      '#9AA9B0',
+      '#DADFE1',
+      '#E0DCC7',
+      '#B7AD7B',
+      '#8E813E',
+      '#645A23',
+      '#352F06'
+    ),
+    fes = c(
+      '#021F2D',
+      '#1F5078',
+      '#3B83AF',
+      '#70B6C6',
+      '#AEE6D2',
+      '#302E29',
+      '#5A5B54',
+      '#7E827C',
+      '#ABB1AE',
+      '#EAECEE'
+    ),
+    oleron = c(
+      '#121B3F',
+      '#3E4A7C',
+      '#6975A8',
+      '#98A5D8',
+      '#CFDCF9',
+      '#2B3D01',
+      '#6B670C',
+      '#A88E4E',
+      '#EEC698',
+      '#FCFCE4'
+    ),
+    ston = c(
+      '#CED5D9',
+      '#949DA4',
+      '#68737D',
+      '#3E4A56',
+      '#171C21',
+      '#191604',
+      '#423B13',
+      '#6F6635',
+      '#9A8E55',
+      '#D1C17E'
     )
   )
 

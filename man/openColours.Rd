@@ -52,11 +52,10 @@ desaturated, i.e., grey) and \code{1} (completely saturated). The default is
 \code{0.5} will make the colours more desaturated (greyer), and values greater
 than \code{0.5} will make the colours more saturated (vibrant).}
 
-\item{lightness}{The lightness of the colours, between \code{0} (completely
-black) and \code{1} (completely white). The default is \code{0.5}, which gives the
-original lightness of the colours. Values less than \code{0.5} will make the
-colours darker, and values greater than \code{0.5} will make the colours
-brighter.}
+\item{lightness}{The lightness of the colours, between \code{0} (completely black)
+and \code{1} (completely white). The default is \code{0.5}, which gives the original
+lightness of the colours. Values less than \code{0.5} will make the colours
+darker, and values greater than \code{0.5} will make the colours brighter.}
 }
 \value{
 A character vector of hex codes
@@ -156,7 +155,6 @@ names. To see the full list of names, type \code{\link[=colors]{colors()}} into 
 }
 
 \examples{
-
 # to return 5 colours from the "jet" scheme:
 cols <- openColours("jet", 5)
 cols
@@ -175,8 +173,8 @@ DAQI Colours: \url{https://check-air-quality.service.gov.uk/}
 UK Government Analysis Function:
 \url{https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-colours-in-charts/}
 
-Fabio Crameri's Color Schemes: Crameri, F. 2023. Scientific Colour Maps
-(version 8.0.1). Zenodo. DOI: \doi{doi:10.5281/zenodo.1243862}.
+Fabio Crameri's Color Schemes: Crameri, F. 2023. Scientific Colour Maps.
+Zenodo. DOI: \doi{doi:10.5281/zenodo.1243862}.
 }
 \seealso{
 Other colour functions:

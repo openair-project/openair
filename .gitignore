@@ -45,3 +45,4 @@ coverage/
 ^.*\.claude$
 Rplots.pdf
 revdep/
+.posit/assistant

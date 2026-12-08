@@ -34,6 +34,8 @@
 
 - `rollingQuantile()` gains `new.name` to name its quantile columns, e.g., `new.name = c("o3_low", "o3_high")`.
 
+- `openColours()` now uses version 9 of Fabio Crameri's Scientific Colour Maps. Many existing palettes have updated colours (e.g., `"bam"`, `"broc"`, `"cork"`, `"hawaii"`, `"lisbon"` and `"vik"`), and six palettes are new: `"batlowO"`, `"bukavu"`, `"delphi"`, `"fes"`, `"oleron"` and `"ston"`. `openSchemes()` gains `"multiseq"` (`"bukavu"`, `"fes"`, `"oleron"`) and `"cyclic"` (`"bamO"`, `"batlowO"`, `"brocO"`, `"corkO"`, `"romaO"`, `"vikO"`) `palette_type`s; these palettes are no longer listed as sequential.
+
 - openair objects gain `grid::grid.draw()`, `as.data.frame()` and `tibble::as_tibble()` methods, so they can be saved with `ggplot2::ggsave()` and their data extracted directly. Use `subset` to choose between several data frames (e.g., from `timeVariation()`).
 
 - `variationPlot()` and `timeVariation()` gain `windflow`, adding arrows showing the vector-averaged wind for each point (separately for each `group`). The averaged `ws` and `wd` are returned in `data`.

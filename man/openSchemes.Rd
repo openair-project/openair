@@ -4,13 +4,17 @@
 \alias{openSchemes}
 \title{List available colour schemes in \code{openair}}
 \usage{
-openSchemes(palette_type = c("seq", "div", "qual"), n = NULL)
+openSchemes(
+  palette_type = c("seq", "multiseq", "div", "cyclic", "qual"),
+  n = NULL
+)
 }
 \arguments{
 \item{palette_type}{A character vector specifying which types of palettes to
-include in the output. Options are \code{"seq"} for sequential, \code{"div"} for
-diverging, and \code{"qual"} for qualitative. Multiple options can be selected
-(e.g., \code{c("seq", "div")}). All three are returned by default.}
+include in the output. Options are \code{"seq"} for sequential, \code{"multiseq"} for
+multi-sequential, \code{"div"} for diverging, \code{"cyclic"} for cyclic, and
+\code{"qual"} for qualitative. Multiple options can be selected (e.g.,
+\code{c("seq", "div")}). All are returned by default.}
 
 \item{n}{An optional whole number to filter the schemes by their maximum
 number of colours. Only schemes that can provide at least \code{n} colours will
@@ -20,9 +24,9 @@ colours.}
 }
 \value{
 A \code{tibble} with one row per colour scheme and columns \code{palette}
-(the scheme name), \code{type} (\code{"sequential"}, \code{"diverging"} or
-\code{"qualitative"}) and \code{max_n} (the maximum number of colours a qualitative
-scheme supports; \code{NA} otherwise).
+(the scheme name), \code{type} (\code{"sequential"}, \code{"multi-sequential"},
+\code{"diverging"}, \code{"cyclic"} or \code{"qualitative"}) and \code{max_n} (the maximum
+number of colours a qualitative scheme supports; \code{NA} otherwise).
 }
 \description{
 This function returns a table of the available colour schemes in \code{openair},

@@ -22,3 +22,4 @@ README_cache
 ^\.positai$
 ^\.claude$
 Rplots.pdf
+^\.posit/assistant$
