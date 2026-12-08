@@ -187,8 +187,8 @@ DAQI Colours: <https://check-air-quality.service.gov.uk/>
 UK Government Analysis Function:
 <https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-colours-in-charts/>
 
-Fabio Crameri's Color Schemes: Crameri, F. 2023. Scientific Colour Maps
-(version 8.0.1). Zenodo. DOI:
+Fabio Crameri's Color Schemes: Crameri, F. 2023. Scientific Colour Maps.
+Zenodo. DOI:
 [doi:10.5281/zenodo.1243862](https://doi.org/10.5281/zenodo.1243862) .
 
 ## See also
@@ -206,7 +206,6 @@ Jack Davison
 ## Examples
 
 ``` r
-
 # to return 5 colours from the "jet" scheme:
 cols <- openColours("jet", 5)
 cols

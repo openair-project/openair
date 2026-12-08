@@ -72,7 +72,10 @@ can provide a certain number of colours.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">openSchemes</span><span class="op">(</span>palette_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"seq"</span>, <span class="st">"div"</span>, <span class="st">"qual"</span><span class="op">)</span>, n <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">openSchemes</span><span class="op">(</span></span>
+<span>  palette_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"seq"</span>, <span class="st">"multiseq"</span>, <span class="st">"div"</span>, <span class="st">"cyclic"</span>, <span class="st">"qual"</span><span class="op">)</span>,</span>
+<span>  n <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -81,9 +84,10 @@ can provide a certain number of colours.</p>
 
 <dl><dt id="arg-palette-type">palette_type<a class="anchor" aria-label="anchor" href="#arg-palette-type"></a></dt>
 <dd><p>A character vector specifying which types of palettes to
-include in the output. Options are <code>"seq"</code> for sequential, <code>"div"</code> for
-diverging, and <code>"qual"</code> for qualitative. Multiple options can be selected
-(e.g., <code>c("seq", "div")</code>). All three are returned by default.</p></dd>
+include in the output. Options are <code>"seq"</code> for sequential, <code>"multiseq"</code> for
+multi-sequential, <code>"div"</code> for diverging, <code>"cyclic"</code> for cyclic, and
+<code>"qual"</code> for qualitative. Multiple options can be selected (e.g.,
+<code>c("seq", "div")</code>). All are returned by default.</p></dd>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
@@ -97,9 +101,9 @@ colours.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>tibble</code> with one row per colour scheme and columns <code>palette</code>
-(the scheme name), <code>type</code> (<code>"sequential"</code>, <code>"diverging"</code> or
-<code>"qualitative"</code>) and <code>max_n</code> (the maximum number of colours a qualitative
-scheme supports; <code>NA</code> otherwise).</p>
+(the scheme name), <code>type</code> (<code>"sequential"</code>, <code>"multi-sequential"</code>,
+<code>"diverging"</code>, <code>"cyclic"</code> or <code>"qualitative"</code>) and <code>max_n</code> (the maximum
+number of colours a qualitative scheme supports; <code>NA</code> otherwise).</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

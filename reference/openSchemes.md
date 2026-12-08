@@ -10,7 +10,10 @@ colours.
 ## Usage
 
 ``` r
-openSchemes(palette_type = c("seq", "div", "qual"), n = NULL)
+openSchemes(
+  palette_type = c("seq", "multiseq", "div", "cyclic", "qual"),
+  n = NULL
+)
 ```
 
 ## Arguments
@@ -18,9 +21,10 @@ openSchemes(palette_type = c("seq", "div", "qual"), n = NULL)
 - palette_type:
 
   A character vector specifying which types of palettes to include in
-  the output. Options are `"seq"` for sequential, `"div"` for diverging,
-  and `"qual"` for qualitative. Multiple options can be selected (e.g.,
-  `c("seq", "div")`). All three are returned by default.
+  the output. Options are `"seq"` for sequential, `"multiseq"` for
+  multi-sequential, `"div"` for diverging, `"cyclic"` for cyclic, and
+  `"qual"` for qualitative. Multiple options can be selected (e.g.,
+  `c("seq", "div")`). All are returned by default.
 
 - n:
 
@@ -33,9 +37,9 @@ openSchemes(palette_type = c("seq", "div", "qual"), n = NULL)
 ## Value
 
 A `tibble` with one row per colour scheme and columns `palette` (the
-scheme name), `type` (`"sequential"`, `"diverging"` or `"qualitative"`)
-and `max_n` (the maximum number of colours a qualitative scheme
-supports; `NA` otherwise).
+scheme name), `type` (`"sequential"`, `"multi-sequential"`,
+`"diverging"`, `"cyclic"` or `"qualitative"`) and `max_n` (the maximum
+number of colours a qualitative scheme supports; `NA` otherwise).
 
 ## See also
 

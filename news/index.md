@@ -137,6 +137,17 @@
   gains `new.name` to name its quantile columns, e.g.,
   `new.name = c("o3_low", "o3_high")`.
 
+- [`openColours()`](https://openair-project.github.io/openair/reference/openColours.md)
+  now uses version 9 of Fabio Crameri’s Scientific Colour Maps. Many
+  existing palettes have updated colours (e.g., `"bam"`, `"broc"`,
+  `"cork"`, `"hawaii"`, `"lisbon"` and `"vik"`), and six palettes are
+  new: `"batlowO"`, `"bukavu"`, `"delphi"`, `"fes"`, `"oleron"` and
+  `"ston"`.
+  [`openSchemes()`](https://openair-project.github.io/openair/reference/openSchemes.md)
+  gains `"multiseq"` (`"bukavu"`, `"fes"`, `"oleron"`) and `"cyclic"`
+  (`"bamO"`, `"batlowO"`, `"brocO"`, `"corkO"`, `"romaO"`, `"vikO"`)
+  `palette_type`s; these palettes are no longer listed as sequential.
+
 - openair objects gain
   [`grid::grid.draw()`](https://rdrr.io/r/grid/grid.draw.html),
   [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) and
