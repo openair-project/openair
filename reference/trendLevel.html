@@ -263,9 +263,8 @@ the last of which removes the legend entirely.</p></dd>
 <dd><p>The statistic to apply when aggregating the data; default is
 the mean. Can be one of <code>"mean"</code>, <code>"max"</code>, <code>"min"</code>, <code>"median"</code>,
 <code>"frequency"</code>, <code>"sum"</code>, <code>"sd"</code>, <code>"percentile"</code>. Note that <code>"sd"</code> is the
-standard deviation, <code>"frequency"</code> is the number (frequency) of valid
-records in the period and <code>"data.cap"</code> is the percentage data capture.
-<code>"percentile"</code> is the percentile level (%) between 0-100, which can be set
+standard deviation and <code>"frequency"</code> is the number (frequency) of valid
+records in the period. <code>"percentile"</code> is the percentile level (%) between 0-100, which can be set
 using the <code>"percentile"</code> option. Functions can also be sent directly via
 <code>statistic</code>; see 'Details' for more information.</p></dd>
 
@@ -379,6 +378,16 @@ data series, the option <code>stat.safe.mode</code> should not be set to <code>F
 NA without warning for empty data series.</p>
     </div>
     <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p>Other time series and trend functions:
+<code><a href="TheilSen.html">TheilSen()</a></code>,
+<code><a href="calendarPlot.html">calendarPlot()</a></code>,
+<code><a href="smoothTrend.html">smoothTrend()</a></code>,
+<code><a href="timePlot.html">timePlot()</a></code>,
+<code><a href="timeProp.html">timeProp()</a></code>,
+<code><a href="timeVariation.html">timeVariation()</a></code></p></div>
+    </div>
+    <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
     <p>Karl Ropkins</p>
 <p>David Carslaw</p>
@@ -406,8 +415,10 @@ NA without warning for empty data series.</p>
 <span class="r-in"><span><span class="fu">trendLevel</span><span class="op">(</span><span class="va">mydata</span>,</span></span>
 <span class="r-in"><span>  pollutant <span class="op">=</span> <span class="st">"no2"</span>,</span></span>
 <span class="r-in"><span>  border <span class="op">=</span> <span class="st">"white"</span>, statistic <span class="op">=</span> <span class="st">"max"</span>,</span></span>
-<span class="r-in"><span>  breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">50</span>, <span class="fl">100</span>, <span class="fl">500</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="st">"medium"</span>, <span class="st">"high"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  breaks <span class="op">=</span> <span class="fu"><a href="breakOpts.html">breakOpts</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">50</span>, <span class="fl">100</span>, <span class="fl">500</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="st">"medium"</span>, <span class="st">"high"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
 <span class="r-in"><span>  cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"forestgreen"</span>, <span class="st">"yellow"</span>, <span class="st">"red"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>

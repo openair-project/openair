@@ -223,11 +223,11 @@ trendLevel(
   The statistic to apply when aggregating the data; default is the mean.
   Can be one of `"mean"`, `"max"`, `"min"`, `"median"`, `"frequency"`,
   `"sum"`, `"sd"`, `"percentile"`. Note that `"sd"` is the standard
-  deviation, `"frequency"` is the number (frequency) of valid records in
-  the period and `"data.cap"` is the percentage data capture.
-  `"percentile"` is the percentile level (%) between 0-100, which can be
-  set using the `"percentile"` option. Functions can also be sent
-  directly via `statistic`; see 'Details' for more information.
+  deviation and `"frequency"` is the number (frequency) of valid records
+  in the period. `"percentile"` is the percentile level (%) between
+  0-100, which can be set using the `"percentile"` option. Functions can
+  also be sent directly via `statistic`; see 'Details' for more
+  information.
 
 - percentile:
 
@@ -364,6 +364,16 @@ sent an empty data series, the option `stat.safe.mode` should not be set
 to `FALSE` or `trendLevel()` may fail. Note: The `stat.safe.mode = TRUE`
 option returns an NA without warning for empty data series.
 
+## See also
+
+Other time series and trend functions:
+[`TheilSen()`](https://openair-project.github.io/openair/reference/TheilSen.md),
+[`calendarPlot()`](https://openair-project.github.io/openair/reference/calendarPlot.md),
+[`smoothTrend()`](https://openair-project.github.io/openair/reference/smoothTrend.md),
+[`timePlot()`](https://openair-project.github.io/openair/reference/timePlot.md),
+[`timeProp()`](https://openair-project.github.io/openair/reference/timeProp.md),
+[`timeVariation()`](https://openair-project.github.io/openair/reference/timeVariation.md)
+
 ## Author
 
 Karl Ropkins
@@ -394,8 +404,10 @@ if (FALSE) { # \dontrun{
 trendLevel(mydata,
   pollutant = "no2",
   border = "white", statistic = "max",
-  breaks = c(0, 50, 100, 500),
-  labels = c("low", "medium", "high"),
+  breaks = breakOpts(
+    c(0, 50, 100, 500),
+    labels = c("low", "medium", "high")
+  ),
   cols = c("forestgreen", "yellow", "red")
 )
 } # }

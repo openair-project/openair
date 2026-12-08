@@ -492,7 +492,8 @@ Other time series and trend functions:
 [`calendarPlot()`](https://openair-project.github.io/openair/reference/calendarPlot.md),
 [`smoothTrend()`](https://openair-project.github.io/openair/reference/smoothTrend.md),
 [`timeProp()`](https://openair-project.github.io/openair/reference/timeProp.md),
-[`timeVariation()`](https://openair-project.github.io/openair/reference/timeVariation.md)
+[`timeVariation()`](https://openair-project.github.io/openair/reference/timeVariation.md),
+[`trendLevel()`](https://openair-project.github.io/openair/reference/trendLevel.md)
 
 ## Author
 
