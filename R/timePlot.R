@@ -7,15 +7,15 @@
 #' together in as compact a way as possible.
 #'
 #' The function is flexible enough to plot more than one variable at once. If
-#' more than one variable is chosen plots it can either show all variables on
+#' more than one variable is chosen it can either show all variables on
 #' the same plot (with different line types) *on the same scale*, or (if `group
 #' = FALSE`) each variable in its own panels with its own scale.
 #'
 #' The general preference is not to plot two variables on the same graph with
 #' two different y-scales. It can be misleading to do so and difficult with more
-#' than two variables. If there is in interest in plotting several variables
+#' than two variables. If there is an interest in plotting several variables
 #' together that have very different scales, then it can be useful to normalise
-#' the data first, which can be down be setting the `normalise` option.
+#' the data first, which can be done by setting the `normalise` option.
 #'
 #' The user has fine control over the choice of colours, line width and line
 #' types used. This is useful for example, to emphasise a particular variable
@@ -51,29 +51,33 @@
 #'
 #' @param stack If `TRUE` the time series will be stacked by year. This option
 #'   can be useful if there are several years worth of data making it difficult
-#'   to see much detail when plotted on a single plot.
+#'   to see much detail when plotted on a single plot. The returned data keep
+#'   their real dates, with a `year` column for the panels.
 #'
-#' @param normalise Should variables be normalised? The default is is not to
-#'   normalise the data. `normalise` can take two values, either `"mean"` or a
-#'   string representing a date in UK format e.g. "1/1/1998" (in the format
-#'   dd/mm/YYYY). If `normalise = "mean"` then each time series is divided by
-#'   its mean value.  If a date is chosen, then values at that date are set to
-#'   100 and the rest of the data scaled accordingly. Choosing a date (say at
+#' @param normalise Should variables be normalised? The default, `NULL`, is not
+#'   to normalise the data. `normalise` can be either `"mean"` or a date. If
+#'   `normalise = "mean"` then each time series is divided by its mean value. If
+#'   a date is chosen, then values at that date are set to 100 and the rest of
+#'   the data scaled accordingly. The date can be a `Date`, a `POSIXct`, or a
+#'   string, e.g., `"1998-01-01"` or `"1/1/1998"` (dd/mm/yyyy), and is read in
+#'   the time zone of the data. Each series (i.e., each pollutant, `type` panel
+#'   and `group`) is normalised separately; if a series has no data near the
+#'   date, its nearest value is used, with a warning. Choosing a date (say at
 #'   the beginning of a time series) is very useful for showing how trends
 #'   diverge over time. Setting `group = TRUE` is often useful too to show all
 #'   time series together in one panel.
 #'
 #' @param percentile The percentile level in percent used when `statistic =
 #'   "percentile"` and when aggregating the data with `avg.time`. More than one
-#'   percentile level is allowed for `type = NULL` e.g. `percentile = c(50,
-#'   95)`. Not used if `avg.time = "default"`.
+#'   percentile level can be given for a single `pollutant`, e.g., `percentile
+#'   = c(50, 95)`. Not used if `avg.time = "default"`.
 #'
 #' @param date.pad Should missing data be padded-out? This is useful where a
 #'   data frame consists of two or more "chunks" of data with time gaps between
 #'   them. By setting `date.pad = TRUE` the time gaps between the chunks are
 #'   shown properly, rather than with a line connecting each chunk. For
-#'   irregular data, set to `FALSE`. Note, this should not be set for `type`
-#'   other than `default`.
+#'   irregular data, set to `FALSE`. Data are padded separately for each `type`
+#'   and, if it is a column in the data, each `group`.
 #'
 #' @param step If `TRUE`, will create a "stairstep" plot which more clearly
 #'   highlights where changes occur. This is likely most useful for low
@@ -90,7 +94,7 @@
 #' @param smooth Should a smooth line be applied to the data? The default is
 #'   `FALSE`.
 #'
-#' @param smooth_k An integer controlling the number of basis functions used in
+#' @param smooth_k A whole number (at least 3) controlling the number of basis functions used in
 #'   the GAM smooth. In a GAM, `k` sets the maximum degrees of freedom for the
 #'   smooth term: larger values allow more flexibility and can capture finer
 #'   structure in the data, while smaller values produce smoother, less wiggly
@@ -257,9 +261,32 @@ timePlot <- function(
 
   check_type(type, max = 2)
 
+  if (
+    !is.null(smooth_k) &&
+      (!rlang::is_integerish(smooth_k, n = 1, finite = TRUE) || smooth_k < 3)
+  ) {
+    cli::cli_abort(
+      "{.arg smooth_k} should be a whole number of at least {.val {3}}."
+    )
+  }
+
   if (!missing(statistic) && missing(avg.time)) {
     cli::cli_inform("No {.arg avg.time} specified; using {.val month}.")
     avg.time <- "month"
+  }
+
+  # `variable` and `value` are used internally once the data are made longer
+  reserved <- intersect(
+    c(type, if (group_is_col) group),
+    c("variable", "value")
+  )
+  if (length(reserved) > 0L) {
+    cli::cli_abort(
+      c(
+        "x" = "{.arg type} and {.arg group} can't use a column called {.val {reserved}}.",
+        "i" = "Rename the column in {.arg mydata} first."
+      )
+    )
   }
 
   if (group_is_col) {
@@ -314,8 +341,24 @@ timePlot <- function(
   pollutant <- mydata$pollutant
   mydata <- mydata$data
 
+  # NB: checked here, as `pollutant` (and so the default `name.pol`) changes
+  # with more than one `percentile`
+  if (length(name.pol) != length(pollutant)) {
+    cli::cli_abort(
+      c(
+        "x" = "{.arg name.pol} must have one name for each series plotted.",
+        "i" = "Expected {length(pollutant)} name{?s} ({.val {pollutant}}), not {length(name.pol)}."
+      )
+    )
+  }
+
   # normalise data (if required)
-  mydata <- normalise_timeplot_data(mydata, normalise = normalise)
+  # (separately within each panel and group)
+  mydata <- normalise_timeplot_data(
+    mydata,
+    normalise = normalise,
+    by = c(type, if (group_is_col) group)
+  )
 
   # need to group pollutants if conditioning
   if (avg.time != "default" && length(percentile) > 1L && missing(group)) {
@@ -325,18 +368,25 @@ timePlot <- function(
   # default y axis label
   default_ylab <- dplyr::case_when(
     !is.null(normalise) ~
-      paste("normalised", paste(pollutant, collapse = ", ")),
-    .default = paste(pollutant, collapse = ", ")
+      paste("normalised", paste(name.pol, collapse = ", ")),
+    .default = paste(name.pol, collapse = ", ")
   )
 
   # if stacking of plots by year is needed
+  # (the real dates are kept, so they can be restored in the returned data)
+  real_dates <- mydata$date
   if (stack || identical(type, "year")) {
     mydata$year <- as.character(lubridate::year(mydata$date))
     if (is.null(extra.args$nrow) && is.null(extra.args$ncol)) {
       extra.args$ncol <- 1
       extra.args$nrow <- length(unique(mydata$year))
     }
-    lubridate::year(mydata$date) <- lubridate::year(mydata$date)[1]
+    # use clock times in UTC, so no times are lost to daylight saving changes,
+    # and a leap year, so that 29 February isn't lost
+    if (lubridate::is.POSIXct(mydata$date)) {
+      mydata$date <- lubridate::force_tz(mydata$date, "UTC")
+    }
+    lubridate::year(mydata$date) <- 2000L
     date.format <- date.format %||% "%b"
   }
 
@@ -607,6 +657,9 @@ timePlot <- function(
       )
   }
 
+  # return the real dates, not those shifted into one year for stacking
+  mydata$date <- real_dates
+
   new_openair(
     plot = thePlot,
     data = mydata,
@@ -651,8 +704,13 @@ prepare_timeplot_data <- function(
     )
 
   # pad out any missing date/times so that line don't extend between areas of missing data
+  # (separately for each group, if `group` is a column in the data)
   if (date.pad) {
-    mydata <- datePad(mydata, type = type)
+    pad_type <- type
+    if (is.character(group) && group %in% names(mydata)) {
+      pad_type <- c(pad_type, group)
+    }
+    mydata <- datePad(mydata, type = pad_type)
   }
 
   # cut data
@@ -775,7 +833,9 @@ time_average_timeplot_data <- function(
 #' Apply normalisation to timeplot data
 #' @noRd
 normalise_timeplot_data <-
-  function(mydata, normalise) {
+  function(mydata, normalise, by = NULL, call = rlang::caller_env()) {
+    by <- c("variable", by)
+
     # preserve order of pollutants
     mydata <- dplyr::mutate(
       mydata,
@@ -788,52 +848,111 @@ normalise_timeplot_data <-
     }
 
     # handle normalisation
-    if (normalise == "mean") {
-      mydata <-
-        dplyr::mutate(
+    if (identical(normalise, "mean")) {
+      ref_values <-
+        dplyr::summarise(
           mydata,
-          value = .data$value / mean(.data$value, na.rm = TRUE),
-          .by = "variable"
+          ref_value = mean(.data$value, na.rm = TRUE),
+          .by = dplyr::all_of(by)
         )
+
+      warn_zero_reference(ref_values, by, call = call)
+
+      mydata <-
+        dplyr::left_join(mydata, ref_values, by = by) |>
+        dplyr::mutate(value = .data$value / .data$ref_value) |>
+        dplyr::select(-"ref_value")
     } else {
-      # convert string to date
-      target_date <- as.POSIXct(strptime(
-        normalise,
-        format = "%d/%m/%Y",
-        tz = "GMT"
-      ))
+      # read the date in the time zone of the data
+      target_date <- rlang::try_fetch(
+        as_strict_datetime(
+          normalise,
+          formats = date_formats,
+          tz = lubridate::tz(mydata$date),
+          arg = "normalise",
+          call = call
+        ),
+        error = function(cnd) {
+          cli::cli_abort(
+            c(
+              "x" = "{.arg normalise} option not recognised.",
+              "i" = "{.arg normalise} must be {.val mean} or a date, e.g., {.val 1998-01-01} or {.val 1/1/1998}."
+            ),
+            parent = cnd,
+            call = call
+          )
+        }
+      )
 
-      if (is.na(target_date)) {
-        cli::cli_abort(c(
-          "x" = "Provided {.arg normalise} option not recognised.",
-          "i" = "{.arg normalise} must be either {.val mean} or a string in the format {.val DD/MM/YYYY}."
-        ))
-      }
-
-      # find nearest values to each date
-      target_date_values <-
-        tidyr::drop_na(mydata) |>
+      # find the nearest value to the date in each series, and the typical
+      # time step between values (works for both Date and POSIXct)
+      as_secs <- function(x) as.numeric(lubridate::as_datetime(x))
+      ref_values <-
+        dplyr::filter(mydata, !is.na(.data$value)) |>
+        dplyr::mutate(
+          dist = abs(as_secs(.data$date) - as_secs(target_date)),
+          step = stats::median(diff(sort(unique(as_secs(.data$date))))),
+          .by = dplyr::all_of(by)
+        ) |>
         dplyr::slice_min(
-          abs(.data$date - target_date),
+          .data$dist,
           n = 1L,
           with_ties = FALSE,
-          by = "variable"
+          by = dplyr::all_of(by)
         ) |>
-        dplyr::select("variable", "target_value" = "value")
+        dplyr::select(
+          dplyr::all_of(by),
+          "ref_value" = "value",
+          "dist",
+          "step"
+        )
+
+      # warn if the nearest value isn't close to the date
+      far <- dplyr::filter(ref_values, .data$dist > .data$step)
+      if (nrow(far) > 0L) {
+        cli::cli_warn(
+          c(
+            "!" = "No data near {.arg normalise} date {.val {format(target_date)}} for {.val {label_series(far, by)}}.",
+            "i" = "Using the nearest value instead, which is more than one time step away."
+          ),
+          call = call
+        )
+      }
+
+      warn_zero_reference(ref_values, by, call = call)
 
       # scale value to 100 at specific date
       mydata <-
-        mydata |>
         dplyr::left_join(
-          target_date_values,
-          by = dplyr::join_by("variable")
+          mydata,
+          dplyr::select(ref_values, -"dist", -"step"),
+          by = by
         ) |>
-        dplyr::mutate(
-          value = 100 * (.data$value / .data$target_value)
-        ) |>
-        dplyr::select(-"target_value")
+        dplyr::mutate(value = 100 * .data$value / .data$ref_value) |>
+        dplyr::select(-"ref_value")
     }
 
     # return input data
     return(mydata)
   }
+
+#' Warn if any series is normalised by zero
+#' @noRd
+warn_zero_reference <- function(ref_values, by, call = rlang::caller_env()) {
+  zero <- dplyr::filter(ref_values, .data$ref_value == 0)
+  if (nrow(zero) > 0L) {
+    cli::cli_warn(
+      c(
+        "!" = "Normalising by zero for {.val {label_series(zero, by)}}.",
+        "i" = "These series will have infinite or missing values."
+      ),
+      call = call
+    )
+  }
+}
+
+#' Label series by their pollutant and grouping columns, e.g., "nox, site A"
+#' @noRd
+label_series <- function(data, by) {
+  tidyr::unite(data, ".label", dplyr::all_of(by), sep = ", ")$.label
+}

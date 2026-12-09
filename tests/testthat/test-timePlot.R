@@ -158,3 +158,160 @@ test_that("more than two types errors", {
     regexp = "at most 2 values"
   )
 })
+
+# =============================================================================
+# Regression tests
+# =============================================================================
+
+test_that("normalise applies within each group and type", {
+  d <- rbind(
+    cbind(dat[, c("date", "nox")], site = "A"),
+    cbind(transform(dat[, c("date", "nox")], nox = nox * 10), site = "B")
+  )
+  out <- timePlot(
+    d,
+    pollutant = "nox",
+    group = "site",
+    normalise = "mean",
+    plot = FALSE
+  )$data
+  means <- dplyr::summarise(out, m = mean(value, na.rm = TRUE), .by = "site")
+  expect_equal(means$m, c(1, 1))
+
+  # 1/1/2003 is a Wednesday, so the weekend panel uses its nearest value
+  expect_warning(
+    out <- timePlot(
+      dat,
+      pollutant = "nox",
+      type = "weekend",
+      avg.time = "day",
+      normalise = "1/1/2003",
+      plot = FALSE
+    )$data,
+    regexp = "No data near"
+  )
+  n100 <- dplyr::summarise(
+    out,
+    n = sum(abs(value - 100) < 1e-9, na.rm = TRUE),
+    .by = "weekend"
+  )
+  expect_true(all(n100$n == 1))
+})
+
+test_that("stack keeps 29 February", {
+  d <- data.frame(
+    date = seq(as.POSIXct("2003-01-01", tz = "GMT"), by = "day", length.out = 800)
+  )
+  d$nox <- seq_len(nrow(d))
+  out <- timePlot(d, pollutant = "nox", stack = TRUE, plot = FALSE)$data
+  expect_false(anyNA(out$date))
+})
+
+test_that("date.pad works with a group column", {
+  d <- rbind(
+    cbind(dat[-(10:20), c("date", "nox")], site = "A"),
+    cbind(dat[, c("date", "nox")], site = "B")
+  )
+  out <- timePlot(
+    d,
+    pollutant = "nox",
+    group = "site",
+    date.pad = TRUE,
+    plot = FALSE
+  )$data
+  counts <- dplyr::count(out, site)
+  expect_equal(counts$n[1], counts$n[2])
+})
+
+test_that("default y label uses name.pol", {
+  p <- timePlot(
+    dat,
+    pollutant = "nox",
+    name.pol = "my label",
+    auto.text = FALSE,
+    plot = FALSE
+  )
+  expect_equal(p$plot$labels$y, "my label")
+})
+
+test_that("stack returns the real dates", {
+  out <- timePlot(dat3, pollutant = "nox", stack = TRUE, plot = FALSE)$data
+  expect_equal(range(out$date), range(dat3$date))
+})
+
+test_that("normalise accepts Date objects, ISO strings and Date columns", {
+  d <- timeAverage(dat, "day")
+  ref <- timePlot(d, pollutant = "nox", normalise = "1/1/2003", plot = FALSE)$data
+  iso <- timePlot(d, pollutant = "nox", normalise = "2003-01-01", plot = FALSE)$data
+  obj <- timePlot(
+    d,
+    pollutant = "nox",
+    normalise = as.Date("2003-01-01"),
+    plot = FALSE
+  )$data
+  expect_equal(iso$value, ref$value)
+  expect_equal(obj$value, ref$value)
+
+  d$date <- as.Date(d$date)
+  dcol <- timePlot(d, pollutant = "nox", normalise = "1/1/2003", plot = FALSE)$data
+  expect_equal(dcol$value, ref$value)
+})
+
+test_that("normalise errors or warns on bad dates and zero references", {
+  expect_error(
+    timePlot(dat, pollutant = "nox", normalise = "not a date", plot = FALSE),
+    regexp = "not recognised"
+  )
+  expect_warning(
+    timePlot(dat, pollutant = "nox", normalise = "1/1/1990", plot = FALSE),
+    regexp = "No data near"
+  )
+  d <- dat
+  d$nox <- 0
+  expect_warning(
+    timePlot(d, pollutant = "nox", normalise = "mean", plot = FALSE),
+    regexp = "Normalising by zero"
+  )
+})
+
+test_that("name.pol and smooth_k are checked", {
+  expect_error(
+    timePlot(dat, pollutant = c("nox", "no2"), name.pol = "a", plot = FALSE),
+    regexp = "name.pol"
+  )
+  expect_no_error(
+    timePlot(
+      dat,
+      pollutant = "nox",
+      avg.time = "day",
+      percentile = c(50, 95),
+      name.pol = c("median", "p95"),
+      plot = FALSE
+    )
+  )
+  expect_error(
+    timePlot(dat, pollutant = "nox", smooth = TRUE, smooth_k = "a", plot = FALSE),
+    regexp = "smooth_k"
+  )
+  expect_error(
+    timePlot(dat, pollutant = "nox", smooth = TRUE, smooth_k = 2.5, plot = FALSE),
+    regexp = "smooth_k"
+  )
+})
+
+test_that("stack keeps all times in data with daylight saving time", {
+  d <- dat3
+  d$date <- lubridate::with_tz(d$date, "Europe/London")
+  p <- timePlot(d, pollutant = "nox", stack = TRUE, plot = FALSE)
+  expect_false(anyNA(p$plot$data$date))
+  expect_equal(p$data$date, d$date)
+})
+
+test_that("type or group called 'variable' or 'value' errors clearly", {
+  d <- dat
+  d$variable <- "a"
+  expect_error(
+    timePlot(d, pollutant = "nox", type = "variable", plot = FALSE),
+    regexp = "can't use a column"
+  )
+})

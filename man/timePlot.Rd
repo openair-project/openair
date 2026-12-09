@@ -66,14 +66,18 @@ in one column.
 
 \item{stack}{If \code{TRUE} the time series will be stacked by year. This option
 can be useful if there are several years worth of data making it difficult
-to see much detail when plotted on a single plot.}
+to see much detail when plotted on a single plot. The returned data keep
+their real dates, with a \code{year} column for the panels.}
 
-\item{normalise}{Should variables be normalised? The default is is not to
-normalise the data. \code{normalise} can take two values, either \code{"mean"} or a
-string representing a date in UK format e.g. "1/1/1998" (in the format
-dd/mm/YYYY). If \code{normalise = "mean"} then each time series is divided by
-its mean value.  If a date is chosen, then values at that date are set to
-100 and the rest of the data scaled accordingly. Choosing a date (say at
+\item{normalise}{Should variables be normalised? The default, \code{NULL}, is not
+to normalise the data. \code{normalise} can be either \code{"mean"} or a date. If
+\code{normalise = "mean"} then each time series is divided by its mean value. If
+a date is chosen, then values at that date are set to 100 and the rest of
+the data scaled accordingly. The date can be a \code{Date}, a \code{POSIXct}, or a
+string, e.g., \code{"1998-01-01"} or \code{"1/1/1998"} (dd/mm/yyyy), and is read in
+the time zone of the data. Each series (i.e., each pollutant, \code{type} panel
+and \code{group}) is normalised separately; if a series has no data near the
+date, its nearest value is used, with a warning. Choosing a date (say at
 the beginning of a time series) is very useful for showing how trends
 diverge over time. Setting \code{group = TRUE} is often useful too to show all
 time series together in one panel.}
@@ -139,14 +143,14 @@ for a circular variable. For other statistics \code{wd} is treated like any
 other variable.}
 
 \item{percentile}{The percentile level in percent used when \code{statistic = "percentile"} and when aggregating the data with \code{avg.time}. More than one
-percentile level is allowed for \code{type = NULL} e.g. \code{percentile = c(50, 95)}. Not used if \code{avg.time = "default"}.}
+percentile level can be given for a single \code{pollutant}, e.g., \code{percentile = c(50, 95)}. Not used if \code{avg.time = "default"}.}
 
 \item{date.pad}{Should missing data be padded-out? This is useful where a
 data frame consists of two or more "chunks" of data with time gaps between
 them. By setting \code{date.pad = TRUE} the time gaps between the chunks are
 shown properly, rather than with a line connecting each chunk. For
-irregular data, set to \code{FALSE}. Note, this should not be set for \code{type}
-other than \code{default}.}
+irregular data, set to \code{FALSE}. Data are padded separately for each \code{type}
+and, if it is a column in the data, each \code{group}.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
 before plotting. \code{NULL} (the default) produces a single panel using the
@@ -227,7 +231,7 @@ etc.). See \code{\link[=windflowOpts]{windflowOpts()}} for details.}
 \item{smooth}{Should a smooth line be applied to the data? The default is
 \code{FALSE}.}
 
-\item{smooth_k}{An integer controlling the number of basis functions used in
+\item{smooth_k}{A whole number (at least 3) controlling the number of basis functions used in
 the GAM smooth. In a GAM, \code{k} sets the maximum degrees of freedom for the
 smooth term: larger values allow more flexibility and can capture finer
 structure in the data, while smaller values produce smoother, less wiggly
@@ -338,14 +342,14 @@ together in as compact a way as possible.
 }
 \details{
 The function is flexible enough to plot more than one variable at once. If
-more than one variable is chosen plots it can either show all variables on
+more than one variable is chosen it can either show all variables on
 the same plot (with different line types) \emph{on the same scale}, or (if \code{group = FALSE}) each variable in its own panels with its own scale.
 
 The general preference is not to plot two variables on the same graph with
 two different y-scales. It can be misleading to do so and difficult with more
-than two variables. If there is in interest in plotting several variables
+than two variables. If there is an interest in plotting several variables
 together that have very different scales, then it can be useful to normalise
-the data first, which can be down be setting the \code{normalise} option.
+the data first, which can be done by setting the \code{normalise} option.
 
 The user has fine control over the choice of colours, line width and line
 types used. This is useful for example, to emphasise a particular variable

@@ -82,7 +82,17 @@
   - With a lat/lon `crs` (including the default, `4326`), trajectories crossing the 180th meridian were drawn (and gridded) across the whole world. Their longitudes are now converted to 0-360 so they are continuous, and the base map is shifted to match. Data that don't cross the 180th meridian are unaffected.
   - With local projections (e.g., New Zealand Transverse Mercator, `crs = 2193`), countries far from the plotted area could be smeared into grey bands across the map. The base map is now cropped to the plotted area before it is projected.
 
-- `timePlot()` no longer errors when `windflow` is used with `group = TRUE` and no `type`.
+- `timePlot()` fixes:
+  - It no longer errors when `windflow` is used with `group = TRUE` and no `type`.
+  - `normalise` now applies within each `type` panel and `group`. Previously, series were normalised only by pollutant, e.g., with `group = "site"` all sites were scaled by the same value, and with a date only one panel was 100 on that date.
+  - `stack = TRUE` no longer drops data (with a "Removed rows" warning) for 29 February when the first year of data isn't a leap year, or around daylight saving time changes, e.g., in `"Europe/London"` time.
+  - A `type` or `group` column called `variable` or `value` now gives a clear error. Previously it gave an obscure "Names must be unique" error.
+  - `date.pad = TRUE` now works when `group` is a column in the data, padding each group separately. Previously it gave a "duplicate dates" error.
+  - The default y axis label now uses `name.pol`, rather than the column names.
+  - With `stack = TRUE` (or `type = "year"`), the returned data now have their real dates. Previously all dates were moved into the same year, as they are for plotting.
+  - `normalise` with a date now works with `Date` columns, and reads the date in the time zone of the data rather than always in GMT. It also accepts `Date` and `POSIXct` objects, and strings like `"1998-01-01"` as well as `"1/1/1998"`, like `selectByDate()`. It now warns when a series has no data near the date (its nearest value is still used), or when a series would be normalised by zero.
+  - A `name.pol` of the wrong length now gives an error. Previously, a single name for several pollutants silently gave numbered labels, e.g., `"name1"`, `"name2"`.
+  - An invalid `smooth_k` now gives a clear error, rather than failing when the smooth is fitted.
 
 - `TheilSen()` with `deseason = TRUE` now warns when the data aren't deseasonalised, i.e., when `avg.time` is `"season"` or `"year"`, or there are 2 years or fewer of monthly data. Previously `deseason` was silently ignored. Imputed months are also now drawn at the same `size` as other points, and gaps in the data no longer give "Removed rows containing missing values" warnings.
 
