@@ -56,6 +56,8 @@
 
 ## Bug Fixes
 
+- `trajLevel()` output data from `statistic = "cwt"` or `"pscf"` with `smooth = TRUE` now includes the `statistic` (and `percentile`) columns, as other statistics do.
+
 - `openColours()` fixes:
   - ColorBrewer qualitative palettes (e.g., `"Set1"`) now return their maximum number of colours by default, like other qualitative palettes, and warn when interpolated beyond it.
   - `begin` and `end` now act continuously rather than snapping to each palette's defining colours, and now also work for ColorBrewer diverging palettes.

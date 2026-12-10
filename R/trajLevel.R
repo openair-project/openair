@@ -291,30 +291,29 @@ trajLevel <- function(
 
   # without hexbin, ggplot2 drops the layer with a warning, leaving a blank plot
   if (statistic == "hexbin") {
-    rlang::check_installed("hexbin", reason = "to use `statistic = \"hexbin\"`.")
+    rlang::check_installed(
+      "hexbin",
+      reason = "to use `statistic = \"hexbin\"`."
+    )
   }
 
   if (missing(key.title)) {
-    header <- switch(
+    key.title <- switch(
       statistic,
       "frequency" = "% trajectories",
       "hexbin" = "Counts",
       "pscf" = "PSCF \nprobability",
-      "sqtba" = paste0("SQTBA \n", pollutant),
+      "sqtba" = if (is.null(.combine)) {
+        paste0("SQTBA \n", pollutant)
+      } else {
+        paste0("SQTBA \n(Normalised)\n", pollutant)
+      },
       "difference" = paste0(
         "gridded differences\n(",
         percentile,
         "th percentile)"
-      ),
-      NULL
+      )
     )
-
-    # special override for normalised SQTBA
-    if (statistic == "sqtba" && !is.null(.combine)) {
-      header <- paste0("SQTBA \n(Normalised)\n", pollutant)
-    }
-
-    key.title <- header
 
     # check if key.header / key.footer are being used
     key.title <- check_key_header(key.title, extra.args)
@@ -329,349 +328,73 @@ trajLevel <- function(
     dplyr::slice_head(n = 1, by = dplyr::all_of(c("lat", "lon", type))) |>
     sf::st_as_sf(coords = c("lon", "lat"), crs = 4326)
 
-  # bin data
-  if (statistic != "sqtba") {
+  # bin data (SQTBA works on the raw points)
+  if (statistic == "sqtba") {
+    mydata <- dplyr::select(
+      mydata,
+      dplyr::any_of(c(
+        "date",
+        "lon",
+        "lat",
+        "hour.inc",
+        type,
+        pollutant,
+        .combine
+      ))
+    )
+  } else {
     mydata$ygrid <- round_any(mydata[[lat]], lat.inc)
     mydata$xgrid <- round_any(mydata[[lon]], lon.inc)
-  } else {
-    mydata$ygrid <- mydata[[lat]]
-    mydata$xgrid <- mydata[[lon]]
-  }
-
-  if (statistic == "sqtba") {
-    mydata <-
-      dplyr::select(
-        mydata,
-        dplyr::any_of(c(
-          "date",
-          "lon",
-          "lat",
-          "hour.inc",
-          type,
-          pollutant,
-          .combine
-        ))
-      )
-  } else {
     mydata <- mydata[, c("date", "xgrid", "ygrid", "hour.inc", type, pollutant)]
   }
 
-  # grouping variables
-  vars <- c("xgrid", "ygrid", type)
+  # calculate the gridded statistic: one row per cell, with the statistic in
+  # the `pollutant` column
+  by <- c("xgrid", "ygrid", type)
+  out_data <- switch(
+    statistic,
+    frequency = ,
+    hexbin = traj_grid_frequency(mydata, pollutant, by),
+    cwt = traj_grid_cwt(mydata, pollutant, by),
+    pscf = traj_grid_pscf(mydata, pollutant, by, percentile),
+    difference = traj_grid_difference(
+      mydata,
+      pollutant,
+      by,
+      percentile,
+      min.bin
+    ),
+    sqtba = traj_grid_sqtba(
+      mydata,
+      pollutant,
+      .combine,
+      sigma,
+      lat.inc,
+      lon.inc,
+      min.bin
+    )
+  )
 
-  # plot mean concentration - CWT method
-  if (statistic == "cwt") {
-    ## calculate the mean of points in each cell
-    mydata <-
-      dplyr::summarise(
-        mydata,
-        N = length(date),
-        date = utils::head(date, 1),
-        count = mean(.data[[pollutant]], na.rm = TRUE),
-        .by = dplyr::all_of(vars)
-      )
-
-    mydata[[pollutant]] <- mydata$count
-
-    # adjust at edges
-
-    id <- which(mydata$N > 20 & mydata$N <= 80)
-    mydata[id, pollutant] <- mydata[id, pollutant] * 0.7
-
-    id <- which(mydata$N > 10 & mydata$N <= 20)
-    mydata[id, pollutant] <- mydata[id, pollutant] * 0.42
-
-    id <- which(mydata$N <= 10)
-    mydata[id, pollutant] <- mydata[id, pollutant] * 0.05
-    attr(mydata$date, "tzone") <- "GMT" ## avoid warning messages about TZ
-
-    # prep output data
-    out_data <- dplyr::ungroup(mydata) |>
-      dplyr::select(-dplyr::any_of(c("date", "count"))) |>
-      dplyr::rename("count" = "N") |>
-      dplyr::mutate(
-        statistic = statistic,
-        .before = dplyr::everything()
-      )
-
-    if (smooth) {
-      out_data <-
-        map_type(
-          out_data,
-          type = type,
-          \(x) smooth_trajgrid(x, z = pollutant)
-        )
-    }
-
-    # default is no cuts in the data
-    if (!missing(breaks)) {
-      break_opts <- resolve_break_opts(breaks, extra.args)
-      out_data <- dplyr::mutate(
-        out_data,
-        {{ pollutant }} := cut_plot_breaks(
-          .data[[pollutant]],
-          opts = break_opts
-        )
-      )
-    }
+  if (smooth) {
+    out_data <- map_type(
+      out_data,
+      type = type,
+      \(x) smooth_trajgrid(x, z = pollutant)
+    )
   }
 
-  # plot trajectory frequencies
-  if (statistic %in% c("frequency", "hexbin")) {
-    # needed for hexbinning
-    original_data <- mydata
-
-    # count % of times a cell contains a trajectory point
-    # need date for later use of type
-    mydata <- mydata |>
-      dplyr::summarise(
-        count = length(.data$date),
-        date = dplyr::first(.data$date),
-        .by = dplyr::all_of(vars)
-      ) |>
-      dplyr::mutate(
-        {{ pollutant }} := 100 * .data$count / max(.data$count)
-      )
-
-    if (smooth) {
-      mydata <-
-        map_type(
-          mydata,
-          type = type,
-          \(x) smooth_trajgrid(x, z = pollutant)
-        )
-    }
-
-    # default is to use set breaks
-    if (!missing(breaks)) {
-      break_opts <- resolve_break_opts(breaks, extra.args)
-    } else {
-      break_opts <- breakOpts(
+  # frequencies and differences are binned by default; others only if `breaks`
+  # are given
+  grid_breaks <- if (missing(breaks)) {
+    switch(
+      statistic,
+      frequency = ,
+      hexbin = breakOpts(
         breaks = c(0, 1, 5, 10, 25, 100),
         labels = c("0 to 1", "1 to 5", "5 to 10", "10 to 25", "25 to 100"),
         include.lowest = TRUE
-      ) |>
-        resolve_break_opts(extra.args = extra.args)
-    }
-
-    # cut data
-    mydata <-
-      dplyr::mutate(
-        mydata,
-        {{ pollutant }} := cut_plot_breaks(.data[[pollutant]], break_opts)
-      )
-
-    # prep output data
-    out_data <- mydata |>
-      dplyr::select(-dplyr::any_of(c("date"))) |>
-      dplyr::mutate(
-        statistic = statistic,
-        .before = dplyr::everything()
-      )
-  }
-
-  ## Poential Source Contribution Function
-  if (statistic == "pscf") {
-    ## high percentile
-    Q90 <- stats::quantile(
-      mydata[[pollutant]],
-      probs = percentile / 100,
-      na.rm = TRUE
-    )
-
-    ## calculate the proportion of points in cell with value > Q90
-    mydata <-
-      dplyr::summarise(
-        mydata,
-        N = length(date),
-        date = utils::head(date, 1),
-        count = length(which(.data[[pollutant]] > Q90)) / .data$N,
-        .by = dplyr::all_of(vars)
-      )
-
-    mydata[[pollutant]] <- mydata$count
-
-    ## ## adjust at edges
-    n <- mean(mydata$N)
-    id <- which(mydata$N > n & mydata$N <= 2 * n)
-    mydata[id, pollutant] <- mydata[id, pollutant] * 0.75
-
-    id <- which(mydata$N > (n / 2) & mydata$N <= n)
-    mydata[id, pollutant] <- mydata[id, pollutant] * 0.5
-
-    id <- which(mydata$N <= (n / 2))
-    mydata[id, pollutant] <- mydata[id, pollutant] * 0.15
-
-    # prep output data
-    out_data <- dplyr::ungroup(mydata) |>
-      dplyr::select(-dplyr::any_of(c("date", "count"))) |>
-      dplyr::rename("count" = "N") |>
-      dplyr::mutate(
-        statistic = statistic,
-        percentile = percentile,
-        .before = dplyr::everything()
-      )
-
-    if (smooth) {
-      out_data <-
-        map_type(
-          out_data,
-          type = type,
-          \(x) smooth_trajgrid(x, z = pollutant)
-        )
-    }
-
-    # default is no cuts in the data
-    if (!missing(breaks)) {
-      break_opts <- resolve_break_opts(breaks, extra.args)
-      out_data <- dplyr::mutate(
-        out_data,
-        {{ pollutant }} := cut_plot_breaks(
-          .data[[pollutant]],
-          opts = break_opts
-        )
-      )
-    }
-  }
-
-  # simplified quantitative transport bias analysis  ------------------------
-
-  if (tolower(statistic) == "sqtba") {
-    # calculate sigma
-    mydata <- mydata |>
-      dplyr::mutate(sigma = sigma * abs(.data$hour.inc)) |>
-      tidyr::drop_na({{ pollutant }})
-
-    # receptor grid
-    # use trajectory data to determine grid size - don't go to extremes
-    r_grid <- tidyr::expand_grid(
-      lat = seq(
-        round(stats::quantile(mydata$lat, probs = 0.002)),
-        round(stats::quantile(mydata$lat, probs = 0.998)),
-        by = lat.inc
       ),
-      lon = seq(
-        round(stats::quantile(mydata$lon, probs = 0.002)),
-        round(stats::quantile(mydata$lon, probs = 0.998)),
-        by = lon.inc
-      )
-    ) |>
-      as.matrix()
-
-    # just run
-    if (is.null(.combine)) {
-      mydata <- calc_sqtba(mydata, r_grid, pollutant, min.bin) |>
-        dplyr::rename({{ pollutant }} := "SQTBA")
-    } else {
-      # process by site, normalise contributions by default
-      mydata <- mydata |>
-        dplyr::group_by(dplyr::across(.combine)) |>
-        dplyr::group_modify(~ calc_sqtba(.x, r_grid, pollutant, min.bin)) |>
-        dplyr::mutate(SQTBA_norm = .data$SQTBA / mean(.data$SQTBA)) |>
-        dplyr::group_by(.data$ygrid, .data$xgrid) |>
-        dplyr::summarise(
-          SQTBA = mean(.data$SQTBA),
-          SQTBA_norm = mean(.data$SQTBA_norm)
-        ) |>
-        dplyr::ungroup() |>
-        dplyr::mutate(SQTBA_norm = .data$SQTBA_norm * mean(.data$SQTBA)) |>
-        dplyr::rename({{ pollutant }} := "SQTBA_norm")
-    }
-
-    # prep output data
-    names(mydata)[names(mydata) == "n"] <- "count"
-
-    if (smooth) {
-      mydata <-
-        map_type(
-          mydata,
-          type = type,
-          \(x) smooth_trajgrid(x, z = pollutant)
-        )
-    }
-
-    # default is no cuts in the data
-    if (!missing(breaks)) {
-      break_opts <- resolve_break_opts(breaks, extra.args)
-      mydata <- dplyr::mutate(
-        mydata,
-        {{ pollutant }} := cut_plot_breaks(
-          .data[[pollutant]],
-          opts = break_opts
-        )
-      )
-    }
-
-    out_data <- dplyr::ungroup(mydata) |>
-      dplyr::select(
-        -dplyr::any_of(c("lat_rnd", "lon_rnd", "Q", "Q_c", "SQTBA"))
-      ) |>
-      dplyr::relocate(
-        dplyr::any_of("count"),
-        .before = dplyr::all_of(pollutant)
-      ) |>
-      dplyr::relocate("xgrid", .before = "ygrid") |>
-      dplyr::mutate(
-        statistic = statistic,
-        sigma = sigma,
-        combine = .combine,
-        .before = dplyr::everything()
-      )
-  }
-
-  ## plot trajectory frequency differences e.g. top 10% concs cf. mean
-  if (statistic == "difference") {
-    ## calculate percentage of points for all data
-
-    base <-
-      dplyr::summarise(
-        mydata,
-        count = length(date),
-        date = utils::head(date, 1),
-        .by = dplyr::all_of(vars)
-      )
-
-    base[[pollutant]] <- 100 * base$count / max(base$count)
-
-    ## high percentile
-    Q90 <- stats::quantile(
-      mydata[[pollutant]],
-      probs = percentile / 100,
-      na.rm = TRUE
-    )
-
-    ## calculate percentage of points for high data
-    high <- dplyr::summarise(
-      mydata,
-      N = length(date),
-      date = utils::head(date, 1),
-      count = length(which(.data[[pollutant]] > Q90)),
-      .by = dplyr::all_of(vars)
-    )
-
-    high[[pollutant]] <- 100 * high$count / max(high$count)
-
-    ## calculate percentage absolute difference
-    mydata <- base
-    mydata[[pollutant]] <- high[[pollutant]] - mydata[[pollutant]]
-
-    ## select only if > min.bin points in grid cell
-    mydata <- dplyr::filter(mydata, .data$count >= min.bin)
-
-    if (smooth) {
-      mydata <-
-        map_type(
-          mydata,
-          type = type,
-          \(x) smooth_trajgrid(x, z = pollutant)
-        )
-    }
-
-    # default is to use set breaks
-    if (!missing(breaks)) {
-      break_opts <- resolve_break_opts(breaks, extra.args)
-    } else {
-      break_opts <- breakOpts(
+      difference = breakOpts(
         breaks = c(-Inf, -10, -5, -1, 1, 5, 10, Inf),
         labels = c(
           "<-10",
@@ -683,59 +406,62 @@ trajLevel <- function(
           ">10"
         ),
         include.lowest = TRUE
-      ) |>
-        resolve_break_opts(extra.args = extra.args)
-    }
-
-    mydata <-
-      dplyr::mutate(
-        mydata,
-        {{ pollutant }} := cut_plot_breaks(.data[[pollutant]], break_opts)
       )
-
-    # prep output data
-    out_data <- dplyr::ungroup(mydata) |>
-      dplyr::select(-dplyr::any_of(c("date"))) |>
-      dplyr::mutate(
-        statistic = statistic,
-        percentile = percentile,
-        .before = dplyr::everything()
-      )
+    )
+  } else {
+    breaks
   }
+  if (!is.null(grid_breaks)) {
+    break_opts <- resolve_break_opts(grid_breaks, extra.args)
+    out_data <- dplyr::mutate(
+      out_data,
+      !!pollutant := cut_plot_breaks(.data[[pollutant]], opts = break_opts)
+    )
+  }
+
+  # record how the statistic was calculated in the output
+  settings <- list(statistic = statistic)
+  if (statistic %in% c("pscf", "difference")) {
+    settings$percentile <- percentile
+  }
+  if (statistic == "sqtba") {
+    settings$sigma <- sigma
+    settings$combine <- .combine
+  }
+  out_data <- dplyr::mutate(
+    dplyr::ungroup(out_data),
+    !!!settings,
+    .before = dplyr::everything()
+  )
 
   # recalculate lon.inc/lat.inc based on smoothed data
   if (smooth) {
-    xtest <- dplyr::filter(out_data, .data$ygrid == .data$ygrid[[1]]) |>
-      dplyr::arrange(.data$xgrid)
-    xtest <- xtest$xgrid - dplyr::lag(xtest$xgrid)
-    lon.inc <- unique(xtest[!is.na(xtest)])[[1]]
-
-    ytest <- dplyr::filter(out_data, .data$xgrid == .data$xgrid[[1]]) |>
-      dplyr::arrange(.data$ygrid)
-    ytest <- ytest$ygrid - dplyr::lag(ytest$ygrid)
-    lat.inc <- unique(ytest[!is.na(ytest)])[[1]]
+    grid_step <- function(x) {
+      steps <- diff(sort(unique(x)))
+      steps[[1]]
+    }
+    lon.inc <- grid_step(out_data$xgrid[out_data$ygrid == out_data$ygrid[[1]]])
+    lat.inc <- grid_step(out_data$ygrid[out_data$xgrid == out_data$xgrid[[1]]])
   }
 
   # to allow for basemaps to be multicoloured, we need to work out the number of
-  # panels in the plot
-  # (one panel if there is no `type`)
-  n_types <- prod(vapply(type, function(i) nlevels(mydata[[i]]), integer(1)))
+  # panels in the plot (one panel if there is no `type`)
+  n_types <- prod(purrr::map_int(type, \(i) nlevels(mydata[[i]])))
 
-  # turn data into spatial object
+  # turn data into spatial object: a square polygon around each grid centre
   out_data_sf <-
     out_data |>
     dplyr::mutate(
       geometry = purrr::map2(
         .data$xgrid,
         .data$ygrid,
-        ~ {
-          # build a square polygon around each grid centre
+        \(x, y) {
           sf::st_polygon(list(rbind(
-            c(.x - lon.inc / 2, .y - lat.inc / 2),
-            c(.x + lon.inc / 2, .y - lat.inc / 2),
-            c(.x + lon.inc / 2, .y + lat.inc / 2),
-            c(.x - lon.inc / 2, .y + lat.inc / 2),
-            c(.x - lon.inc / 2, .y - lat.inc / 2)
+            c(x - lon.inc / 2, y - lat.inc / 2),
+            c(x + lon.inc / 2, y - lat.inc / 2),
+            c(x + lon.inc / 2, y + lat.inc / 2),
+            c(x - lon.inc / 2, y + lat.inc / 2),
+            c(x - lon.inc / 2, y - lat.inc / 2)
           )))
         }
       )
@@ -748,6 +474,19 @@ trajLevel <- function(
   bbox <- sf::st_bbox(out_data_sf)
   extra.args$xlim <- extra.args$xlim %||% unname(bbox[c(1, 3)])
   extra.args$ylim <- extra.args$ylim %||% unname(bbox[c(2, 4)])
+
+  worldmap <- function(...) {
+    layer_worldmap(
+      n_maps = n_types,
+      map.res = map.res,
+      map.cols = map.cols,
+      map.border = map.border,
+      map.lwd = map.lwd,
+      map.lty = map.lty,
+      shift_lon = unwrapped$shifted,
+      ...
+    )
+  }
 
   # base plot & themes
   thePlot <- ggplot2::ggplot(data = out_data_sf) +
@@ -771,30 +510,20 @@ trajLevel <- function(
       fill = key.title
     )
 
-  # add map if requested
+  # filled map underneath the data
   if (map) {
     thePlot <- thePlot +
-      layer_worldmap(
-        crs,
-        n_maps = n_types,
-        map.res = map.res,
+      worldmap(
+        crs = crs,
         map.fill = map.fill,
-        map.cols = map.cols,
-        map.border = map.border,
         map.alpha = map.alpha,
-        map.lwd = map.lwd,
-        map.lty = map.lty,
         xlim = extra.args$xlim,
-        ylim = extra.args$ylim,
-        shift_lon = unwrapped$shifted
+        ylim = extra.args$ylim
       )
   }
 
-  # each statistic needs different handling
-  is_discrete <- is.factor(out_data_sf[[pollutant]])
-
-  # gridded statistics, binned (discrete) or continuous
   if (statistic != "hexbin") {
+    # gridded statistics, binned (discrete) or continuous
     thePlot <-
       thePlot +
       ggplot2::geom_sf(
@@ -804,7 +533,7 @@ trajLevel <- function(
         show.legend = TRUE
       ) +
       scale_fill_openair(
-        is_discrete,
+        is.factor(out_data_sf[[pollutant]]),
         cols = cols,
         key.position = key.position,
         levels = levels(out_data_sf[[pollutant]]),
@@ -814,25 +543,16 @@ trajLevel <- function(
         limits = limits,
         transform = get_scale_transform(trans)
       )
-  }
 
-  # scales & guides
-  if (statistic != "hexbin") {
+    # map borders on top of the data
     if (map) {
       thePlot <- thePlot +
-        layer_worldmap(
-          crs,
-          n_maps = n_types,
-          map.res = map.res,
+        worldmap(
+          crs = crs,
           map.fill = FALSE,
-          map.cols = map.cols,
-          map.border = map.border,
           map.alpha = 0,
-          map.lwd = map.lwd,
-          map.lty = map.lty,
           xlim = extra.args$xlim,
-          ylim = extra.args$ylim,
-          shift_lon = unwrapped$shifted
+          ylim = extra.args$ylim
         )
     }
 
@@ -857,20 +577,15 @@ trajLevel <- function(
         breaks = scales::breaks_pretty(grid.ny),
         expand = c(0, 0)
       )
-  }
-
-  # hexbin needs separate handling - everything needs to be set as lat/lng as
-  # ggplot2 needs to transform everything simultaneously
-  if (statistic == "hexbin") {
-    missing_breaks <- missing(breaks)
-
-    # default is no cuts in the data
+  } else {
+    # hexbin needs separate handling - everything needs to be set as lat/lng as
+    # ggplot2 needs to transform everything simultaneously
     break_opts <- resolve_break_opts(breaks, extra.args)
 
     thePlot <-
       thePlot +
       ggplot2::geom_hex(
-        data = original_data,
+        data = mydata,
         show.legend = TRUE,
         ggplot2::aes(
           x = .data$xgrid,
@@ -883,18 +598,7 @@ trajLevel <- function(
 
     if (map) {
       thePlot <- thePlot +
-        layer_worldmap(
-          crs = 4326,
-          n_maps = n_types,
-          map.res = map.res,
-          map.fill = FALSE,
-          map.cols = map.cols,
-          map.border = map.border,
-          map.alpha = map.alpha,
-          map.lwd = map.lwd,
-          map.lty = map.lty,
-          shift_lon = unwrapped$shifted
-        )
+        worldmap(crs = 4326, map.fill = FALSE, map.alpha = map.alpha)
     }
 
     if (origin) {
@@ -964,6 +668,146 @@ trajLevel <- function(
     data = out_data,
     draw = plot
   )
+}
+
+# Gridded statistics ------------------------------------------------------
+#
+# Each takes the binned trajectory points and returns one row per grid cell
+# (`by`): the cell, the number of points in it (`count`) and the statistic, in
+# the `pollutant` column.
+
+# Percentage of trajectory points in each cell, relative to the busiest cell
+traj_grid_frequency <- function(mydata, pollutant, by) {
+  mydata |>
+    dplyr::summarise(count = length(.data$date), .by = dplyr::all_of(by)) |>
+    dplyr::mutate(!!pollutant := 100 * .data$count / max(.data$count))
+}
+
+# Concentration weighted trajectory: mean concentration in each cell,
+# down-weighted where there are few points
+traj_grid_cwt <- function(mydata, pollutant, by) {
+  out <- dplyr::summarise(
+    mydata,
+    count = length(.data$date),
+    !!pollutant := mean(.data[[pollutant]], na.rm = TRUE),
+    .by = dplyr::all_of(by)
+  )
+  weight <- dplyr::case_when(
+    out$count <= 10 ~ 0.05,
+    out$count <= 20 ~ 0.42,
+    out$count <= 80 ~ 0.7,
+    .default = 1
+  )
+  out[[pollutant]] <- out[[pollutant]] * weight
+  out
+}
+
+# Potential source contribution function: proportion of points in each cell
+# above the `percentile` of concentrations, down-weighted where there are fewer
+# points than average
+traj_grid_pscf <- function(mydata, pollutant, by, percentile) {
+  q <- stats::quantile(
+    mydata[[pollutant]],
+    probs = percentile / 100,
+    na.rm = TRUE
+  )
+  out <- dplyr::summarise(
+    mydata,
+    count = length(.data$date),
+    !!pollutant := length(which(.data[[pollutant]] > q)) / .data$count,
+    .by = dplyr::all_of(by)
+  )
+  n <- mean(out$count)
+  weight <- dplyr::case_when(
+    out$count <= n / 2 ~ 0.15,
+    out$count <= n ~ 0.5,
+    out$count <= 2 * n ~ 0.75,
+    .default = 1
+  )
+  out[[pollutant]] <- out[[pollutant]] * weight
+  out
+}
+
+# Difference between the frequencies of points above the `percentile` of
+# concentrations and of all points, for cells with at least `min.bin` points
+traj_grid_difference <- function(mydata, pollutant, by, percentile, min.bin) {
+  q <- stats::quantile(
+    mydata[[pollutant]],
+    probs = percentile / 100,
+    na.rm = TRUE
+  )
+  out <- dplyr::summarise(
+    mydata,
+    count = length(.data$date),
+    high = length(which(.data[[pollutant]] > q)),
+    .by = dplyr::all_of(by)
+  )
+  out[[pollutant]] <- 100 *
+    out$high /
+    max(out$high) -
+    100 * out$count / max(out$count)
+  out$high <- NULL
+  dplyr::filter(out, .data$count >= min.bin)
+}
+
+# Simplified quantitative transport bias analysis, on a receptor grid covering
+# the trajectories. With `.combine`, each receptor's contributions are
+# normalised before averaging.
+traj_grid_sqtba <- function(
+  mydata,
+  pollutant,
+  .combine,
+  sigma,
+  lat.inc,
+  lon.inc,
+  min.bin
+) {
+  mydata <- mydata |>
+    dplyr::mutate(sigma = .env$sigma * abs(.data$hour.inc)) |>
+    tidyr::drop_na(dplyr::all_of(pollutant))
+
+  # use trajectory data to determine grid size - don't go to extremes
+  grid_seq <- function(x, inc) {
+    seq(
+      round(stats::quantile(x, probs = 0.002)),
+      round(stats::quantile(x, probs = 0.998)),
+      by = inc
+    )
+  }
+  r_grid <- tidyr::expand_grid(
+    lat = grid_seq(mydata$lat, lat.inc),
+    lon = grid_seq(mydata$lon, lon.inc)
+  ) |>
+    as.matrix()
+
+  out <- if (is.null(.combine)) {
+    calc_sqtba(mydata, r_grid, pollutant, min.bin) |>
+      dplyr::rename(!!pollutant := "SQTBA")
+  } else {
+    mydata |>
+      dplyr::group_by(dplyr::across(.combine)) |>
+      dplyr::group_modify(~ calc_sqtba(.x, r_grid, pollutant, min.bin)) |>
+      dplyr::mutate(SQTBA_norm = .data$SQTBA / mean(.data$SQTBA)) |>
+      dplyr::group_by(.data$ygrid, .data$xgrid) |>
+      dplyr::summarise(
+        SQTBA = mean(.data$SQTBA),
+        SQTBA_norm = mean(.data$SQTBA_norm)
+      ) |>
+      dplyr::ungroup() |>
+      dplyr::mutate(SQTBA_norm = .data$SQTBA_norm * mean(.data$SQTBA)) |>
+      dplyr::rename(!!pollutant := "SQTBA_norm")
+  }
+
+  out |>
+    dplyr::rename(dplyr::any_of(c(count = "n"))) |>
+    dplyr::select(
+      -dplyr::any_of(c("lat_rnd", "lon_rnd", "Q", "Q_c", "SQTBA"))
+    ) |>
+    dplyr::relocate(
+      dplyr::any_of("count"),
+      .before = dplyr::all_of(pollutant)
+    ) |>
+    dplyr::relocate("xgrid", .before = "ygrid")
 }
 
 # SQTBA functions -------------------------------------------------------

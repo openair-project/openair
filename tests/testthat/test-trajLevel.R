@@ -178,3 +178,14 @@ test_that("sqtba with non-default type raises an error", {
     regexp = "type"
   )
 })
+
+test_that("smoothed output keeps the statistic columns", {
+  expect_true("statistic" %in% names(tl_cwt_s$data))
+  expect_true(all(c("statistic", "percentile") %in% names(tl_pscf_s$data)))
+})
+
+test_that("pollutant can be passed as a variable", {
+  p <- "nox"
+  out <- trajLevel(traj, pollutant = p, statistic = "cwt", map = FALSE, plot = FALSE)
+  expect_true("nox" %in% names(out$data))
+})
