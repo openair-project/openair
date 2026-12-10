@@ -307,19 +307,20 @@ timeAverage <- function(
 
 #' Checks relevant timeAverage inputs
 #' @noRd
-validate_timeaverage_inputs <- function(data.thresh, percentile, statistic) {
+validate_timeaverage_inputs <- function(
+  data.thresh,
+  percentile,
+  statistic,
+  call = rlang::caller_env()
+) {
   # Percentile
   if (!is.na(percentile)) {
-    if (percentile < 0 || percentile > 100) {
-      cli::cli_abort("Percentile range, {percentile}, outside {0L}-{100L}")
-    }
+    check_percentage(percentile, call = call)
     percentile <- percentile / 100
   }
 
   # Data Threshold
-  if (data.thresh < 0 || data.thresh > 100) {
-    cli::cli_abort("Data capture range, {data.thresh}, outside {0L}-{100L}")
-  }
+  check_percentage(data.thresh, call = call)
   data.thresh <- data.thresh / 100
 
   # Statistic

@@ -263,7 +263,6 @@ TheilSen <- function(
     progress = !silent
   )
 
-
   # 3. Calculate Theil-Sen statistics (Bootstrap)
   split.data <- mydata |>
     dplyr::group_by(dplyr::across(dplyr::all_of(type))) |>
@@ -667,8 +666,7 @@ build_theilsen_plot <- function(
       type,
       extra.args,
       auto.text = auto.text,
-      drop = FALSE,
-      wd.res = extra.args$wd.res %||% 8
+      drop = FALSE
     ) +
     scale_x_openair_date(
       date.breaks = date.breaks,

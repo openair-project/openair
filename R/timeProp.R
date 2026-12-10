@@ -283,8 +283,7 @@ timeProp <- function(
       type,
       extra.args,
       auto.text,
-      drop = TRUE,
-      wd.res = extra.args$wd.res %||% 8
+      drop = TRUE
     )
 
   # make key full width/height

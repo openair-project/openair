@@ -387,7 +387,6 @@ distPlot <- function(
       extra.args = extra.args,
       auto.text = auto.text,
       drop = FALSE,
-      wd.res = extra.args$wd.res %||% 8,
       wd_layout = identical(type, "wd")
     ) +
     labs_openair(

@@ -607,8 +607,7 @@ TaylorDiagram <- function(
       type,
       extra.args,
       auto.text = auto.text,
-      drop = FALSE,
-      wd.res = extra.args$wd.res %||% 8
+      drop = FALSE
     )
 
   # if two sets of model data are present, then show the change in model

@@ -597,7 +597,6 @@ variationPlot <- function(
       extra.args,
       auto.text = auto.text,
       drop = FALSE,
-      wd.res = extra.args$wd.res %||% 8,
       wd_layout = identical(type, "wd")
     ) +
     labs_openair(
@@ -683,9 +682,7 @@ variationPlot <- function(
   }
 
   # add geometries
-  if (
-    is.numeric(mydata$x) && !(x == "hour" && identical(group, "daylight"))
-  ) {
+  if (is.numeric(mydata$x) && !(x == "hour" && identical(group, "daylight"))) {
     if (x == "hour") {
       xbreaks <- c(seq(0, 20, 4), 23)
     } else if (x == "week") {

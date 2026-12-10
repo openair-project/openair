@@ -174,25 +174,7 @@ trajPlot <- function(
   if (missing(cols)) {
     cols <- get_theme_cols(cols, theme, "seq")
   }
-  map_defaults <- get_theme_map(theme)
-  if (missing(map.cols)) {
-    map.cols <- map_defaults$fill
-  }
-  if (missing(map.border)) {
-    map.border <- map_defaults$border
-  }
-  if (missing(map.lwd)) {
-    map.lwd <- map_defaults$lwd
-  }
-  if (missing(map.lty)) {
-    map.lty <- map_defaults$lty
-  }
-  if (missing(map.alpha)) {
-    map.alpha <- map_defaults$alpha
-  }
-  if (missing(grid.col)) {
-    grid.col <- map_defaults$grid
-  }
+  set_theme_map_args(theme)
 
   # favour group over pollutant - set a flag to see if `cutData()` is needed
   group_is_pollutant <- !is.null(pollutant) && is.null(group)
@@ -341,8 +323,7 @@ trajPlot <- function(
     get_facet(
       type,
       extra.args,
-      auto.text = auto.text,
-      wd.res = extra.args$wd.res %||% 8
+      auto.text = auto.text
     ) +
     labs_openair(
       extra.args,

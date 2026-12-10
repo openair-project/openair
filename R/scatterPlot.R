@@ -1131,8 +1131,7 @@ finish_scatter_plot <- function(
       type,
       extra.args,
       auto.text = auto.text,
-      drop = FALSE,
-      wd.res = extra.args$wd.res %||% 8
+      drop = FALSE
     ) +
     theme_openair(
       theme = theme,

@@ -69,11 +69,7 @@ rollingMean <- function(
   }
 
   # data.thresh must be between 0 & 100
-  if (data.thresh < 0 || data.thresh > 100) {
-    cli::cli_abort(
-      "{.arg data.thresh} must be between {.val {0L}} and {.val {100L}}."
-    )
-  }
+  check_percentage(data.thresh)
 
   # pollutant should be numeric
   mydata <- check_numeric(mydata, vars = pollutant)

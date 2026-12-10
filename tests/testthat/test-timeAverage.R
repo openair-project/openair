@@ -214,7 +214,7 @@ test_that("invalid statistic raises an error", {
 test_that("data.thresh outside [0, 100] raises an error", {
   expect_error(
     timeAverage(dat, avg.time = "day", data.thresh = 101, progress = FALSE),
-    regexp = "capture"
+    regexp = "data.thresh"
   )
 })
 
@@ -227,7 +227,7 @@ test_that("percentile outside [0, 100] raises an error", {
       percentile = 110,
       progress = FALSE
     ),
-    regexp = "Percentile"
+    regexp = "percentile.*between"
   )
 })
 

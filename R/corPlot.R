@@ -483,8 +483,7 @@ corPlot <- function(
     get_facet(
       type,
       extra.args,
-      auto.text = auto.text,
-      wd.res = extra.args$wd.res %||% 8
+      auto.text = auto.text
     ) +
     theme_openair(
       theme = theme,

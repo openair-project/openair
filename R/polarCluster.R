@@ -342,11 +342,7 @@ polarCluster <-
       ) +
       annotate_compass_points(
         points = compass.points,
-        size = ifelse(
-          extra.args$annotate %||% TRUE,
-          if (is.null(extra.args$fontsize)) 3 else extra.args$fontsize / 3,
-          0
-        ),
+        extra.args = extra.args,
         theme = theme
       ) +
       labs_openair(
@@ -357,8 +353,7 @@ polarCluster <-
       get_facet(
         if (dplyr::n_distinct(results.grid$nclust) > 1) "nclust",
         extra.args = extra.args,
-        auto.text = auto.text,
-        wd.res = extra.args$wd.res %||% 8
+        auto.text = auto.text
       ) +
       ggplot2::guides(
         colour = guide_openair(

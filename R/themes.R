@@ -130,6 +130,27 @@ get_theme_col_na <- function(col.na, theme) {
   }
 }
 
+# In the calling function, set any map arguments the user hasn't supplied
+# (`map.cols`, `map.border`, `map.lwd`, `map.lty`, `map.alpha`, `grid.col`) to
+# the defaults for `theme`
+set_theme_map_args <- function(theme, env = rlang::caller_env()) {
+  defaults <- get_theme_map(theme)
+  args <- c(
+    map.cols = "fill",
+    map.border = "border",
+    map.lwd = "lwd",
+    map.lty = "lty",
+    map.alpha = "alpha",
+    grid.col = "grid"
+  )
+  for (arg in names(args)) {
+    if (eval(call("missing", as.name(arg)), env)) {
+      assign(arg, defaults[[args[[arg]]]], envir = env)
+    }
+  }
+  invisible()
+}
+
 get_theme_map <- function(theme) {
   theme <- theme %||% "default"
 

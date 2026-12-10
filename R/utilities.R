@@ -138,6 +138,23 @@ check_has_data <- function(mydata, vars, call = rlang::caller_env()) {
   invisible(mydata)
 }
 
+#' Check a percentage argument (e.g., `data.thresh` or `percentile`) is between
+#' 0 and 100
+#' @noRd
+check_percentage <- function(
+  x,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  if (!is.numeric(x) || anyNA(x) || any(x < 0 | x > 100)) {
+    cli::cli_abort(
+      "{.arg {arg}} must be between {.val {0L}} and {.val {100L}}.",
+      call = call
+    )
+  }
+  invisible(x)
+}
+
 #' Normalise a user-supplied `type`, so that no conditioning is always `NULL`
 #'
 #' `"default"` is still accepted from users for backwards compatibility, and is

@@ -3,13 +3,13 @@
 # work out the faceting strategy. `wd_layout` controls whether a single `type`
 # is laid out as a compass (via `facet_wd()`); by default this is inferred from
 # the column name, but functions which rename the `type` column (e.g.,
-# `variationPlot()`) need to set it explicitly
+# `variationPlot()`) need to set it explicitly. The compass layout uses the
+# resolution of the `wd` bins, `wd.res` in `...` (passed to `cutData()`).
 get_facet <- function(
   type,
   extra.args,
   auto.text,
   drop = FALSE,
-  wd.res = 8,
   wd_layout = NULL
 ) {
   fun <- NULL
@@ -34,7 +34,7 @@ get_facet <- function(
             axes = extra.args$axes %||% "margins",
             axis.labels = extra.args$axis.labels %||% "all",
             strip.position = strip.position,
-            resolution = wd.res
+            resolution = extra.args$wd.res %||% 8
           )
       } else {
         fun <-
@@ -479,17 +479,22 @@ get_scale_transform <- function(
 
 # Layers ------------------------------------------------------------------
 
+# Compass point labels around a polar plot, sized from `extra.args$fontsize`.
+# Nothing is drawn if `annotate` (by default `extra.args$annotate`) is `FALSE`.
 annotate_compass_points <- function(
-  size,
+  extra.args,
   theme,
   labels = c("N", "E", "S", "W"),
-  points = NULL
+  points = NULL,
+  annotate = extra.args$annotate %||% TRUE
 ) {
   points <- resolve_compass_points(points)
 
-  if (points == 0) {
+  if (!annotate || points == 0) {
     return(NULL)
   }
+
+  size <- if (is.null(extra.args$fontsize)) 3 else extra.args$fontsize / 3
 
   theme <- theme %||% "default"
   if (ggplot2::is_theme(theme)) {

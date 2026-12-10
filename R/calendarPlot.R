@@ -388,7 +388,6 @@ calendarPlot <-
       ) |>
         dplyr::mutate(date = lubridate::as_date(.data$date))
 
-
       # replace with parallel max
       mydata <- dplyr::left_join(
         dplyr::select(mydata, !dplyr::any_of(c("ws", "wd"))),
@@ -562,8 +561,7 @@ calendarPlot <-
         type,
         extra.args,
         auto.text = auto.text,
-        drop = remove.empty,
-        wd.res = extra.args$wd.res %||% 8
+        drop = remove.empty
       ) +
       ggplot2::coord_cartesian(expand = FALSE, ratio = 1) +
       theme_openair(

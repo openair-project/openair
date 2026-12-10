@@ -1064,11 +1064,7 @@ polarPlot <-
       ) +
       annotate_compass_points(
         points = compass.points,
-        size = ifelse(
-          extra.args$annotate,
-          if (is.null(extra.args$fontsize)) 3 else extra.args$fontsize / 3,
-          0
-        ),
+        extra.args = extra.args,
         theme = theme
       ) +
       labs_openair(
@@ -1081,8 +1077,7 @@ polarPlot <-
       get_facet(
         type,
         extra.args = extra.args,
-        auto.text = auto.text,
-        wd.res = extra.args$wd.res %||% 8
+        auto.text = auto.text
       )
 
     newdata <- plot_data

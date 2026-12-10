@@ -427,8 +427,7 @@ smoothTrend <- function(
       type = type,
       extra.args = extra.args,
       auto.text = auto.text,
-      drop = TRUE,
-      wd.res = extra.args$wd.res %||% 8
+      drop = TRUE
     ) +
     labs_openair(
       extra.args,
@@ -538,7 +537,6 @@ prepare_smoothtrend_data <- function(
       progress = progress
     ))
   }
-
 
   # return data
   mydata

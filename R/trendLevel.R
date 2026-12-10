@@ -324,11 +324,7 @@ trendLevel <- function(
       }
 
       if (statistic == "percentile") {
-        if (percentile < 0 || percentile > 100) {
-          cli::cli_abort(
-            "{.arg percentile} must be between {.val {0}} and {.val {100}}."
-          )
-        }
+        check_percentage(percentile)
         probs <- percentile / 100
         stat.fun <- function(x, ...) {
           stats::quantile(x, probs = probs, names = FALSE, ...)
@@ -540,8 +536,7 @@ trendLevel <- function(
       type,
       extra.args = extra.args,
       auto.text = auto.text,
-      drop = drop.unused.types,
-      wd.res = extra.args$wd.res %||% 8
+      drop = drop.unused.types
     )
 
   # make key full width/height

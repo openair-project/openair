@@ -278,8 +278,7 @@ conditionalEval <- function(
       get_facet(
         type,
         extra.args,
-        auto.text,
-        wd.res = extra.args$wd.res %||% 8
+        auto.text
       ) +
       theme_openair(
         theme = theme,
@@ -409,8 +408,7 @@ conditionalEval <- function(
       get_facet(
         type,
         extra.args,
-        auto.text,
-        wd.res = extra.args$wd.res %||% 8
+        auto.text
       )
     } else {
       ggplot2::facet_wrap(

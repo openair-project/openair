@@ -460,7 +460,6 @@ timePlot <- function(
     type <- c(type, "year")
   }
 
-
   # no legend for a single series, but keep the legend area if the windflow
   # legend needs it
   theGuide <- if (n_groups == 1) {
@@ -577,8 +576,7 @@ timePlot <- function(
       type,
       extra.args,
       auto.text = auto.text,
-      drop = FALSE,
-      wd.res = extra.args$wd.res %||% 8
+      drop = FALSE
     ) +
     ggplot2::coord_cartesian(
       xlim = extra.args$xlim,
@@ -788,7 +786,6 @@ time_average_timeplot_data <- function(
       )
     }
   }
-
 
   # need to flag if ws/wd are being plotted *and* used for windflow
   flag_wind_pollutant <- windflow$windflow &&

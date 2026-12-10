@@ -648,19 +648,14 @@ polarAnnulus <-
       ) +
       annotate_compass_points(
         points = compass.points,
-        size = ifelse(
-          extra.args$annotate %||% TRUE,
-          if (is.null(extra.args$fontsize)) 3 else extra.args$fontsize / 3,
-          0
-        ),
+        extra.args = extra.args,
         theme = theme
       ) +
       get_facet(
         type = type,
         extra.args = extra.args,
         auto.text = auto.text,
-        drop = FALSE,
-        wd.res = extra.args$wd.res %||% 8
+        drop = FALSE
       ) +
       ggplot2::guides(
         r = ggplot2::guide_axis(check.overlap = TRUE)

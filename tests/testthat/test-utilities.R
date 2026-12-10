@@ -158,3 +158,39 @@ test_that("group and proportion accept NULL, and old 'no group' values", {
     prop$data
   )
 })
+
+test_that("check_percentage() accepts 0-100 and names the argument otherwise", {
+  expect_no_error(check_percentage(0))
+  expect_no_error(check_percentage(c(50, 100)))
+  data.thresh <- 120
+  expect_error(check_percentage(data.thresh), "data.thresh")
+  expect_error(check_percentage(-1), "between")
+  expect_error(check_percentage(NA_real_), "between")
+  expect_error(
+    rollingMean(mydata[1:100, ], "nox", data.thresh = 101),
+    "data.thresh"
+  )
+  expect_error(
+    timeAverage(mydata[1:100, ], "day", data.thresh = 200),
+    "data.thresh"
+  )
+})
+
+test_that("set_theme_map_args() fills only the missing map arguments", {
+  f <- function(theme, map.cols, map.border, map.lwd, map.lty, map.alpha, grid.col) {
+    set_theme_map_args(theme)
+    list(map.cols, map.border, map.lwd, map.lty, map.alpha, grid.col)
+  }
+  defaults <- get_theme_map("dark")
+  out <- f("dark", map.cols = "red", grid.col = "green")
+  expect_equal(out[[1]], "red")
+  expect_equal(out[[6]], "green")
+  expect_equal(out[[2]], defaults$border)
+  expect_equal(out[[3]], defaults$lwd)
+})
+
+test_that("annotate_compass_points() draws nothing when annotate is FALSE", {
+  expect_null(annotate_compass_points(list(annotate = FALSE), theme = NULL))
+  expect_null(annotate_compass_points(list(), theme = NULL, annotate = FALSE))
+  expect_false(is.null(annotate_compass_points(list(), theme = NULL)))
+})

@@ -530,8 +530,7 @@ windRose <- function(
         type,
         extra.args,
         auto.text = auto.text,
-        drop = FALSE,
-        wd.res = extra.args$wd.res %||% 8
+        drop = FALSE
       )
 
     if (annotate) {
@@ -571,11 +570,7 @@ windRose <- function(
       thePlot <- thePlot +
         annotate_compass_points(
           points = compass.points,
-          size = if (is.null(extra.args$fontsize)) {
-            3
-          } else {
-            extra.args$fontsize / 3
-          },
+          extra.args = extra.args,
           theme = theme
         )
     }
@@ -867,8 +862,7 @@ windRose <- function(
       type,
       extra.args,
       auto.text = auto.text,
-      drop = FALSE,
-      wd.res = extra.args$wd.res %||% 8
+      drop = FALSE
     )
 
   if (normalise) {
@@ -967,7 +961,7 @@ windRose <- function(
     thePlot <- thePlot +
       annotate_compass_points(
         points = compass.points,
-        size = if (is.null(extra.args$fontsize)) 3 else extra.args$fontsize / 3,
+        extra.args = extra.args,
         theme = theme
       )
   }
