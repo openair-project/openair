@@ -210,6 +210,11 @@
 
 ### Bug Fixes
 
+- [`trajLevel()`](https://openair-project.github.io/openair/reference/trajLevel.md)
+  output data from `statistic = "cwt"` or `"pscf"` with `smooth = TRUE`
+  now includes the `statistic` (and `percentile`) columns, as other
+  statistics do.
+
 - [`openColours()`](https://openair-project.github.io/openair/reference/openColours.md)
   fixes:
 
