@@ -56,6 +56,13 @@
 
 ## Bug Fixes
 
+- `openColours()` fixes:
+  - ColorBrewer qualitative palettes (e.g., `"Set1"`) now return their maximum number of colours by default, like other qualitative palettes, and warn when interpolated beyond it.
+  - `begin` and `end` now act continuously rather than snapping to each palette's defining colours, and now also work for ColorBrewer diverging palettes.
+  - `begin` and `end` now select a subset of the colours of qualitative palettes, e.g., `openColours("okabeito", end = 0.9)` drops its final black.
+  - With `direction = -1`, all qualitative palettes now reverse their first `n` colours, as ColorBrewer palettes did; others previously took the last `n` colours.
+  - `n` is now validated, and invalid `scheme` values give clearer errors.
+
 - `timeAverage()` no longer merges repeated clock times when the clocks go back, e.g., 01:00 BST and 01:00 GMT in data in `"Europe/London"` time, which were previously averaged as one period. Output is now always sorted by date.
 
 - `timeAverage()` now adds `NA` rows for missing periods in data with daylight saving time, as it already did for data in UTC/GMT.

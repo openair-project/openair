@@ -38,19 +38,22 @@ maximum number of colours available for that scheme.}
 \item{alpha}{The alpha transparency level (between \code{0} and \code{1}) for the
 colours. \code{0} is fully transparent, and \code{1} is fully opaque.}
 
-\item{begin, end}{For sequential schemes, the fraction (between \code{0} and \code{1})
-of the colour scheme to use. For example, if \code{begin = 0.2} and \code{end = 0.8},
-only the middle 60\% of the colour scheme will be used. This can be useful
-for avoiding very light or dark colours at the ends of schemes.}
+\item{begin, end}{The fraction (between \code{0} and \code{1}) of the colour scheme to
+use. For example, if \code{begin = 0.2} and \code{end = 0.8}, only the middle 60\% of
+the colour scheme will be used. This can be useful for avoiding very light
+or dark colours at the ends of schemes. For qualitative schemes, this
+selects the colours to use, rounded to whole colours; e.g.,
+\code{openColours("okabeito", end = 0.9)} drops the last (black) of its nine
+colours. \code{n} is then taken from the selected colours.}
 
 \item{direction}{The order of the colours. \code{1} is the default and gives the
 normal order. \code{-1} will reverse the order of the colours.}
 
 \item{saturation}{The saturation of the colours, between \code{0} (completely
-desaturated, i.e., grey) and \code{1} (completely saturated). The default is
-\code{0.5}, which gives the original saturation of the colours. Values less than
-\code{0.5} will make the colours more desaturated (greyer), and values greater
-than \code{0.5} will make the colours more saturated (vibrant).}
+desaturated, i.e., grey) and \code{1} (double the original saturation). The
+default is \code{0.5}, which gives the original saturation of the colours.
+Values less than \code{0.5} will make the colours more desaturated (greyer), and
+values greater than \code{0.5} will make the colours more saturated (vibrant).}
 
 \item{lightness}{The lightness of the colours, between \code{0} (completely black)
 and \code{1} (completely white). The default is \code{0.5}, which gives the original
@@ -61,7 +64,7 @@ darker, and values greater than \code{0.5} will make the colours brighter.}
 A character vector of hex codes
 }
 \description{
-This in primarily an internal openair function to make it easy for users to
+This is primarily an internal openair function to make it easy for users to
 select particular colour schemes, or define their own range of colours of a
 user-defined length. \code{openColours()} and \code{openColors()} are synonyms.
 }
@@ -69,21 +72,32 @@ user-defined length. \code{openColours()} and \code{openColors()} are synonyms.
 
 
 The following schemes are made available by \code{openColours()}. This list is
-also available as a table by using \code{openSchemes()}.
+also available as a table by using \code{\link[=openSchemes]{openSchemes()}}.
 
 \strong{Sequential Colours:}
 \itemize{
 \item "default", "increment", "heat", "jet", "turbo", "hue", "greyscale".
 \item Simplified versions of the \code{viridis} colours: "viridis", "plasma",
-"magma", "inferno", "cividis", "turbo", "rocket" and "mako".
+"magma", "inferno", "cividis", "rocket" and "mako".
 \item Simplified versions of the \code{RColorBrewer} sequential palettes: "Blues", "BuGn",
 "BuPu", "GnBu", "Greens", "Greys", "Oranges", "OrRd", "PuBu", "PuBuGn",
 "PuRd", "Purples", "RdPu", "Reds", "YlGn", "YlGnBu", "YlOrBr", "YlOrRd".
 \item Simplified versions of Fabio Crameri's sequential palettes: "acton",
-"bamO", "bamako", "batlow", "batlowK", "batlowW", "bilbao", "brocO",
-"buda", "corkO", "davos", "devon", "glasgow", "grayC", "hawaii", "imola",
-"lajolla", "lapaz", "lipari", "navia", "naviaW", "nuuk", "oslo", "romaO",
-"tokyo", "turku", "vikO".
+"bamako", "batlow", "batlowK", "batlowW", "bilbao", "buda", "davos",
+"devon", "glasgow", "grayC", "hawaii", "imola", "lajolla", "lapaz",
+"lipari", "navia", "naviaW", "nuuk", "oslo", "tokyo", "turku".
+}
+
+\strong{Multi-Sequential Palettes:}
+\itemize{
+\item Simplified versions of Fabio Crameri's multi-sequential palettes:
+"bukavu", "fes", "oleron".
+}
+
+\strong{Cyclic Palettes:}
+\itemize{
+\item Simplified versions of Fabio Crameri's cyclic palettes: "bamO",
+"batlowO", "brocO", "corkO", "romaO", "vikO".
 }
 
 \strong{Diverging Palettes:}
@@ -91,14 +105,14 @@ also available as a table by using \code{openSchemes()}.
 \item Simplified versions of the \code{RColorBrewer} diverging palettes: "BrBG",
 "PiYG", "PRGn", "PuOr", "RdBu", "RdGy", "RdYlBu", "RdYlGn", "Spectral".
 \item Simplified versions of Fabio Crameri's diverging palettes: "bam",
-"berlin", "broc", "cork", "lisbon", "managua", "roma", "tofino", "vanimo",
-"vik"
+"berlin", "broc", "cork", "delphi", "lisbon", "managua", "roma", "ston",
+"tofino", "vanimo", "vik".
 }
 
 \strong{Qualitative Palettes:}
 \itemize{
-\item Simplified versions of the \code{RColorBrewer} qualitative palettes:
-"Accent", "Dark2", "Paired", "Pastel1", "Pastel2", "Set1", "Set2", "Set3".
+\item The \code{RColorBrewer} qualitative palettes: "Accent", "Dark2", "Paired",
+"Pastel1", "Pastel2", "Set1" (or "brewer1"), "Set2", "Set3".
 \item "okabeito" (or "cbPalette"), a colour-blind safe palette based on
 the work of Masataka Okabe and Kei Ito (\url{https://jfly.uni-koeln.de/color/})
 \item "tol.bright" (or "tol"), "tol.highcontrast", "tol.vibrant", "tol.muted",
@@ -173,8 +187,8 @@ DAQI Colours: \url{https://check-air-quality.service.gov.uk/}
 UK Government Analysis Function:
 \url{https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-colours-in-charts/}
 
-Fabio Crameri's Color Schemes: Crameri, F. 2023. Scientific Colour Maps.
-Zenodo. DOI: \doi{doi:10.5281/zenodo.1243862}.
+Fabio Crameri's Color Schemes: Crameri, F. Scientific Colour Maps (Version
+9). Zenodo. DOI: \doi{doi:10.5281/zenodo.1243862}.
 }
 \seealso{
 Other colour functions:

@@ -32,19 +32,22 @@ colorOpts(
 \item{alpha}{The alpha transparency level (between \code{0} and \code{1}) for the
 colours. \code{0} is fully transparent, and \code{1} is fully opaque.}
 
-\item{begin, end}{For sequential schemes, the fraction (between \code{0} and \code{1})
-of the colour scheme to use. For example, if \code{begin = 0.2} and \code{end = 0.8},
-only the middle 60\% of the colour scheme will be used. This can be useful
-for avoiding very light or dark colours at the ends of schemes.}
+\item{begin, end}{The fraction (between \code{0} and \code{1}) of the colour scheme to
+use. For example, if \code{begin = 0.2} and \code{end = 0.8}, only the middle 60\% of
+the colour scheme will be used. This can be useful for avoiding very light
+or dark colours at the ends of schemes. For qualitative schemes, this
+selects the colours to use, rounded to whole colours; e.g.,
+\code{openColours("okabeito", end = 0.9)} drops the last (black) of its nine
+colours. \code{n} is then taken from the selected colours.}
 
 \item{direction}{The order of the colours. \code{1} is the default and gives the
 normal order. \code{-1} will reverse the order of the colours.}
 
 \item{saturation}{The saturation of the colours, between \code{0} (completely
-desaturated, i.e., grey) and \code{1} (completely saturated). The default is
-\code{0.5}, which gives the original saturation of the colours. Values less than
-\code{0.5} will make the colours more desaturated (greyer), and values greater
-than \code{0.5} will make the colours more saturated (vibrant).}
+desaturated, i.e., grey) and \code{1} (double the original saturation). The
+default is \code{0.5}, which gives the original saturation of the colours.
+Values less than \code{0.5} will make the colours more desaturated (greyer), and
+values greater than \code{0.5} will make the colours more saturated (vibrant).}
 
 \item{lightness}{The lightness of the colours, between \code{0} (completely black)
 and \code{1} (completely white). The default is \code{0.5}, which gives the original

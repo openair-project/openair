@@ -375,10 +375,10 @@ test_that("qualitative ColorBrewer palettes use their first colours when n < 3",
 
 test_that("lightness and saturation apply to ColorBrewer palettes at all n", {
   for (n in c(2, 5, 15)) {
-    expect_false(identical(
+    expect_false(suppressWarnings(identical(
       openColours("Set1", n = n, lightness = 0.2),
       openColours("Set1", n = n)
-    ))
+    )))
     expect_false(identical(
       openColours("Blues", n = n, saturation = 0.1),
       openColours("Blues", n = n)
@@ -388,4 +388,87 @@ test_that("lightness and saturation apply to ColorBrewer palettes at all n", {
 
 test_that("reversed ColorBrewer palettes take n = 1 from the reversed end", {
   expect_equal(openColours("Greys", n = 1, direction = -1), "#000000FF")
+})
+
+test_that("qualitative ColorBrewer palettes return max colours by default", {
+  expect_length(openColours("Set1"), 9)
+  expect_length(openColours("brewer1"), 9)
+  expect_length(openColours("Paired"), 12)
+  expect_length(openColours("wsp"), 10)
+})
+
+test_that("qualitative ColorBrewer palettes warn when interpolated", {
+  expect_warning(cols <- openColours("Set1", 10), "interpolating")
+  expect_length(cols, 10)
+})
+
+test_that("begin and end act continuously, not snapping to anchor colours", {
+  expect_false(identical(
+    openColours("viridis", begin = 0.05),
+    openColours("viridis")
+  ))
+  expect_false(identical(
+    openColours(c("red", "blue"), 5, begin = 0.3),
+    openColours(c("red", "blue"), 5)
+  ))
+})
+
+test_that("begin and end work for ColorBrewer diverging palettes", {
+  expect_false(identical(
+    openColours("BrBG", 5, begin = 0.5),
+    openColours("BrBG", 5)
+  ))
+})
+
+test_that("greyscale begin/end are fractions of its range and never reverse it", {
+  cols <- openColours("greyscale", 3, begin = 0.95, end = 1)
+  lum <- grDevices::col2rgb(substr(cols, 1, 7))[1, ]
+  expect_true(all(diff(lum) < 0))
+  expect_equal(openColours("greyscale", 1), "#808080FF")
+})
+
+test_that("n = 1 with direction = -1 takes the reversed end", {
+  expect_equal(
+    openColours("viridis", 1, direction = -1),
+    openColours("viridis", 2)[2]
+  )
+})
+
+test_that("n is validated", {
+  expect_equal(openColours("jet", 0), character(0))
+  expect_equal(openColours("okabeito", 0), character(0))
+  expect_error(openColours("jet", 2.5), "whole number")
+  expect_error(openColours("jet", -1), "whole number")
+  expect_error(openColours("jet", c(1, 2)), "whole number")
+})
+
+test_that("invalid scheme types give an informative error", {
+  expect_error(openColours(character(0)), "scheme")
+  expect_error(openColours(NA_character_), "scheme")
+  expect_error(openColours(1), "scheme")
+  expect_error(openColours(c("red", "1")), "neither")
+})
+
+test_that("direction = -1 reverses the first n colours of qualitative palettes", {
+  expect_equal(
+    openColours("okabeito", 3, direction = -1),
+    rev(openColours("okabeito", 3))
+  )
+  expect_equal(
+    openColours("okabeito", direction = -1),
+    rev(openColours("okabeito"))
+  )
+})
+
+test_that("begin and end select a slice of qualitative palettes", {
+  full <- openColours("okabeito")
+  expect_equal(openColours("okabeito", end = 0.9), full[1:8])
+  expect_equal(openColours("daqi", begin = 0.3), openColours("daqi")[4:10])
+  expect_equal(openColours("okabeito", 3, begin = 0.5), full[5:7])
+  expect_equal(
+    openColours("okabeito", end = 0.9, direction = -1),
+    rev(full[1:8])
+  )
+  expect_equal(openColours("Set1", begin = 0.5), openColours("Set1")[5:9])
+  expect_error(openColours("okabeito", 9, end = 0.9), "between")
 })
