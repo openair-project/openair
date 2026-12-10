@@ -1,6 +1,6 @@
 # Pre-defined openair colours and definition of user-defined colours
 
-This in primarily an internal openair function to make it easy for users
+This is primarily an internal openair function to make it easy for users
 to select particular colour schemes, or define their own range of
 colours of a user-defined length. `openColours()` and `openColors()` are
 synonyms.
@@ -53,10 +53,13 @@ openColors(
 
 - begin, end:
 
-  For sequential schemes, the fraction (between `0` and `1`) of the
-  colour scheme to use. For example, if `begin = 0.2` and `end = 0.8`,
-  only the middle 60% of the colour scheme will be used. This can be
-  useful for avoiding very light or dark colours at the ends of schemes.
+  The fraction (between `0` and `1`) of the colour scheme to use. For
+  example, if `begin = 0.2` and `end = 0.8`, only the middle 60% of the
+  colour scheme will be used. This can be useful for avoiding very light
+  or dark colours at the ends of schemes. For qualitative schemes, this
+  selects the colours to use, rounded to whole colours; e.g.,
+  `openColours("okabeito", end = 0.9)` drops the last (black) of its
+  nine colours. `n` is then taken from the selected colours.
 
 - direction:
 
@@ -66,9 +69,9 @@ openColors(
 - saturation:
 
   The saturation of the colours, between `0` (completely desaturated,
-  i.e., grey) and `1` (completely saturated). The default is `0.5`,
-  which gives the original saturation of the colours. Values less than
-  `0.5` will make the colours more desaturated (greyer), and values
+  i.e., grey) and `1` (double the original saturation). The default is
+  `0.5`, which gives the original saturation of the colours. Values less
+  than `0.5` will make the colours more desaturated (greyer), and values
   greater than `0.5` will make the colours more saturated (vibrant).
 
 - lightness:
@@ -93,7 +96,7 @@ is also available as a table by using
 - "default", "increment", "heat", "jet", "turbo", "hue", "greyscale".
 
 - Simplified versions of the `viridis` colours: "viridis", "plasma",
-  "magma", "inferno", "cividis", "turbo", "rocket" and "mako".
+  "magma", "inferno", "cividis", "rocket" and "mako".
 
 - Simplified versions of the `RColorBrewer` sequential palettes:
   "Blues", "BuGn", "BuPu", "GnBu", "Greens", "Greys", "Oranges", "OrRd",
@@ -101,10 +104,19 @@ is also available as a table by using
   "YlOrBr", "YlOrRd".
 
 - Simplified versions of Fabio Crameri's sequential palettes: "acton",
-  "bamO", "bamako", "batlow", "batlowK", "batlowW", "bilbao", "brocO",
-  "buda", "corkO", "davos", "devon", "glasgow", "grayC", "hawaii",
-  "imola", "lajolla", "lapaz", "lipari", "navia", "naviaW", "nuuk",
-  "oslo", "romaO", "tokyo", "turku", "vikO".
+  "bamako", "batlow", "batlowK", "batlowW", "bilbao", "buda", "davos",
+  "devon", "glasgow", "grayC", "hawaii", "imola", "lajolla", "lapaz",
+  "lipari", "navia", "naviaW", "nuuk", "oslo", "tokyo", "turku".
+
+**Multi-Sequential Palettes:**
+
+- Simplified versions of Fabio Crameri's multi-sequential palettes:
+  "bukavu", "fes", "oleron".
+
+**Cyclic Palettes:**
+
+- Simplified versions of Fabio Crameri's cyclic palettes: "bamO",
+  "batlowO", "brocO", "corkO", "romaO", "vikO".
 
 **Diverging Palettes:**
 
@@ -113,14 +125,13 @@ is also available as a table by using
   "Spectral".
 
 - Simplified versions of Fabio Crameri's diverging palettes: "bam",
-  "berlin", "broc", "cork", "lisbon", "managua", "roma", "tofino",
-  "vanimo", "vik"
+  "berlin", "broc", "cork", "delphi", "lisbon", "managua", "roma",
+  "ston", "tofino", "vanimo", "vik".
 
 **Qualitative Palettes:**
 
-- Simplified versions of the `RColorBrewer` qualitative palettes:
-  "Accent", "Dark2", "Paired", "Pastel1", "Pastel2", "Set1", "Set2",
-  "Set3".
+- The `RColorBrewer` qualitative palettes: "Accent", "Dark2", "Paired",
+  "Pastel1", "Pastel2", "Set1" (or "brewer1"), "Set2", "Set3".
 
 - "okabeito" (or "cbPalette"), a colour-blind safe palette based on the
   work of Masataka Okabe and Kei Ito
@@ -187,8 +198,8 @@ DAQI Colours: <https://check-air-quality.service.gov.uk/>
 UK Government Analysis Function:
 <https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-colours-in-charts/>
 
-Fabio Crameri's Color Schemes: Crameri, F. 2023. Scientific Colour Maps.
-Zenodo. DOI:
+Fabio Crameri's Color Schemes: Crameri, F. Scientific Colour Maps
+(Version 9). Zenodo. DOI:
 [doi:10.5281/zenodo.1243862](https://doi.org/10.5281/zenodo.1243862) .
 
 ## See also

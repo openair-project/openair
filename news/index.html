@@ -101,7 +101,18 @@
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<ul><li><p><code><a href="../reference/timeAverage.html">timeAverage()</a></code> no longer merges repeated clock times when the clocks go back, e.g., 01:00 BST and 01:00 GMT in data in <code>"Europe/London"</code> time, which were previously averaged as one period. Output is now always sorted by date.</p></li>
+<ul><li>
+<p><code><a href="../reference/openColours.html">openColours()</a></code> fixes:</p>
+<ul><li>ColorBrewer qualitative palettes (e.g., <code>"Set1"</code>) now return their maximum number of colours by default, like other qualitative palettes, and warn when interpolated beyond it.</li>
+<li>
+<code>begin</code> and <code>end</code> now act continuously rather than snapping to each palette’s defining colours, and now also work for ColorBrewer diverging palettes.</li>
+<li>
+<code>begin</code> and <code>end</code> now select a subset of the colours of qualitative palettes, e.g., <code>openColours("okabeito", end = 0.9)</code> drops its final black.</li>
+<li>With <code>direction = -1</code>, all qualitative palettes now reverse their first <code>n</code> colours, as ColorBrewer palettes did; others previously took the last <code>n</code> colours.</li>
+<li>
+<code>n</code> is now validated, and invalid <code>scheme</code> values give clearer errors.</li>
+</ul></li>
+<li><p><code><a href="../reference/timeAverage.html">timeAverage()</a></code> no longer merges repeated clock times when the clocks go back, e.g., 01:00 BST and 01:00 GMT in data in <code>"Europe/London"</code> time, which were previously averaged as one period. Output is now always sorted by date.</p></li>
 <li><p><code><a href="../reference/timeAverage.html">timeAverage()</a></code> now adds <code>NA</code> rows for missing periods in data with daylight saving time, as it already did for data in UTC/GMT.</p></li>
 <li><p><code><a href="../reference/timeAverage.html">timeAverage()</a></code> now returns <code>NA</code> for wind direction when <code>statistic</code> is <code>"sd"</code>, <code>"percentile"</code> or <code>"sum"</code>. These were previously applied to the wind components (or, for <code>"sum"</code>, to the directions themselves), giving meaningless values, e.g., <code>"sd"</code> directions were always between 0 and 90 degrees. <code>"mean"</code> and <code>"median"</code> are unchanged.</p></li>
 <li>
@@ -132,7 +143,23 @@
 <ul><li>With a lat/lon <code>crs</code> (including the default, <code>4326</code>), trajectories crossing the 180th meridian were drawn (and gridded) across the whole world. Their longitudes are now converted to 0-360 so they are continuous, and the base map is shifted to match. Data that don’t cross the 180th meridian are unaffected.</li>
 <li>With local projections (e.g., New Zealand Transverse Mercator, <code>crs = 2193</code>), countries far from the plotted area could be smeared into grey bands across the map. The base map is now cropped to the plotted area before it is projected.</li>
 </ul></li>
-<li><p><code><a href="../reference/timePlot.html">timePlot()</a></code> no longer errors when <code>windflow</code> is used with <code>group = TRUE</code> and no <code>type</code>.</p></li>
+<li>
+<p><code><a href="../reference/timePlot.html">timePlot()</a></code> fixes:</p>
+<ul><li>It no longer errors when <code>windflow</code> is used with <code>group = TRUE</code> and no <code>type</code>.</li>
+<li>
+<code>normalise</code> now applies within each <code>type</code> panel and <code>group</code>. Previously, series were normalised only by pollutant, e.g., with <code>group = "site"</code> all sites were scaled by the same value, and with a date only one panel was 100 on that date.</li>
+<li>
+<code>stack = TRUE</code> no longer drops data (with a “Removed rows” warning) for 29 February when the first year of data isn’t a leap year, or around daylight saving time changes, e.g., in <code>"Europe/London"</code> time.</li>
+<li>A <code>type</code> or <code>group</code> column called <code>variable</code> or <code>value</code> now gives a clear error. Previously it gave an obscure “Names must be unique” error.</li>
+<li>
+<code>date.pad = TRUE</code> now works when <code>group</code> is a column in the data, padding each group separately. Previously it gave a “duplicate dates” error.</li>
+<li>The default y axis label now uses <code>name.pol</code>, rather than the column names.</li>
+<li>With <code>stack = TRUE</code> (or <code>type = "year"</code>), the returned data now have their real dates. Previously all dates were moved into the same year, as they are for plotting.</li>
+<li>
+<code>normalise</code> with a date now works with <code>Date</code> columns, and reads the date in the time zone of the data rather than always in GMT. It also accepts <code>Date</code> and <code>POSIXct</code> objects, and strings like <code>"1998-01-01"</code> as well as <code>"1/1/1998"</code>, like <code><a href="../reference/selectByDate.html">selectByDate()</a></code>. It now warns when a series has no data near the date (its nearest value is still used), or when a series would be normalised by zero.</li>
+<li>A <code>name.pol</code> of the wrong length now gives an error. Previously, a single name for several pollutants silently gave numbered labels, e.g., <code>"name1"</code>, <code>"name2"</code>.</li>
+<li>An invalid <code>smooth_k</code> now gives a clear error, rather than failing when the smooth is fitted.</li>
+</ul></li>
 <li><p><code><a href="../reference/TheilSen.html">TheilSen()</a></code> with <code>deseason = TRUE</code> now warns when the data aren’t deseasonalised, i.e., when <code>avg.time</code> is <code>"season"</code> or <code>"year"</code>, or there are 2 years or fewer of monthly data. Previously <code>deseason</code> was silently ignored. Imputed months are also now drawn at the same <code>size</code> as other points, and gaps in the data no longer give “Removed rows containing missing values” warnings.</p></li>
 <li>
 <p><code><a href="../reference/smoothTrend.html">smoothTrend()</a></code> fixes:</p>

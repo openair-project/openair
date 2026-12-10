@@ -79,19 +79,24 @@ timePlot(
 
   If `TRUE` the time series will be stacked by year. This option can be
   useful if there are several years worth of data making it difficult to
-  see much detail when plotted on a single plot.
+  see much detail when plotted on a single plot. The returned data keep
+  their real dates, with a `year` column for the panels.
 
 - normalise:
 
-  Should variables be normalised? The default is is not to normalise the
-  data. `normalise` can take two values, either `"mean"` or a string
-  representing a date in UK format e.g. "1/1/1998" (in the format
-  dd/mm/YYYY). If `normalise = "mean"` then each time series is divided
-  by its mean value. If a date is chosen, then values at that date are
-  set to 100 and the rest of the data scaled accordingly. Choosing a
-  date (say at the beginning of a time series) is very useful for
-  showing how trends diverge over time. Setting `group = TRUE` is often
-  useful too to show all time series together in one panel.
+  Should variables be normalised? The default, `NULL`, is not to
+  normalise the data. `normalise` can be either `"mean"` or a date. If
+  `normalise = "mean"` then each time series is divided by its mean
+  value. If a date is chosen, then values at that date are set to 100
+  and the rest of the data scaled accordingly. The date can be a `Date`,
+  a `POSIXct`, or a string, e.g., `"1998-01-01"` or `"1/1/1998"`
+  (dd/mm/yyyy), and is read in the time zone of the data. Each series
+  (i.e., each pollutant, `type` panel and `group`) is normalised
+  separately; if a series has no data near the date, its nearest value
+  is used, with a warning. Choosing a date (say at the beginning of a
+  time series) is very useful for showing how trends diverge over time.
+  Setting `group = TRUE` is often useful too to show all time series
+  together in one panel.
 
 - avg.time:
 
@@ -168,7 +173,7 @@ timePlot(
 
   The percentile level in percent used when `statistic = "percentile"`
   and when aggregating the data with `avg.time`. More than one
-  percentile level is allowed for `type = NULL` e.g.
+  percentile level can be given for a single `pollutant`, e.g.,
   `percentile = c(50, 95)`. Not used if `avg.time = "default"`.
 
 - date.pad:
@@ -177,8 +182,8 @@ timePlot(
   consists of two or more "chunks" of data with time gaps between them.
   By setting `date.pad = TRUE` the time gaps between the chunks are
   shown properly, rather than with a line connecting each chunk. For
-  irregular data, set to `FALSE`. Note, this should not be set for
-  `type` other than `default`.
+  irregular data, set to `FALSE`. Data are padded separately for each
+  `type` and, if it is a column in the data, each `group`.
 
 - type:
 
@@ -298,11 +303,11 @@ timePlot(
 
 - smooth_k:
 
-  An integer controlling the number of basis functions used in the GAM
-  smooth. In a GAM, `k` sets the maximum degrees of freedom for the
-  smooth term: larger values allow more flexibility and can capture
-  finer structure in the data, while smaller values produce smoother,
-  less wiggly fits. The default (`NULL`) lets `ggplot2` choose
+  A whole number (at least 3) controlling the number of basis functions
+  used in the GAM smooth. In a GAM, `k` sets the maximum degrees of
+  freedom for the smooth term: larger values allow more flexibility and
+  can capture finer structure in the data, while smaller values produce
+  smoother, less wiggly fits. The default (`NULL`) lets `ggplot2` choose
   automatically (typically `k = 10`). Increase `k` if the smooth appears
   too rigid; decrease it to avoid over-fitting.
 
@@ -464,16 +469,15 @@ object
 ## Details
 
 The function is flexible enough to plot more than one variable at once.
-If more than one variable is chosen plots it can either show all
-variables on the same plot (with different line types) *on the same
-scale*, or (if `group = FALSE`) each variable in its own panels with its
-own scale.
+If more than one variable is chosen it can either show all variables on
+the same plot (with different line types) *on the same scale*, or (if
+`group = FALSE`) each variable in its own panels with its own scale.
 
 The general preference is not to plot two variables on the same graph
 with two different y-scales. It can be misleading to do so and difficult
-with more than two variables. If there is in interest in plotting
+with more than two variables. If there is an interest in plotting
 several variables together that have very different scales, then it can
-be useful to normalise the data first, which can be down be setting the
+be useful to normalise the data first, which can be done by setting the
 `normalise` option.
 
 The user has fine control over the choice of colours, line width and

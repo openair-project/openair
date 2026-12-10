@@ -49,10 +49,13 @@ colorOpts(
 
 - begin, end:
 
-  For sequential schemes, the fraction (between `0` and `1`) of the
-  colour scheme to use. For example, if `begin = 0.2` and `end = 0.8`,
-  only the middle 60% of the colour scheme will be used. This can be
-  useful for avoiding very light or dark colours at the ends of schemes.
+  The fraction (between `0` and `1`) of the colour scheme to use. For
+  example, if `begin = 0.2` and `end = 0.8`, only the middle 60% of the
+  colour scheme will be used. This can be useful for avoiding very light
+  or dark colours at the ends of schemes. For qualitative schemes, this
+  selects the colours to use, rounded to whole colours; e.g.,
+  `openColours("okabeito", end = 0.9)` drops the last (black) of its
+  nine colours. `n` is then taken from the selected colours.
 
 - direction:
 
@@ -62,9 +65,9 @@ colorOpts(
 - saturation:
 
   The saturation of the colours, between `0` (completely desaturated,
-  i.e., grey) and `1` (completely saturated). The default is `0.5`,
-  which gives the original saturation of the colours. Values less than
-  `0.5` will make the colours more desaturated (greyer), and values
+  i.e., grey) and `1` (double the original saturation). The default is
+  `0.5`, which gives the original saturation of the colours. Values less
+  than `0.5` will make the colours more desaturated (greyer), and values
   greater than `0.5` will make the colours more saturated (vibrant).
 
 - lightness:

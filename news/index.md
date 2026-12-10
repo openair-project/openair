@@ -210,6 +210,24 @@
 
 ### Bug Fixes
 
+- [`openColours()`](https://openair-project.github.io/openair/reference/openColours.md)
+  fixes:
+
+  - ColorBrewer qualitative palettes (e.g., `"Set1"`) now return their
+    maximum number of colours by default, like other qualitative
+    palettes, and warn when interpolated beyond it.
+  - `begin` and `end` now act continuously rather than snapping to each
+    palette’s defining colours, and now also work for ColorBrewer
+    diverging palettes.
+  - `begin` and `end` now select a subset of the colours of qualitative
+    palettes, e.g., `openColours("okabeito", end = 0.9)` drops its final
+    black.
+  - With `direction = -1`, all qualitative palettes now reverse their
+    first `n` colours, as ColorBrewer palettes did; others previously
+    took the last `n` colours.
+  - `n` is now validated, and invalid `scheme` values give clearer
+    errors.
+
 - [`timeAverage()`](https://openair-project.github.io/openair/reference/timeAverage.md)
   no longer merges repeated clock times when the clocks go back, e.g.,
   01:00 BST and 01:00 GMT in data in `"Europe/London"` time, which were
@@ -290,8 +308,41 @@
     plotted area before it is projected.
 
 - [`timePlot()`](https://openair-project.github.io/openair/reference/timePlot.md)
-  no longer errors when `windflow` is used with `group = TRUE` and no
-  `type`.
+  fixes:
+
+  - It no longer errors when `windflow` is used with `group = TRUE` and
+    no `type`.
+  - `normalise` now applies within each `type` panel and `group`.
+    Previously, series were normalised only by pollutant, e.g., with
+    `group = "site"` all sites were scaled by the same value, and with a
+    date only one panel was 100 on that date.
+  - `stack = TRUE` no longer drops data (with a “Removed rows” warning)
+    for 29 February when the first year of data isn’t a leap year, or
+    around daylight saving time changes, e.g., in `"Europe/London"`
+    time.
+  - A `type` or `group` column called `variable` or `value` now gives a
+    clear error. Previously it gave an obscure “Names must be unique”
+    error.
+  - `date.pad = TRUE` now works when `group` is a column in the data,
+    padding each group separately. Previously it gave a “duplicate
+    dates” error.
+  - The default y axis label now uses `name.pol`, rather than the column
+    names.
+  - With `stack = TRUE` (or `type = "year"`), the returned data now have
+    their real dates. Previously all dates were moved into the same
+    year, as they are for plotting.
+  - `normalise` with a date now works with `Date` columns, and reads the
+    date in the time zone of the data rather than always in GMT. It also
+    accepts `Date` and `POSIXct` objects, and strings like
+    `"1998-01-01"` as well as `"1/1/1998"`, like
+    [`selectByDate()`](https://openair-project.github.io/openair/reference/selectByDate.md).
+    It now warns when a series has no data near the date (its nearest
+    value is still used), or when a series would be normalised by zero.
+  - A `name.pol` of the wrong length now gives an error. Previously, a
+    single name for several pollutants silently gave numbered labels,
+    e.g., `"name1"`, `"name2"`.
+  - An invalid `smooth_k` now gives a clear error, rather than failing
+    when the smooth is fitted.
 
 - [`TheilSen()`](https://openair-project.github.io/openair/reference/TheilSen.md)
   with `deseason = TRUE` now warns when the data aren’t deseasonalised,

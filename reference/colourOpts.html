@@ -111,10 +111,13 @@ colours. <code>0</code> is fully transparent, and <code>1</code> is fully opaque
 
 
 <dt id="arg-begin-end">begin, end<a class="anchor" aria-label="anchor" href="#arg-begin-end"></a></dt>
-<dd><p>For sequential schemes, the fraction (between <code>0</code> and <code>1</code>)
-of the colour scheme to use. For example, if <code>begin = 0.2</code> and <code>end = 0.8</code>,
-only the middle 60% of the colour scheme will be used. This can be useful
-for avoiding very light or dark colours at the ends of schemes.</p></dd>
+<dd><p>The fraction (between <code>0</code> and <code>1</code>) of the colour scheme to
+use. For example, if <code>begin = 0.2</code> and <code>end = 0.8</code>, only the middle 60% of
+the colour scheme will be used. This can be useful for avoiding very light
+or dark colours at the ends of schemes. For qualitative schemes, this
+selects the colours to use, rounded to whole colours; e.g.,
+<code>openColours("okabeito", end = 0.9)</code> drops the last (black) of its nine
+colours. <code>n</code> is then taken from the selected colours.</p></dd>
 
 
 <dt id="arg-direction">direction<a class="anchor" aria-label="anchor" href="#arg-direction"></a></dt>
@@ -124,10 +127,10 @@ normal order. <code>-1</code> will reverse the order of the colours.</p></dd>
 
 <dt id="arg-saturation">saturation<a class="anchor" aria-label="anchor" href="#arg-saturation"></a></dt>
 <dd><p>The saturation of the colours, between <code>0</code> (completely
-desaturated, i.e., grey) and <code>1</code> (completely saturated). The default is
-<code>0.5</code>, which gives the original saturation of the colours. Values less than
-<code>0.5</code> will make the colours more desaturated (greyer), and values greater
-than <code>0.5</code> will make the colours more saturated (vibrant).</p></dd>
+desaturated, i.e., grey) and <code>1</code> (double the original saturation). The
+default is <code>0.5</code>, which gives the original saturation of the colours.
+Values less than <code>0.5</code> will make the colours more desaturated (greyer), and
+values greater than <code>0.5</code> will make the colours more saturated (vibrant).</p></dd>
 
 
 <dt id="arg-lightness">lightness<a class="anchor" aria-label="anchor" href="#arg-lightness"></a></dt>
