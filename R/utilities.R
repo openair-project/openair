@@ -457,7 +457,10 @@ find_time_interval <- function(dates, return_seconds = FALSE) {
   # the most common interval (smallest, if tied); tabulate() avoids the
   # factor conversion in table(), which dominated run time on large data
   intervals <- sort(unique(diffs_rounded))
-  mode_seconds <- intervals[which.max(tabulate(match(diffs_rounded, intervals)))]
+  mode_seconds <- intervals[which.max(tabulate(match(
+    diffs_rounded,
+    intervals
+  )))]
 
   if (return_seconds) {
     return(mode_seconds)

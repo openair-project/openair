@@ -273,7 +273,13 @@ test_that("reference lines work with the density method", {
 test_that("continuous colour scales don't use the qualitative 'hue' palette", {
   skip_if_not_installed("hexbin")
   for (method in c("hexbin", "density")) {
-    result <- scatterPlot(dat, x = "nox", y = "no2", method = method, plot = FALSE)
+    result <- scatterPlot(
+      dat,
+      x = "nox",
+      y = "no2",
+      method = method,
+      plot = FALSE
+    )
     built <- suppressWarnings(ggplot2::ggplot_build(result$plot))
     fill_scale <- built$plot$scales$get_scales("fill")
     expect_equal(
@@ -299,7 +305,14 @@ test_that("`...` is passed to cutData() for `type`, without averaging", {
 
 test_that("breaks bin the z colour scale into a legend", {
   b <- breakOpts(c(0, 10, 20, 100), labels = c("low", "mid", "high"))
-  result <- scatterPlot(dat, x = "nox", y = "no2", z = "o3", breaks = b, plot = FALSE)
+  result <- scatterPlot(
+    dat,
+    x = "nox",
+    y = "no2",
+    z = "o3",
+    breaks = b,
+    plot = FALSE
+  )
   expect_s3_class(result$data$o3, "factor")
   expect_equal(levels(result$data$o3), c("low", "mid", "high"))
 
@@ -313,9 +326,31 @@ test_that("breaks work with the level, hexbin and density methods", {
   skip_if_not_installed("KernSmooth")
   b <- c(0, 10, 20, 100)
   results <- list(
-    scatterPlot(dat_day, x = "nox", y = "no2", z = "o3", method = "level", breaks = b, plot = FALSE),
-    scatterPlot(tidyr::drop_na(dat, "nox", "no2"), x = "nox", y = "no2", method = "hexbin", breaks = c(0, 2, 5, 100), plot = FALSE),
-    scatterPlot(dat, x = "nox", y = "no2", method = "density", breaks = 3, plot = FALSE)
+    scatterPlot(
+      dat_day,
+      x = "nox",
+      y = "no2",
+      z = "o3",
+      method = "level",
+      breaks = b,
+      plot = FALSE
+    ),
+    scatterPlot(
+      tidyr::drop_na(dat, "nox", "no2"),
+      x = "nox",
+      y = "no2",
+      method = "hexbin",
+      breaks = c(0, 2, 5, 100),
+      plot = FALSE
+    ),
+    scatterPlot(
+      dat,
+      x = "nox",
+      y = "no2",
+      method = "density",
+      breaks = 3,
+      plot = FALSE
+    )
   )
   for (result in results) {
     guides <- ggplot2::ggplot_build(result$plot)$plot$guides$guides

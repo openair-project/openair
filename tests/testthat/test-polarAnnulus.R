@@ -167,7 +167,12 @@ test_that("invalid period raises an error", {
 
 test_that("cpf without a percentile warns and uses 75, rather than all zeros", {
   expect_warning(
-    pa_cpf <- polarAnnulus(dat, pollutant = "nox", statistic = "cpf", plot = FALSE),
+    pa_cpf <- polarAnnulus(
+      dat,
+      pollutant = "nox",
+      statistic = "cpf",
+      plot = FALSE
+    ),
     "using 75"
   )
   expect_gt(max(pa_cpf$data$pred, na.rm = TRUE), 0)

@@ -72,7 +72,11 @@ test_that("windflow legend title respects auto.text", {
 })
 
 test_that("windflow legend only contains windflow arrows", {
-  p <- trendLevel(dat, windflow = windflowOpts(legend = TRUE), plot = FALSE)$plot
+  p <- trendLevel(
+    dat,
+    windflow = windflowOpts(legend = TRUE),
+    plot = FALSE
+  )$plot
   # the tile layer must not draw into the ws legend (nor arrows into fill)
   built <- ggplot2::ggplot_build(p)
   guides <- built@plot@guides

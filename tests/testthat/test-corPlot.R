@@ -84,7 +84,9 @@ test_that("pairs with no overlapping data are shown as missing, not an error", {
     expect_no_error(
       result <- corPlot(gappy, cluster = cluster, col.na = "pink", plot = FALSE)
     )
-    missing_pair <- result$data[result$data$row == "no2" & result$data$col == "o3", ]
+    missing_pair <- result$data[
+      result$data$row == "no2" & result$data$col == "o3",
+    ]
     expect_true(is.na(missing_pair$cor))
     expect_equal(missing_pair$psig, "")
   }

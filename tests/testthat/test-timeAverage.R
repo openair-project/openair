@@ -284,7 +284,13 @@ test_that("percentile of a single value is that value", {
     date = as.POSIXct(c("2020-01-01 00:00", "2020-01-02 00:00"), tz = "UTC"),
     val = c(5, 7)
   )
-  out <- timeAverage(x, "day", statistic = "percentile", percentile = 90, progress = FALSE)
+  out <- timeAverage(
+    x,
+    "day",
+    statistic = "percentile",
+    percentile = 90,
+    progress = FALSE
+  )
   expect_equal(out$val, c(5, 7))
 })
 
@@ -312,8 +318,10 @@ test_that("median wind direction is calculated from wind components", {
 })
 
 test_that("missing periods are padded for data with daylight saving time", {
-  x <- mydata[mydata$date >= as.POSIXct("1998-03-20", tz = "GMT") &
-    mydata$date < as.POSIXct("1998-04-10", tz = "GMT"), ]
+  x <- mydata[
+    mydata$date >= as.POSIXct("1998-03-20", tz = "GMT") &
+      mydata$date < as.POSIXct("1998-04-10", tz = "GMT"),
+  ]
   x$date <- lubridate::force_tz(x$date, "Europe/London")
   x <- x[!is.na(x$date) & !format(x$date, "%d") %in% c("01", "02"), ]
 
@@ -332,7 +340,13 @@ test_that("avg.time = 'DSTday' is treated as 'day'", {
 
 test_that("NULL start.date and end.date are ignored", {
   expect_equal(
-    timeAverage(mydata[1:240, ], "day", start.date = NULL, end.date = NULL, progress = FALSE),
+    timeAverage(
+      mydata[1:240, ],
+      "day",
+      start.date = NULL,
+      end.date = NULL,
+      progress = FALSE
+    ),
     timeAverage(mydata[1:240, ], "day", progress = FALSE)
   )
 })

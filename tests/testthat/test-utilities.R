@@ -4,8 +4,22 @@ test_that("ordinal() gives the right English suffixes", {
   expect_equal(
     ordinal(c(1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 50, 95, 99, 101, 111, 112)),
     c(
-      "1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd",
-      "23rd", "50th", "95th", "99th", "101st", "111th", "112th"
+      "1st",
+      "2nd",
+      "3rd",
+      "4th",
+      "11th",
+      "12th",
+      "13th",
+      "21st",
+      "22nd",
+      "23rd",
+      "50th",
+      "95th",
+      "99th",
+      "101st",
+      "111th",
+      "112th"
     )
   )
   expect_equal(ordinal(99.5), "99.5th")
@@ -91,7 +105,10 @@ test_that("map_type() with NULL type applies fun once, adding no columns", {
     map_type(df, type = NULL, fun = function(d) d[1, "x", drop = FALSE]),
     df[1, "x", drop = FALSE]
   )
-  expect_equal(map_type(df, type = NULL, fun = nrow, .row_bind = FALSE), list(2L))
+  expect_equal(
+    map_type(df, type = NULL, fun = nrow, .row_bind = FALSE),
+    list(2L)
+  )
 })
 
 test_that("join_by_type() cross joins when type is NULL", {
@@ -121,7 +138,9 @@ test_that("type = NULL and type = 'default' give identical results", {
 test_that("no `default` column is returned when there is no type", {
   dat <- selectByDate(mydata, year = 2003, month = 1)
   expect_false("default" %in% names(timeAverage(dat, "day", progress = FALSE)))
-  expect_false("default" %in% names(aqStats(dat, pollutant = "no2", progress = FALSE)))
+  expect_false(
+    "default" %in% names(aqStats(dat, pollutant = "no2", progress = FALSE))
+  )
   expect_false("default" %in% names(modStats(dat, mod = "no2", obs = "nox")))
   expect_false("default" %in% names(rollingMean(dat, pollutant = "o3")))
   expect_false("default" %in% names(windRose(dat, plot = FALSE)$data))
@@ -177,7 +196,15 @@ test_that("check_percentage() accepts 0-100 and names the argument otherwise", {
 })
 
 test_that("set_theme_map_args() fills only the missing map arguments", {
-  f <- function(theme, map.cols, map.border, map.lwd, map.lty, map.alpha, grid.col) {
+  f <- function(
+    theme,
+    map.cols,
+    map.border,
+    map.lwd,
+    map.lty,
+    map.alpha,
+    grid.col
+  ) {
     set_theme_map_args(theme)
     list(map.cols, map.border, map.lwd, map.lty, map.alpha, grid.col)
   }

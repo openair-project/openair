@@ -188,7 +188,13 @@ test_that("w.shift outside [0, 6] raises an error", {
 
 test_that("non-integer w.shift raises an error", {
   expect_error(
-    calendarPlot(dat1, pollutant = "o3", month = 1, w.shift = 1.5, plot = FALSE),
+    calendarPlot(
+      dat1,
+      pollutant = "o3",
+      month = 1,
+      w.shift = 1.5,
+      plot = FALSE
+    ),
     regexp = "whole number"
   )
 })
@@ -203,15 +209,33 @@ test_that("a month starting on the first weekday has no leading padding row", {
   expect_equal(first_day$y, 6L)
 
   # Monday-first layout: September 2003 starts on a Monday
-  sep <- calendarPlot(dat, pollutant = "o3", month = 9, w.shift = 2, plot = FALSE)$data
+  sep <- calendarPlot(
+    dat,
+    pollutant = "o3",
+    month = 9,
+    w.shift = 2,
+    plot = FALSE
+  )$data
   first_day <- sep[sep$date == as.Date("2003-09-01") & !is.na(sep$date), ]
   expect_equal(first_day$x, 1L)
   expect_equal(first_day$y, 6L)
 })
 
 test_that("cex.date controls the size of the date labels", {
-  small <- calendarPlot(dat1, pollutant = "o3", month = 1, cex.date = 0.5, plot = FALSE)
-  big <- calendarPlot(dat1, pollutant = "o3", month = 1, cex.date = 2, plot = FALSE)
+  small <- calendarPlot(
+    dat1,
+    pollutant = "o3",
+    month = 1,
+    cex.date = 0.5,
+    plot = FALSE
+  )
+  big <- calendarPlot(
+    dat1,
+    pollutant = "o3",
+    month = 1,
+    cex.date = 2,
+    plot = FALSE
+  )
   size_of <- function(p) max(ggplot2::layer_data(p$plot, 3)$size)
   expect_gt(size_of(big), size_of(small))
 })
@@ -228,20 +252,45 @@ test_that("missing year picks the earliest year, even in unsorted data", {
 
 test_that("annotate with windflow warns, but only if annotate was set", {
   expect_warning(
-    calendarPlot(dat1, pollutant = "o3", month = 1, annotate = "value", windflow = TRUE, plot = FALSE),
+    calendarPlot(
+      dat1,
+      pollutant = "o3",
+      month = 1,
+      annotate = "value",
+      windflow = TRUE,
+      plot = FALSE
+    ),
     regexp = "annotate"
   )
   expect_no_warning(
-    calendarPlot(dat1, pollutant = "o3", month = 1, windflow = TRUE, plot = FALSE)
+    calendarPlot(
+      dat1,
+      pollutant = "o3",
+      month = 1,
+      windflow = TRUE,
+      plot = FALSE
+    )
   )
   expect_no_warning(
-    calendarPlot(dat1, pollutant = "o3", month = 1, annotate = "none", windflow = TRUE, plot = FALSE)
+    calendarPlot(
+      dat1,
+      pollutant = "o3",
+      month = 1,
+      annotate = "none",
+      windflow = TRUE,
+      plot = FALSE
+    )
   )
 })
 
 test_that("remove.empty = FALSE shows the whole year", {
   part <- selectByDate(mydata, year = 2003, month = 3:5)
-  keep <- calendarPlot(part, pollutant = "o3", remove.empty = FALSE, plot = FALSE)
+  keep <- calendarPlot(
+    part,
+    pollutant = "o3",
+    remove.empty = FALSE,
+    plot = FALSE
+  )
   expect_equal(nlevels(droplevels(keep$data$cuts)), 12L)
 
   drop <- calendarPlot(part, pollutant = "o3", plot = FALSE)
@@ -260,7 +309,14 @@ test_that("remove.empty = FALSE shows the whole year", {
 
 test_that("statistic = 'percentile' works without setting percentile", {
   expect_no_error(
-    res <- calendarPlot(dat1, pollutant = "o3", month = 1, statistic = "percentile", auto.text = FALSE, plot = FALSE)
+    res <- calendarPlot(
+      dat1,
+      pollutant = "o3",
+      month = 1,
+      statistic = "percentile",
+      auto.text = FALSE,
+      plot = FALSE
+    )
   )
   expect_equal(res$plot$labels$fill, "95th percentile o3")
 })
@@ -290,7 +346,12 @@ test_that("percentile key title uses the right ordinal, unless key.title is set"
 })
 
 test_that("type = c('month', type) puts the months in the columns", {
-  res <- calendarPlot(dat, pollutant = "o3", type = c("month", "weekend"), plot = FALSE)
+  res <- calendarPlot(
+    dat,
+    pollutant = "o3",
+    type = c("month", "weekend"),
+    plot = FALSE
+  )
   expect_equal(names(res$plot$facet$params$cols), "cuts")
   res <- calendarPlot(dat, pollutant = "o3", type = "weekend", plot = FALSE)
   expect_equal(names(res$plot$facet$params$rows), "cuts")

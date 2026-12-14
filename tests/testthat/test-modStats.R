@@ -175,7 +175,13 @@ test_that("degenerate statistics are NA rather than Inf or -1", {
 })
 
 test_that("method is passed to cor.test()", {
-  out <- modStats(dat, mod = "no2", obs = "nox", statistic = "r", method = "spearman")
+  out <- modStats(
+    dat,
+    mod = "no2",
+    obs = "nox",
+    statistic = "r",
+    method = "spearman"
+  )
   pairs <- stats::na.omit(dat[c("no2", "nox")])
   expect_equal(
     out$r,
@@ -184,13 +190,25 @@ test_that("method is passed to cor.test()", {
 })
 
 test_that("rank.name ranks models by COE", {
-  out <- modStats(models, mod = "pred", obs = "nox", type = "model", rank.name = "model")
+  out <- modStats(
+    models,
+    mod = "pred",
+    obs = "nox",
+    type = "model",
+    rank.name = "model"
+  )
   expect_equal(as.character(out$model), c("A", "C", "B"))
   expect_false(is.unsorted(rev(out$COE)))
 })
 
 test_that("rank.name is added to type if needed, and COE to statistic", {
-  out <- modStats(models, mod = "pred", obs = "nox", rank.name = "model", statistic = "MB")
+  out <- modStats(
+    models,
+    mod = "pred",
+    obs = "nox",
+    rank.name = "model",
+    statistic = "MB"
+  )
   expect_named(out, c("model", "MB", "COE"))
   expect_equal(nrow(out), 3L)
 })

@@ -295,7 +295,9 @@ test_that("multi-sequential and cyclic palettes are categorised", {
   )
   expect_true(all(cyc$type == "cyclic"))
 
-  expect_false(any(c(multi$palette, cyc$palette) %in% openSchemes("seq")$palette))
+  expect_false(any(
+    c(multi$palette, cyc$palette) %in% openSchemes("seq")$palette
+  ))
   expect_no_error(openColours("fes", 5))
   expect_no_error(openColours("vikO", 5))
 })

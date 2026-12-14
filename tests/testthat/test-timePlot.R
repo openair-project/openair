@@ -200,7 +200,11 @@ test_that("normalise applies within each group and type", {
 
 test_that("stack keeps 29 February", {
   d <- data.frame(
-    date = seq(as.POSIXct("2003-01-01", tz = "GMT"), by = "day", length.out = 800)
+    date = seq(
+      as.POSIXct("2003-01-01", tz = "GMT"),
+      by = "day",
+      length.out = 800
+    )
   )
   d$nox <- seq_len(nrow(d))
   out <- timePlot(d, pollutant = "nox", stack = TRUE, plot = FALSE)$data
@@ -241,8 +245,18 @@ test_that("stack returns the real dates", {
 
 test_that("normalise accepts Date objects, ISO strings and Date columns", {
   d <- timeAverage(dat, "day")
-  ref <- timePlot(d, pollutant = "nox", normalise = "1/1/2003", plot = FALSE)$data
-  iso <- timePlot(d, pollutant = "nox", normalise = "2003-01-01", plot = FALSE)$data
+  ref <- timePlot(
+    d,
+    pollutant = "nox",
+    normalise = "1/1/2003",
+    plot = FALSE
+  )$data
+  iso <- timePlot(
+    d,
+    pollutant = "nox",
+    normalise = "2003-01-01",
+    plot = FALSE
+  )$data
   obj <- timePlot(
     d,
     pollutant = "nox",
@@ -253,7 +267,12 @@ test_that("normalise accepts Date objects, ISO strings and Date columns", {
   expect_equal(obj$value, ref$value)
 
   d$date <- as.Date(d$date)
-  dcol <- timePlot(d, pollutant = "nox", normalise = "1/1/2003", plot = FALSE)$data
+  dcol <- timePlot(
+    d,
+    pollutant = "nox",
+    normalise = "1/1/2003",
+    plot = FALSE
+  )$data
   expect_equal(dcol$value, ref$value)
 })
 
@@ -290,11 +309,23 @@ test_that("name.pol and smooth_k are checked", {
     )
   )
   expect_error(
-    timePlot(dat, pollutant = "nox", smooth = TRUE, smooth_k = "a", plot = FALSE),
+    timePlot(
+      dat,
+      pollutant = "nox",
+      smooth = TRUE,
+      smooth_k = "a",
+      plot = FALSE
+    ),
     regexp = "smooth_k"
   )
   expect_error(
-    timePlot(dat, pollutant = "nox", smooth = TRUE, smooth_k = 2.5, plot = FALSE),
+    timePlot(
+      dat,
+      pollutant = "nox",
+      smooth = TRUE,
+      smooth_k = 2.5,
+      plot = FALSE
+    ),
     regexp = "smooth_k"
   )
 })

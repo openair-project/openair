@@ -186,6 +186,12 @@ test_that("smoothed output keeps the statistic columns", {
 
 test_that("pollutant can be passed as a variable", {
   p <- "nox"
-  out <- trajLevel(traj, pollutant = p, statistic = "cwt", map = FALSE, plot = FALSE)
+  out <- trajLevel(
+    traj,
+    pollutant = p,
+    statistic = "cwt",
+    map = FALSE,
+    plot = FALSE
+  )
   expect_true("nox" %in% names(out$data))
 })
