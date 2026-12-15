@@ -2,7 +2,7 @@
 % Please edit documentation in R/calcPercentile.R
 \name{calcPercentile}
 \alias{calcPercentile}
-\title{Calculate percentile values from a time series}
+\title{Calculate percentiles of a time series}
 \usage{
 calcPercentile(
   mydata,
@@ -20,8 +20,9 @@ calcPercentile(
 \item{mydata}{A data frame containing a \code{date} field . Can be class \code{POSIXct}
 or \code{Date}.}
 
-\item{pollutant}{Name of column containing variable to summarise, likely a
-pollutant (e.g., \code{"o3"}).}
+\item{pollutant}{The name of one numeric column to summarise, e.g., \code{"o3"}.
+Wind direction (\code{"wd"}) can't be used, as percentiles have no meaning for a
+circular variable.}
 
 \item{avg.time}{This defines the time period to average to. Can be \code{"sec"},
 \code{"min"}, \code{"hour"}, \code{"day"}, \code{"DSTday"}, \code{"week"}, \code{"month"}, \code{"quarter"} or
@@ -61,8 +62,8 @@ consistent time gaps between successive intervals so that \code{\link[=timeAvera
 can work out how much 'padding' to apply. To pad-out data in this way
 choose \code{fill = TRUE}.}
 
-\item{percentile}{A vector of percentile values; for example, \code{percentile = 50} will calculate median values. Multiple values may also be provided as a
-vector, e.g., \code{percentile = c(5, 50, 95)} or \code{percentile = seq(0, 100, 10)}.}
+\item{percentile}{One or more percentiles to calculate, between 0 and 100,
+e.g., \code{50} for the median or \code{c(5, 50, 95)}.}
 
 \item{type}{\code{type} allows \code{\link[=timeAverage]{timeAverage()}} to be applied to cases where there
 are groups of data that need to be split and the function applied to each
@@ -96,38 +97,42 @@ inputs as \code{start.date}. Note that this option does not truncate a time
 series if it already ends later than \code{end.date}; see \code{\link[=selectByDate]{selectByDate()}} for
 that functionality.}
 
-\item{prefix}{Each new column is named by appending a \code{prefix} to
-\code{percentile}. For example, the default \code{"percentile."} will name the new
-column as \code{percentile.95} when \code{percentile = 95}.}
+\item{prefix}{The text put before each percentile to name its column. The
+default, \code{"percentile."}, names the column for the 95th percentile
+\code{percentile.95}.}
 }
 \value{
-Returns a \code{data.frame} with a \code{date} column plus an additional
-column for each given \code{percentile}.
+A tibble with a \code{date} column, any \code{type} columns, and a column for
+each \code{percentile}.
 }
 \description{
-Calculates multiple percentile values from a time series, with flexible time
-aggregation. This function is a wrapper for \code{\link[=timeAverage]{timeAverage()}}, making it easier
-to calculate several percentiles at once. Like \code{\link[=timeAverage]{timeAverage()}}, it requires a
-data frame with a \code{date} field and one other numeric variable.
+Calculates one or more percentiles of a variable over periods of time, such
+as months or years, using \code{\link[=timeAverage]{timeAverage()}}. Each percentile is returned in its
+own column, so several can easily be plotted together, e.g., with
+\code{\link[=timePlot]{timePlot()}}.
 }
 \examples{
-# 95th percentile monthly o3 concentrations
-percentiles <- calcPercentile(mydata,
+# 95th percentile of monthly o3 concentrations
+percentiles <- calcPercentile(
+  mydata,
   pollutant = "o3",
-  avg.time = "month", percentile = 95
+  avg.time = "month",
+  percentile = 95
 )
-
 head(percentiles)
 
-# 5, 50, 95th percentile monthly o3 concentrations
-\dontrun{
-percentiles <- calcPercentile(mydata,
+# 5th, 50th and 95th percentiles, plotted together
+percentiles <- calcPercentile(
+  mydata,
   pollutant = "o3",
-  avg.time = "month", percentile = c(5, 50, 95)
+  avg.time = "month",
+  percentile = c(5, 50, 95)
 )
-
-head(percentiles)
-}
+timePlot(
+  percentiles,
+  pollutant = c("percentile.5", "percentile.50", "percentile.95"),
+  group = TRUE
+)
 }
 \seealso{
 \code{\link[=timePlot]{timePlot()}}, \code{\link[=timeAverage]{timeAverage()}}

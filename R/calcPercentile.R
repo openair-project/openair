@@ -1,44 +1,47 @@
-#' Calculate percentile values from a time series
+#' Calculate percentiles of a time series
 #'
-#' Calculates multiple percentile values from a time series, with flexible time
-#' aggregation. This function is a wrapper for [timeAverage()], making it easier
-#' to calculate several percentiles at once. Like [timeAverage()], it requires a
-#' data frame with a `date` field and one other numeric variable.
+#' Calculates one or more percentiles of a variable over periods of time, such
+#' as months or years, using [timeAverage()]. Each percentile is returned in its
+#' own column, so several can easily be plotted together, e.g., with
+#' [timePlot()].
 #'
 #' @inheritParams timeAverage
-#' @param pollutant Name of column containing variable to summarise, likely a
-#'   pollutant (e.g., `"o3"`).
-#' @param percentile A vector of percentile values; for example, `percentile =
-#'   50` will calculate median values. Multiple values may also be provided as a
-#'   vector, e.g., `percentile = c(5, 50, 95)` or `percentile = seq(0, 100,
-#'   10)`.
-#' @param prefix Each new column is named by appending a `prefix` to
-#'   `percentile`. For example, the default `"percentile."` will name the new
-#'   column as `percentile.95` when `percentile = 95`.
+#' @param pollutant The name of one numeric column to summarise, e.g., `"o3"`.
+#'   Wind direction (`"wd"`) can't be used, as percentiles have no meaning for a
+#'   circular variable.
+#' @param percentile One or more percentiles to calculate, between 0 and 100,
+#'   e.g., `50` for the median or `c(5, 50, 95)`.
+#' @param prefix The text put before each percentile to name its column. The
+#'   default, `"percentile."`, names the column for the 95th percentile
+#'   `percentile.95`.
 #' @export
 #'
-#' @return Returns a `data.frame` with a `date` column plus an additional
-#'   column for each given `percentile`.
+#' @return A tibble with a `date` column, any `type` columns, and a column for
+#'   each `percentile`.
 #' @author David Carslaw
 #' @seealso [timePlot()], [timeAverage()]
 #' @examples
-#' # 95th percentile monthly o3 concentrations
-#' percentiles <- calcPercentile(mydata,
+#' # 95th percentile of monthly o3 concentrations
+#' percentiles <- calcPercentile(
+#'   mydata,
 #'   pollutant = "o3",
-#'   avg.time = "month", percentile = 95
+#'   avg.time = "month",
+#'   percentile = 95
 #' )
-#'
 #' head(percentiles)
 #'
-#' # 5, 50, 95th percentile monthly o3 concentrations
-#' \dontrun{
-#' percentiles <- calcPercentile(mydata,
+#' # 5th, 50th and 95th percentiles, plotted together
+#' percentiles <- calcPercentile(
+#'   mydata,
 #'   pollutant = "o3",
-#'   avg.time = "month", percentile = c(5, 50, 95)
+#'   avg.time = "month",
+#'   percentile = c(5, 50, 95)
 #' )
-#'
-#' head(percentiles)
-#' }
+#' timePlot(
+#'   percentiles,
+#'   pollutant = c("percentile.5", "percentile.50", "percentile.95"),
+#'   group = TRUE
+#' )
 calcPercentile <- function(
   mydata,
   pollutant = "o3",
@@ -53,75 +56,48 @@ calcPercentile <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
-  # check pollutant is present and numeric
+  if (!rlang::is_string(pollutant)) {
+    cli::cli_abort(
+      "{.arg pollutant} must be a single column name, not {.val {pollutant}}."
+    )
+  }
+  # `timeAverage()` gives `NA` percentiles for wind direction
+  if (pollutant == "wd") {
+    cli::cli_abort(
+      c(
+        "x" = "Can't calculate percentiles of wind direction ({.val wd}).",
+        "i" = "Wind direction is circular, so it has no meaningful percentiles."
+      )
+    )
+  }
+  check_percentage(percentile)
+  percentile <- unique(percentile)
+
   mydata <- check_numeric(mydata, vars = pollutant)
 
-  # iterate over 'percentile's to calculate %tiles
-  mydata <- purrr::map(
-    .x = percentile,
-    .f = function(x) {
-      make_percentile(
-        mydata,
-        pollutant = pollutant,
-        avg.time = avg.time,
-        data.thresh = data.thresh,
-        percentile = x,
-        type = type,
-        start.date = start.date,
-        end.date = end.date,
-        prefix = prefix
+  # keep only what's needed, so other columns aren't averaged (`type` columns
+  # are kept in case `cutData()` needs them, e.g., `type = "ws"`)
+  mydata <- dplyr::select(mydata, dplyr::any_of(c("date", pollutant, type)))
+
+  # one data frame per percentile, with the pollutant renamed (e.g.,
+  # `percentile.95`), then joined together
+  by <- c("date", type)
+  purrr::map(percentile, \(p) {
+    timeAverage(
+      mydata,
+      avg.time,
+      statistic = "percentile",
+      percentile = p,
+      type = type,
+      data.thresh = data.thresh,
+      start.date = start.date,
+      end.date = end.date,
+      progress = FALSE
+    ) |>
+      dplyr::select(
+        dplyr::all_of(by),
+        !!paste0(prefix, p) := dplyr::all_of(pollutant)
       )
-    }
-  )
-
-  # get joining columns
-  by <- append("date", type)
-
-  # bind into one
-  mydata <- purrr::reduce(mydata, function(x, y) {
-    dplyr::full_join(x, y, by = by)
-  })
-
-  # return
-  return(mydata)
-}
-
-#' Use timeAverage to calculate percentiles, with some custom naming
-#' @noRd
-make_percentile <- function(
-  mydata,
-  pollutant,
-  avg.time,
-  percentile,
-  type,
-  data.thresh,
-  start.date,
-  end.date,
-  prefix
-) {
-  # summarise percentiles with timeAverage
-  mydata <- timeAverage(
-    mydata,
-    avg.time,
-    statistic = "percentile",
-    percentile = percentile,
-    type = type,
-    data.thresh = data.thresh,
-    start.date = start.date,
-    end.date = end.date,
-    progress = FALSE
-  )
-
-  # change output column name
-  new.name <- paste0(prefix, percentile)
-  names(mydata)[names(mydata) == pollutant] <- new.name
-
-  # columns to return
-  cols <- c("date", type, new.name)
-
-  # construct new dataframe with just new column & date
-  results <- mydata[, cols]
-
-  # return
-  return(results)
+  }) |>
+    purrr::reduce(dplyr::full_join, by = by)
 }

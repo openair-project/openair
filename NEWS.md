@@ -68,6 +68,11 @@
 
 - `scatterPlot(linear = TRUE)` no longer fails to draw for long variable names, or for names containing an apostrophe when `auto.text = FALSE`.
 
+- `calcPercentile()` fixes:
+  - More than one `pollutant` now gives a clear error.
+  - Repeated `percentile` values no longer give duplicate `.x`/`.y` columns.
+  - It is faster, as only `pollutant` is averaged rather than every column in `mydata`.
+
 - `trajLevel()` output data from `statistic = "cwt"` or `"pscf"` with `smooth = TRUE` now includes the `statistic` (and `percentile`) columns, as other statistics do.
 
 - `openColours()` fixes:

@@ -155,3 +155,47 @@ test_that("calcPercentile errors when pollutant is not in mydata", {
     regexp = "Can.t find"
   )
 })
+
+test_that("calcPercentile errors for more than one pollutant", {
+  expect_error(
+    calcPercentile(dat, pollutant = c("o3", "no2"), percentile = 50),
+    "single column name"
+  )
+})
+
+test_that("calcPercentile errors for wind direction", {
+  expect_error(
+    calcPercentile(dat, pollutant = "wd", percentile = 50),
+    "wind direction"
+  )
+})
+
+test_that("calcPercentile checks percentile itself", {
+  expect_error(
+    calcPercentile(dat, pollutant = "o3", percentile = 150),
+    class = "rlang_error"
+  )
+  err <- rlang::catch_cnd(calcPercentile(dat, "o3", percentile = c(50, 150)))
+  expect_match(conditionMessage(err), "between")
+  expect_identical(rlang::call_name(err$call), "calcPercentile")
+})
+
+test_that("repeated percentiles give one column each", {
+  result <- calcPercentile(dat, pollutant = "o3", percentile = c(50, 50, 95))
+  expect_named(result, c("date", "percentile.50", "percentile.95"))
+})
+
+test_that("only the pollutant is averaged", {
+  # the result doesn't depend on any other columns in the data
+  expect_identical(
+    calcPercentile(dat, pollutant = "o3", percentile = c(5, 95)),
+    calcPercentile(
+      dat[c("date", "o3")],
+      pollutant = "o3",
+      percentile = c(5, 95)
+    )
+  )
+  # but `type` columns are still available to `cutData()`
+  result <- calcPercentile(dat, pollutant = "o3", percentile = 50, type = "ws")
+  expect_true("ws" %in% names(result))
+})
