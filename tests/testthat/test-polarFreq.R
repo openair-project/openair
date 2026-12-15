@@ -127,3 +127,22 @@ test_that("non-frequency statistic without pollutant raises an error", {
     regexp = "pollutant"
   )
 })
+
+test_that("an unknown statistic raises an informative error", {
+  expect_error(
+    polarFreq(dat, pollutant = "nox", statistic = "min", plot = FALSE),
+    regexp = "must be one of"
+  )
+})
+
+# --- Drawing -----------------------------------------------------------------
+
+test_that("each wind speed bin is drawn from its lower to its upper edge", {
+  for (ws.int in c(0.5, 1, 2)) {
+    pf <- polarFreq(dat, ws.int = ws.int, plot = FALSE)
+    tiles <- ggplot2::layer_data(pf$plot, 1)
+    # bins are labelled by their upper edge, e.g., ws = 1 is (0, 1]
+    expect_equal(sort(tiles$ymax), sort(pf$data$ws))
+    expect_equal(sort(tiles$ymin), sort(pf$data$ws - ws.int))
+  }
+})

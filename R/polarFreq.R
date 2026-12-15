@@ -176,6 +176,11 @@ polarFreq <- function(
 
   check_type(type, max = 2)
 
+  statistic <- rlang::arg_match(
+    statistic,
+    c("frequency", "mean", "median", "max", "stdev", "weighted.mean")
+  )
+
   # extra.args setup
   extra.args <- capture_dots(...)
 
@@ -336,8 +341,11 @@ polarFreq <- function(
       results.grid,
       ggplot2::aes(x = .data$wd, y = .data$ws)
     ) +
+    # each bin is labelled by its upper wind speed, e.g., `ws = 1` for (0, 1], so
+    # the tile is centred half an interval below it
     ggplot2::geom_tile(
-      ggplot2::aes(fill = .data[["weights"]]),
+      ggplot2::aes(y = .data$ws - ws.int / 2, fill = .data[["weights"]]),
+      height = ws.int,
       colour = border.col,
       show.legend = TRUE
     ) +
