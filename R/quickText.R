@@ -79,38 +79,29 @@ quickText <- function(text, auto.text = TRUE, ...) {
     return(ans)
   }
 
-  # the plotmath: the text as a single-quoted string, with any recognised text
-  # spliced in, e.g., 'mean ' * "NO"[2] * ''. Empty strings left at the ends,
-  # or between two recognised pieces, are then dropped.
-  body <- paste0("'", substitute_quicktext(gsub("'", "\\\\'", text)), "'")
-  body <- gsub("^'' \\* ", "", body)
-  body <- gsub(" \\* ''$", "", body)
-  body <- gsub(" \\* '' \\* ", " * ", body)
+  # unparsed labels (e.g., facet strips) can't stack lines, so newlines become
+  # spaces
+  if (!parse) {
+    text <- gsub("\n", " ", text)
+  }
 
+  # anything else (e.g., a number or `NA`) is shown as text
+  text <- paste0(text)
+  if (length(text) > 1L) {
+    cli::cli_abort("{.arg text} must be a single string, not {length(text)}.")
+  }
+
+  # format each line separately, then stack them
+  lines <- unlist(strsplit(text, "\n", fixed = TRUE))
+  if (length(lines) == 0L) {
+    lines <- ""
+  }
+  body <- stack_quicktext_lines(purrr::map_chr(lines, quicktext_line))
+
+  ans <- paste0("paste(", body, ")")
   if (parse) {
-    ans <- paste0("expression(paste(", body, "))")
-  } else {
-    ans <- paste0("paste(", body, ")")
+    ans <- paste0("expression(", ans, ")")
   }
-
-  ## ###################
-  ## new bit
-  ## replace a \n b with atop(a,b)
-  ## one newline only
-
-  if (grepl("\n", ans)) {
-    if (parse) {
-      a <- ans
-      ans <- paste(substr(a, 1, 17), "atop(", substr(a, 18, nchar(a)), sep = "")
-      ans <- gsub("\n", "' , '", ans)
-      temp <- paste(")", sep = "", collapse = "")
-      ans <- paste(ans, temp, sep = "")
-    } else {
-      ans <- gsub("\n", " ", ans)
-    }
-  }
-
-  ## ########################
 
   if (parse) {
     if (!inherits(try(eval(parse(text = ans)), TRUE), "try-error")) {
@@ -121,6 +112,32 @@ quickText <- function(text, auto.text = TRUE, ...) {
   }
 
   return(ans)
+}
+
+# The plotmath for one line of text: the line as a single-quoted string, with
+# any recognised text spliced in, e.g., 'mean ' * "NO"[2] * ''. Empty strings
+# left at the ends, or between two recognised pieces, are then dropped.
+quicktext_line <- function(line) {
+  body <- paste0("'", substitute_quicktext(gsub("'", "\\\\'", line)), "'")
+  body <- gsub("^'' \\* ", "", body)
+  body <- gsub(" \\* ''$", "", body)
+  gsub(" \\* '' \\* ", " * ", body)
+}
+
+# Stack the plotmath for several lines with nested `atop()`s. `atop()` draws its
+# arguments smaller, so each is wrapped in `displaystyle()` to keep every line
+# full size.
+stack_quicktext_lines <- function(lines) {
+  if (length(lines) == 1L) {
+    return(lines)
+  }
+  paste0(
+    "atop(displaystyle(",
+    lines[[1]],
+    "), displaystyle(",
+    stack_quicktext_lines(lines[-1]),
+    "))"
+  )
 }
 
 # Lookup table ------------------------------------------------------------

@@ -61,6 +61,7 @@
   - Overlapping text is formatted correctly, e.g. `pmcoarse`, `pmfine` and `km/hour` (previously "PM<sub>coarse</sub>oarse" etc.).
   - Matching ignores case, so e.g. `PMC` and `UG/M3` are formatted too.
   - Labels no longer gain a trailing space, and `tau` is now recognised.
+  - Text with more than one line break (`\n`) now shows every line, rather than silently dropping all but the first two.
 
 - `trajLevel()` output data from `statistic = "cwt"` or `"pscf"` with `smooth = TRUE` now includes the `statistic` (and `percentile`) columns, as other statistics do.
 
