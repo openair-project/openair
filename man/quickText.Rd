@@ -17,7 +17,7 @@ using this option).}
 \item{...}{Not used.}
 }
 \value{
-The function returns an expression for graphical evaluation.
+An expression vector, with one element for each string in \code{text}.
 }
 \description{
 Workhorse function that automatically applies routine text formatting to

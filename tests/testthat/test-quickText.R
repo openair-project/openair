@@ -25,11 +25,20 @@ test_that("plain text is returned as-is, with no trailing space", {
 test_that("non-character input is shown as text", {
   expect_equal(quickText(NA), expression(paste("NA")))
   expect_equal(quickText(5), expression(paste("5")))
-  expect_equal(quickText(NULL), expression(paste("")))
+  expect_equal(quickText(c(1, NA)), expression(paste("1"), paste("NA")))
 })
 
-test_that("more than one string is an error", {
-  expect_error(quickText(c("nox", "no2")), "single string")
+test_that("each string gets its own label", {
+  expect_equal(
+    quickText(c("nox", "count", "o3\nugm-3")),
+    c(quickText("nox"), quickText("count"), quickText("o3\nugm-3"))
+  )
+  expect_equal(quickText(character()), expression())
+  expect_equal(quickText(NULL), expression())
+  expect_identical(
+    quicktext_format(c("nox", "a\nb"), parse = FALSE),
+    c("paste(\"NO\"[x])", "paste('a b')")
+  )
 })
 
 test_that("apostrophes are kept", {
@@ -175,6 +184,23 @@ test_that("label_openair() formats each label", {
     c(quickText("nox"), quickText("count"))
   )
   expect_identical(label_openair("nox", auto_text = FALSE), "nox")
+})
+
+test_that("label_openair() names labels as sapply() did", {
+  # ggplot2 matches named labels to discrete breaks by name, so these matter
+  old <- \(x, parse = TRUE) sapply(x, \(t) quicktext_format(t, parse = parse))
+  for (x in list(c("nox", "count"), c(a = "nox", b = "o3"), c(1, 2))) {
+    expect_identical(label_openair(x), old(x))
+    expect_identical(label_openair(x, parse = FALSE), old(x, parse = FALSE))
+  }
+})
+
+test_that("label_openair() labels a discrete ggplot2 scale", {
+  df <- data.frame(x = c("no2", "o3"), y = 1:2)
+  p <- ggplot2::ggplot(df, ggplot2::aes(x, y)) +
+    ggplot2::scale_x_discrete(labels = \(x) label_openair(x))
+  labels <- ggplot2::get_guide_data(p, "x")$.label
+  expect_equal(unname(labels), as.list(quickText(c("no2", "o3"))))
 })
 
 test_that("labeller_openair() formats facet labels", {

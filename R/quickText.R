@@ -16,7 +16,7 @@
 #'   using this option).
 #' @param ... Not used.
 #' @export
-#' @return The function returns an expression for graphical evaluation.
+#' @return An expression vector, with one element for each string in `text`.
 #' @author Karl Ropkins
 #' @author David Carslaw
 #' @author Jack Davison
@@ -43,35 +43,34 @@ quickText <- function(text, auto.text = TRUE, ...) {
   quicktext_format(text)
 }
 
-# The work behind `quickText()`. With `parse = FALSE`, the plotmath is returned
-# as a string, for labellers which parse it themselves (e.g., facet strips).
-quicktext_format <- function(text, parse = TRUE, call = rlang::caller_env()) {
+# The work behind `quickText()`: an expression vector, one element per string
+# in `text`. With `parse = FALSE`, the plotmath is returned as a character
+# vector instead, for labellers which parse it themselves (e.g., facet strips).
+quicktext_format <- function(text, parse = TRUE) {
   # numbers, `NA` etc. are shown as text
   text <- paste0(text)
-  if (length(text) > 1L) {
-    cli::cli_abort(
-      "{.arg text} must be a single string, not {length(text)}.",
-      call = call
-    )
-  }
 
   # unparsed labels can't stack lines, so newlines become spaces
   if (!parse) {
     text <- gsub("\n", " ", text)
   }
 
-  # format each line separately, then stack them
+  out <- purrr::map_chr(text, quicktext_plotmath)
+  if (!parse) {
+    return(out)
+  }
+  as.expression(purrr::map(out, str2lang))
+}
+
+# The plotmath for one string, `paste(...)`: each line is formatted separately,
+# then they are stacked
+quicktext_plotmath <- function(text) {
   lines <- unlist(strsplit(text, "\n", fixed = TRUE))
   if (length(lines) == 0L) {
     lines <- ""
   }
   body <- quicktext_stack(purrr::map_chr(lines, quicktext_line))
-  out <- paste0("paste(", body, ")")
-
-  if (!parse) {
-    return(out)
-  }
-  as.expression(str2lang(out))
+  paste0("paste(", body, ")")
 }
 
 # The plotmath for one line of text: the line as a single-quoted string, with
@@ -136,7 +135,12 @@ label_openair <- function(x, parse = TRUE, auto_text = TRUE) {
   if (!auto_text) {
     return(x)
   }
-  sapply(x, \(txt) quicktext_format(txt, parse = parse))
+  out <- quicktext_format(x, parse = parse)
+
+  # name the labels after `x` (as `sapply()` would), because ggplot2 matches
+  # named labels to discrete breaks by name
+  names(out) <- names(x) %||% if (is.character(x)) x
+  out
 }
 
 # A labeller for facet strips
