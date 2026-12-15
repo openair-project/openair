@@ -56,6 +56,12 @@
 
 ## Bug Fixes
 
+- `quickText()` fixes:
+  - Text is only formatted as a whole word, so e.g. `no3` no longer becomes "nO<sub>3</sub>", nor `pm100` "PM<sub>10</sub>0".
+  - Overlapping text is formatted correctly, e.g. `pmcoarse`, `pmfine` and `km/hour` (previously "PM<sub>coarse</sub>oarse" etc.).
+  - Matching ignores case, so e.g. `PMC` and `UG/M3` are formatted too.
+  - Labels no longer gain a trailing space, and `tau` is now recognised.
+
 - `trajLevel()` output data from `statistic = "cwt"` or `"pscf"` with `smooth = TRUE` now includes the `statistic` (and `percentile`) columns, as other statistics do.
 
 - `openColours()` fixes:

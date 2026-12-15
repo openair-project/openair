@@ -79,143 +79,18 @@ quickText <- function(text, auto.text = TRUE, ...) {
     return(ans)
   }
 
-  text <- gsub("'", "\\\\'", text)
+  # the plotmath: the text as a single-quoted string, with any recognised text
+  # spliced in, e.g., 'mean ' * "NO"[2] * ''. Empty strings left at the ends,
+  # or between two recognised pieces, are then dropped.
+  body <- paste0("'", substitute_quicktext(gsub("'", "\\\\'", text)), "'")
+  body <- gsub("^'' \\* ", "", body)
+  body <- gsub(" \\* ''$", "", body)
+  body <- gsub(" \\* '' \\* ", " * ", body)
 
   if (parse) {
-    ans <- paste("expression(paste('", text, " ", sep = "")
+    ans <- paste0("expression(paste(", body, "))")
   } else {
-    ans <- paste("paste('", text, " ", sep = "")
-  }
-
-  ans <- gsub("NO2", "' 'NO' [2] * '", ans)
-  ans <- gsub("no2", "' 'NO' [2] * '", ans)
-  ans <- gsub("\\bno\\b", "NO", ans)
-  ans <- gsub("\\bNOX\\b", "' 'NO' [x] * '", ans)
-  ans <- gsub("\\bnox\\b", "' 'NO' [x] * '", ans)
-  ans <- gsub("\\bNOx\\b", "' 'NO' [x] * '", ans)
-  ans <- gsub("NH3", "' 'NH' [3] * '", ans)
-  ans <- gsub("nh3", "' 'NH' [3] * '", ans)
-  ans <- gsub("co ", "' 'CO ' '", ans)
-  ans <- gsub("co,", "' 'CO,' '", ans)
-  ans <- gsub("nmhc", "' 'NMHC' '", ans)
-  ans <- gsub("\\bws\\b", "' 'wind spd.' '", ans)
-  ans <- gsub("\\bwd\\b", "' 'wind dir.' '", ans)
-  ans <- gsub("\\bWS\\b", "' 'wind spd.' '", ans)
-  ans <- gsub("\\bWD\\b", "' 'wind dir.' '", ans)
-  ans <- gsub("air_temp", "' 'temperature' '", ans)
-  ans <- gsub("rh ", "' 'relative humidity' '", ans)
-  ans <- gsub("PM10", "' 'PM' [10] * '", ans)
-  ans <- gsub("pm10", "' 'PM' [10] * '", ans)
-  ans <- gsub("pm1", "' 'PM' [1] * '", ans)
-  ans <- gsub("PM1", "' 'PM' [1] * '", ans)
-  ans <- gsub("PM4", "' 'PM' [4] * '", ans)
-  ans <- gsub("pm4", "' 'PM' [4] * '", ans)
-  ans <- gsub("PMtot", "' 'PM' [total] * '", ans)
-  ans <- gsub("pmtot", "' 'PM' [total] * '", ans)
-  ans <- gsub("pmc", "' 'PM' [coarse] * '", ans)
-
-  ans <- gsub("pmcoarse", "' 'PM' [coarse] * '", ans)
-  ans <- gsub("PMc", "' 'PM' [coarse] * '", ans)
-  ans <- gsub("PMcoarse", "' 'PM' [coarse] * '", ans)
-  ans <- gsub("pmf", "' 'PM' [fine] * '", ans)
-  ans <- gsub("pmfine", "' 'PM' [fine] * '", ans)
-  ans <- gsub("PMf", "' 'PM' [fine] * '", ans)
-  ans <- gsub("PMfine", "' 'PM' [fine] * '", ans)
-  ans <- gsub("PM2.5", "' 'PM' [2.5] * '", ans)
-  ans <- gsub("pm2.5", "' 'PM' [2.5] * '", ans)
-  ans <- gsub("pm25", "' 'PM' [2.5] * '", ans)
-  ans <- gsub("PM2.5", "' 'PM' [2.5] * '", ans)
-  ans <- gsub("PM25", "' 'PM' [2.5] * '", ans)
-  ans <- gsub("pm25", "' 'PM' [2.5] * '", ans)
-  ans <- gsub("O3", "' 'O' [3] * '", ans)
-  ans <- gsub("o3", "' 'O' [3] * '", ans)
-  ans <- gsub("ozone", "' 'O' [3] * '", ans)
-  ans <- gsub("CO2", "' 'CO' [2] * '", ans)
-  ans <- gsub("co2", "' 'CO' [2] * '", ans)
-  ans <- gsub("SO2", "' 'SO' [2] * '", ans)
-  ans <- gsub("so2", "' 'SO' [2] * '", ans)
-  ans <- gsub("H2S", "' 'H' [2] * 'S''", ans)
-  ans <- gsub("h2s", "' 'H' [2] * 'S''", ans)
-  ans <- gsub("CH4", "' 'CH' [4] * '", ans)
-  ans <- gsub("ch4", "' 'CH' [4] * '", ans)
-  ans <- gsub("dgrC", "' * degree * 'C' '", ans)
-  ans <- gsub("degreeC", "' * degree * 'C' '", ans)
-  ans <- gsub("deg. C", "' * degree * 'C' '", ans)
-  ans <- gsub("degreesC", "' * degree * 'C' '", ans)
-  ans <- gsub("degrees", "' * degree *'", ans)
-  ans <- gsub("Delta", "' * Delta *'", ans)
-  ans <- gsub("delta", "' * Delta *'", ans)
-  ans <- gsub("ug/m3", "' * mu * 'g m' ^-3 *'", ans)
-  ans <- gsub("ug.m-3", "' * mu * 'g m' ^-3 *'", ans)
-  ans <- gsub("ug m-3", "' * mu * 'g m' ^-3 *'", ans)
-  ans <- gsub("ugm-3", "' * mu * 'g m' ^-3 *'", ans)
-  ans <- gsub("mg/m3", "' * 'm' * 'g m' ^-3 *'", ans)
-  ans <- gsub("mg.m-3", "' * 'm' * 'g m' ^-3 *'", ans)
-  ans <- gsub("mg m-3", "' * 'm' * 'g m' ^-3 *'", ans)
-  ans <- gsub("mgm-3", "' * 'm' * 'g m' ^-3 *'", ans)
-  ans <- gsub("ng/m3", "' * 'n' * 'g m' ^-3 *'", ans)
-  ans <- gsub("ng.m-3", "' * 'n' * 'g m' ^-3 *'", ans)
-  ans <- gsub("ng m-3", "' * 'n' * 'g m' ^-3 *'", ans)
-  ans <- gsub("ngm-3", "' * 'n' * 'g m' ^-3 *'", ans)
-  ans <- gsub("m/s2", "' 'm s' ^-2 *'", ans)
-  ans <- gsub("m/s", "' 'm s' ^-1 *'", ans)
-  ans <- gsub("m.s-1", "' 'm s' ^-1 *'", ans)
-  ans <- gsub("m s-1", "' 'm s' ^-1 *'", ans)
-  ans <- gsub("km2", "' 'km' ^2 *'", ans)
-  ans <- gsub("g/km", "' 'g km' ^-1 *'", ans)
-  ans <- gsub("g/s", "' 'g s' ^-1 *'", ans)
-  ans <- gsub("kW/t", "' 'kW t' ^-1 *'", ans)
-  ans <- gsub("g/hour", "' 'g hour' ^-1 *'", ans)
-  ans <- gsub("g/hr", "' 'g hour' ^-1 *'", ans)
-  ans <- gsub("g/m3", "' 'g m' ^-3 *'", ans)
-  ans <- gsub("g/kg", "' 'g kg' ^-1 *'", ans)
-  ans <- gsub("cm-3", "' 'cm' ^-3 *'", ans)
-  ans <- gsub("km/hr/s", "' 'km hr' ^-1 * ' s' ^-1 *'", ans)
-  ans <- gsub("km/hour/s", "' 'km hr' ^-1 * ' s' ^-1 *'", ans)
-  ans <- gsub("km/h/s", "km hr' ^-1 * ' s' ^-1 *'", ans)
-  ans <- gsub("km/hr", "' 'km hr' ^-1 *'", ans)
-  ans <- gsub("km/h", "' 'km hr' ^-1 *'", ans)
-  ans <- gsub("km/hour", "' 'km hr' ^-1 *'", ans)
-
-  ans <- gsub("r2", "R' ^2 *'", ans)
-  ans <- gsub("R2", "R' ^2 *'", ans)
-
-  ans <- gsub("tau ", "' * tau * '", ans)
-
-  ans <- gsub("umol/m2/s", "' * mu * 'mol m' ^-2 * ' s' ^-1 *'", ans)
-  ans <- gsub("umol/m2", "' * mu * 'mol m' ^-2 *'", ans)
-
-  if (parse) {
-    ans <- paste(ans, "'))", sep = "")
-  } else {
-    ans <- paste(ans, "')", sep = "")
-  }
-
-  ## commands to strip unecessary * etc...
-
-  if (substr(ans, (nchar(ans) - 8), (nchar(ans) - 6)) == "] *") {
-    a <- ans
-    ans <- paste(
-      substr(a, 1, (nchar(a) - 7)),
-      substr(a, (nchar(a) - 5), nchar(a)),
-      sep = ""
-    )
-  }
-
-  ans <- gsub("''", "", ans)
-  ans <- gsub("' '", "", ans)
-  ans <- gsub("\\*  \\*", "~", ans)
-  ans <- gsub("^expression\\(paste\\( \\*", "expression(paste(", ans)
-  ans <- gsub("^expression\\(paste\\(\\*", "expression(paste(", ans)
-
-  if (substr(ans, (nchar(ans) - 2), (nchar(ans) - 2)) == "*") {
-    a <- ans
-    ans <- paste(
-      substr(a, 1, (nchar(a) - 2)),
-      " ' ' ",
-      substr(a, (nchar(a) - 1), nchar(a)),
-      sep = ""
-    )
+    ans <- paste0("paste(", body, ")")
   }
 
   ## ###################
@@ -246,4 +121,127 @@ quickText <- function(text, auto.text = TRUE, ...) {
   }
 
   return(ans)
+}
+
+# Lookup table ------------------------------------------------------------
+
+# The text `quickText()` recognises, and the plotmath each is formatted as. To
+# add a new entry, add a line to this vector:
+#
+# * The name is the text to look for. It is matched ignoring case, and only as
+#   a whole "word": e.g., `no3` doesn't contain `o3`, but `no2_roadside`
+#   contains `no2`. Write it once, in whichever case is clearest.
+#
+# * The value is the plotmath to show instead, e.g., `"NO"[2]` for a subscript
+#   or `"m s"^-1` for a superscript (see `?plotmath`). Quote text with double
+#   quotes, join pieces with `*`, and use `Delta`, `mu` etc. for Greek letters.
+#
+# Where entries overlap (e.g., `pm1` and `pm10`), the longest is used.
+quicktext_lookup <- c(
+  # pollutants
+  "no" = '"NO"',
+  "no2" = '"NO"[2]',
+  "nox" = '"NO"[x]',
+  "nh3" = '"NH"[3]',
+  "co" = '"CO"',
+  "co2" = '"CO"[2]',
+  "so2" = '"SO"[2]',
+  "h2s" = '"H"[2] * "S"',
+  "ch4" = '"CH"[4]',
+  "o3" = '"O"[3]',
+  "ozone" = '"O"[3]',
+  "nmhc" = '"NMHC"',
+  "pm1" = '"PM"[1]',
+  "pm2.5" = '"PM"[2.5]',
+  "pm25" = '"PM"[2.5]',
+  "pm4" = '"PM"[4]',
+  "pm10" = '"PM"[10]',
+  "pmc" = '"PM"[coarse]',
+  "pmcoarse" = '"PM"[coarse]',
+  "pmf" = '"PM"[fine]',
+  "pmfine" = '"PM"[fine]',
+  "pmtot" = '"PM"[total]',
+
+  # meteorology
+  "ws" = '"wind spd."',
+  "wd" = '"wind dir."',
+  "air_temp" = '"temperature"',
+  "rh" = '"relative humidity"',
+
+  # units: concentrations
+  "ug/m3" = 'mu * "g m"^-3',
+  "ug.m-3" = 'mu * "g m"^-3',
+  "ug m-3" = 'mu * "g m"^-3',
+  "ugm-3" = 'mu * "g m"^-3',
+  "mg/m3" = '"mg m"^-3',
+  "mg.m-3" = '"mg m"^-3',
+  "mg m-3" = '"mg m"^-3',
+  "mgm-3" = '"mg m"^-3',
+  "ng/m3" = '"ng m"^-3',
+  "ng.m-3" = '"ng m"^-3',
+  "ng m-3" = '"ng m"^-3',
+  "ngm-3" = '"ng m"^-3',
+  "g/m3" = '"g m"^-3',
+  "g/kg" = '"g kg"^-1',
+  "cm-3" = '"cm"^-3',
+  "umol/m2" = 'mu * "mol m"^-2',
+  "umol/m2/s" = 'mu * "mol m"^-2 * " s"^-1',
+
+  # units: speeds, rates and areas
+  "m/s" = '"m s"^-1',
+  "m.s-1" = '"m s"^-1',
+  "m s-1" = '"m s"^-1',
+  "m/s2" = '"m s"^-2',
+  "km/h" = '"km hr"^-1',
+  "km/hr" = '"km hr"^-1',
+  "km/hour" = '"km hr"^-1',
+  "km/h/s" = '"km hr"^-1 * " s"^-1',
+  "km/hr/s" = '"km hr"^-1 * " s"^-1',
+  "km/hour/s" = '"km hr"^-1 * " s"^-1',
+  "km2" = '"km"^2',
+  "g/km" = '"g km"^-1',
+  "g/s" = '"g s"^-1',
+  "g/hr" = '"g hour"^-1',
+  "g/hour" = '"g hour"^-1',
+  "kW/t" = '"kW t"^-1',
+
+  # temperatures
+  "degrees" = "degree",
+  "degreesC" = 'degree * "C"',
+  "degreeC" = 'degree * "C"',
+  "deg. C" = 'degree * "C"',
+  "dgrC" = 'degree * "C"',
+
+  # statistics and symbols
+  "r2" = '"R"^2',
+  "delta" = "Delta",
+  "delta " = "Delta", # absorbs the space, so `delta NOx` has no gap
+  "tau" = "tau"
+)
+
+# Replace any text in `quicktext_lookup` with its plotmath, spliced into the
+# single-quoted string that `quickText()` builds
+substitute_quicktext <- function(text, lookup = quicktext_lookup) {
+  names(lookup) <- tolower(names(lookup))
+
+  # longest first, so that e.g. `pm10` is matched rather than `pm1`. `\Q...\E`
+  # matches each literally, and the look-arounds only match whole "words": they
+  # are left off an end that isn't a letter or number, so e.g. `delta ` can run
+  # straight into the next word
+  patterns <- names(lookup)[order(nchar(names(lookup)), decreasing = TRUE)]
+  regex <- paste0(
+    dplyr::if_else(grepl("^[[:alpha:]]", patterns), "(?<![[:alpha:]])", ""),
+    "\\Q",
+    patterns,
+    "\\E",
+    dplyr::if_else(grepl("[[:alnum:]]$", patterns), "(?![[:alnum:]])", ""),
+    collapse = "|"
+  )
+
+  matches <- gregexpr(regex, text, perl = TRUE, ignore.case = TRUE)
+  regmatches(text, matches) <- purrr::map(
+    regmatches(text, matches),
+    \(x) paste0("' * ", lookup[tolower(x)], " * '")
+  )
+  text
 }
