@@ -400,7 +400,7 @@ distPlot <- function(
     scale_discrete_openair(
       cols,
       breaks = levels(mydata$group),
-      labels = \(x) label_openair(x, auto_text = auto.text),
+      labels = label_openair(auto.text),
       aesthetics = c("colour", "fill"),
       guide = guide_openair(
         key.position,

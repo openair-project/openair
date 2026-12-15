@@ -570,8 +570,12 @@ variationPlot <- function(
       dplyr::mutate(group = factor(.data$group, levels = group_levels))
   }
 
-  # set pollutant labels for legend
-  poll_labels <- name.pol %||% levels(mydata$group)
+  # pollutant labels for the legend (named by level, as ggplot2 matches named
+  # labels to the breaks by name)
+  poll_labels <- stats::setNames(
+    quicktext_labels(name.pol %||% levels(mydata$group), auto_text = auto.text),
+    levels(mydata$group)
+  )
 
   # linetypes
   ltys <- rep(extra.args$linetype, length.out = nlevels(mydata$group))
@@ -616,10 +620,7 @@ variationPlot <- function(
     ) +
     scale_discrete_openair(
       cols,
-      labels = stats::setNames(
-        label_openair(poll_labels, auto_text = auto.text),
-        levels(mydata$group)
-      ),
+      labels = poll_labels,
       guide = guide_openair(
         key.position,
         ncol = key.columns,
@@ -630,10 +631,7 @@ variationPlot <- function(
     ) +
     ggplot2::scale_linetype_manual(
       values = ltys,
-      labels = stats::setNames(
-        label_openair(poll_labels, auto_text = auto.text),
-        levels(mydata$group)
-      ),
+      labels = poll_labels,
       guide = guide_openair(
         key.position,
         ncol = key.columns,
@@ -644,10 +642,7 @@ variationPlot <- function(
     ) +
     ggplot2::scale_linewidth_manual(
       values = lwds,
-      labels = stats::setNames(
-        label_openair(poll_labels, auto_text = auto.text),
-        levels(mydata$group)
-      ),
+      labels = poll_labels,
       guide = guide_openair(
         key.position,
         ncol = key.columns,
@@ -658,10 +653,7 @@ variationPlot <- function(
     ) +
     ggplot2::scale_shape_manual(
       values = shps,
-      labels = stats::setNames(
-        label_openair(poll_labels, auto_text = auto.text),
-        levels(mydata$group)
-      ),
+      labels = poll_labels,
       guide = guide_openair(
         key.position,
         ncol = key.columns,
@@ -814,7 +806,7 @@ variationPlot <- function(
 
     thePlot <- thePlot +
       ggplot2::scale_x_discrete(
-        labels = \(x) label_openair(x, auto_text = auto.text),
+        labels = label_openair(auto.text),
         # if user is fixing the x-scales, don't drop x-axis
         drop = (extra.args$scales %||% "fixed") %in% c("free_x", "free")
       )

@@ -501,14 +501,14 @@ corPlot <- function(
       aspect.ratio = 1
     ) +
     x_axis_scale(
-      labels = label_openair(
+      labels = quicktext_labels(
         remove_tag(levels(plotdata$x)),
         auto_text = auto.text
       ),
       expand = ggplot2::expansion(c(0.01, 0.01))
     ) +
     y_axis_scale(
-      labels = label_openair(
+      labels = quicktext_labels(
         remove_tag(levels(plotdata$y)),
         auto_text = auto.text
       ),

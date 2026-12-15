@@ -233,6 +233,27 @@ test_that("no fit is returned when linear = FALSE", {
   expect_null(sp_default$fit)
 })
 
+test_that("fit labels can be drawn for any variable name", {
+  long <- "a long pollutant name for the roadside site nox (ug/m3)"
+  quoted <- "site's no2"
+  d <- dat
+  d[[long]] <- d$nox
+  d[[quoted]] <- d$no2
+  for (auto.text in c(TRUE, FALSE)) {
+    result <- scatterPlot(
+      d,
+      x = long,
+      y = quoted,
+      linear = TRUE,
+      auto.text = auto.text,
+      plot = FALSE
+    )
+    grDevices::pdf(NULL)
+    expect_no_error(suppressWarnings(print(result$plot)))
+    grDevices::dev.off()
+  }
+})
+
 # =============================================================================
 # Shared axes, scales and fits
 # =============================================================================

@@ -281,9 +281,11 @@ smoothTrend <- function(
   # one legend entry per pollutant, shared by the colour, shape, size, etc. scales
   pol_levels <- levels(newdata$variable)
   n_pol <- length(pol_levels)
-  pol_labels <- lapply(name.pol %||% pol_levels, \(x) {
-    label_openair(x, auto_text = auto.text)
-  })
+  # (named by level, as ggplot2 matches named labels to the breaks by name)
+  pol_labels <- stats::setNames(
+    quicktext_labels(name.pol %||% pol_levels, auto_text = auto.text),
+    pol_levels
+  )
 
   # create plot
   thePlot <-

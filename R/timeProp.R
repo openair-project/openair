@@ -213,7 +213,7 @@ timeProp <- function(
     fill_scale <- scale_discrete_openair(
       cols,
       breaks = levels(results[[proportion]]),
-      labels = \(x) label_openair(x, auto_text = auto.text),
+      labels = label_openair(auto.text),
       aesthetics = "fill"
     )
   }

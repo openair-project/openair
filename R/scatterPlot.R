@@ -642,7 +642,7 @@ scatter_scatter <- function(
   } else if (has_group) {
     group_levels <- levels(as.factor(mydata[[group]]))
     n_groups <- length(group_levels)
-    group_labels <- label_openair(group_levels, auto_text = auto.text)
+    group_labels <- quicktext_labels(group_levels, auto_text = auto.text)
     guide <- guide_openair(
       key.position,
       reverse = group_is_binned,
@@ -1358,20 +1358,14 @@ gg_mod_lines <- function() {
   )
 }
 
-## Convert a variable name to a plotmath-safe string fragment using quickText.
-## quickText() returns an expression object; deparse(expr[[1]]) converts the
-## inner call back to a string that can be embedded in a paste(...) plotmath
-## expression rendered by geom_text(parse = TRUE).
+## A variable name as a plotmath string, to embed in the paste(...) plotmath
+## rendered by geom_text(parse = TRUE): formatted by quickText() if `auto.text`,
+## else as a quoted string.
 .fmt_varname <- function(name, auto.text) {
   if (!auto.text) {
-    return(paste0("'", name, "'"))
+    return(deparse(name))
   }
-  qt <- quickText(name, auto.text = TRUE)
-  if (is.expression(qt)) {
-    deparse(qt[[1]])
-  } else {
-    paste0("'", as.character(qt), "'")
-  }
+  quicktext_format(name, parse = FALSE)
 }
 
 ## Returns a data frame with one row per (panel × group) combination

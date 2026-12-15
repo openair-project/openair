@@ -178,27 +178,36 @@ test_that("each lookup entry is formatted and can be drawn", {
 
 # Labellers ----------------------------------------------------------------
 
-test_that("label_openair() formats each label", {
+test_that("quicktext_labels() formats each label", {
   expect_equal(
-    unname(label_openair(c("nox", "count"))),
+    unname(quicktext_labels(c("nox", "count"))),
     c(quickText("nox"), quickText("count"))
   )
-  expect_identical(label_openair("nox", auto_text = FALSE), "nox")
+  expect_identical(quicktext_labels("nox", auto_text = FALSE), "nox")
 })
 
-test_that("label_openair() names labels as sapply() did", {
+test_that("quicktext_labels() names labels as sapply() did", {
   # ggplot2 matches named labels to discrete breaks by name, so these matter
   old <- \(x, parse = TRUE) sapply(x, \(t) quicktext_format(t, parse = parse))
   for (x in list(c("nox", "count"), c(a = "nox", b = "o3"), c(1, 2))) {
-    expect_identical(label_openair(x), old(x))
-    expect_identical(label_openair(x, parse = FALSE), old(x, parse = FALSE))
+    expect_identical(quicktext_labels(x), old(x))
+    expect_identical(quicktext_labels(x, parse = FALSE), old(x, parse = FALSE))
   }
+})
+
+test_that("label_openair() returns a labelling function", {
+  expect_identical(label_openair()("nox"), quicktext_labels("nox"))
+  expect_identical(label_openair(FALSE)("nox"), "nox")
+  expect_identical(
+    label_openair(parse = FALSE)("nox"),
+    quicktext_labels("nox", parse = FALSE)
+  )
 })
 
 test_that("label_openair() labels a discrete ggplot2 scale", {
   df <- data.frame(x = c("no2", "o3"), y = 1:2)
   p <- ggplot2::ggplot(df, ggplot2::aes(x, y)) +
-    ggplot2::scale_x_discrete(labels = \(x) label_openair(x))
+    ggplot2::scale_x_discrete(labels = label_openair())
   labels <- ggplot2::get_guide_data(p, "x")$.label
   expect_equal(unname(labels), as.list(quickText(c("no2", "o3"))))
 })

@@ -597,25 +597,25 @@ timePlot <- function(
     ) +
     scale_discrete_openair(
       cols,
-      labels = \(x) label_openair(x, auto_text = auto.text),
+      labels = label_openair(auto.text),
       aesthetics = c("fill", "colour")
     ) +
     ggplot2::scale_linetype_manual(
       values = extra.args$linetype,
       drop = FALSE,
-      label = \(x) label_openair(x, auto_text = auto.text)
+      labels = label_openair(auto.text)
     ) +
     ggplot2::scale_linewidth_manual(
       values = extra.args$linewidth,
       drop = FALSE,
-      label = \(x) label_openair(x, auto_text = auto.text)
+      labels = label_openair(auto.text)
     ) +
     {
       if (use_shape) {
         ggplot2::scale_shape_manual(
           values = extra.args$shape,
           drop = FALSE,
-          label = \(x) label_openair(x, auto_text = auto.text)
+          labels = label_openair(auto.text)
         )
       }
     } +

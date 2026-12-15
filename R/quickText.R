@@ -145,17 +145,22 @@ quicktext_stack <- function(lines) {
   )
 }
 
-# `quickText()` for several labels, e.g., for the `labels` of a scale
-label_openair <- function(x, parse = TRUE, auto_text = TRUE) {
+# Format several labels with `quickText()`, e.g., for a legend, named after `x`
+# (as ggplot2 matches named labels to discrete breaks by name)
+quicktext_labels <- function(x, auto_text = TRUE, parse = TRUE) {
   if (!auto_text) {
     return(x)
   }
   out <- quicktext_format(x, parse = parse)
-
-  # name the labels after `x` (as `sapply()` would), because ggplot2 matches
-  # named labels to discrete breaks by name
   names(out) <- names(x) %||% if (is.character(x)) x
   out
+}
+
+# A labelling function for the `labels` of a scale, like those in {scales}
+label_openair <- function(auto_text = TRUE, parse = TRUE) {
+  force(auto_text)
+  force(parse)
+  \(x) quicktext_labels(x, auto_text = auto_text, parse = parse)
 }
 
 # A labeller for facet strips
@@ -164,7 +169,7 @@ labeller_openair <- function(auto_text = TRUE) {
     return(ggplot2::label_value)
   }
   ggplot2::as_labeller(
-    \(x) label_openair(x, parse = FALSE),
+    label_openair(parse = FALSE),
     default = ggplot2::label_parsed
   )
 }

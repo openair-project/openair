@@ -264,7 +264,7 @@ conditionalEval <- function(
       ggplot2::geom_col(width = bin_width, position = "stack", color = NA) +
       scale_discrete_openair(
         col.var,
-        labels = \(x) label_openair(x, auto_text = auto.text),
+        labels = label_openair(auto.text),
         aesthetics = "fill"
       ) +
       ggplot2::coord_cartesian(expand = FALSE) +

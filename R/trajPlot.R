@@ -393,7 +393,7 @@ trajPlot <- function(
       thePlot +
       scale_discrete_openair(
         cols,
-        labels = \(x) label_openair(x, auto_text = auto.text)
+        labels = label_openair(auto.text)
       ) +
       ggplot2::guides(
         colour = guide_openair(

@@ -66,6 +66,8 @@
   - Text with more than one line break (`\n`) now shows every line, rather than silently dropping all but the first two.
   - Backslashes are kept as typed; previously, e.g., `"C:\\data"` was left unformatted.
 
+- `scatterPlot(linear = TRUE)` no longer fails to draw for long variable names, or for names containing an apostrophe when `auto.text = FALSE`.
+
 - `trajLevel()` output data from `statistic = "cwt"` or `"pscf"` with `smooth = TRUE` now includes the `statistic` (and `percentile`) columns, as other statistics do.
 
 - `openColours()` fixes:
