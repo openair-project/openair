@@ -7,45 +7,61 @@
 quickText(text, auto.text = TRUE, ...)
 }
 \arguments{
-\item{text}{A character vector.}
+\item{text}{A character vector of labels. Other vectors (e.g., numbers) are
+shown as text.}
 
-\item{auto.text}{A logical option. The default, \code{TRUE}, applies \code{\link[=quickText]{quickText()}}
-to \code{text} and returns the result. The alternative, \code{FALSE}, returns \code{text}
-unchanged. (A number of \code{openair} functions enable/disable \code{\link[=quickText]{quickText()}}
-using this option).}
+\item{auto.text}{If \code{TRUE} (the default), \code{text} is formatted. If \code{FALSE},
+\code{text} is returned unchanged. openair's plotting functions pass their own
+\code{auto.text} here, so formatting can be turned off for a whole plot.}
 
 \item{...}{Not used.}
 }
 \value{
-An expression vector, with one element for each string in \code{text}.
+An expression vector (see \link[grDevices:plotmath]{grDevices::plotmath}), with one element
+for each string in \code{text}. If \code{auto.text = FALSE}, or \code{text} is already an
+expression, \code{text} is returned unchanged.
 }
 \description{
-Workhorse function that automatically applies routine text formatting to
-common expressions and data names used in openair.
+Formats common pollutant names, units and symbols in plot labels, e.g.,
+subscripting the "2" in \code{"no2"} and showing \code{"ug/m3"} as micrograms per cubic
+metre.
 }
 \details{
-\code{\link[=quickText]{quickText()}} is routine formatting lookup table. It screens the supplied
-character vector \code{text} and automatically applies formatting to any
-recognised character sub-series. The function is used in a number of
-\code{openair} functions and can also be used directly by users to format text
-components of their own graphs (see below).
+openair's plotting functions use \code{quickText()} to format their titles, axis
+labels, legend titles and strip labels when \code{auto.text = TRUE}. It can also
+be used directly to label other plots (see examples).
 }
+\section{Recognised text}{
+
+
+Text is only formatted where it appears as a whole word, so \code{"no2 (ug/m3)"} and \code{"no2_roadside"} are formatted, but \code{"no3"} and \code{"pm100"} are
+not. Case is ignored, so \code{"NOx"}, \code{"nox"} and \code{"NOX"} are all formatted the
+same. Where recognised text overlaps, the longest is used, e.g., \code{"pm10"}
+rather than \code{"pm1"}.
+
+The text recognised is: \code{no}, \code{no2}, \code{nox}, \code{nh3}, \code{co}, \code{co2}, \code{so2}, \code{h2s}, \code{ch4}, \code{o3}, \code{ozone}, \code{nmhc}, \code{pm1}, \code{pm2.5}, \code{pm25}, \code{pm4}, \code{pm10}, \code{pmc}, \code{pmcoarse}, \code{pmf}, \code{pmfine}, \code{pmtot}, \code{ws}, \code{wd}, \code{air_temp}, \code{rh}, \code{ug/m3}, \code{ug.m-3}, \verb{ug m-3}, \code{ugm-3}, \code{mg/m3}, \code{mg.m-3}, \verb{mg m-3}, \code{mgm-3}, \code{ng/m3}, \code{ng.m-3}, \verb{ng m-3}, \code{ngm-3}, \code{g/m3}, \code{g/kg}, \code{cm-3}, \code{umol/m2}, \code{umol/m2/s}, \code{m/s}, \code{m.s-1}, \verb{m s-1}, \code{m/s2}, \code{km/h}, \code{km/hr}, \code{km/hour}, \code{km/h/s}, \code{km/hr/s}, \code{km/hour/s}, \code{km2}, \code{g/km}, \code{g/s}, \code{g/hr}, \code{g/hour}, \code{kW/t}, \code{degrees}, \code{degreesC}, \code{degreeC}, \verb{deg. C}, \code{dgrC}, \code{r2}, \code{delta}, \code{tau}.
+
+A line break (\code{"\\n"}) starts a new line in the label.
+}
+
 \examples{
+# formatted axis labels in an openair plot
+scatterPlot(mydata, x = "no2", y = "pm10")
 
-# see axis formatting in an openair plot, e.g.:
-scatterPlot(
-  mydata,
-  x = "no2",
-  y = "pm10"
-)
+# ... and without formatting
+scatterPlot(mydata, x = "no2", y = "pm10", auto.text = FALSE)
 
-# using quickText in other plots
+# labels for other plots
 plot(
   mydata$no2,
   mydata$pm10,
-  xlab = quickText("my no2 label"),
-  ylab = quickText("pm10 [ ug.m-3 ]")
+  xlab = quickText("no2 (ug/m3)"),
+  ylab = quickText("pm10 (ug/m3)")
 )
+
+# several labels at once, e.g., for the labels of a ggplot2 scale, and a
+# label over two lines
+quickText(c("nox", "pm2.5", "o3\nugm-3"))
 }
 \author{
 Karl Ropkins

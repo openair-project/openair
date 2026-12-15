@@ -1,41 +1,56 @@
 #' Automatic text formatting for openair
 #'
-#' Workhorse function that automatically applies routine text formatting to
-#' common expressions and data names used in openair.
+#' Formats common pollutant names, units and symbols in plot labels, e.g.,
+#' subscripting the "2" in `"no2"` and showing `"ug/m3"` as micrograms per cubic
+#' metre.
 #'
-#' [quickText()] is routine formatting lookup table. It screens the supplied
-#' character vector `text` and automatically applies formatting to any
-#' recognised character sub-series. The function is used in a number of
-#' `openair` functions and can also be used directly by users to format text
-#' components of their own graphs (see below).
+#' openair's plotting functions use `quickText()` to format their titles, axis
+#' labels, legend titles and strip labels when `auto.text = TRUE`. It can also
+#' be used directly to label other plots (see examples).
 #'
-#' @param text A character vector.
-#' @param auto.text A logical option. The default, `TRUE`, applies [quickText()]
-#'   to `text` and returns the result. The alternative, `FALSE`, returns `text`
-#'   unchanged. (A number of `openair` functions enable/disable [quickText()]
-#'   using this option).
+#' @section Recognised text:
+#'
+#'   Text is only formatted where it appears as a whole word, so `"no2
+#'   (ug/m3)"` and `"no2_roadside"` are formatted, but `"no3"` and `"pm100"` are
+#'   not. Case is ignored, so `"NOx"`, `"nox"` and `"NOX"` are all formatted the
+#'   same. Where recognised text overlaps, the longest is used, e.g., `"pm10"`
+#'   rather than `"pm1"`.
+#'
+#'   The text recognised is: `r quicktext_doc_list()`.
+#'
+#'   A line break (`"\n"`) starts a new line in the label.
+#'
+#' @param text A character vector of labels. Other vectors (e.g., numbers) are
+#'   shown as text.
+#' @param auto.text If `TRUE` (the default), `text` is formatted. If `FALSE`,
+#'   `text` is returned unchanged. openair's plotting functions pass their own
+#'   `auto.text` here, so formatting can be turned off for a whole plot.
 #' @param ... Not used.
 #' @export
-#' @return An expression vector, with one element for each string in `text`.
+#' @return An expression vector (see [grDevices::plotmath]), with one element
+#'   for each string in `text`. If `auto.text = FALSE`, or `text` is already an
+#'   expression, `text` is returned unchanged.
 #' @author Karl Ropkins
 #' @author David Carslaw
 #' @author Jack Davison
 #' @examples
+#' # formatted axis labels in an openair plot
+#' scatterPlot(mydata, x = "no2", y = "pm10")
 #'
-#' # see axis formatting in an openair plot, e.g.:
-#' scatterPlot(
-#'   mydata,
-#'   x = "no2",
-#'   y = "pm10"
-#' )
+#' # ... and without formatting
+#' scatterPlot(mydata, x = "no2", y = "pm10", auto.text = FALSE)
 #'
-#' # using quickText in other plots
+#' # labels for other plots
 #' plot(
 #'   mydata$no2,
 #'   mydata$pm10,
-#'   xlab = quickText("my no2 label"),
-#'   ylab = quickText("pm10 [ ug.m-3 ]")
+#'   xlab = quickText("no2 (ug/m3)"),
+#'   ylab = quickText("pm10 (ug/m3)")
 #' )
+#'
+#' # several labels at once, e.g., for the labels of a ggplot2 scale, and a
+#' # label over two lines
+#' quickText(c("nox", "pm2.5", "o3\nugm-3"))
 quickText <- function(text, auto.text = TRUE, ...) {
   if (!auto.text || is.expression(text)) {
     return(text)
@@ -152,6 +167,12 @@ labeller_openair <- function(auto_text = TRUE) {
     \(x) label_openair(x, parse = FALSE),
     default = ggplot2::label_parsed
   )
+}
+
+# The text `quickText()` recognises, as a list for its documentation
+quicktext_doc_list <- function() {
+  text <- unique(trimws(names(quicktext_lookup)))
+  paste0("`", text, "`", collapse = ", ")
 }
 
 # The text `quickText()` recognises, and the plotmath each is formatted as. To
