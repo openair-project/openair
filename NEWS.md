@@ -71,6 +71,7 @@
 - `polarFreq()` fixes:
   - Wind speed bins are now drawn in the right place, e.g., 0 to 1 m/s rather than 0.5 to 1.5 m/s; previously every bin was drawn half a `ws.int` too far out.
   - An unsupported `statistic` (e.g., `"min"`) now gives an informative error, rather than "argument is not a matrix".
+  - `wd.nint` is now respected when the wind direction column isn't called `"wd"`.
 
 - `calcPercentile()` fixes:
   - More than one `pollutant` now gives a clear error.

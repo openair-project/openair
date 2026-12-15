@@ -1,72 +1,63 @@
-#' Function to plot wind speed/direction frequencies and other statistics
+#' Plot wind speed and direction frequencies and other statistics
 #'
-#' `polarFreq` primarily plots wind speed-direction frequencies in
-#' "bins". Each bin is colour-coded depending on the frequency of
-#' measurements. Bins can also be used to show the concentration of pollutants
-#' using a range of commonly used statistics.
+#' `polarFreq()` divides wind speed and direction into "bins" and colours each
+#' bin by how often it occurs or, with a `pollutant`, by a statistic of its
+#' concentrations.
 #'
-#' `polarFreq` is its default use provides details of wind speed and direction
-#' frequencies. In this respect it is similar to [windRose()], but considers
-#' wind direction intervals of 10 degrees and a user-specified wind speed
-#' interval. The frequency of wind speeds/directions formed by these
-#' "bins" is represented on a colour scale.
+#' By default, `polarFreq()` shows how often each wind speed and direction
+#' occurs. In this respect it is similar to [windRose()], but with wind
+#' direction intervals set by `wd.nint` (10 degrees by default) and wind speed
+#' intervals set by `ws.int`.
 #'
-#' The `polarFreq` function is more flexible than either [windRose()] or
-#' [polarPlot()]. It can, for example, also consider pollutant concentrations
-#' (see examples below). Instead of the number of data points in each bin, the
-#' concentration can be shown. Further, a range of statistics can be used to
-#' describe each bin - see `statistic` above. Plotting mean concentrations is
-#' useful for source identification and is the same as [polarPlot()] but without
-#' smoothing, which may be preferable for some data. Plotting with `statistic =
-#' "weighted.mean"` is particularly useful for understanding the relative
-#' importance of different source contributions. For example, high mean
-#' concentrations may be observed for high wind speed conditions, but the
-#' weighted mean concentration may well show that the contribution to overall
-#' concentrations is very low.
-#'
-#' `polarFreq` also offers great flexibility with the scale used and the user
-#' has fine control over both the range, interval and colour.
+#' With a `pollutant`, each bin can instead show a statistic of its
+#' concentrations (see `statistic`). Plotting mean concentrations is useful for
+#' source identification, and is like [polarPlot()] without smoothing, which
+#' may be preferable for some data. `statistic = "weighted.mean"` is useful for
+#' understanding the relative importance of different sources. For example,
+#' high mean concentrations may be seen at high wind speeds, but if those wind
+#' speeds are rare, their contribution to overall concentrations may be very
+#' low.
 #'
 #' @inheritParams shared_openair_params
 #' @inheritParams polarPlot
 #'
-#' @param mydata A data frame minimally containing a wind speed, a decimal wind
-#'   direction, and `date`.
+#' @param mydata A data frame minimally containing a wind speed and a wind
+#'   direction. A `date` column is also needed if `type` is a date-based type,
+#'   e.g., `"year"`.
 #'
-#' @param pollutant Mandatory. A pollutant name corresponding to a variable in a
-#'   data frame should be supplied e.g. `pollutant = "nox"`
+#' @param pollutant The name of a column to summarise in each bin, e.g.,
+#'   `pollutant = "nox"`. Needed for any `statistic` other than `"frequency"`.
 #'
-#' @param statistic The statistic that should be applied to each wind
-#'   speed/direction bin. Can be one of:
+#' @param statistic The statistic to calculate for each wind speed/direction
+#'   bin. One of:
 #'
-#'   - `"frequency"`: the simplest and plots the frequency of wind speed/direction in
-#'   different bins. The scale therefore shows the counts in each bin.
+#'   - `"frequency"` (the default): the number of measurements in each bin.
 #'
-#'   - `"mean"`, `"median"`, `"max"` (maximum), `"stdev"` (standard deviation):
-#'   Plots the relevant summary statistic of a pollutant in wind speed/direction
-#'   bins.
+#'   - `"mean"`, `"median"`, `"max"` (maximum) or `"stdev"` (standard
+#'   deviation): the statistic of `pollutant` in each bin.
 #'
-#'   - `"weighted.mean"` will plot the concentration of a pollutant
-#'   weighted by wind speed/direction. Each segment therefore provides the
-#'   percentage overall contribution to the total concentration.
+#'   - `"weighted.mean"`: each bin's contribution to the total concentration of
+#'   `pollutant`, as a percentage. This is its mean concentration weighted by
+#'   how often it occurs.
 #'
-#'   Note that for options other than `"frequency"`, it is necessary to also
-#'   provide the name of a `pollutant`.
+#'   If a `pollutant` is given with `statistic = "frequency"`, `"mean"` is used
+#'   with a warning.
 #'
-#' @param ws.int Wind speed interval assumed. In some cases e.g. a low met mast,
-#'   an interval of 0.5 may be more appropriate.
+#' @param ws.int The wind speed interval of each bin. In some cases, e.g., a low
+#'   met mast, an interval of 0.5 may be more appropriate.
 #'
-#' @param wd.nint Number of intervals of wind direction.
+#' @param wd.nint The number of wind direction intervals. The default, `36`,
+#'   gives intervals of 10 degrees.
 #'
-#' @param grid.line Radial spacing of grid lines.
+#' @param grid.line The spacing of the wind speed grid lines.
 #'
-#' @param ws.upper A user-defined upper wind speed to use. This is useful for
-#'   ensuring a consistent scale between different plots. For example, to always
-#'   ensure that wind speeds are displayed between 1-10, set `ws.int = 10`.
+#' @param ws.upper The upper wind speed to show. This is useful for ensuring a
+#'   consistent scale between different plots. For example, to always show wind
+#'   speeds between 0 and 10, set `ws.upper = 10`.
 #'
 #' @param border.col The colour of the boundary of each wind speed/direction
 #'   bin. The default is transparent. Another useful choice sometimes is
-#'   "white".
+#'   `"white"`.
 #'
 #' @export
 #' @return an [openair][openair-package] object
@@ -77,44 +68,32 @@
 #' polarFreq(mydata)
 #'
 #' # wind frequencies by year
-#' \dontrun{
 #' polarFreq(mydata, type = "year")
-#' }
-#'
 #'
 #' # mean SO2 by year, showing only bins with at least 2 points
-#' \dontrun{
-#' polarFreq(mydata, pollutant = "so2", type = "year", statistic = "mean", min.bin = 2)
-#' }
-#'
-#' # weighted mean SO2 by year, showing only bins with at least 2 points
-#' \dontrun{
-#' polarFreq(mydata,
-#'   pollutant = "so2", type = "year", statistic = "weighted.mean",
+#' polarFreq(
+#'   mydata,
+#'   pollutant = "so2",
+#'   type = "year",
+#'   statistic = "mean",
 #'   min.bin = 2
 #' )
-#' }
 #'
-#' # windRose for just 2000 and 2003 with different colours
-#' \dontrun{
-#' polarFreq(subset(mydata, format(date, "%Y") %in% c(2000, 2003)),
-#'   type = "year", cols = "turbo"
+#' # contribution of each bin to the total SO2 by year
+#' polarFreq(
+#'   mydata,
+#'   pollutant = "so2",
+#'   type = "year",
+#'   statistic = "weighted.mean",
+#'   min.bin = 2
 #' )
-#' }
 #'
-#' # user defined breaks from 0-700 in intervals of 100 (note linear scale)
-#' \dontrun{
-#' polarFreq(mydata, breaks = seq(0, 700, 100))
-#' }
-#'
-#' # more complicated user-defined breaks - useful for highlighting bins
-#' # with a certain number of data points
-#' \dontrun{
+#' # user-defined breaks, useful for highlighting bins with a certain number of
+#' # measurements
 #' polarFreq(mydata, breaks = c(0, 10, 50, 100, 250, 500, 700))
-#' }
 #'
-#' # source contribution plot and use of offset option
-#' \dontrun{
+#' # contribution by wind direction only (one wide wind speed interval), with
+#' # a larger `offset`
 #' polarFreq(
 #'   mydata,
 #'   pollutant = "pm25",
@@ -123,7 +102,6 @@
 #'   ws.int = 25,
 #'   trans = FALSE
 #' )
-#' }
 polarFreq <- function(
   mydata,
   pollutant = NULL,
@@ -202,11 +180,6 @@ polarFreq <- function(
   ) |>
     check_numeric(vars = c(wd, ws, pollutant))
 
-  # to make first interval easier to work with, set ws = 0 + e
-  ids <- which(mydata[[ws]] == 0)
-  mydata[[ws]][ids] <- mydata[[ws]][ids] + 0.0001
-
-  # remove all NAs
   mydata <- stats::na.omit(mydata)
 
   mydata <- cutData(mydata, type, ...)
@@ -232,95 +205,43 @@ polarFreq <- function(
   key.title <- check_key_header(key.title, extra.args)
   key.title <- gsub("weighted.mean", "contribution (%)", key.title)
 
-  # make sure wd data are rounded to nearest 10
-  mydata$wd <- wd.int * ceiling(mydata[[wd]] / wd.int - 0.5)
+  stat_fn <- switch(
+    statistic,
+    frequency = length,
+    mean = mean,
+    median = stats::median,
+    max = max,
+    stdev = stats::sd,
+    # made a percentage of the total below
+    weighted.mean = sum
+  )
 
-  prepare.grid <- function(mydata) {
-    mydata[[wd]][mydata$wd == 360] <- 0
-    wd_vec <- factor(mydata[[wd]])
-    ws_vec <- factor(ws.int * ceiling(mydata[[ws]] / ws.int))
-
-    if (statistic == "frequency") {
-      # case with only ws and wd
-      weights <- tapply(mydata[[ws]], list(wd_vec, ws_vec), function(x) {
-        length(stats::na.omit(x))
-      })
-    }
-
-    if (statistic == "mean") {
-      weights <- tapply(
-        mydata[[pollutant]],
-        list(wd_vec, ws_vec),
-        function(x) mean(x, na.rm = TRUE)
-      )
-    }
-
-    if (statistic == "median") {
-      weights <- tapply(
-        mydata[[pollutant]],
-        list(wd_vec, ws_vec),
-        function(x) stats::median(x, na.rm = TRUE)
-      )
-    }
-
-    if (statistic == "max") {
-      weights <- tapply(
-        mydata[[pollutant]],
-        list(wd_vec, ws_vec),
-        function(x) max(x, na.rm = TRUE)
-      )
-    }
-
-    if (statistic == "stdev") {
-      weights <- tapply(
-        mydata[[pollutant]],
-        list(wd_vec, ws_vec),
-        function(x) stats::sd(x, na.rm = TRUE)
-      )
-    }
-
-    if (statistic == "weighted.mean") {
-      weights <- tapply(
-        mydata[[pollutant]],
-        list(wd_vec, ws_vec),
-        function(x) (mean(x) * length(x) / nrow(mydata))
-      )
-
-      # note sum for matrix
-      weights <- 100 * weights / sum(sum(weights, na.rm = TRUE))
-    }
-
-    weights <- as.vector(t(weights))
-
-    # frequency - remove points with freq < min.bin
-    bin.len <- tapply(mydata[[ws]], list(wd_vec, ws_vec), function(x) {
-      length(stats::na.omit(x))
-    })
-    binned.len <- as.vector(t(bin.len))
-    ids <- which(binned.len < min.bin)
-    weights[ids] <- NA
-
-    ws.wd <- expand.grid(
-      ws = as.numeric(levels(ws_vec)),
-      wd = as.numeric(levels(wd_vec))
+  # bin directions to the nearest `wd.int`, and speeds by the upper edge of
+  # their `ws.int` interval, e.g., `ws = 1` for (0, 1] (calms go in the first)
+  results.grid <- mydata |>
+    dplyr::mutate(
+      wd_bin = (wd.int * ceiling(.data[[wd]] / wd.int - 0.5)) %% 360,
+      ws_bin = ws.int * pmax(ceiling(.data[[ws]] / ws.int), 1)
+    ) |>
+    dplyr::summarise(
+      weights = stat_fn(.data[[pollutant %||% ws]]),
+      n = dplyr::n(),
+      .by = dplyr::all_of(c(type, "wd_bin", "ws_bin"))
     )
 
-    weights <- cbind(ws.wd, weights)
-    weights
+  if (statistic == "weighted.mean") {
+    results.grid <- dplyr::mutate(
+      results.grid,
+      weights = 100 * .data$weights / sum(.data$weights),
+      .by = dplyr::all_of(type)
+    )
   }
 
-  results.grid <-
-    map_type(
-      mydata,
-      type = type,
-      fun = prepare.grid
-    )
-
-  results.grid <- stats::na.omit(results.grid)
-
-  # for pollution data
-  results.grid$weights[results.grid$weights == "NaN"] <- 0
-  results.grid$weights[which(is.na(results.grid$weights))] <- 0
+  # drop sparse bins (and `stdev` of a single value, which is `NA`)
+  results.grid <- results.grid |>
+    dplyr::filter(.data$n >= min.bin, !is.na(.data$weights)) |>
+    dplyr::arrange(dplyr::pick(dplyr::all_of(c(type, "wd_bin", "ws_bin")))) |>
+    dplyr::select(dplyr::all_of(type), ws = "ws_bin", wd = "wd_bin", "weights")
 
   # handle breaks
   categorical <- !is.null(break_opts$breaks)

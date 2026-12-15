@@ -146,3 +146,17 @@ test_that("each wind speed bin is drawn from its lower to its upper edge", {
     expect_equal(sort(tiles$ymin), sort(pf$data$ws - ws.int))
   }
 })
+
+test_that("custom ws/wd column names give the same bins", {
+  renamed <- dplyr::rename(dat, wind_dir = "wd", wind_spd = "ws")
+  expect_equal(
+    polarFreq(
+      renamed,
+      ws = "wind_spd",
+      wd = "wind_dir",
+      wd.nint = 8,
+      plot = FALSE
+    )$data,
+    polarFreq(dat, wd.nint = 8, plot = FALSE)$data
+  )
+})

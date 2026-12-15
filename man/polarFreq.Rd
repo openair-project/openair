@@ -2,7 +2,7 @@
 % Please edit documentation in R/polarFreq.R
 \name{polarFreq}
 \alias{polarFreq}
-\title{Function to plot wind speed/direction frequencies and other statistics}
+\title{Plot wind speed and direction frequencies and other statistics}
 \usage{
 polarFreq(
   mydata,
@@ -36,11 +36,12 @@ polarFreq(
 )
 }
 \arguments{
-\item{mydata}{A data frame minimally containing a wind speed, a decimal wind
-direction, and \code{date}.}
+\item{mydata}{A data frame minimally containing a wind speed and a wind
+direction. A \code{date} column is also needed if \code{type} is a date-based type,
+e.g., \code{"year"}.}
 
-\item{pollutant}{Mandatory. A pollutant name corresponding to a variable in a
-data frame should be supplied e.g. \code{pollutant = "nox"}}
+\item{pollutant}{The name of a column to summarise in each bin, e.g.,
+\code{pollutant = "nox"}. Needed for any \code{statistic} other than \code{"frequency"}.}
 
 \item{ws}{The name of the column in \code{mydata} representing the wind speed.
 Defaults to \code{"ws"}.}
@@ -49,28 +50,27 @@ Defaults to \code{"ws"}.}
 direction, 0 to 360 where 0/360 are North and 180 is South. Defaults to
 \code{"wd"}.}
 
-\item{statistic}{The statistic that should be applied to each wind
-speed/direction bin. Can be one of:
+\item{statistic}{The statistic to calculate for each wind speed/direction
+bin. One of:
 \itemize{
-\item \code{"frequency"}: the simplest and plots the frequency of wind speed/direction in
-different bins. The scale therefore shows the counts in each bin.
-\item \code{"mean"}, \code{"median"}, \code{"max"} (maximum), \code{"stdev"} (standard deviation):
-Plots the relevant summary statistic of a pollutant in wind speed/direction
-bins.
-\item \code{"weighted.mean"} will plot the concentration of a pollutant
-weighted by wind speed/direction. Each segment therefore provides the
-percentage overall contribution to the total concentration.
+\item \code{"frequency"} (the default): the number of measurements in each bin.
+\item \code{"mean"}, \code{"median"}, \code{"max"} (maximum) or \code{"stdev"} (standard
+deviation): the statistic of \code{pollutant} in each bin.
+\item \code{"weighted.mean"}: each bin's contribution to the total concentration of
+\code{pollutant}, as a percentage. This is its mean concentration weighted by
+how often it occurs.
 }
 
-Note that for options other than \code{"frequency"}, it is necessary to also
-provide the name of a \code{pollutant}.}
+If a \code{pollutant} is given with \code{statistic = "frequency"}, \code{"mean"} is used
+with a warning.}
 
-\item{ws.int}{Wind speed interval assumed. In some cases e.g. a low met mast,
-an interval of 0.5 may be more appropriate.}
+\item{ws.int}{The wind speed interval of each bin. In some cases, e.g., a low
+met mast, an interval of 0.5 may be more appropriate.}
 
-\item{wd.nint}{Number of intervals of wind direction.}
+\item{wd.nint}{The number of wind direction intervals. The default, \code{36},
+gives intervals of 10 degrees.}
 
-\item{grid.line}{Radial spacing of grid lines.}
+\item{grid.line}{The spacing of the wind speed grid lines.}
 
 \item{limits}{The limits of the colour scale, in the form \code{c(lower, upper)}.
 For example, \code{limits = c(0, 100)} will set the colour scale to be between
@@ -166,9 +166,9 @@ to NA. Care should be taken when using a value > 1 because of the risk of
 removing real data points. It is recommended to consider your data with
 care. Also, the \code{polarFreq} function can be of use in such circumstances.}
 
-\item{ws.upper}{A user-defined upper wind speed to use. This is useful for
-ensuring a consistent scale between different plots. For example, to always
-ensure that wind speeds are displayed between 1-10, set \code{ws.int = 10}.}
+\item{ws.upper}{The upper wind speed to show. This is useful for ensuring a
+consistent scale between different plots. For example, to always show wind
+speeds between 0 and 10, set \code{ws.upper = 10}.}
 
 \item{angle.scale}{In radial plots (e.g., \code{\link[=polarPlot]{polarPlot()}}), the radial scale is
 drawn directly on the plot itself. While suitable defaults have been
@@ -189,7 +189,7 @@ hole that takes up the entire plotting area.}
 
 \item{border.col}{The colour of the boundary of each wind speed/direction
 bin. The default is transparent. Another useful choice sometimes is
-"white".}
+\code{"white"}.}
 
 \item{key.title}{Used to set the title of the legend. The legend title is
 passed to \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.}
@@ -256,76 +256,56 @@ labels and any other annotations.
 an \link[=openair-package]{openair} object
 }
 \description{
-\code{polarFreq} primarily plots wind speed-direction frequencies in
-"bins". Each bin is colour-coded depending on the frequency of
-measurements. Bins can also be used to show the concentration of pollutants
-using a range of commonly used statistics.
+\code{polarFreq()} divides wind speed and direction into "bins" and colours each
+bin by how often it occurs or, with a \code{pollutant}, by a statistic of its
+concentrations.
 }
 \details{
-\code{polarFreq} is its default use provides details of wind speed and direction
-frequencies. In this respect it is similar to \code{\link[=windRose]{windRose()}}, but considers
-wind direction intervals of 10 degrees and a user-specified wind speed
-interval. The frequency of wind speeds/directions formed by these
-"bins" is represented on a colour scale.
+By default, \code{polarFreq()} shows how often each wind speed and direction
+occurs. In this respect it is similar to \code{\link[=windRose]{windRose()}}, but with wind
+direction intervals set by \code{wd.nint} (10 degrees by default) and wind speed
+intervals set by \code{ws.int}.
 
-The \code{polarFreq} function is more flexible than either \code{\link[=windRose]{windRose()}} or
-\code{\link[=polarPlot]{polarPlot()}}. It can, for example, also consider pollutant concentrations
-(see examples below). Instead of the number of data points in each bin, the
-concentration can be shown. Further, a range of statistics can be used to
-describe each bin - see \code{statistic} above. Plotting mean concentrations is
-useful for source identification and is the same as \code{\link[=polarPlot]{polarPlot()}} but without
-smoothing, which may be preferable for some data. Plotting with \code{statistic = "weighted.mean"} is particularly useful for understanding the relative
-importance of different source contributions. For example, high mean
-concentrations may be observed for high wind speed conditions, but the
-weighted mean concentration may well show that the contribution to overall
-concentrations is very low.
-
-\code{polarFreq} also offers great flexibility with the scale used and the user
-has fine control over both the range, interval and colour.
+With a \code{pollutant}, each bin can instead show a statistic of its
+concentrations (see \code{statistic}). Plotting mean concentrations is useful for
+source identification, and is like \code{\link[=polarPlot]{polarPlot()}} without smoothing, which
+may be preferable for some data. \code{statistic = "weighted.mean"} is useful for
+understanding the relative importance of different sources. For example,
+high mean concentrations may be seen at high wind speeds, but if those wind
+speeds are rare, their contribution to overall concentrations may be very
+low.
 }
 \examples{
 # basic wind frequency plot
 polarFreq(mydata)
 
 # wind frequencies by year
-\dontrun{
 polarFreq(mydata, type = "year")
-}
-
 
 # mean SO2 by year, showing only bins with at least 2 points
-\dontrun{
-polarFreq(mydata, pollutant = "so2", type = "year", statistic = "mean", min.bin = 2)
-}
-
-# weighted mean SO2 by year, showing only bins with at least 2 points
-\dontrun{
-polarFreq(mydata,
-  pollutant = "so2", type = "year", statistic = "weighted.mean",
+polarFreq(
+  mydata,
+  pollutant = "so2",
+  type = "year",
+  statistic = "mean",
   min.bin = 2
 )
-}
 
-# windRose for just 2000 and 2003 with different colours
-\dontrun{
-polarFreq(subset(mydata, format(date, "\%Y") \%in\% c(2000, 2003)),
-  type = "year", cols = "turbo"
+# contribution of each bin to the total SO2 by year
+polarFreq(
+  mydata,
+  pollutant = "so2",
+  type = "year",
+  statistic = "weighted.mean",
+  min.bin = 2
 )
-}
 
-# user defined breaks from 0-700 in intervals of 100 (note linear scale)
-\dontrun{
-polarFreq(mydata, breaks = seq(0, 700, 100))
-}
-
-# more complicated user-defined breaks - useful for highlighting bins
-# with a certain number of data points
-\dontrun{
+# user-defined breaks, useful for highlighting bins with a certain number of
+# measurements
 polarFreq(mydata, breaks = c(0, 10, 50, 100, 250, 500, 700))
-}
 
-# source contribution plot and use of offset option
-\dontrun{
+# contribution by wind direction only (one wide wind speed interval), with
+# a larger `offset`
 polarFreq(
   mydata,
   pollutant = "pm25",
@@ -334,7 +314,6 @@ polarFreq(
   ws.int = 25,
   trans = FALSE
 )
-}
 }
 \seealso{
 Other polar directional analysis functions:
