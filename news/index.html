@@ -72,7 +72,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="new-features-development-version">New Features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
-<ul><li><p><code><a href="../reference/conditionalEval.html">conditionalEval()</a></code>’s <code>col.var</code> now accepts <code><a href="../reference/colourOpts.html">colourOpts()</a></code>, like <code>cols</code> in other functions.</p></li>
+<ul><li><p><code><a href="../reference/quickText.html">quickText()</a></code> now accepts a vector of strings, returning one label for each, e.g., for the <code>labels</code> of a ggplot2 scale.</p></li>
+<li><p><code><a href="../reference/conditionalEval.html">conditionalEval()</a></code>’s <code>col.var</code> now accepts <code><a href="../reference/colourOpts.html">colourOpts()</a></code>, like <code>cols</code> in other functions.</p></li>
 <li><p><code><a href="../reference/scatterPlot.html">scatterPlot()</a></code> gains <code>breaks</code>, to bin its continuous colour scales into categories, e.g., air quality bands. This applies to <code>z</code> and to <code>method = "level"</code>, <code>"hexbin"</code> and <code>"density"</code>, and works like <code>breaks</code> in, e.g., <code><a href="../reference/polarPlot.html">polarPlot()</a></code>. Its colour keys (and binned legends for <code>"level"</code>, <code>"hexbin"</code> and <code>"density"</code>) now also span the full height or width of the plot, like other openair functions, rather than being drawn at ggplot2’s small default size. The same applies to the wind speed bias key of <code><a href="../reference/windRose.html">windRose()</a></code> when comparing two sets of wind data (<code>ws2</code>/<code>wd2</code>).</p></li>
 <li>
 <p>Colour scales are now shared across <code><a href="../reference/calendarPlot.html">calendarPlot()</a></code>, <code><a href="../reference/corPlot.html">corPlot()</a></code>, <code><a href="../reference/polarAnnulus.html">polarAnnulus()</a></code>, <code><a href="../reference/polarFreq.html">polarFreq()</a></code>, <code><a href="../reference/polarPlot.html">polarPlot()</a></code>, <code><a href="../reference/scatterPlot.html">scatterPlot()</a></code>, <code><a href="../reference/trajLevel.html">trajLevel()</a></code> and <code><a href="../reference/trendLevel.html">trendLevel()</a></code>, so behave consistently:</p>
@@ -101,7 +102,17 @@
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<ul><li><p><code><a href="../reference/trajLevel.html">trajLevel()</a></code> output data from <code>statistic = "cwt"</code> or <code>"pscf"</code> with <code>smooth = TRUE</code> now includes the <code>statistic</code> (and <code>percentile</code>) columns, as other statistics do.</p></li>
+<ul><li>
+<p><code><a href="../reference/quickText.html">quickText()</a></code> fixes:</p>
+<ul><li>Text is only formatted as a whole word, so e.g. <code>no3</code> no longer becomes “nO<sub>3</sub>”, nor <code>pm100</code> “PM<sub>10</sub>0”.</li>
+<li>Overlapping text is formatted correctly, e.g. <code>pmcoarse</code>, <code>pmfine</code> and <code>km/hour</code> (previously “PM<sub>coarse</sub>oarse” etc.).</li>
+<li>Matching ignores case, so e.g. <code>PMC</code> and <code>UG/M3</code> are formatted too.</li>
+<li>Labels no longer gain a trailing space, and <code>tau</code> is now recognised.</li>
+<li>Text with more than one line break (<code>\n</code>) now shows every line, rather than silently dropping all but the first two.</li>
+<li>Backslashes are kept as typed; previously, e.g., <code>"C:\\data"</code> was left unformatted.</li>
+</ul></li>
+<li><p><code>scatterPlot(linear = TRUE)</code> no longer fails to draw for long variable names, or for names containing an apostrophe when <code>auto.text = FALSE</code>.</p></li>
+<li><p><code><a href="../reference/trajLevel.html">trajLevel()</a></code> output data from <code>statistic = "cwt"</code> or <code>"pscf"</code> with <code>smooth = TRUE</code> now includes the <code>statistic</code> (and <code>percentile</code>) columns, as other statistics do.</p></li>
 <li>
 <p><code><a href="../reference/openColours.html">openColours()</a></code> fixes:</p>
 <ul><li>ColorBrewer qualitative palettes (e.g., <code>"Set1"</code>) now return their maximum number of colours by default, like other qualitative palettes, and warn when interpolated beyond it.</li>

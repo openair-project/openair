@@ -60,6 +60,10 @@
 
 ### New Features
 
+- [`quickText()`](https://openair-project.github.io/openair/reference/quickText.md)
+  now accepts a vector of strings, returning one label for each, e.g.,
+  for the `labels` of a ggplot2 scale.
+
 - [`conditionalEval()`](https://openair-project.github.io/openair/reference/conditionalEval.md)’s
   `col.var` now accepts
   [`colourOpts()`](https://openair-project.github.io/openair/reference/colourOpts.md),
@@ -209,6 +213,23 @@
   sites gave an error.
 
 ### Bug Fixes
+
+- [`quickText()`](https://openair-project.github.io/openair/reference/quickText.md)
+  fixes:
+
+  - Text is only formatted as a whole word, so e.g. `no3` no longer
+    becomes “nO₃”, nor `pm100` “PM₁₀0”.
+  - Overlapping text is formatted correctly, e.g. `pmcoarse`, `pmfine`
+    and `km/hour` (previously “PM_(coarse)oarse” etc.).
+  - Matching ignores case, so e.g. `PMC` and `UG/M3` are formatted too.
+  - Labels no longer gain a trailing space, and `tau` is now recognised.
+  - Text with more than one line break (`\n`) now shows every line,
+    rather than silently dropping all but the first two.
+  - Backslashes are kept as typed; previously, e.g., `"C:\\data"` was
+    left unformatted.
+
+- `scatterPlot(linear = TRUE)` no longer fails to draw for long variable
+  names, or for names containing an apostrophe when `auto.text = FALSE`.
 
 - [`trajLevel()`](https://openair-project.github.io/openair/reference/trajLevel.md)
   output data from `statistic = "cwt"` or `"pscf"` with `smooth = TRUE`
