@@ -145,7 +145,7 @@ test_that("every line is kept, however many", {
 
 test_that("unparsed labels put line breaks on one line", {
   expect_identical(
-    quickText("o3\nugm-3", parse = FALSE),
+    quicktext_format("o3\nugm-3", parse = FALSE),
     "paste(\"O\"[3] * ' ' * mu * \"g m\"^-3)"
   )
 })

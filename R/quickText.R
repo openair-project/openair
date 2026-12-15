@@ -1,27 +1,3 @@
-# Vectorised `quickText()`
-label_openair <- function(x, parse = TRUE, auto_text = TRUE) {
-  if (!auto_text) {
-    return(x)
-  }
-
-  sapply(
-    x,
-    \(txt) quickText(txt, auto.text = auto_text, parse = parse)
-  )
-}
-
-# Return a labeller for facets
-labeller_openair <- function(auto_text = TRUE) {
-  if (auto_text) {
-    ggplot2::as_labeller(
-      \(x) label_openair(x, parse = FALSE, auto_text = TRUE),
-      default = ggplot2::label_parsed
-    )
-  } else {
-    ggplot2::label_value
-  }
-}
-
 #' Automatic text formatting for openair
 #'
 #' Workhorse function that automatically applies routine text formatting to
@@ -61,34 +37,27 @@ labeller_openair <- function(auto_text = TRUE) {
 #'   ylab = quickText("pm10 [ ug.m-3 ]")
 #' )
 quickText <- function(text, auto.text = TRUE, ...) {
-  ## the lookup table version
-
-  ## #return if auto.text false
-  if (!auto.text) {
-    ans <- text
-    return(ans)
+  if (!auto.text || is.expression(text)) {
+    return(text)
   }
+  quicktext_format(text)
+}
 
-  # are we going to actually parse this?
-  extra_args <- capture_dots(...)
-  parse <- extra_args$parse %||% TRUE
-
-  ## #return if already expression
-  if (is.expression(text)) {
-    ans <- text
-    return(ans)
-  }
-
-  # unparsed labels (e.g., facet strips) can't stack lines, so newlines become
-  # spaces
-  if (!parse) {
-    text <- gsub("\n", " ", text)
-  }
-
-  # anything else (e.g., a number or `NA`) is shown as text
+# The work behind `quickText()`. With `parse = FALSE`, the plotmath is returned
+# as a string, for labellers which parse it themselves (e.g., facet strips).
+quicktext_format <- function(text, parse = TRUE, call = rlang::caller_env()) {
+  # numbers, `NA` etc. are shown as text
   text <- paste0(text)
   if (length(text) > 1L) {
-    cli::cli_abort("{.arg text} must be a single string, not {length(text)}.")
+    cli::cli_abort(
+      "{.arg text} must be a single string, not {length(text)}.",
+      call = call
+    )
+  }
+
+  # unparsed labels can't stack lines, so newlines become spaces
+  if (!parse) {
+    text <- gsub("\n", " ", text)
   }
 
   # format each line separately, then stack them
@@ -96,13 +65,13 @@ quickText <- function(text, auto.text = TRUE, ...) {
   if (length(lines) == 0L) {
     lines <- ""
   }
-  body <- stack_quicktext_lines(purrr::map_chr(lines, quicktext_line))
+  body <- quicktext_stack(purrr::map_chr(lines, quicktext_line))
+  out <- paste0("paste(", body, ")")
 
-  ans <- paste0("paste(", body, ")")
   if (!parse) {
-    return(ans)
+    return(out)
   }
-  as.expression(str2lang(ans))
+  as.expression(str2lang(out))
 }
 
 # The plotmath for one line of text: the line as a single-quoted string, with
@@ -111,16 +80,45 @@ quickText <- function(text, auto.text = TRUE, ...) {
 # ends, or between two recognised pieces, are then dropped.
 quicktext_line <- function(line) {
   line <- gsub("([\\\\'])", "\\\\\\1", line)
-  body <- paste0("'", substitute_quicktext(line), "'")
-  body <- gsub("^'' \\* ", "", body)
-  body <- gsub(" \\* ''$", "", body)
-  gsub(" \\* '' \\* ", " * ", body)
+  out <- paste0("'", quicktext_substitute(line), "'")
+  out <- gsub("^'' \\* ", "", out)
+  out <- gsub(" \\* ''$", "", out)
+  gsub(" \\* '' \\* ", " * ", out)
+}
+
+# Replace any text in `quicktext_lookup` with its plotmath, spliced into a
+# single-quoted string (i.e., closing the string before it and opening a new
+# one after it)
+quicktext_substitute <- function(text) {
+  lookup <- quicktext_lookup
+  names(lookup) <- tolower(names(lookup))
+
+  # longest first, so that e.g. `pm10` is matched rather than `pm1`. `\Q...\E`
+  # matches each literally, and the look-arounds only match whole "words": they
+  # are left off an end that isn't a letter or number, so e.g. `delta ` can run
+  # straight into the next word
+  patterns <- names(lookup)[order(nchar(names(lookup)), decreasing = TRUE)]
+  regex <- paste0(
+    dplyr::if_else(grepl("^[[:alpha:]]", patterns), "(?<![[:alpha:]])", ""),
+    "\\Q",
+    patterns,
+    "\\E",
+    dplyr::if_else(grepl("[[:alnum:]]$", patterns), "(?![[:alnum:]])", ""),
+    collapse = "|"
+  )
+
+  matches <- gregexpr(regex, text, perl = TRUE, ignore.case = TRUE)
+  regmatches(text, matches) <- purrr::map(
+    regmatches(text, matches),
+    \(x) paste0("' * ", lookup[tolower(x)], " * '")
+  )
+  text
 }
 
 # Stack the plotmath for several lines with nested `atop()`s. `atop()` draws its
 # arguments smaller, so each is wrapped in `displaystyle()` to keep every line
 # full size.
-stack_quicktext_lines <- function(lines) {
+quicktext_stack <- function(lines) {
   if (length(lines) == 1L) {
     return(lines)
   }
@@ -128,12 +126,29 @@ stack_quicktext_lines <- function(lines) {
     "atop(displaystyle(",
     lines[[1]],
     "), displaystyle(",
-    stack_quicktext_lines(lines[-1]),
+    quicktext_stack(lines[-1]),
     "))"
   )
 }
 
-# Lookup table ------------------------------------------------------------
+# `quickText()` for several labels, e.g., for the `labels` of a scale
+label_openair <- function(x, parse = TRUE, auto_text = TRUE) {
+  if (!auto_text) {
+    return(x)
+  }
+  sapply(x, \(txt) quicktext_format(txt, parse = parse))
+}
+
+# A labeller for facet strips
+labeller_openair <- function(auto_text = TRUE) {
+  if (!auto_text) {
+    return(ggplot2::label_value)
+  }
+  ggplot2::as_labeller(
+    \(x) label_openair(x, parse = FALSE),
+    default = ggplot2::label_parsed
+  )
+}
 
 # The text `quickText()` recognises, and the plotmath each is formatted as. To
 # add a new entry, add a line to this vector:
@@ -228,30 +243,3 @@ quicktext_lookup <- c(
   "delta " = "Delta", # absorbs the space, so `delta NOx` has no gap
   "tau" = "tau"
 )
-
-# Replace any text in `quicktext_lookup` with its plotmath, spliced into the
-# single-quoted string that `quickText()` builds
-substitute_quicktext <- function(text, lookup = quicktext_lookup) {
-  names(lookup) <- tolower(names(lookup))
-
-  # longest first, so that e.g. `pm10` is matched rather than `pm1`. `\Q...\E`
-  # matches each literally, and the look-arounds only match whole "words": they
-  # are left off an end that isn't a letter or number, so e.g. `delta ` can run
-  # straight into the next word
-  patterns <- names(lookup)[order(nchar(names(lookup)), decreasing = TRUE)]
-  regex <- paste0(
-    dplyr::if_else(grepl("^[[:alpha:]]", patterns), "(?<![[:alpha:]])", ""),
-    "\\Q",
-    patterns,
-    "\\E",
-    dplyr::if_else(grepl("[[:alnum:]]$", patterns), "(?![[:alnum:]])", ""),
-    collapse = "|"
-  )
-
-  matches <- gregexpr(regex, text, perl = TRUE, ignore.case = TRUE)
-  regmatches(text, matches) <- purrr::map(
-    regmatches(text, matches),
-    \(x) paste0("' * ", lookup[tolower(x)], " * '")
-  )
-  text
-}
