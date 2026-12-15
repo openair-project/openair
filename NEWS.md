@@ -99,6 +99,8 @@
   - `period = "trend"` no longer returns grid cells with missing dates at the start and end of each year.
   - `period = "weekday"` now places each hour correctly, rather than the last hour of each day at the same position as the first hour of the next.
   - An invalid `resolution` now gives a clear error. The `"ultra.fine"` resolution is now documented, and the documentation of `date.pad` has been corrected.
+  - `period = "hour"` now runs from 0 to 24, with each hour placed in the middle of its interval, and its axis labels are at the right hours. Previously, the axis stopped at 23 and labels were up to an hour out (e.g., "24" at 23:00).
+  - Time bins are now placed at their middles, so all periods are slightly more accurately positioned.
 
 - `runRegression()` now checks `run.len`, which must be a whole number of at least 3. Previously, a fractional `run.len` (e.g., `2.5`) silently gave incorrect regressions, `run.len = 2` gave meaningless results (a line through two points always has R² = 1), and a `run.len` longer than the data gave an unclear error.
 

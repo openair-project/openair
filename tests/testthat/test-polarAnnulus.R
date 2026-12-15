@@ -32,9 +32,9 @@ test_that("wd is in [0, 360]", {
   expect_true(all(non_na >= 0 & non_na <= 360))
 })
 
-test_that("period = 'hour': hour values are in [0, 23]", {
+test_that("period = 'hour': hour values span [0, 24]", {
   non_na <- pa$data$hour[!is.na(pa$data$hour)]
-  expect_true(all(non_na >= 0 & non_na <= 23))
+  expect_equal(range(non_na), c(0, 24))
 })
 
 test_that("pred values are finite or NA (no NaN or Inf)", {
@@ -212,5 +212,13 @@ test_that("an invalid resolution gives a clear error", {
   expect_error(
     polarAnnulus(dat, pollutant = "nox", resolution = "coarse", plot = FALSE),
     "must be one of"
+  )
+})
+
+test_that("period = 'hour' labels each hour at its own position", {
+  scale <- ggplot2::ggplot_build(pa$plot)$layout$panel_scales_y[[1]]
+  expect_equal(
+    as.character(scale$get_labels()),
+    as.character(scale$get_breaks())
   )
 })

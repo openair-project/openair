@@ -389,17 +389,21 @@ polarAnnulus <-
       }
 
       if (period == "hour") {
+        # each hour covers h to h + 1, so it is placed at its middle and the
+        # axis runs from 0 to 24
         hour <- as.numeric(format(mydata$date, "%H"))
-        trend <- hour
+        trend <- hour + 0.5
         min.trend <- 0
-        max.trend <- 23
+        max.trend <- 24
       }
 
       trend <- 10 * (trend - min.trend) / (max.trend - min.trend)
 
       mydata <- cbind(mydata, trend)
 
-      time.seq <- seq(0, 10, length = 24)
+      # the middle of each of the 24 time bins (see `time.cut`)
+      time.edges <- seq(0, 10, length = 25)
+      time.seq <- (time.edges[-1] + time.edges[-25]) / 2
 
       wd_seq <- seq(from = 0, to = 360, 10) # wind directions from 10 to 360
       ws.wd <- expand.grid(time.seq = time.seq, wd = wd_seq)
@@ -414,7 +418,7 @@ polarAnnulus <-
       # divide-up the data for the annulus
       time.cut <- cut(
         mydata$trend,
-        seq(0, 10, length = 25),
+        time.edges,
         include.lowest = TRUE
       )
 
@@ -672,8 +676,8 @@ polarAnnulus <-
         )
     } else {
       if (period == "hour") {
-        y_breaks <- seq(0, 23, length.out = 7)
-        y_labels <- seq(0, 24, length.out = 7)
+        y_breaks <- seq(0, 24, by = 4)
+        y_labels <- y_breaks
       }
 
       if (period == "weekday") {
