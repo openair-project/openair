@@ -231,6 +231,26 @@
 - `scatterPlot(linear = TRUE)` no longer fails to draw for long variable
   names, or for names containing an apostrophe when `auto.text = FALSE`.
 
+- [`polarFreq()`](https://openair-project.github.io/openair/reference/polarFreq.md)
+  fixes:
+
+  - Wind speed bins are now drawn in the right place, e.g., 0 to 1 m/s
+    rather than 0.5 to 1.5 m/s; previously every bin was drawn half a
+    `ws.int` too far out.
+  - An unsupported `statistic` (e.g., `"min"`) now gives an informative
+    error, rather than “argument is not a matrix”.
+  - `wd.nint` is now respected when the wind direction column isn’t
+    called `"wd"`.
+
+- [`calcPercentile()`](https://openair-project.github.io/openair/reference/calcPercentile.md)
+  fixes:
+
+  - More than one `pollutant` now gives a clear error.
+  - Repeated `percentile` values no longer give duplicate `.x`/`.y`
+    columns.
+  - It is faster, as only `pollutant` is averaged rather than every
+    column in `mydata`.
+
 - [`trajLevel()`](https://openair-project.github.io/openair/reference/trajLevel.md)
   output data from `statistic = "cwt"` or `"pscf"` with `smooth = TRUE`
   now includes the `statistic` (and `percentile`) columns, as other

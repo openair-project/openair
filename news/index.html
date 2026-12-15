@@ -112,6 +112,19 @@
 <li>Backslashes are kept as typed; previously, e.g., <code>"C:\\data"</code> was left unformatted.</li>
 </ul></li>
 <li><p><code>scatterPlot(linear = TRUE)</code> no longer fails to draw for long variable names, or for names containing an apostrophe when <code>auto.text = FALSE</code>.</p></li>
+<li>
+<p><code><a href="../reference/polarFreq.html">polarFreq()</a></code> fixes:</p>
+<ul><li>Wind speed bins are now drawn in the right place, e.g., 0 to 1 m/s rather than 0.5 to 1.5 m/s; previously every bin was drawn half a <code>ws.int</code> too far out.</li>
+<li>An unsupported <code>statistic</code> (e.g., <code>"min"</code>) now gives an informative error, rather than “argument is not a matrix”.</li>
+<li>
+<code>wd.nint</code> is now respected when the wind direction column isn’t called <code>"wd"</code>.</li>
+</ul></li>
+<li>
+<p><code><a href="../reference/calcPercentile.html">calcPercentile()</a></code> fixes:</p>
+<ul><li>More than one <code>pollutant</code> now gives a clear error.</li>
+<li>Repeated <code>percentile</code> values no longer give duplicate <code>.x</code>/<code>.y</code> columns.</li>
+<li>It is faster, as only <code>pollutant</code> is averaged rather than every column in <code>mydata</code>.</li>
+</ul></li>
 <li><p><code><a href="../reference/trajLevel.html">trajLevel()</a></code> output data from <code>statistic = "cwt"</code> or <code>"pscf"</code> with <code>smooth = TRUE</code> now includes the <code>statistic</code> (and <code>percentile</code>) columns, as other statistics do.</p></li>
 <li>
 <p><code><a href="../reference/openColours.html">openColours()</a></code> fixes:</p>

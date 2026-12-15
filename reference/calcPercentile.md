@@ -1,12 +1,11 @@
-# Calculate percentile values from a time series
+# Calculate percentiles of a time series
 
-Calculates multiple percentile values from a time series, with flexible
-time aggregation. This function is a wrapper for
-[`timeAverage()`](https://openair-project.github.io/openair/reference/timeAverage.md),
-making it easier to calculate several percentiles at once. Like
-[`timeAverage()`](https://openair-project.github.io/openair/reference/timeAverage.md),
-it requires a data frame with a `date` field and one other numeric
-variable.
+Calculates one or more percentiles of a variable over periods of time,
+such as months or years, using
+[`timeAverage()`](https://openair-project.github.io/openair/reference/timeAverage.md).
+Each percentile is returned in its own column, so several can easily be
+plotted together, e.g., with
+[`timePlot()`](https://openair-project.github.io/openair/reference/timePlot.md).
 
 ## Usage
 
@@ -33,8 +32,9 @@ calcPercentile(
 
 - pollutant:
 
-  Name of column containing variable to summarise, likely a pollutant
-  (e.g., `"o3"`).
+  The name of one numeric column to summarise, e.g., `"o3"`. Wind
+  direction (`"wd"`) can't be used, as percentiles have no meaning for a
+  circular variable.
 
 - avg.time:
 
@@ -82,10 +82,8 @@ calcPercentile(
 
 - percentile:
 
-  A vector of percentile values; for example, `percentile = 50` will
-  calculate median values. Multiple values may also be provided as a
-  vector, e.g., `percentile = c(5, 50, 95)` or
-  `percentile = seq(0, 100, 10)`.
+  One or more percentiles to calculate, between 0 and 100, e.g., `50`
+  for the median or `c(5, 50, 95)`.
 
 - type:
 
@@ -135,14 +133,14 @@ calcPercentile(
 
 - prefix:
 
-  Each new column is named by appending a `prefix` to `percentile`. For
-  example, the default `"percentile."` will name the new column as
-  `percentile.95` when `percentile = 95`.
+  The text put before each percentile to name its column. The default,
+  `"percentile."`, names the column for the 95th percentile
+  `percentile.95`.
 
 ## Value
 
-Returns a `data.frame` with a `date` column plus an additional column
-for each given `percentile`.
+A tibble with a `date` column, any `type` columns, and a column for each
+`percentile`.
 
 ## See also
 
@@ -156,12 +154,13 @@ David Carslaw
 ## Examples
 
 ``` r
-# 95th percentile monthly o3 concentrations
-percentiles <- calcPercentile(mydata,
+# 95th percentile of monthly o3 concentrations
+percentiles <- calcPercentile(
+  mydata,
   pollutant = "o3",
-  avg.time = "month", percentile = 95
+  avg.time = "month",
+  percentile = 95
 )
-
 head(percentiles)
 #> # A tibble: 6 × 2
 #>   date                percentile.95
@@ -173,13 +172,16 @@ head(percentiles)
 #> 5 1998-05-01 00:00:00            25
 #> 6 1998-06-01 00:00:00            15
 
-# 5, 50, 95th percentile monthly o3 concentrations
-if (FALSE) { # \dontrun{
-percentiles <- calcPercentile(mydata,
+# 5th, 50th and 95th percentiles, plotted together
+percentiles <- calcPercentile(
+  mydata,
   pollutant = "o3",
-  avg.time = "month", percentile = c(5, 50, 95)
+  avg.time = "month",
+  percentile = c(5, 50, 95)
 )
-
-head(percentiles)
-} # }
+timePlot(
+  percentiles,
+  pollutant = c("percentile.5", "percentile.50", "percentile.95"),
+  group = TRUE
+)
 ```

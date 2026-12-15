@@ -180,7 +180,7 @@ vector-averaged wind direction, and annual air quality statistics.
 - [`timeAverage()`](https://openair-project.github.io/openair/reference/timeAverage.md)
   : Function to calculate time averages for data frames
 - [`calcPercentile()`](https://openair-project.github.io/openair/reference/calcPercentile.md)
-  : Calculate percentile values from a time series
+  : Calculate percentiles of a time series
 - [`aqStats()`](https://openair-project.github.io/openair/reference/aqStats.md)
   : Calculate summary statistics for air pollution data by year
 - [`binData()`](https://openair-project.github.io/openair/reference/bootMeans.md)
@@ -222,8 +222,7 @@ concentrations by wind direction.
 - [`percentileRose()`](https://openair-project.github.io/openair/reference/percentileRose.md)
   : Function to plot percentiles by wind direction
 - [`polarFreq()`](https://openair-project.github.io/openair/reference/polarFreq.md)
-  : Function to plot wind speed/direction frequencies and other
-  statistics
+  : Plot wind speed and direction frequencies and other statistics
 
 ### Polar plots
 
