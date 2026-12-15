@@ -36,6 +36,26 @@ test_that("apostrophes are kept", {
   expect_equal(quickText("it's no2"), expression(paste("it's " * "NO"[2])))
 })
 
+test_that("backslashes are kept", {
+  expect_equal(quickText("a\\b"), expression(paste("a\\b")))
+  expect_equal(quickText("C:\\data"), expression(paste("C:\\data")))
+  expect_equal(quickText("x\\"), expression(paste("x\\")))
+  expect_equal(quickText("\\'"), expression(paste("\\'")))
+})
+
+test_that("text is never run as code", {
+  # this broke out of the string in older versions, running `print()`
+  text <- "x\\')); print(\"code ran\") #"
+  expect_silent(label <- quickText(text))
+  expect_equal(label, as.expression(call("paste", text)))
+})
+
+test_that("text that looks like code is kept as text", {
+  for (text in c("a) + b(", "\"quoted\"", "x' * 'y", "'' * ''", "a\tb")) {
+    expect_equal(quickText(text), as.expression(call("paste", text)))
+  }
+})
+
 # Substitutions ------------------------------------------------------------
 
 test_that("pollutants, units and symbols are formatted", {

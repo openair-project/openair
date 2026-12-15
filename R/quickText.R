@@ -99,26 +99,19 @@ quickText <- function(text, auto.text = TRUE, ...) {
   body <- stack_quicktext_lines(purrr::map_chr(lines, quicktext_line))
 
   ans <- paste0("paste(", body, ")")
-  if (parse) {
-    ans <- paste0("expression(", ans, ")")
+  if (!parse) {
+    return(ans)
   }
-
-  if (parse) {
-    if (!inherits(try(eval(parse(text = ans)), TRUE), "try-error")) {
-      ans <- eval(parse(text = ans))
-    } else {
-      ans <- text
-    }
-  }
-
-  return(ans)
+  as.expression(str2lang(ans))
 }
 
 # The plotmath for one line of text: the line as a single-quoted string, with
-# any recognised text spliced in, e.g., 'mean ' * "NO"[2] * ''. Empty strings
-# left at the ends, or between two recognised pieces, are then dropped.
+# any recognised text spliced in, e.g., 'mean ' * "NO"[2] * ''. Backslashes and
+# single quotes are escaped so they are kept as typed. Empty strings left at the
+# ends, or between two recognised pieces, are then dropped.
 quicktext_line <- function(line) {
-  body <- paste0("'", substitute_quicktext(gsub("'", "\\\\'", line)), "'")
+  line <- gsub("([\\\\'])", "\\\\\\1", line)
+  body <- paste0("'", substitute_quicktext(line), "'")
   body <- gsub("^'' \\* ", "", body)
   body <- gsub(" \\* ''$", "", body)
   gsub(" \\* '' \\* ", " * ", body)
