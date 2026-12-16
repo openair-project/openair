@@ -39,6 +39,8 @@
 
 - `runRegression()` gains `type`, e.g., `type = "site"` to run separate rolling regressions per site. Previously, data from several sites gave an error.
 
+- `refOpts()` gains `method = "zone"` to shade between consecutive intercepts, e.g., air quality bands. Bands and zones can be open-ended with `-Inf`/`Inf`, e.g., `refOpts(c("2020-01-01", Inf), method = "band")`.
+
 - `quickText()` accepts a vector of strings, e.g., for the `labels` of a ggplot2 scale.
 
 - `selectByDate()` gains `format`. A character `end` includes the whole period its format implies, e.g., `end = "2003-08", format = "%Y-%m"` includes all of August.
@@ -74,7 +76,7 @@
   - `method = "width"` bins all have the given width.
   - Tied quantiles giving fewer bins now warn, mismatched `labels` error clearly, `max.bins` works with unsorted breaks, and inputs are validated.
 
-- `ref.x`/`ref.y` read character dates like `selectByDate()` (e.g., `"1/6/2002"` previously errored), and errors name the right argument.
+- `ref.x`/`ref.y` read character dates like `selectByDate()` (e.g., `"1/6/2002"` previously errored), and errors name the right argument. Bands no longer have a hairline border unless `linewidth` is set.
 
 - Typos in plain-list options (e.g., `breaks = list(label = ...)`) now warn rather than being silently ignored.
 

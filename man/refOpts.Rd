@@ -15,7 +15,7 @@ refOpts(
   label_colour = NULL,
   color = NULL,
   label_color = NULL,
-  method = c("line", "band")
+  method = c("line", "band", "zone")
 )
 }
 \arguments{
@@ -44,10 +44,19 @@ be on top of the plot, and for \code{ref.y} this will be on the right hand side.
 \code{label_size} and \code{label_colour} set label aesthetics, with the latter
 defaulting to \code{colour} if not set.}
 
-\item{method}{One of \code{"line"} or \code{"band"}. The former will create any number
-of horizontal or vertical reference lines at \code{intercept} values. The latter
-will use pairs of \code{intercept} values to create any number of horizontal or
-vertical shaded areas/bands.}
+\item{method}{One of:
+\itemize{
+\item \code{"line"}: horizontal or vertical reference lines at each \code{intercept}.
+\item \code{"band"}: shaded areas between pairs of \code{intercept} values, e.g.,
+\code{c(10, 20, 30, 40)} shades 10 to 20 and 30 to 40.
+\item \code{"zone"}: shaded areas between consecutive \code{intercept} values, e.g.,
+\code{c(0, 10, 20, 30)} shades 0 to 10, 10 to 20 and 20 to 30. Useful for
+air quality index bands. By default, each zone gets a colour from the
+sequential \code{"YlOrRd"} palette.
+}
+
+Bands and zones can be open-ended: use \code{-Inf} or \code{Inf} to shade to the
+edge of the plot, e.g., \code{c(40, Inf)} or \code{c("2020-01-01", Inf)}.}
 }
 \value{
 A list of options that can be passed to the \code{ref.x} or \code{ref.y}
@@ -56,10 +65,9 @@ arguments of functions like \code{\link[=timePlot]{timePlot()}}.
 \description{
 This function provides a convenient way to set default options for \code{ref.x} or
 \code{ref.y} layers in \code{openair} plots, which show some form of horizontal or
-vertical reference line or band. \code{intercept} can be a vector of any length
-(for lines) or an even numbered vector representing pairs of bounds (for
-bands); all other arguments besides \code{label} will be recycled to be the
-correct length. Use \code{method} to change between lines and bands.
+vertical reference line, band or zone. All arguments besides \code{label} are
+recycled to the number of lines, bands or zones. Use \code{method} to choose
+between them.
 }
 \examples{
 # `ref.y` can just be a value to plot
@@ -86,6 +94,19 @@ timePlot(
     c(200, 225, 250, 275),
     colour = c("purple", "green"),
     method = "band"
+  )
+)
+
+# use the 'zone' method for consecutive bands, e.g., for air quality bands;
+# `Inf` shades to the edge of the plot
+timePlot(
+  mydata,
+  pollutant = "pm10",
+  avg.time = "month",
+  ref.y = refOpts(
+    c(0, 20, 40, Inf),
+    colour = c("green", "orange", "red"),
+    method = "zone"
   )
 )
 }

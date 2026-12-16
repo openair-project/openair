@@ -50,3 +50,81 @@ test_that("bands are made from pairs of intercepts", {
   )
   expect_length(layers, 2)
 })
+
+test_that("zones shade between consecutive intercepts", {
+  zones <- refOpts(c(0, 20, 40, 60), method = "zone")
+  expect_length(zones$colour, 3)
+  layers <- layer_ref(zones, "y", "numeric", "numeric")
+  expect_length(layers, 3)
+  expect_equal(layers[[2]]$data$ymin, 20)
+  expect_equal(layers[[2]]$data$ymax, 40)
+
+  expect_error(
+    layer_ref(refOpts(1, method = "zone"), "y", "numeric", "numeric"),
+    "at least two"
+  )
+  expect_error(
+    layer_ref(refOpts(c(3, 1, 2), method = "zone"), "y", "numeric", "numeric"),
+    "increasing order"
+  )
+  expect_error(
+    layer_ref(
+      refOpts(c(0, 1, 2), method = "zone", label = "a"),
+      "y",
+      "numeric",
+      "numeric"
+    ),
+    "one `label` per zone"
+  )
+})
+
+test_that("bands and zones can be open-ended, but lines can't", {
+  layers <- layer_ref(
+    refOpts(c(40, Inf), method = "band"),
+    "y",
+    "numeric",
+    "numeric"
+  )
+  expect_equal(layers[[1]]$data$ymax, Inf)
+
+  layers <- layer_ref(
+    refOpts(c("2002-01-01", Inf), method = "band"),
+    "x",
+    type = "datetime",
+    other_type = "numeric",
+    tz = "GMT"
+  )
+  expect_equal(as.numeric(layers[[1]]$data$xmax), Inf)
+
+  layers <- layer_ref(
+    refOpts(c("-Inf", "1/1/2002"), method = "zone"),
+    "x",
+    type = "date",
+    other_type = "numeric"
+  )
+  expect_equal(as.numeric(layers[[1]]$data$xmin), -Inf)
+  expect_equal(layers[[1]]$data$xmax, as.Date("2002-01-01"))
+
+  expect_error(
+    layer_ref(refOpts(c(1, Inf)), "y", "numeric", "numeric"),
+    "can't be at an infinite"
+  )
+})
+
+test_that("bands and zones have no border unless linewidth is set", {
+  layers <- layer_ref(
+    refOpts(c(0, 20, 40), method = "zone"),
+    "y",
+    "numeric",
+    "numeric"
+  )
+  expect_true(is.na(layers[[1]]$aes_params$colour))
+
+  layers <- layer_ref(
+    refOpts(c(0, 20), method = "band", linewidth = 1, colour = "red"),
+    "y",
+    "numeric",
+    "numeric"
+  )
+  expect_equal(layers[[1]]$aes_params$colour, "red")
+})

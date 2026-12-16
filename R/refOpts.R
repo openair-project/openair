@@ -2,10 +2,9 @@
 #'
 #' This function provides a convenient way to set default options for `ref.x` or
 #' `ref.y` layers in `openair` plots, which show some form of horizontal or
-#' vertical reference line or band. `intercept` can be a vector of any length
-#' (for lines) or an even numbered vector representing pairs of bounds (for
-#' bands); all other arguments besides `label` will be recycled to be the
-#' correct length. Use `method` to change between lines and bands.
+#' vertical reference line, band or zone. All arguments besides `label` are
+#' recycled to the number of lines, bands or zones. Use `method` to choose
+#' between them.
 #'
 #' @param intercept The axis intercept(s) for the reference lines. Should be
 #'   numeric, dates, or date-times depending on the axis types. Dates can also
@@ -32,10 +31,20 @@
 #'   `label_size` and `label_colour` set label aesthetics, with the latter
 #'   defaulting to `colour` if not set.
 #'
-#' @param method One of `"line"` or `"band"`. The former will create any number
-#'   of horizontal or vertical reference lines at `intercept` values. The latter
-#'   will use pairs of `intercept` values to create any number of horizontal or
-#'   vertical shaded areas/bands.
+#' @param method One of:
+#'
+#'   - `"line"`: horizontal or vertical reference lines at each `intercept`.
+#'
+#'   - `"band"`: shaded areas between pairs of `intercept` values, e.g.,
+#'   `c(10, 20, 30, 40)` shades 10 to 20 and 30 to 40.
+#'
+#'   - `"zone"`: shaded areas between consecutive `intercept` values, e.g.,
+#'   `c(0, 10, 20, 30)` shades 0 to 10, 10 to 20 and 20 to 30. Useful for
+#'   air quality index bands. By default, each zone gets a colour from the
+#'   sequential `"YlOrRd"` palette.
+#'
+#'   Bands and zones can be open-ended: use `-Inf` or `Inf` to shade to the
+#'   edge of the plot, e.g., `c(40, Inf)` or `c("2020-01-01", Inf)`.
 #'
 #' @return A list of options that can be passed to the `ref.x` or `ref.y`
 #'   arguments of functions like [timePlot()].
@@ -69,6 +78,19 @@
 #'     method = "band"
 #'   )
 #' )
+#'
+#' # use the 'zone' method for consecutive bands, e.g., for air quality bands;
+#' # `Inf` shades to the edge of the plot
+#' timePlot(
+#'   mydata,
+#'   pollutant = "pm10",
+#'   avg.time = "month",
+#'   ref.y = refOpts(
+#'     c(0, 20, 40, Inf),
+#'     colour = c("green", "orange", "red"),
+#'     method = "zone"
+#'   )
+#' )
 refOpts <- function(
   intercept,
   alpha = 1,
@@ -80,13 +102,13 @@ refOpts <- function(
   label_colour = NULL,
   color = NULL,
   label_color = NULL,
-  method = c("line", "band")
+  method = c("line", "band", "zone")
 ) {
   method <- rlang::arg_match(method)
 
-  if (method == "band") {
+  if (method != "line") {
     if (missing(alpha)) {
-      alpha <- 0.1
+      alpha <- if (method == "zone") 0.2 else 0.1
     }
     if (missing(linewidth)) {
       linewidth <- 0
@@ -95,6 +117,9 @@ refOpts <- function(
 
   if (missing(colour) && !is.null(color)) {
     colour <- color
+  } else if (missing(colour) && method == "zone") {
+    # zones are ordered, so default to a sequential palette, one colour each
+    colour <- openColours("YlOrRd", n = max(length(intercept) - 1, 1))
   }
   list(
     intercept = intercept,
@@ -150,11 +175,18 @@ layer_ref <- function(
   intercept <- opt("intercept", "h", "v")
   n <- length(intercept)
 
-  # check there are an even number of intercepts for bands method
+  # check there are enough intercepts to make bands or zones
   if (method == "band" && n %% 2 != 0) {
     cli::cli_abort(
       "{.arg {arg}} needs an even number of {.arg intercept} values when \\
       {.arg method} is {.val band}.",
+      call = call
+    )
+  }
+  if (method == "zone" && n < 2) {
+    cli::cli_abort(
+      "{.arg {arg}} needs at least two {.arg intercept} values when \\
+      {.arg method} is {.val zone}.",
       call = call
     )
   }
@@ -173,26 +205,57 @@ layer_ref <- function(
     }
   }
 
-  needs_parsing <- type %in% c("datetime", "date") &&
+  needs_parsing <- type %in%
+    c("datetime", "date") &&
     !lubridate::is.POSIXct(intercept) &&
     !(type == "date" && lubridate::is.Date(intercept))
   if (needs_parsing) {
     # a loop (rather than purrr) keeps parsing errors free of "In index: 1"
     parsed <- vector("list", length(intercept))
     for (i in seq_along(intercept)) {
-      parsed[[i]] <- as_strict_datetime(
-        intercept[[i]],
-        formats = date_formats,
-        tz = tz %||% "UTC",
-        arg = arg,
-        call = call
-      )
+      x <- intercept[[i]]
+      # open-ended bands and zones, e.g., `c("2020-01-01", Inf)`; c() turns
+      # the Inf into "Inf"
+      inf <- suppressWarnings(as.numeric(x))
+      parsed[[i]] <- if (is.infinite(inf)) {
+        datetime_inf(inf, tz = tz)
+      } else {
+        as_strict_datetime(
+          x,
+          formats = date_formats,
+          tz = tz %||% "UTC",
+          arg = arg,
+          call = call
+        )
+      }
     }
     intercept <- do.call(c, parsed)
   }
 
   if (type == "date") {
+    is_inf <- is.infinite(as.numeric(intercept))
+    intercept_num <- as.numeric(intercept)
     intercept <- lubridate::as_date(intercept)
+    intercept[is_inf] <- date_inf(intercept_num[is_inf])
+  }
+
+  is_inf <- is.infinite(as.numeric(intercept))
+  if (method == "line" && any(is_inf)) {
+    cli::cli_abort(
+      c(
+        "x" = "{.arg {arg}} lines can't be at an infinite {.arg intercept}.",
+        "i" = "Use {.code method = \"band\"} or {.code method = \"zone\"} to \\
+        shade to the edge of the plot."
+      ),
+      call = call
+    )
+  }
+  if (method == "zone" && is.unsorted(as.numeric(intercept), strictly = TRUE)) {
+    cli::cli_abort(
+      "{.arg {arg}} needs {.arg intercept} values in increasing order when \\
+      {.arg method} is {.val zone}.",
+      call = call
+    )
   }
 
   # need to format "Inf" correctly for ggplot2 bands
@@ -210,7 +273,7 @@ layer_ref <- function(
   )
 
   # recycle aesthetics if needed
-  n_needed <- if (method == "band") n / 2 else n
+  n_needed <- switch(method, line = n, band = n / 2, zone = n - 1)
   recycle <- \(x) rep(x, length.out = n_needed)
   alpha <- recycle(opt("alpha") %||% 1)
   colour <- recycle(opt("colour", "color", "col") %||% "black")
@@ -230,6 +293,12 @@ layer_ref <- function(
           "{.arg {arg}} needs one {.arg label} per pair of {.arg intercept}s.",
           call = call
         )
+      } else if (method == "zone") {
+        cli::cli_abort(
+          "{.arg {arg}} needs one {.arg label} per zone, one fewer than the \\
+          number of {.arg intercept}s.",
+          call = call
+        )
       } else {
         cli::cli_abort(
           "{.arg {arg}} needs one {.arg label} per {.arg intercept}.",
@@ -246,7 +315,7 @@ layer_ref <- function(
 
   # choose appropriate function
   if (which == "x") {
-    if (method == "band") {
+    if (method != "line") {
       geom_fun <- \(intercept, ...) {
         ggplot2::annotate(
           geom = "rect",
@@ -266,7 +335,7 @@ layer_ref <- function(
       legendry::annotate_top(aesthetic = intercept, label = label, ...)
     }
   } else if (which == "y") {
-    if (method == "band") {
+    if (method != "line") {
       geom_fun <- \(intercept, ...) {
         ggplot2::annotate(
           geom = "rect",
@@ -288,9 +357,14 @@ layer_ref <- function(
   }
 
   # Build list of geoms
-  if (method == "band") {
-    # pair up the intercepts
-    pairs <- unname(split(intercept, ceiling(seq_along(intercept) / 2)))
+  if (method != "line") {
+    # the lower and upper bound of each band (separate pairs) or zone
+    # (consecutive values)
+    pairs <- if (method == "band") {
+      unname(split(intercept, ceiling(seq_along(intercept) / 2)))
+    } else {
+      purrr::map(seq_len(n - 1), \(i) intercept[c(i, i + 1)])
+    }
 
     geoms <- purrr::pmap(
       .l = list(pairs, alpha, colour, linetype, linewidth),
@@ -299,7 +373,8 @@ layer_ref <- function(
           intercept = intercept,
           alpha = alpha,
           fill = colour,
-          colour = colour,
+          # a zero linewidth still draws a hairline, so drop the border
+          colour = if (linewidth > 0) colour else NA,
           linetype = linetype,
           linewidth = linewidth
         )
@@ -321,9 +396,17 @@ layer_ref <- function(
   }
 
   if (use_label) {
-    if (method == "band") {
+    if (method != "line") {
+      # label the middle of each region, or its finite end if it is open-ended
+      if (any(purrr::map_lgl(pairs, \(x) all(is.infinite(as.numeric(x)))))) {
+        cli::cli_abort(
+          "{.arg {arg}} can't label a region with no finite {.arg intercept}.",
+          call = call
+        )
+      }
       intercept <- purrr::map_vec(pairs, \(x) {
-        x[1] + (x[2] - x[1]) / 2
+        finite <- is.finite(as.numeric(x))
+        if (all(finite)) x[1] + (x[2] - x[1]) / 2 else x[finite]
       })
     }
     return(append(
