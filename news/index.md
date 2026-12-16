@@ -344,6 +344,10 @@
   - `linear = TRUE` no longer fails for long or apostrophe-containing
     names, `plot.type = "l"`/`"b"` with `group` no longer warns, and
     `type` options in `...` are used without `avg.time`.
+  - `limits` with one end `NA` (e.g., `c(0, NA)`) sets that end from the
+    data, as in
+    [`polarPlot()`](https://openair-project.github.io/openair/reference/polarPlot.md),
+    rather than erroring.
 
 - [`selectByDate()`](https://openair-project.github.io/openair/reference/selectByDate.md):
 

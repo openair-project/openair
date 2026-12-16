@@ -203,6 +203,8 @@
 <code>ref.x</code>/<code>ref.y</code> work with <code>method = "density"</code> and date axes, and <code>key.title</code> is respected for all methods.</li>
 <li>
 <code>linear = TRUE</code> no longer fails for long or apostrophe-containing names, <code>plot.type = "l"</code>/<code>"b"</code> with <code>group</code> no longer warns, and <code>type</code> options in <code>...</code> are used without <code>avg.time</code>.</li>
+<li>
+<code>limits</code> with one end <code>NA</code> (e.g., <code>c(0, NA)</code>) sets that end from the data, as in <code><a href="../reference/polarPlot.html">polarPlot()</a></code>, rather than erroring.</li>
 </ul></li>
 <li>
 <p><code><a href="../reference/selectByDate.html">selectByDate()</a></code>:</p>
