@@ -46,19 +46,17 @@ check_prep <- function(
   # `vars` has any `type` columns added
   data_vars <- setdiff(vars, "date")
 
-  # deal with conditioning variable if present, if user-defined, must exist in
-  # data pre-defined types existing conditioning variables that only depend on
-  # date (which is checked)
-  conds <- c("default", date_types)
-  all_vars <- unique(c(names(mydata), conds))
-
-  # names we want to be there
-  var_names <- unique(c(vars, type))
-  matching <- var_names %in% all_vars
+  # variables must be in the data; a `type` can also be one of the built-in
+  # date-based types, which cutData() makes from `date` later
+  matching <- c(
+    vars %in% names(mydata),
+    type %in% c(names(mydata), "default", date_types)
+  )
+  var_names <- c(vars, type)
 
   if (!all(matching)) {
     cli::cli_abort(
-      "Can't find the variable(s): {.field {var_names[!matching]}}.",
+      "Can't find the variable(s): {.field {unique(var_names[!matching])}}.",
       call = call
     )
   }
@@ -96,10 +94,8 @@ check_prep <- function(
     mydata[[ws]][mydata[[ws]] < 0] <- NA
   }
 
-  # round wd to make processing obvious
-  # data already rounded to nearest 10 degress will not be affected
-  # data not rounded will be rounded to nearest 10 degrees
-  # assumes 10 is average of 5-15 etc
+  # tidy wind direction: remove out-of-range values, optionally remove calms
+  # and round, and make north 360 rather than 0
   if (wd %in% vars && is.numeric(mydata[[wd]])) {
     # check for wd < 0 or > 360
     if (any(mydata[[wd]] < 0 | mydata[[wd]] > 360, na.rm = TRUE)) {
@@ -116,7 +112,8 @@ check_prep <- function(
         mydata[[ws]][mydata[[ws]] == 0] <- NA # remove calm ws
       }
 
-      # round wd for use in functions - except windRose/pollutionRose
+      # round wd to the nearest 10 degrees (e.g., 5-15 becomes 10); data
+      # already rounded are unaffected. Not done for windRose/pollutionRose
       mydata[[wd]] <- 10 * ceiling(mydata[[wd]] / 10 - 0.5)
     }
 
@@ -145,7 +142,7 @@ check_prep <- function(
       mydata <- mydata[c("date", setdiff(names(mydata), "date"))]
     }
 
-    # check to see if there are any missing dates, stop if there are
+    # remove any rows with missing dates, with a warning
     ids <- which(is.na(mydata$date))
     if (length(ids) > 0) {
       mydata <- mydata[-ids, ]

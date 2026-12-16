@@ -84,6 +84,8 @@
 
 - `print()` on openair objects returns invisibly and writes to standard output (so works with `capture.output()`, R Markdown and Quarto). `head()`, `tail()` and `summary()` no longer print, and warn on missing `subset`s.
 
+- A `pollutant` (or other variable) named like a date-based `type` that isn't in the data (e.g., `pollutant = "weekday"`) now gives a clear "Can't find the variable(s)" error, rather than an obscure one.
+
 ### By function
 
 - `calcPercentile()` errors on more than one `pollutant`, handles repeated `percentile`s, and is faster.
