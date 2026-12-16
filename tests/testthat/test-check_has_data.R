@@ -64,3 +64,12 @@ test_that("plotting functions give a clear error when there is no data", {
     regexp = "only missing values"
   )
 })
+
+test_that("check_prep() errors clearly on variables named like date types", {
+  # date-based names are fine as `type`, but not as variables to select
+  expect_error(
+    check_prep(dat, c("date", "weekday"), "default"),
+    regexp = "Can't find the variable"
+  )
+  expect_no_error(check_prep(dat, c("date", "num"), "weekday"))
+})

@@ -173,7 +173,7 @@
 #' @param key `r lifecycle::badge("deprecated")` Please use `key.position`. If
 #'   `FALSE`, sets `key.position` to `"none"`.
 #'
-#' @param ... Addition options are passed on to [cutData()] for `type` handling.
+#' @param ... Additional options are passed on to [cutData()] for `type` handling.
 #'   Some additional arguments are also available, varying somewhat in different
 #'   plotting functions:
 #'

@@ -204,7 +204,7 @@ to a file).}
 \item{silent}{When \code{FALSE} the function will give updates on trend-fitting
 progress.}
 
-\item{...}{Addition options are passed on to \code{\link[=cutData]{cutData()}} for \code{type} handling.
+\item{...}{Additional options are passed on to \code{\link[=cutData]{cutData()}} for \code{type} handling.
 Some additional arguments are also available, varying somewhat in different
 plotting functions:
 \itemize{

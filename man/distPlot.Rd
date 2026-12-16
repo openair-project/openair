@@ -155,7 +155,7 @@ This may be useful when the plot \emph{data} is of more interest, or the plot is
 required to appear later (e.g., later in a Quarto document, or to be saved
 to a file).}
 
-\item{...}{Addition options are passed on to \code{\link[=cutData]{cutData()}} for \code{type} handling.
+\item{...}{Additional options are passed on to \code{\link[=cutData]{cutData()}} for \code{type} handling.
 Some additional arguments are also available, varying somewhat in different
 plotting functions:
 \itemize{

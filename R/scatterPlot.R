@@ -102,7 +102,7 @@
 #'   should be made. See `exclude.too.far` from the `mgcv` package. Data are
 #'   first transformed to a unit square. Values should be between 0 and 1.
 #'
-#' @param ... Addition options are passed on to [cutData()] for `type` handling.
+#' @param ... Additional options are passed on to [cutData()] for `type` handling.
 #'   Some additional arguments are also available, varying somewhat in different
 #'   plotting functions:
 #'

@@ -156,7 +156,7 @@ timeProp <- function(
     ) |>
     # calculate mean & count per type & pollutant, retain type mean
     dplyr::summarise(
-      {{ pollutant }} := mean(.data[[pollutant]], na.rm = TRUE),
+      "{pollutant}" := mean(.data[[pollutant]], na.rm = TRUE),
       mean_value = mean(.data$mean_value, na.rm = TRUE),
       n = dplyr::n(),
       .by = dplyr::all_of(group_2)
