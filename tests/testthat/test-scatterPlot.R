@@ -383,3 +383,22 @@ test_that("without breaks, colour scales stay continuous", {
   guides <- ggplot2::ggplot_build(sp_z$plot)$plot$guides$guides
   expect_s3_class(guides[[1]], "GuideColourbar")
 })
+
+test_that("limits can have one end set by the data", {
+  dat <- selectByDate(mydata, year = 2003, month = 1)
+  for (method in c("scatter", "level")) {
+    for (limits in list(c(0, NA), c(NA, 30))) {
+      p <- suppressWarnings(scatterPlot(
+        dat,
+        "nox",
+        "no2",
+        z = "o3",
+        method = method,
+        limits = limits,
+        plot = FALSE
+      ))
+      expect_s3_class(p$plot, "ggplot")
+      expect_false(anyNA(p$plot$scales$get_scales("fill")$limits))
+    }
+  }
+})

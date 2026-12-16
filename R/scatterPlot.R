@@ -608,6 +608,7 @@ scatter_scatter <- function(
   z_labels <- if (!has_z || is.null(limits) || categorical) {
     ggplot2::waiver()
   } else {
+    limits <- .fill_na_limits(limits, mydata[[z]])
     .scatter_limit_labels(mydata[[z]], limits)
   }
   if (categorical) {
@@ -901,6 +902,7 @@ scatter_level <- function(
   } else if (is.null(limits)) {
     z_limits <- range(mydata[[z]], na.rm = TRUE)
   } else {
+    limits <- .fill_na_limits(limits, mydata[[z]])
     z_limits <- limits
     z_labels <- .scatter_limit_labels(mydata[[z]], limits)
     ## clip values to limits
@@ -1320,6 +1322,14 @@ gg_coord_limits <- function(extra.args) {
   } else {
     list()
   }
+}
+
+#' Set an `NA` colour limit (e.g., `c(0, NA)`) from the range of the data
+#' @noRd
+.fill_na_limits <- function(limits, z_vals) {
+  missing_limit <- is.na(limits)
+  limits[missing_limit] <- range(z_vals, na.rm = TRUE)[missing_limit]
+  limits
 }
 
 #' Build custom labels for clipped colour limits

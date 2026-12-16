@@ -143,6 +143,7 @@
   - `method = "hexbin"` uses the default continuous palette and places `linear = TRUE` equations like `"scatter"`.
   - `ref.x`/`ref.y` work with `method = "density"` and date axes, and `key.title` is respected for all methods.
   - `linear = TRUE` no longer fails for long or apostrophe-containing names, `plot.type = "l"`/`"b"` with `group` no longer warns, and `type` options in `...` are used without `avg.time`.
+  - `limits` with one end `NA` (e.g., `c(0, NA)`) sets that end from the data, as in `polarPlot()`, rather than erroring.
 
 - `selectByDate()`:
   - Dates not matching `format` error rather than being misread (e.g., `"2003-06"` as 20 March 2006).
