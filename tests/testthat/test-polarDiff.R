@@ -80,3 +80,16 @@ test_that("polarDiff errors clearly with more than one type", {
     "at most 1"
   )
 })
+
+test_that("breaks bins the difference, not the before/after surfaces", {
+  pd_breaks <- polarDiff(
+    before,
+    after,
+    pollutant = "nox",
+    breaks = c(-50, 0, 50),
+    plot = FALSE
+  )
+  expect_s3_class(pd_breaks$plot, "ggplot")
+  expect_true(is.numeric(pd_breaks$data$nox))
+  expect_true(is.factor(ggplot2::ggplot_build(pd_breaks$plot)$plot$data$z))
+})

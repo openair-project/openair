@@ -192,3 +192,18 @@ test_that("compass.points sets the gridlines", {
     seq(0, 315, 45)
   )
 })
+
+test_that("windRose with ws2/wd2 accepts colourOpts()", {
+  dat2 <- dat
+  dat2$ws2 <- dat2$ws * 1.2
+  dat2$wd2 <- (dat2$wd + 10) %% 360
+  expect_no_error(
+    windRose(
+      dat2,
+      ws2 = "ws2",
+      wd2 = "wd2",
+      cols = colourOpts("vik", begin = 0.1),
+      plot = FALSE
+    )
+  )
+})

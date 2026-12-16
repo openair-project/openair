@@ -89,20 +89,30 @@ polarDiff <- function(
 
   all_data <- dplyr::bind_rows(before, after)
 
+  # `breaks` applies to the difference plot; binning the two surfaces would
+  # stop them being subtracted
+  surface_args <- rlang::list2(...)
+  surface_args$breaks <- NULL
+
   # map over type levels - subtract 'before' surface from 'after' surface
   polar_data <-
     map_type(
       all_data,
       type = type,
       fun = function(theData) {
-        polar_plt <- polarPlot(
-          theData,
-          pollutant = pollutant,
-          x = x,
-          wd = wd,
-          type = "period",
-          plot = FALSE,
-          ...
+        polar_plt <- do.call(
+          polarPlot,
+          c(
+            list(
+              theData,
+              pollutant = pollutant,
+              x = x,
+              wd = wd,
+              type = "period",
+              plot = FALSE
+            ),
+            surface_args
+          )
         )
 
         out <-
@@ -153,7 +163,8 @@ polarDiff <- function(
         "key.title",
         "title",
         "angle.scale",
-        "compass.points"
+        "compass.points",
+        "breaks"
       )
     )]
   )

@@ -122,7 +122,7 @@
   - `statistic = "cpf"` without `percentile` uses the 75th, as in `polarPlot()`, rather than giving zero everywhere.
   - A `type` with several pollutants is no longer silently ignored, and an invalid `resolution` errors.
 
-- `polarDiff()` errors on more than one `type` and passes all label arguments to `polarPlot()`. `polarCluster()` checks `key.position` before clustering.
+- `polarDiff()` errors on more than one `type`, passes all label arguments to `polarPlot()`, and works with `breaks` (previously an obscure error). `polarCluster()` checks `key.position` before clustering.
 
 - `polarFreq()`:
   - Wind speed bins are drawn in the right place; previously half a `ws.int` too far out.
@@ -172,6 +172,8 @@
 - `trajLevel()` with `statistic = "cwt"` or `"pscf"` and `smooth = TRUE` returns the `statistic` and `percentile` columns.
 
 - `windRose()` and `polarFreq()` clean wind data consistently with non-default `ws`/`wd` names; `rm.neg` previously had no effect. This may change outputs.
+
+- `windRose()` with `ws2`/`wd2` accepts `colourOpts()` for `cols`; previously it errored.
 
 # openair 3.2.0
 

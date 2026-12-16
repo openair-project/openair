@@ -438,7 +438,7 @@ windRose <- function(
     if (cols_missing) {
       cols <- c("steelblue3", "white", "tomato2")
     } else {
-      cols <- openair::openColors(cols, n = 3L)
+      cols <- resolve_colour_opts(cols, n = 3L)
     }
 
     fill_guide <- guide_openair(
