@@ -245,16 +245,22 @@ TheilSen <- function(
 
   # deprecated colour arguments
   if ("data.col" %in% names(extra.args)) {
-    cli::cli_warn(
-      "{.arg data.col} is deprecated. Please use {.arg cols} to set the colour of the data and trend."
+    deprecate_arg(
+      "3.3.0",
+      "data.col",
+      with = "cols",
+      details = "`cols` sets the colour of the data and trend."
     )
     if (cols_missing) {
       cols <- extra.args$data.col
     }
   }
   if ("text.col" %in% names(extra.args)) {
-    cli::cli_warn(
-      "{.arg text.col} is deprecated and will be ignored. The trend estimates now use the colours given by {.arg cols}."
+    deprecate_arg(
+      "3.3.0",
+      "text.col",
+      with = "cols",
+      details = "`text.col` is ignored; the trend estimates use the colours given by `cols`."
     )
   }
   extra.args[c("data.col", "text.col")] <- NULL

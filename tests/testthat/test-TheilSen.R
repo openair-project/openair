@@ -347,7 +347,7 @@ test_that("cols sets the colour of the data and trend", {
 })
 
 test_that("deprecated colour arguments warn, and data.col maps to cols", {
-  expect_warning(
+  lifecycle::expect_deprecated(
     ts_dep <- TheilSen(
       dat,
       pollutant = "nox",
@@ -355,11 +355,11 @@ test_that("deprecated colour arguments warn, and data.col maps to cols", {
       plot = FALSE,
       progress = FALSE
     ),
-    regexp = "data.col"
+    "`data.col` argument of `TheilSen\\(\\)`"
   )
   expect_equal(ggplot2::layer_data(ts_dep$plot, 2)$colour[1], "#0000FFFF")
 
-  expect_warning(
+  lifecycle::expect_deprecated(
     TheilSen(
       dat,
       pollutant = "nox",
@@ -367,7 +367,7 @@ test_that("deprecated colour arguments warn, and data.col maps to cols", {
       plot = FALSE,
       progress = FALSE
     ),
-    regexp = "deprecated"
+    "`text.col` argument of `TheilSen\\(\\)`"
   )
 })
 
