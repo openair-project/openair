@@ -55,8 +55,9 @@ breakOpts(
 
   - `"interval"` - splits the range into *n* bins of equal width.
 
-  - `"width"` - splits the range into some number of bins with width
-    *n*.
+  - `"width"` - splits the range into bins of width *n*, starting and
+    ending on multiples of *n* (e.g., `breaks = 10` gives `0 to 10`,
+    `10 to 20`, and so on).
 
   - `"pretty"` - splits the range into *approximately* *n* bins with
     aesthetically pleasing breakpoints using
@@ -77,12 +78,13 @@ breakOpts(
 - include.lowest:
 
   logical, indicating if an `x[i]` equal to the lowest (or highest, for
-  `right = FALSE`) 'breaks' value should be included.
+  `right = FALSE`) 'breaks' value should be included. If `NULL`,
+  defaults to `TRUE`.
 
 - right:
 
   logical, indicating if the intervals should be closed on the right
-  (and open on the left) or vice versa.
+  (and open on the left) or vice versa. If `NULL`, defaults to `TRUE`.
 
 - dig.lab:
 

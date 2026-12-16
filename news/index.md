@@ -71,6 +71,9 @@
     than with its square root relative to the calmest value, which
     exaggerated differences between light winds. Arrowheads scale with
     arrow length.
+  - [`windflowOpts()`](https://openair-project.github.io/openair/reference/windflowOpts.md)
+    validates `limits` and `range`, and a lattice-style `scale` alone no
+    longer gives zero-length arrows.
 
 - openair objects gain
   [`grid::grid.draw()`](https://rdrr.io/r/grid/grid.draw.html),
@@ -193,6 +196,25 @@
 
 - All plotting functions give a clear error when there is nothing to
   plot.
+
+- `breaks`/[`breakOpts()`](https://openair-project.github.io/openair/reference/breakOpts.md):
+
+  - Breakpoints you give are no longer rounded (e.g., `12.5` became
+    `12`, putting values in the wrong bin).
+  - Breaks extended to cover the data keep the precision of the breaks
+    (e.g., “0.1 to 0.4”, not “0.1 to 1”).
+  - `method = "width"` bins all have the given width.
+  - Tied quantiles giving fewer bins now warn, mismatched `labels` error
+    clearly, `max.bins` works with unsorted breaks, and inputs are
+    validated.
+
+- `ref.x`/`ref.y` read character dates like
+  [`selectByDate()`](https://openair-project.github.io/openair/reference/selectByDate.md)
+  (e.g., `"1/6/2002"` previously errored), and errors name the right
+  argument.
+
+- Typos in plain-list options (e.g., `breaks = list(label = ...)`) now
+  warn rather than being silently ignored.
 
 - Percentile labels use the correct ordinal suffix (previously, e.g.,
   “11st”, “13rd”, “2th”).

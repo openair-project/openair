@@ -31,13 +31,10 @@ refOpts(
 - intercept:
 
   The axis intercept(s) for the reference lines. Should be numeric,
-  dates, or date-times depending on the axis types. If another data type
-  is provided, it will attempt to be coerced to the correct type using
-  [`as.numeric()`](https://rdrr.io/r/base/numeric.html),
-  [`lubridate::as_date()`](https://lubridate.tidyverse.org/reference/as_date.html)
-  or
-  [`lubridate::as_datetime()`](https://lubridate.tidyverse.org/reference/as_date.html),
-  respectively.
+  dates, or date-times depending on the axis types. Dates can also be
+  given as strings in yyyy-mm-dd, yyyy/mm/dd or dd/mm/yyyy format,
+  optionally followed by HH:MM or HH:MM:SS, and are read in the time
+  zone of the data.
 
 - alpha:
 
@@ -57,15 +54,16 @@ refOpts(
 
 - linewidth:
 
-  Numeric value specifying the width of the lines. Default is `1` for
+  Numeric value specifying the width of the lines. Default is `0.6` for
   lines and `0` for bands.
 
 - label, label_size, label_colour, label_color:
 
   `label` takes character string to add a direct label to the reference
-  line. For `ref.x` this will be on the right hand side of the plot, and
-  for `ref.y` this will be on top. `label_size` and `label_colour` set
-  label aesthetics, with the latter defaulting to `colour` if not set.
+  line. For `ref.x` this will be on top of the plot, and for `ref.y`
+  this will be on the right hand side. `label_size` and `label_colour`
+  set label aesthetics, with the latter defaulting to `colour` if not
+  set.
 
 - method:
 

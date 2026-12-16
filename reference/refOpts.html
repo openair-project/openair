@@ -96,10 +96,10 @@ correct length. Use <code>method</code> to change between lines and bands.</p>
 
 <dl><dt id="arg-intercept">intercept<a class="anchor" aria-label="anchor" href="#arg-intercept"></a></dt>
 <dd><p>The axis intercept(s) for the reference lines. Should be
-numeric, dates, or date-times depending on the axis types. If another data
-type is provided, it will attempt to be coerced to the correct type using
-<code><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric()</a></code>, <code><a href="https://lubridate.tidyverse.org/reference/as_date.html" class="external-link">lubridate::as_date()</a></code> or <code><a href="https://lubridate.tidyverse.org/reference/as_date.html" class="external-link">lubridate::as_datetime()</a></code>,
-respectively.</p></dd>
+numeric, dates, or date-times depending on the axis types. Dates can also
+be given as strings in yyyy-mm-dd, yyyy/mm/dd or dd/mm/yyyy format,
+optionally followed by HH:MM or HH:MM:SS, and are read in the time zone of
+the data.</p></dd>
 
 
 <dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
@@ -120,13 +120,13 @@ dashed) or a string (e.g., <code>"solid"</code>, <code>"dashed"</code>). Default
 
 <dt id="arg-linewidth">linewidth<a class="anchor" aria-label="anchor" href="#arg-linewidth"></a></dt>
 <dd><p>Numeric value specifying the width of the lines. Default is
-<code>1</code> for lines and <code>0</code> for bands.</p></dd>
+<code>0.6</code> for lines and <code>0</code> for bands.</p></dd>
 
 
 <dt id="arg-label-label-size-label-colour-label-color">label, label_size, label_colour, label_color<a class="anchor" aria-label="anchor" href="#arg-label-label-size-label-colour-label-color"></a></dt>
 <dd><p><code>label</code> takes character
 string to add a direct label to the reference line. For <code>ref.x</code> this will
-be on the right hand side of the plot, and for <code>ref.y</code> this will be on top.
+be on top of the plot, and for <code>ref.y</code> this will be on the right hand side.
 <code>label_size</code> and <code>label_colour</code> set label aesthetics, with the latter
 defaulting to <code>colour</code> if not set.</p></dd>
 

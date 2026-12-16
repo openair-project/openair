@@ -104,7 +104,9 @@ controls how this value is used to create breaks. Can be one of:</p><ul><li><p><
 the same number of measurements in them). This is equivalent to
 <code><a href="cutData.html">cutData()</a></code>.</p></li>
 <li><p><code>"interval"</code> - splits the range into <em>n</em> bins of equal width.</p></li>
-<li><p><code>"width"</code> - splits the range into some number of bins with width <em>n</em>.</p></li>
+<li><p><code>"width"</code> - splits the range into bins of width <em>n</em>, starting and ending
+on multiples of <em>n</em> (e.g., <code>breaks = 10</code> gives <code>0 to 10</code>, <code>10 to 20</code>, and
+so on).</p></li>
 <li><p><code>"pretty"</code> - splits the range into <em>approximately</em> <em>n</em> bins with
 aesthetically pleasing breakpoints using <code><a href="https://rdrr.io/r/base/pretty.html" class="external-link">pretty()</a></code>.</p></li>
 <li><p><code>"wd"</code> - splits the range into wind direction bins by passing it
@@ -121,12 +123,13 @@ are made.</p></dd>
 
 <dt id="arg-include-lowest">include.lowest<a class="anchor" aria-label="anchor" href="#arg-include-lowest"></a></dt>
 <dd><p>logical, indicating if an <code>x[i]</code> equal to the lowest
-(or highest, for <code>right = FALSE</code>) 'breaks' value should be included.</p></dd>
+(or highest, for <code>right = FALSE</code>) 'breaks' value should be included. If
+<code>NULL</code>, defaults to <code>TRUE</code>.</p></dd>
 
 
 <dt id="arg-right">right<a class="anchor" aria-label="anchor" href="#arg-right"></a></dt>
 <dd><p>logical, indicating if the intervals should be closed on the
-right (and open on the left) or vice versa.</p></dd>
+right (and open on the left) or vice versa. If <code>NULL</code>, defaults to <code>TRUE</code>.</p></dd>
 
 
 <dt id="arg-dig-lab">dig.lab<a class="anchor" aria-label="anchor" href="#arg-dig-lab"></a></dt>

@@ -78,6 +78,8 @@
 <ul><li>
 <code><a href="../reference/windflowOpts.html">windflowOpts()</a></code> gains <code>legend</code> and <code>legend.title</code> to add a legend of arrows labelled by wind speed.</li>
 <li>Arrow lengths now scale linearly with wind speed from 0 m/s, rather than with its square root relative to the calmest value, which exaggerated differences between light winds. Arrowheads scale with arrow length.</li>
+<li>
+<code><a href="../reference/windflowOpts.html">windflowOpts()</a></code> validates <code>limits</code> and <code>range</code>, and a lattice-style <code>scale</code> alone no longer gives zero-length arrows.</li>
 </ul></li>
 <li><p>openair objects gain <code><a href="https://rdrr.io/r/grid/grid.draw.html" class="external-link">grid::grid.draw()</a></code>, <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> and <code><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">tibble::as_tibble()</a></code> methods, so they work with <code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggplot2::ggsave()</a></code> and their data can be extracted directly.</p></li>
 <li><p><code><a href="../reference/timeAverage.html">timeAverage()</a></code> is much faster, e.g., ~18x for hourly data from 20 sites with <code>data.thresh</code>. The duplicate date check used by several functions is also faster.</p></li>
@@ -112,6 +114,16 @@
 <li><p>Plot labels are handled consistently: legend titles can be overridden with <code><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">ggplot2::labs()</a></code>, any default label can be removed with <code>NULL</code>, <code>auto.text</code> applies to all labels, and unused titles no longer leave blank space.</p></li>
 <li><p>Refined the built-in <code>theme</code>s: clearer title, subtitle and caption hierarchy and spacing; fixed <code>fontsize</code> turning text black in <code>"dark"</code> and missing graticules in <code>"print"</code> maps.</p></li>
 <li><p>All plotting functions give a clear error when there is nothing to plot.</p></li>
+<li>
+<p><code>breaks</code>/<code><a href="../reference/breakOpts.html">breakOpts()</a></code>:</p>
+<ul><li>Breakpoints you give are no longer rounded (e.g., <code>12.5</code> became <code>12</code>, putting values in the wrong bin).</li>
+<li>Breaks extended to cover the data keep the precision of the breaks (e.g., “0.1 to 0.4”, not “0.1 to 1”).</li>
+<li>
+<code>method = "width"</code> bins all have the given width.</li>
+<li>Tied quantiles giving fewer bins now warn, mismatched <code>labels</code> error clearly, <code>max.bins</code> works with unsorted breaks, and inputs are validated.</li>
+</ul></li>
+<li><p><code>ref.x</code>/<code>ref.y</code> read character dates like <code><a href="../reference/selectByDate.html">selectByDate()</a></code> (e.g., <code>"1/6/2002"</code> previously errored), and errors name the right argument.</p></li>
+<li><p>Typos in plain-list options (e.g., <code>breaks = list(label = ...)</code>) now warn rather than being silently ignored.</p></li>
 <li><p>Percentile labels use the correct ordinal suffix (previously, e.g., “11st”, “13rd”, “2th”).</p></li>
 <li><p><code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> on openair objects returns invisibly and writes to standard output (so works with <code><a href="https://rdrr.io/r/utils/capture.output.html" class="external-link">capture.output()</a></code>, R Markdown and Quarto). <code><a href="https://rdrr.io/r/utils/head.html" class="external-link">head()</a></code>, <code><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail()</a></code> and <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> no longer print, and warn on missing <code>subset</code>s.</p></li>
 </ul></div>

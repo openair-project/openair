@@ -3,7 +3,8 @@
 This function provides a convenient way to set default options for
 `windflow` layers in `openair` plots, which typically show the mean wind
 speed and direction as compass arrows. It returns a list of options that
-can be passed to `layer_windflow()`.
+can be passed to the `windflow` argument of functions like
+[`trendLevel()`](https://openair-project.github.io/openair/reference/trendLevel.md).
 
 ## Usage
 
@@ -43,8 +44,8 @@ windflowOpts(
   wind speed, from `range[1]` at the lower limit to `range[2]` at the
   upper limit; use `range = c(0, ...)` for lengths exactly proportional
   to wind speed. The default is broadly appropriate throughout
-  `openair`, but if plots are beings saved at different resolutions it
-  may be appropriate to to tweak this.
+  `openair`, but if plots are being saved at different resolutions it
+  may be appropriate to tweak this.
 
 - arrow.angle, arrow.length, arrow.ends, arrow.type:
 
