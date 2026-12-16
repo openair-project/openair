@@ -60,218 +60,176 @@
 <ul><li>
 <p>“Don’t split the data” is now <code>NULL</code> rather than <code>"default"</code>:</p>
 <ul><li>
-<code>type</code> now defaults to <code>NULL</code>, as does <code>group</code> in <code><a href="../reference/distPlot.html">distPlot()</a></code>, <code><a href="../reference/variationPlot.html">variationPlot()</a></code> (and so <code><a href="../reference/timeVariation.html">timeVariation()</a></code>) and <code><a href="../reference/scatterPlot.html">scatterPlot()</a></code>. <code><a href="../reference/timeProp.html">timeProp()</a></code> also accepts <code>proportion = NULL</code> to show unsplit bars in a single colour.</li>
+<code>type</code> defaults to <code>NULL</code>, as does <code>group</code> in <code><a href="../reference/distPlot.html">distPlot()</a></code>, <code><a href="../reference/variationPlot.html">variationPlot()</a></code> (and so <code><a href="../reference/timeVariation.html">timeVariation()</a></code>) and <code><a href="../reference/scatterPlot.html">scatterPlot()</a></code>. <code><a href="../reference/timeProp.html">timeProp()</a></code> accepts <code>proportion = NULL</code> for unsplit bars.</li>
 <li>
-<code>"default"</code> (and <code>NA</code> for <code><a href="../reference/scatterPlot.html">scatterPlot()</a></code>’s <code>group</code>) is still accepted and works exactly as before, but <code>NULL</code> is preferred.</li>
-<li>When the data aren’t split, returned data no longer include a placeholder <code>default</code> column (or, for <code><a href="../reference/variationPlot.html">variationPlot()</a></code>, <code><a href="../reference/timeVariation.html">timeVariation()</a></code> and <code><a href="../reference/distPlot.html">distPlot()</a></code>, a <code>type</code> column) labelling the whole dataset, e.g., in <code><a href="../reference/aqStats.html">aqStats()</a></code>, <code><a href="../reference/modStats.html">modStats()</a></code> and the <code>data</code> of plotting functions. <code><a href="../reference/cutData.html">cutData()</a></code> with no <code>type</code> returns the data unchanged; <code>cutData(type = "default")</code> still adds the column.</li>
-<li>Why? <code>NULL</code> is the conventional way to say “nothing” in R (e.g., <code>ggplot2::facet_wrap(NULL)</code> and <code>dplyr</code>’s <code>.by = NULL</code>), whereas <code>"default"</code> looked like a setting and was easy to confuse with a column name. Internally, <code>"default"</code> was treated as a real conditioning variable, which is why the placeholder column appeared in outputs; handling “no split” as <code>NULL</code> removes it and simplifies the code.</li>
+<code>"default"</code> (and <code>NA</code> for <code><a href="../reference/scatterPlot.html">scatterPlot()</a></code>’s <code>group</code>) still works, but <code>NULL</code> is preferred, as is conventional in R (e.g., <code>ggplot2::facet_wrap(NULL)</code>, <code>dplyr</code>’s <code>.by = NULL</code>).</li>
+<li>Unsplit outputs no longer include a placeholder <code>default</code> (or <code>type</code>) column, e.g., in <code><a href="../reference/aqStats.html">aqStats()</a></code>, <code><a href="../reference/modStats.html">modStats()</a></code> and plot <code>data</code>. <code><a href="../reference/cutData.html">cutData()</a></code> with no <code>type</code> returns the data unchanged.</li>
 </ul></li>
-<li><p><code><a href="../reference/selectByDate.html">selectByDate()</a></code> no longer guesses the format of character <code>start</code> and <code>end</code> dates. It accepts yyyy-mm-dd and dd/mm/yyyy, optionally with HH:MM or HH:MM:SS; use the new <code>format</code> argument for anything else (e.g., <code>format = "%m/%d/%Y"</code>).</p></li>
-<li><p><code><a href="../reference/splitByDate.html">splitByDate()</a></code> now generates <code>labels</code> from <code>dates</code> by default, e.g., <code>"before 2003-01-01"</code>/<code>"after 2003-01-01"</code>, or <code>"&lt;= 2003-01-01"</code>, <code>"2003-01-01 to 2004-01-01"</code>, <code>"&gt; 2004-01-01"</code> for several dates. Use <code>labels = c("before", "after")</code> for the old behaviour.</p></li>
-<li><p><code><a href="../reference/rollingQuantile.html">rollingQuantile()</a></code> now names its count column <code>n_&lt;pollutant&gt;</code> (e.g., <code>n_o3</code>) rather than <code>counts</code>, consistent with <code><a href="../reference/rollingMean.html">rollingMean()</a></code>.</p></li>
+<li><p><code><a href="../reference/selectByDate.html">selectByDate()</a></code> no longer guesses the format of character dates. It accepts yyyy-mm-dd and dd/mm/yyyy, optionally with a time; use the new <code>format</code> argument for anything else.</p></li>
+<li><p><code><a href="../reference/splitByDate.html">splitByDate()</a></code> now labels partitions from <code>dates</code> by default, e.g., <code>"before 2003-01-01"</code>/<code>"after 2003-01-01"</code>. Use <code>labels = c("before", "after")</code> for the old behaviour.</p></li>
+<li><p><code><a href="../reference/rollingQuantile.html">rollingQuantile()</a></code> names its count column <code>n_&lt;pollutant&gt;</code> (e.g., <code>n_o3</code>) rather than <code>counts</code>, like <code><a href="../reference/rollingMean.html">rollingMean()</a></code>.</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="new-features-development-version">New Features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
-<ul><li><p><code><a href="../reference/quickText.html">quickText()</a></code> now accepts a vector of strings, returning one label for each, e.g., for the <code>labels</code> of a ggplot2 scale.</p></li>
-<li><p><code><a href="../reference/conditionalEval.html">conditionalEval()</a></code>’s <code>col.var</code> now accepts <code><a href="../reference/colourOpts.html">colourOpts()</a></code>, like <code>cols</code> in other functions.</p></li>
-<li><p><code><a href="../reference/scatterPlot.html">scatterPlot()</a></code> gains <code>breaks</code>, to bin its continuous colour scales into categories, e.g., air quality bands. This applies to <code>z</code> and to <code>method = "level"</code>, <code>"hexbin"</code> and <code>"density"</code>, and works like <code>breaks</code> in, e.g., <code><a href="../reference/polarPlot.html">polarPlot()</a></code>. Its colour keys (and binned legends for <code>"level"</code>, <code>"hexbin"</code> and <code>"density"</code>) now also span the full height or width of the plot, like other openair functions, rather than being drawn at ggplot2’s small default size. The same applies to the wind speed bias key of <code><a href="../reference/windRose.html">windRose()</a></code> when comparing two sets of wind data (<code>ws2</code>/<code>wd2</code>).</p></li>
+<ul><li><p>Polar plots (<code><a href="../reference/windRose.html">windRose()</a></code>, <code><a href="../reference/pollutionRose.html">pollutionRose()</a></code>, <code><a href="../reference/polarPlot.html">polarPlot()</a></code>, <code><a href="../reference/polarFreq.html">polarFreq()</a></code>, <code><a href="../reference/percentileRose.html">percentileRose()</a></code>, <code><a href="../reference/polarAnnulus.html">polarAnnulus()</a></code>, <code><a href="../reference/polarCluster.html">polarCluster()</a></code>, <code><a href="../reference/polarDiff.html">polarDiff()</a></code>) gain <code>compass.points</code>: <code>8</code> or <code>16</code> for intercardinal labels, <code>0</code> for none (<a href="https://github.com/openair-project/openair/issues/398" class="external-link">#398</a>).</p></li>
+<li><p><code><a href="../reference/variationPlot.html">variationPlot()</a></code> and <code><a href="../reference/timeVariation.html">timeVariation()</a></code> gain <code>windflow</code>, adding arrows of the vector-averaged wind to each point.</p></li>
 <li>
-<p>Colour scales are now shared across <code><a href="../reference/calendarPlot.html">calendarPlot()</a></code>, <code><a href="../reference/corPlot.html">corPlot()</a></code>, <code><a href="../reference/polarAnnulus.html">polarAnnulus()</a></code>, <code><a href="../reference/polarFreq.html">polarFreq()</a></code>, <code><a href="../reference/polarPlot.html">polarPlot()</a></code>, <code><a href="../reference/scatterPlot.html">scatterPlot()</a></code>, <code><a href="../reference/trajLevel.html">trajLevel()</a></code> and <code><a href="../reference/trendLevel.html">trendLevel()</a></code>, so behave consistently:</p>
-<ul><li>Continuous colour keys now use “pretty” breaks, which typically label more values (e.g., <code>polarPlot(mydata, "nox")</code> previously labelled only 100 and 200). Keys on a transformed scale (e.g., <code>trans = TRUE</code>) use breaks suited to that transform; <code><a href="../reference/polarAnnulus.html">polarAnnulus()</a></code> previously used linear breaks here, which bunched up on a log scale.</li>
-<li>Missing grid cells in <code><a href="../reference/trajLevel.html">trajLevel()</a></code> are now transparent when <code>breaks</code> are used, as they already were for continuous scales, rather than grey.</li>
+<p><code>windflow</code> improvements:</p>
+<ul><li>
+<code><a href="../reference/windflowOpts.html">windflowOpts()</a></code> gains <code>legend</code> and <code>legend.title</code> to add a legend of arrows labelled by wind speed.</li>
+<li>Arrow lengths now scale linearly with wind speed from 0 m/s, rather than with its square root relative to the calmest value, which exaggerated differences between light winds. Arrowheads scale with arrow length.</li>
 </ul></li>
-<li><p><code><a href="../reference/timeAverage.html">timeAverage()</a></code> is substantially faster, particularly for large datasets with many sites: around 18x for hourly data from 20 sites with <code>data.thresh</code>. The duplicate date check used by several functions is also much faster.</p></li>
-<li><p>Polar plots (<code><a href="../reference/windRose.html">windRose()</a></code>, <code><a href="../reference/pollutionRose.html">pollutionRose()</a></code>, <code><a href="../reference/polarPlot.html">polarPlot()</a></code>, <code><a href="../reference/polarFreq.html">polarFreq()</a></code>, <code><a href="../reference/percentileRose.html">percentileRose()</a></code>, <code><a href="../reference/polarAnnulus.html">polarAnnulus()</a></code>, <code><a href="../reference/polarCluster.html">polarCluster()</a></code>, <code><a href="../reference/polarDiff.html">polarDiff()</a></code>) gain <code>compass.points</code>: <code>8</code> adds NE/SE/SW/NW, <code>16</code> adds NNE/ENE/etc., and <code>0</code> removes all compass labels (<a href="https://github.com/openair-project/openair/issues/398" class="external-link">#398</a>).</p></li>
-<li><p><code><a href="../reference/selectByDate.html">selectByDate()</a></code> gains <code>format</code> to control how <code>start</code> and <code>end</code> are read. A character <code>end</code> includes the whole period its format specifies, e.g., <code>start = "2003-06", end = "2003-08", format = "%Y-%m"</code> selects June to August.</p></li>
-<li><p><code><a href="../reference/splitByDate.html">splitByDate()</a></code> gains <code>right</code>, controlling whether a time exactly on a split date falls in the earlier (<code>TRUE</code>, the default) or later (<code>FALSE</code>) partition. It also now reads <code>dates</code> like <code><a href="../reference/selectByDate.html">selectByDate()</a></code> (yyyy-mm-dd, yyyy/mm/dd or dd/mm/yyyy, optionally with a time).</p></li>
-<li><p><code><a href="../reference/rollingQuantile.html">rollingQuantile()</a></code> gains <code>new.name</code> to name its quantile columns, e.g., <code>new.name = c("o3_low", "o3_high")</code>.</p></li>
-<li><p><code><a href="../reference/openColours.html">openColours()</a></code> now uses version 9 of Fabio Crameri’s Scientific Colour Maps. Many existing palettes have updated colours (e.g., <code>"bam"</code>, <code>"broc"</code>, <code>"cork"</code>, <code>"hawaii"</code>, <code>"lisbon"</code> and <code>"vik"</code>), and six palettes are new: <code>"batlowO"</code>, <code>"bukavu"</code>, <code>"delphi"</code>, <code>"fes"</code>, <code>"oleron"</code> and <code>"ston"</code>. <code><a href="../reference/openSchemes.html">openSchemes()</a></code> gains <code>"multiseq"</code> (<code>"bukavu"</code>, <code>"fes"</code>, <code>"oleron"</code>) and <code>"cyclic"</code> (<code>"bamO"</code>, <code>"batlowO"</code>, <code>"brocO"</code>, <code>"corkO"</code>, <code>"romaO"</code>, <code>"vikO"</code>) <code>palette_type</code>s; these palettes are no longer listed as sequential.</p></li>
-<li><p>openair objects gain <code><a href="https://rdrr.io/r/grid/grid.draw.html" class="external-link">grid::grid.draw()</a></code>, <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> and <code><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">tibble::as_tibble()</a></code> methods, so they can be saved with <code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggplot2::ggsave()</a></code> and their data extracted directly. Use <code>subset</code> to choose between several data frames (e.g., from <code><a href="../reference/timeVariation.html">timeVariation()</a></code>).</p></li>
-<li><p><code><a href="../reference/variationPlot.html">variationPlot()</a></code> and <code><a href="../reference/timeVariation.html">timeVariation()</a></code> gain <code>windflow</code>, adding arrows showing the vector-averaged wind for each point (separately for each <code>group</code>). The averaged <code>ws</code> and <code>wd</code> are returned in <code>data</code>.</p></li>
-<li><p><code><a href="../reference/windflowOpts.html">windflowOpts()</a></code> gains <code>legend</code> and <code>legend.title</code>. <code>legend = TRUE</code> adds a legend of arrows labelled with the wind speeds they represent, drawn at the same lengths as on the plot. It is off by default. Arrowheads are now sized in proportion to the arrow length so they match the legend.</p></li>
-<li><p><code>windflow</code> arrow lengths now increase linearly with wind speed, starting from 0 m/s. Previously, lengths scaled with the square root of wind speed relative to the calmest value in the data, which exaggerated differences between light winds. A lower <code>limits</code> of <code>NA</code> now means <code>0</code>.</p></li>
+<li><p>openair objects gain <code><a href="https://rdrr.io/r/grid/grid.draw.html" class="external-link">grid::grid.draw()</a></code>, <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> and <code><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">tibble::as_tibble()</a></code> methods, so they work with <code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggplot2::ggsave()</a></code> and their data can be extracted directly.</p></li>
+<li><p><code><a href="../reference/timeAverage.html">timeAverage()</a></code> is much faster, e.g., ~18x for hourly data from 20 sites with <code>data.thresh</code>. The duplicate date check used by several functions is also faster.</p></li>
 <li>
-<p><code><a href="../reference/polarPlot.html">polarPlot()</a></code> gives more informative errors and warnings:</p>
-<ul><li>Invalid arguments (e.g., an unknown <code>statistic</code>, <code>percentile</code> outside 0-100, a non-positive <code>upper</code>, or <code>"york_slope"</code> without <code>x_error</code>/<code>y_error</code>) now give clear errors rather than obscure failures. A malformed <code>limits</code> now errors rather than being silently ignored.</li>
-<li>A <code>percentile</code> that looks like a proportion (e.g., <code>0.9</code>) gives a warning suggesting <code>90</code>, and a <code>wd</code> that looks like it is in radians gives a warning.</li>
-<li>Data where the radial variable <code>x</code> has only one value, or where no surface could be calculated at all, now give clear errors.</li>
-<li>When there are too few data to fit a surface, the warning now says which panel is affected, how many bins have data, and what to try. With <code>uncertainty = TRUE</code> this is now an informative error, and <code>type</code> being ignored now gives a warning.</li>
+<p>Colour scales are now shared across <code><a href="../reference/calendarPlot.html">calendarPlot()</a></code>, <code><a href="../reference/corPlot.html">corPlot()</a></code>, <code><a href="../reference/polarAnnulus.html">polarAnnulus()</a></code>, <code><a href="../reference/polarFreq.html">polarFreq()</a></code>, <code><a href="../reference/polarPlot.html">polarPlot()</a></code>, <code><a href="../reference/scatterPlot.html">scatterPlot()</a></code>, <code><a href="../reference/trajLevel.html">trajLevel()</a></code> and <code><a href="../reference/trendLevel.html">trendLevel()</a></code>:</p>
+<ul><li>Continuous keys use “pretty” breaks, which typically label more values, and breaks suited to any transform (e.g., <code>trans = TRUE</code>).</li>
+<li>Out-of-range values are squished to the ends of the scale in <code><a href="../reference/polarAnnulus.html">polarAnnulus()</a></code> and <code><a href="../reference/scatterPlot.html">scatterPlot()</a></code>, like <code><a href="../reference/polarPlot.html">polarPlot()</a></code>.</li>
+<li>Missing <code><a href="../reference/trajLevel.html">trajLevel()</a></code> cells are transparent when <code>breaks</code> are used.</li>
 </ul></li>
-<li><p><code><a href="../reference/modStats.html">modStats()</a></code> matches <code>statistic</code> case-insensitively (e.g., <code>"rmse"</code>) and passes <code>method</code> (e.g., <code>"spearman"</code>) to <code><a href="https://rdrr.io/r/stats/cor.test.html" class="external-link">cor.test()</a></code> for <code>r</code>. Its documentation now gives the formula for each statistic.</p></li>
-<li><p><code><a href="../reference/runRegression.html">runRegression()</a></code> gains <code>type</code>, so rolling regressions can be calculated separately for each site (e.g., <code>type = "site"</code>) or any other <code><a href="../reference/cutData.html">cutData()</a></code> option, without windows spanning groups. Previously, data from several sites gave an error.</p></li>
+<li><p><code><a href="../reference/scatterPlot.html">scatterPlot()</a></code> gains <code>breaks</code> to bin continuous colour scales (e.g., into air quality bands), for <code>z</code> and for <code>method = "level"</code>, <code>"hexbin"</code> and <code>"density"</code>. Its colour keys now span the full plot, as do the <code><a href="../reference/windRose.html">windRose()</a></code> bias key when using <code>ws2</code>/<code>wd2</code>.</p></li>
+<li><p><code><a href="../reference/openColours.html">openColours()</a></code> uses version 9 of the Scientific Colour Maps: many palettes are updated, and <code>"batlowO"</code>, <code>"bukavu"</code>, <code>"delphi"</code>, <code>"fes"</code>, <code>"oleron"</code> and <code>"ston"</code> are new. <code><a href="../reference/openSchemes.html">openSchemes()</a></code> gains <code>"multiseq"</code> and <code>"cyclic"</code> palette types.</p></li>
+<li><p><code><a href="../reference/runRegression.html">runRegression()</a></code> gains <code>type</code>, e.g., <code>type = "site"</code> to run separate rolling regressions per site. Previously, data from several sites gave an error.</p></li>
+<li><p><code><a href="../reference/quickText.html">quickText()</a></code> accepts a vector of strings, e.g., for the <code>labels</code> of a ggplot2 scale.</p></li>
+<li><p><code><a href="../reference/selectByDate.html">selectByDate()</a></code> gains <code>format</code>. A character <code>end</code> includes the whole period its format implies, e.g., <code>end = "2003-08", format = "%Y-%m"</code> includes all of August.</p></li>
+<li><p><code><a href="../reference/splitByDate.html">splitByDate()</a></code> gains <code>right</code>, controlling which partition a time exactly on a split date falls in.</p></li>
+<li><p><code><a href="../reference/rollingQuantile.html">rollingQuantile()</a></code> gains <code>new.name</code> to name its quantile columns.</p></li>
+<li><p><code><a href="../reference/conditionalEval.html">conditionalEval()</a></code>’s <code>col.var</code> accepts <code><a href="../reference/colourOpts.html">colourOpts()</a></code>.</p></li>
+<li><p><code><a href="../reference/modStats.html">modStats()</a></code> matches <code>statistic</code> case-insensitively, passes <code>method</code> (e.g., <code>"spearman"</code>) to <code><a href="https://rdrr.io/r/stats/cor.test.html" class="external-link">cor.test()</a></code> for <code>r</code>, and documents each statistic’s formula.</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<div class="section level4">
+<h4 id="across-functions-development-version">Across functions<a class="anchor" aria-label="anchor" href="#across-functions-development-version"></a></h4>
+<ul><li><p><code><a href="../reference/trajPlot.html">trajPlot()</a></code> and <code><a href="../reference/trajLevel.html">trajLevel()</a></code> now handle trajectories crossing the 180th meridian (e.g., New Zealand and the Pacific). With lat/lon <code>crs</code>, these were drawn across the whole world; with local projections (e.g., <code>crs = 2193</code>), distant countries could be smeared across the map.</p></li>
+<li>
+<p><code><a href="../reference/timeAverage.html">timeAverage()</a></code>:</p>
+<ul><li>Repeated clock times when the clocks go back (e.g., 01:00 BST and GMT) are no longer averaged as one period, and missing periods are padded with <code>NA</code> in daylight saving time data. Output is always sorted by date.</li>
+<li>Wind direction is <code>NA</code> for <code>statistic = "sd"</code>, <code>"percentile"</code> or <code>"sum"</code>, which previously gave meaningless values.</li>
+<li>
+<code>start.date</code> and <code>end.date</code> (also in <code><a href="../reference/datePad.html">datePad()</a></code>, <code><a href="../reference/aqStats.html">aqStats()</a></code> and <code><a href="../reference/calcPercentile.html">calcPercentile()</a></code>) are read like <code><a href="../reference/selectByDate.html">selectByDate()</a></code>; dd/mm/yyyy dates were previously misread.</li>
+</ul></li>
+<li><p>Plot labels are handled consistently: legend titles can be overridden with <code><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">ggplot2::labs()</a></code>, any default label can be removed with <code>NULL</code>, <code>auto.text</code> applies to all labels, and unused titles no longer leave blank space.</p></li>
+<li><p>Refined the built-in <code>theme</code>s: clearer title, subtitle and caption hierarchy and spacing; fixed <code>fontsize</code> turning text black in <code>"dark"</code> and missing graticules in <code>"print"</code> maps.</p></li>
+<li><p>All plotting functions give a clear error when there is nothing to plot.</p></li>
+<li><p>Percentile labels use the correct ordinal suffix (previously, e.g., “11st”, “13rd”, “2th”).</p></li>
+<li><p><code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> on openair objects returns invisibly and writes to standard output (so works with <code><a href="https://rdrr.io/r/utils/capture.output.html" class="external-link">capture.output()</a></code>, R Markdown and Quarto). <code><a href="https://rdrr.io/r/utils/head.html" class="external-link">head()</a></code>, <code><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail()</a></code> and <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> no longer print, and warn on missing <code>subset</code>s.</p></li>
+</ul></div>
+<div class="section level4">
+<h4 id="by-function-development-version">By function<a class="anchor" aria-label="anchor" href="#by-function-development-version"></a></h4>
+<ul><li><p><code><a href="../reference/calcPercentile.html">calcPercentile()</a></code> errors on more than one <code>pollutant</code>, handles repeated <code>percentile</code>s, and is faster.</p></li>
+<li>
+<p><code><a href="../reference/calendarPlot.html">calendarPlot()</a></code>:</p>
 <ul><li>
-<p><code><a href="../reference/quickText.html">quickText()</a></code> fixes:</p>
-<ul><li>Text is only formatted as a whole word, so e.g. <code>no3</code> no longer becomes “nO<sub>3</sub>”, nor <code>pm100</code> “PM<sub>10</sub>0”.</li>
-<li>Overlapping text is formatted correctly, e.g. <code>pmcoarse</code>, <code>pmfine</code> and <code>km/hour</code> (previously “PM<sub>coarse</sub>oarse” etc.).</li>
-<li>Matching ignores case, so e.g. <code>PMC</code> and <code>UG/M3</code> are formatted too.</li>
-<li>Labels no longer gain a trailing space, and <code>tau</code> is now recognised.</li>
-<li>Text with more than one line break (<code>\n</code>) now shows every line, rather than silently dropping all but the first two.</li>
-<li>Backslashes are kept as typed; previously, e.g., <code>"C:\\data"</code> was left unformatted.</li>
+<code>remove.empty = FALSE</code> shows every month of each year, as intended.</li>
+<li>Months starting on the first day of the week no longer have a whole row of the previous month above them.</li>
+<li>
+<code>cex.date</code> sets day-of-month label size; it was previously ignored.</li>
+<li>
+<code>percentile</code> defaults to <code>95</code>, so <code>statistic = "percentile"</code> works alone, and the key title includes it.</li>
+<li>The earliest year is selected by default, rather than that of the first row.</li>
+<li>
+<code>w.shift</code> must be a whole number, <code>annotate</code> with <code>windflow</code> warns, the <code>type</code> docs describe the layout correctly, and <code>data</code> drops the unused <code>dateColour</code> column.</li>
 </ul></li>
-<li><p><code>scatterPlot(linear = TRUE)</code> no longer fails to draw for long variable names, or for names containing an apostrophe when <code>auto.text = FALSE</code>.</p></li>
+<li><p><code><a href="../reference/conditionalEval.html">conditionalEval()</a></code> uses <code>title</code>, <code>subtitle</code> and <code>caption</code> for the whole figure.</p></li>
 <li>
-<p><code><a href="../reference/polarFreq.html">polarFreq()</a></code> fixes:</p>
-<ul><li>Wind speed bins are now drawn in the right place, e.g., 0 to 1 m/s rather than 0.5 to 1.5 m/s; previously every bin was drawn half a <code>ws.int</code> too far out.</li>
-<li>An unsupported <code>statistic</code> (e.g., <code>"min"</code>) now gives an informative error, rather than “argument is not a matrix”.</li>
-<li>
-<code>wd.nint</code> is now respected when the wind direction column isn’t called <code>"wd"</code>.</li>
+<p><code><a href="../reference/corPlot.html">corPlot()</a></code>:</p>
+<ul><li>Pairs with no overlapping data are shown in the new <code>col.na</code> colour rather than erroring.</li>
+<li>Annotations are drawn once per cell, so are no longer sometimes hidden.</li>
+<li>Gridlines are no longer drawn behind the ellipses.</li>
 </ul></li>
-<li>
-<p><code><a href="../reference/calcPercentile.html">calcPercentile()</a></code> fixes:</p>
-<ul><li>More than one <code>pollutant</code> now gives a clear error.</li>
-<li>Repeated <code>percentile</code> values no longer give duplicate <code>.x</code>/<code>.y</code> columns.</li>
-<li>It is faster, as only <code>pollutant</code> is averaged rather than every column in <code>mydata</code>.</li>
-</ul></li>
-<li><p><code><a href="../reference/trajLevel.html">trajLevel()</a></code> output data from <code>statistic = "cwt"</code> or <code>"pscf"</code> with <code>smooth = TRUE</code> now includes the <code>statistic</code> (and <code>percentile</code>) columns, as other statistics do.</p></li>
-<li>
-<p><code><a href="../reference/openColours.html">openColours()</a></code> fixes:</p>
-<ul><li>ColorBrewer qualitative palettes (e.g., <code>"Set1"</code>) now return their maximum number of colours by default, like other qualitative palettes, and warn when interpolated beyond it.</li>
-<li>
-<code>begin</code> and <code>end</code> now act continuously rather than snapping to each palette’s defining colours, and now also work for ColorBrewer diverging palettes.</li>
-<li>
-<code>begin</code> and <code>end</code> now select a subset of the colours of qualitative palettes, e.g., <code>openColours("okabeito", end = 0.9)</code> drops its final black.</li>
-<li>With <code>direction = -1</code>, all qualitative palettes now reverse their first <code>n</code> colours, as ColorBrewer palettes did; others previously took the last <code>n</code> colours.</li>
-<li>
-<code>n</code> is now validated, and invalid <code>scheme</code> values give clearer errors.</li>
-</ul></li>
-<li><p><code><a href="../reference/timeAverage.html">timeAverage()</a></code> no longer merges repeated clock times when the clocks go back, e.g., 01:00 BST and 01:00 GMT in data in <code>"Europe/London"</code> time, which were previously averaged as one period. Output is now always sorted by date.</p></li>
-<li><p><code><a href="../reference/timeAverage.html">timeAverage()</a></code> now adds <code>NA</code> rows for missing periods in data with daylight saving time, as it already did for data in UTC/GMT.</p></li>
-<li><p><code><a href="../reference/timeAverage.html">timeAverage()</a></code> now returns <code>NA</code> for wind direction when <code>statistic</code> is <code>"sd"</code>, <code>"percentile"</code> or <code>"sum"</code>. These were previously applied to the wind components (or, for <code>"sum"</code>, to the directions themselves), giving meaningless values, e.g., <code>"sd"</code> directions were always between 0 and 90 degrees. <code>"mean"</code> and <code>"median"</code> are unchanged.</p></li>
-<li>
-<p><code><a href="../reference/polarAnnulus.html">polarAnnulus()</a></code> fixes:</p>
-<ul><li>
-<code>statistic = "cpf"</code> without a <code>percentile</code> now warns and uses the 75th percentile, as <code><a href="../reference/polarPlot.html">polarPlot()</a></code> does. Previously, the CPF was silently zero everywhere.</li>
-<li>With more than one <code>pollutant</code>, a <code>type</code> is no longer silently ignored; the plot is split by both. Only one <code>type</code> can be used alongside several pollutants.</li>
-<li>
-<code>period = "trend"</code> no longer returns grid cells with missing dates at the start and end of each year.</li>
-<li>
-<code>period = "weekday"</code> now places each hour correctly, rather than the last hour of each day at the same position as the first hour of the next.</li>
-<li>An invalid <code>resolution</code> now gives a clear error. The <code>"ultra.fine"</code> resolution is now documented, and the documentation of <code>date.pad</code> has been corrected.</li>
-<li>
-<code>period = "hour"</code> now runs from 0 to 24, with each hour placed in the middle of its interval, and its axis labels are at the right hours. Previously, the axis stopped at 23 and labels were up to an hour out (e.g., “24” at 23:00).</li>
-<li>Time bins are now placed at their middles, so all periods are slightly more accurately positioned.</li>
-</ul></li>
-<li><p><code><a href="../reference/runRegression.html">runRegression()</a></code> now checks <code>run.len</code>, which must be a whole number of at least 3. Previously, a fractional <code>run.len</code> (e.g., <code>2.5</code>) silently gave incorrect regressions, <code>run.len = 2</code> gave meaningless results (a line through two points always has R² = 1), and a <code>run.len</code> longer than the data gave an unclear error.</p></li>
-<li>
-<p><code><a href="../reference/scatterPlot.html">scatterPlot()</a></code> fixes:</p>
-<ul><li>Dates on the y axis are now shown as dates, rather than as numbers of seconds. Dates were already supported on the x axis.</li>
-<li>
-<code>method = "hexbin"</code> now uses the same default continuous colour palette as the other methods, rather than stretching the qualitative <code>"hue"</code> palette across its colour scale. With <code>linear = TRUE</code>, its fitted equations are now placed in the same way as for <code>method = "scatter"</code>, and it no longer gives a message about the formula used.</li>
-<li>
-<code>ref.x</code> and <code>ref.y</code> now work correctly with <code>method = "density"</code>, and use the type of the other axis (e.g., dates) correctly with <code>method = "scatter"</code>.</li>
-<li>
-<code>plot.type = "l"</code> and <code>"b"</code> with a <code>group</code> no longer warn about an unknown <code>shape</code> aesthetic.</li>
-<li>Options for <code>type</code> passed through <code>...</code> (e.g., <code>hemisphere = "southern"</code>) are now used when <code>avg.time</code> isn’t set. Previously they were silently ignored.</li>
-</ul></li>
-<li>
-<p><code><a href="../reference/trajPlot.html">trajPlot()</a></code> and <code><a href="../reference/trajLevel.html">trajLevel()</a></code> handle trajectories crossing the 180th meridian (e.g., in New Zealand and the Pacific):</p>
-<ul><li>With a lat/lon <code>crs</code> (including the default, <code>4326</code>), trajectories crossing the 180th meridian were drawn (and gridded) across the whole world. Their longitudes are now converted to 0-360 so they are continuous, and the base map is shifted to match. Data that don’t cross the 180th meridian are unaffected.</li>
-<li>With local projections (e.g., New Zealand Transverse Mercator, <code>crs = 2193</code>), countries far from the plotted area could be smeared into grey bands across the map. The base map is now cropped to the plotted area before it is projected.</li>
-</ul></li>
-<li>
-<p><code><a href="../reference/timePlot.html">timePlot()</a></code> fixes:</p>
-<ul><li>It no longer errors when <code>windflow</code> is used with <code>group = TRUE</code> and no <code>type</code>.</li>
-<li>
-<code>normalise</code> now applies within each <code>type</code> panel and <code>group</code>. Previously, series were normalised only by pollutant, e.g., with <code>group = "site"</code> all sites were scaled by the same value, and with a date only one panel was 100 on that date.</li>
-<li>
-<code>stack = TRUE</code> no longer drops data (with a “Removed rows” warning) for 29 February when the first year of data isn’t a leap year, or around daylight saving time changes, e.g., in <code>"Europe/London"</code> time.</li>
-<li>A <code>type</code> or <code>group</code> column called <code>variable</code> or <code>value</code> now gives a clear error. Previously it gave an obscure “Names must be unique” error.</li>
-<li>
-<code>date.pad = TRUE</code> now works when <code>group</code> is a column in the data, padding each group separately. Previously it gave a “duplicate dates” error.</li>
-<li>The default y axis label now uses <code>name.pol</code>, rather than the column names.</li>
-<li>With <code>stack = TRUE</code> (or <code>type = "year"</code>), the returned data now have their real dates. Previously all dates were moved into the same year, as they are for plotting.</li>
-<li>
-<code>normalise</code> with a date now works with <code>Date</code> columns, and reads the date in the time zone of the data rather than always in GMT. It also accepts <code>Date</code> and <code>POSIXct</code> objects, and strings like <code>"1998-01-01"</code> as well as <code>"1/1/1998"</code>, like <code><a href="../reference/selectByDate.html">selectByDate()</a></code>. It now warns when a series has no data near the date (its nearest value is still used), or when a series would be normalised by zero.</li>
-<li>A <code>name.pol</code> of the wrong length now gives an error. Previously, a single name for several pollutants silently gave numbered labels, e.g., <code>"name1"</code>, <code>"name2"</code>.</li>
-<li>An invalid <code>smooth_k</code> now gives a clear error, rather than failing when the smooth is fitted.</li>
-</ul></li>
-<li><p><code><a href="../reference/TheilSen.html">TheilSen()</a></code> with <code>deseason = TRUE</code> now warns when the data aren’t deseasonalised, i.e., when <code>avg.time</code> is <code>"season"</code> or <code>"year"</code>, or there are 2 years or fewer of monthly data. Previously <code>deseason</code> was silently ignored. Imputed months are also now drawn at the same <code>size</code> as other points, and gaps in the data no longer give “Removed rows containing missing values” warnings.</p></li>
-<li>
-<p><code><a href="../reference/smoothTrend.html">smoothTrend()</a></code> fixes:</p>
-<ul><li>
-<code>deseason = TRUE</code> now warns when <code>avg.time = "year"</code> or there are too few data to deseasonalise, rather than silently skipping it. Other non-monthly <code>avg.time</code> values (e.g., <code>"week"</code>) now give a clear error, rather than an obscure one.</li>
-<li>Imputed months (shown when <code>deseason = TRUE</code>) are now drawn at the same size as other points, rather than at the default size with an “empty aesthetic” warning.</li>
-<li>With <code>simulate = TRUE</code>, the bootstrap refits now use <code>k</code>. Previously only the first fit did, so the confidence intervals came from a different model to the trend line.</li>
-<li>When a GAM can’t be fitted (e.g., too few data for <code>k</code>), the fall back to a loess smooth now gives a warning naming the affected panels, and the returned <code>fit</code> data gain a <code>method</code> column (<code>"gam"</code>, <code>"loess"</code> or <code>"none"</code>). Previously this happened silently, which was common with <code>type = "season"</code> and only a few years of data.</li>
-<li>The returned <code>fit</code> dates now keep the timezone of the data.</li>
-<li>
-<code>type = "variable"</code> (a column called <code>variable</code>) no longer errors. In the returned data, the column is renamed <code>theVar</code>, as <code>variable</code> holds the pollutant names.</li>
-<li>Missing averaged values, e.g., the months outside each season with <code>type = "season"</code>, no longer give “Removed rows containing missing values” warnings.</li>
-</ul></li>
-<li><p><code><a href="../reference/timeAverage.html">timeAverage()</a></code> and <code><a href="../reference/datePad.html">datePad()</a></code> (and so <code><a href="../reference/aqStats.html">aqStats()</a></code> and <code><a href="../reference/calcPercentile.html">calcPercentile()</a></code>) now read <code>start.date</code> and <code>end.date</code> like <code><a href="../reference/selectByDate.html">selectByDate()</a></code>. Previously dd/mm/yyyy dates were misread, e.g., <code>"1/1/1998"</code> as 19 January in year 1.</p></li>
-<li><p><code><a href="../reference/datePad.html">datePad()</a></code> now works with <code>Date</code> columns at intervals other than daily (e.g., weekly).</p></li>
+<li><p><code><a href="../reference/datePad.html">datePad()</a></code> works with <code>Date</code> columns at non-daily intervals.</p></li>
 <li>
 <p><code><a href="../reference/distPlot.html">distPlot()</a></code>:</p>
 <ul><li>
-<code>method = "density"</code> now shows density for the default <code>position = "identity"</code> and counts for other positions, as documented; these were the wrong way round, so the y values didn’t match the axis label.</li>
+<code>method = "density"</code> shows density for <code>position = "identity"</code> and counts otherwise, as documented; these were swapped.</li>
 <li>
-<code>log = TRUE</code> now removes values <code>&lt;= 0</code> with a message rather than warning about infinite values. The docs also now note that <code>binwidth</code> is in log10 units when <code>log = TRUE</code>.</li>
+<code>group = "pollutant"</code> and <code>type = "pollutant"</code> work, and <code>data</code> keeps the <code>pollutant</code> column.</li>
 <li>
-<code>group = "pollutant"</code> (or <code>type = "pollutant"</code>) now works, e.g., to overlay several pollutants in one panel; previously it errored.</li>
-<li>The returned <code>data</code> now keeps the <code>pollutant</code> column.</li>
-<li>
-<code>position = "dodge"</code> with <code>method = "freqpoly"</code> (as already with <code>"density"</code>) and any non-identity <code>position</code> with <code>method = "ecdf"</code> now fall back to <code>"identity"</code> with a message, rather than being silently changed or giving a meaningless plot.</li>
+<code>log = TRUE</code> removes values <code>&lt;= 0</code> with a message, and unsupported <code>position</code>s fall back to <code>"identity"</code> with a message.</li>
 </ul></li>
-<li><p><code>polarPlot(statistic = "percentile")</code> works again; previously it always errored when making the legend title. Setting <code>min.bin</code> so high that no bins remain now gives an informative error rather than a row-count mismatch.</p></li>
-<li><p><code><a href="../reference/importImperial.html">importImperial()</a></code> now accepts several <code>pollutant</code>s (e.g., <code>pollutant = c("nox", "no2")</code>); previously this gave an error.</p></li>
+<li><p><code><a href="../reference/importImperial.html">importImperial()</a></code> accepts several <code>pollutant</code>s.</p></li>
 <li>
 <p><code><a href="../reference/modStats.html">modStats()</a></code>:</p>
-<ul><li>Groups with fewer than 3 complete pairs give <code>NA</code> for <code>r</code> and <code>P</code> rather than an error.</li>
-<li>Statistics that can’t be calculated (e.g., <code>COE</code> for constant observations) are now <code>NA</code> rather than <code>-Inf</code>, <code>Inf</code> or <code>-1</code>.</li>
-<li>
-<code>rank.name</code> is added to <code>type</code> if needed (previously ranking silently did nothing), and <code>"COE"</code> is added to <code>statistic</code> when ranking.</li>
-<li>Output <code>type</code> columns follow the order given in <code>type</code>.</li>
+<ul><li>Groups with fewer than 3 pairs give <code>NA</code> for <code>r</code> and <code>P</code> rather than an error, and incalculable statistics are <code>NA</code> rather than <code>-Inf</code>, <code>Inf</code> or <code>-1</code>.</li>
+<li>Ranking with <code>rank.name</code> works (previously it silently did nothing), and <code>type</code> columns follow the order given.</li>
 </ul></li>
-<li><p><code><a href="../reference/splitByDate.html">splitByDate()</a></code> now returns <code>mydata</code> unchanged apart from the new column; previously it re-sorted rows, dropped rows with missing dates and altered other columns. It also now handles mixed <code>Date</code>/<code>POSIXct</code> inputs, split dates at the end of the data, and <code>POSIXct</code> dates in other time zones, and errors on unsorted <code>dates</code>.</p></li>
+<li>
+<p><code><a href="../reference/polarAnnulus.html">polarAnnulus()</a></code>:</p>
+<ul><li>Time bins are placed at their middles; <code>period = "hour"</code> runs 0-24 with correct labels, and <code>period = "weekday"</code> places each hour correctly.</li>
+<li>
+<code>period = "trend"</code> no longer has missing cells at the start and end of each year.</li>
+<li>
+<code>statistic = "cpf"</code> without <code>percentile</code> uses the 75th, as in <code><a href="../reference/polarPlot.html">polarPlot()</a></code>, rather than giving zero everywhere.</li>
+<li>A <code>type</code> with several pollutants is no longer silently ignored, and an invalid <code>resolution</code> errors.</li>
+</ul></li>
+<li><p><code><a href="../reference/polarDiff.html">polarDiff()</a></code> errors on more than one <code>type</code> and passes all label arguments to <code><a href="../reference/polarPlot.html">polarPlot()</a></code>. <code><a href="../reference/polarCluster.html">polarCluster()</a></code> checks <code>key.position</code> before clustering.</p></li>
+<li>
+<p><code><a href="../reference/polarFreq.html">polarFreq()</a></code>:</p>
+<ul><li>Wind speed bins are drawn in the right place; previously half a <code>ws.int</code> too far out.</li>
+<li>An unsupported <code>statistic</code> errors informatively, and <code>wd.nint</code> works with non-default <code>wd</code> names.</li>
+</ul></li>
+<li>
+<p><code><a href="../reference/polarPlot.html">polarPlot()</a></code>:</p>
+<ul><li>
+<code>statistic = "percentile"</code> works again.</li>
+<li>Clearer errors and warnings for invalid arguments, proportion-like <code>percentile</code>s, radian-like <code>wd</code>, malformed <code>limits</code>, and too few data (now naming the panel).</li>
+</ul></li>
+<li>
+<p><code><a href="../reference/quickText.html">quickText()</a></code>:</p>
+<ul><li>Only whole words are formatted (e.g., <code>no3</code> no longer becomes “nO<sub>3</sub>”), overlaps like <code>pmcoarse</code> are handled, and matching ignores case.</li>
+<li>Multi-line text keeps every line, backslashes are kept, <code>tau</code> is recognised, and there’s no trailing space.</li>
+</ul></li>
+<li><p><code><a href="../reference/runRegression.html">runRegression()</a></code> checks <code>run.len</code> is a whole number of at least 3; other values silently gave wrong or meaningless results.</p></li>
+<li>
+<p><code><a href="../reference/scatterPlot.html">scatterPlot()</a></code>:</p>
+<ul><li>Dates on the y axis are shown as dates.</li>
+<li>
+<code>method = "hexbin"</code> uses the default continuous palette and places <code>linear = TRUE</code> equations like <code>"scatter"</code>.</li>
+<li>
+<code>ref.x</code>/<code>ref.y</code> work with <code>method = "density"</code> and date axes, and <code>key.title</code> is respected for all methods.</li>
+<li>
+<code>linear = TRUE</code> no longer fails for long or apostrophe-containing names, <code>plot.type = "l"</code>/<code>"b"</code> with <code>group</code> no longer warns, and <code>type</code> options in <code>...</code> are used without <code>avg.time</code>.</li>
+</ul></li>
 <li>
 <p><code><a href="../reference/selectByDate.html">selectByDate()</a></code>:</p>
-<ul><li>Dates not matching <code>format</code> now error rather than being misread (e.g., <code>"2003-06"</code> as 20 March 2006).</li>
+<ul><li>Dates not matching <code>format</code> error rather than being misread (e.g., <code>"2003-06"</code> as 20 March 2006).</li>
 <li>
-<code>end</code> always includes the whole day when no time is given, including for <code>Date</code>s.</li>
-<li>Invalid <code>month</code>, <code>hour</code> or <code>day</code> values, <code>hour</code> with <code>Date</code> data, and multiple <code>start</code>/<code>end</code> values now give clear errors.</li>
+<code>end</code> includes the whole day when no time is given, including for <code>Date</code>s.</li>
+<li>Invalid <code>month</code>, <code>hour</code> or <code>day</code>, <code>hour</code> with <code>Date</code> data, and multiple <code>start</code>/<code>end</code> values error.</li>
 </ul></li>
-<li><p><code><a href="../reference/polarDiff.html">polarDiff()</a></code> gives a clear error for more than one <code>type</code>, and <code><a href="../reference/polarCluster.html">polarCluster()</a></code> checks <code>key.position</code> before clustering.</p></li>
-<li><p>All plotting functions give a clear error when there is nothing to plot (no rows, or a variable with only missing values).</p></li>
-<li><p>Plot labels are handled consistently: legend titles can be overridden with <code><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">ggplot2::labs()</a></code>, any default label can be removed with <code>NULL</code>, and <code>auto.text</code> applies to all labels. Unused titles no longer leave blank space. <code><a href="../reference/variationPlot.html">variationPlot()</a></code> and <code><a href="../reference/timeVariation.html">timeVariation()</a></code> now respect <code>xlab</code>, <code><a href="../reference/timeVariation.html">timeVariation()</a></code> captions show the confidence interval correctly, and <code><a href="../reference/polarDiff.html">polarDiff()</a></code> passes all label arguments to <code><a href="../reference/polarPlot.html">polarPlot()</a></code>.</p></li>
-<li><p>Refined the built-in <code>theme</code>s: clearer hierarchy and spacing for titles, subtitles and captions; right-aligned captions in <code>"modern"</code>, <code>"soft"</code> and <code>"print"</code>; slightly smaller axis and strip text in <code>"default"</code> and <code>"dark"</code>. Fixed settings being lost, e.g., <code>fontsize</code> turning text black in <code>"dark"</code>, and missing vertical graticules in <code>"print"</code> maps.</p></li>
-<li><p><code><a href="../reference/polarAnnulus.html">polarAnnulus()</a></code> and <code><a href="../reference/scatterPlot.html">scatterPlot()</a></code> now squish out-of-range colour values to the ends of the scale rather than treating them as missing, like <code><a href="../reference/polarPlot.html">polarPlot()</a></code>.</p></li>
-<li><p><code><a href="../reference/scatterPlot.html">scatterPlot()</a></code> respects <code>key.title</code> for all methods.</p></li>
-<li><p><code><a href="../reference/conditionalEval.html">conditionalEval()</a></code> uses <code>title</code>, <code>subtitle</code> and <code>caption</code> for the whole figure rather than repeating the title on each panel.</p></li>
-<li><p><code><a href="../reference/timeVariation.html">timeVariation()</a></code> with a single panel (e.g., <code>panels = "hour"</code>) keeps its title, subtitle and caption.</p></li>
-<li><p><code><a href="../reference/variationPlot.html">variationPlot()</a></code> and <code><a href="../reference/timeVariation.html">timeVariation()</a></code> no longer error when <code>"wd"</code> is a <code>pollutant</code>, and vector-average it with <code>group</code> (previously 350 and 10 degrees averaged to 180). <code>difference = TRUE</code> with <code>"wd"</code> now gives a clear error.</p></li>
-<li><p><code><a href="../reference/windRose.html">windRose()</a></code> and <code><a href="../reference/polarFreq.html">polarFreq()</a></code> clean wind data consistently with non-default <code>ws</code>/<code>wd</code> column names; previously <code>rm.neg</code> had no effect and out-of-range <code>wd</code> was kept. This may change outputs.</p></li>
 <li>
-<p>Methods for openair objects:</p>
+<p><code><a href="../reference/smoothTrend.html">smoothTrend()</a></code>:</p>
+<ul><li>With <code>simulate = TRUE</code>, bootstrap refits use <code>k</code>, so intervals match the trend line.</li>
+<li>Falling back from a GAM to loess now warns, and <code>fit</code> gains a <code>method</code> column.</li>
+<li>
+<code>deseason = TRUE</code> warns when it can’t deseasonalise, and non-monthly <code>avg.time</code> errors clearly.</li>
+<li>
+<code>type = "variable"</code> works, <code>fit</code> dates keep their time zone, and imputed and missing points no longer warn.</li>
+</ul></li>
+<li><p><code><a href="../reference/splitByDate.html">splitByDate()</a></code> returns <code>mydata</code> unchanged apart from the new column (previously it re-sorted, dropped and altered rows), handles mixed date types and time zones, and errors on unsorted <code>dates</code>.</p></li>
+<li><p><code><a href="../reference/TheilSen.html">TheilSen()</a></code> with <code>deseason = TRUE</code> warns when it can’t deseasonalise, rather than silently ignoring it. Imputed and missing points no longer warn.</p></li>
+<li>
+<p><code><a href="../reference/timePlot.html">timePlot()</a></code>:</p>
 <ul><li>
-<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> returns the object invisibly and writes to standard output (so it works with <code><a href="https://rdrr.io/r/utils/capture.output.html" class="external-link">capture.output()</a></code>, R Markdown and Quarto), with a more compact description. Long calls now display correctly, also in <code>results()</code>.</li>
+<code>normalise</code> applies within each panel and group, works with <code>Date</code> columns and the data’s time zone, accepts the same date formats as <code><a href="../reference/selectByDate.html">selectByDate()</a></code>, and warns about distant or zero values.</li>
 <li>
-<code><a href="https://rdrr.io/r/utils/head.html" class="external-link">head()</a></code>, <code><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail()</a></code> and <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> return their results without printing, and warn about (rather than error on) missing <code>subset</code>s.</li>
+<code>stack = TRUE</code> no longer drops 29 February or daylight saving dates, and returns real dates.</li>
+<li>
+<code>date.pad = TRUE</code> works with a <code>group</code> column, and <code>windflow</code> with <code>group = TRUE</code> no longer errors.</li>
+<li>The y axis label uses <code>name.pol</code>, which must have the right length; <code>variable</code>/<code>value</code> columns and invalid <code>smooth_k</code> error clearly.</li>
 </ul></li>
-<li><p>Percentile labels now use the correct ordinal suffix for every value: <code><a href="../reference/trendLevel.html">trendLevel()</a></code> and <code><a href="../reference/polarAnnulus.html">polarAnnulus()</a></code> previously gave, e.g., “11st”, “12nd” and “13rd”, and <code><a href="../reference/polarPlot.html">polarPlot()</a></code> gave, e.g., “1th” and “2th”.</p></li>
-<li><p><code><a href="../reference/corPlot.html">corPlot()</a></code> no longer errors when two variables have no data at the same times (or too few to correlate). The pair is now shown as a circle filled with the new <code>col.na</code> argument (default <code>"grey"</code>, or black with <code>theme = "dark"</code>), with no annotation, and is treated as uncorrelated when clustering.</p></li>
-<li><p><code><a href="../reference/corPlot.html">corPlot()</a></code> annotations are now drawn once per cell. Previously each label was drawn many times over and relied on <code>check_overlap</code> to hide the copies, which could also hide genuine labels (e.g., some cells had no label when some correlations were missing).</p></li>
-<li><p><code><a href="../reference/corPlot.html">corPlot()</a></code> no longer draws gridlines behind the ellipses. They were meant to be removed already, but the openair themes’ own gridline settings took precedence.</p></li>
 <li>
-<p><code><a href="../reference/calendarPlot.html">calendarPlot()</a></code> fixes:</p>
+<p><code><a href="../reference/timeVariation.html">timeVariation()</a></code> and <code><a href="../reference/variationPlot.html">variationPlot()</a></code>:</p>
 <ul><li>
-<code>cex.date</code> now sets the size of the day-of-month labels. Previously it was ignored and <code>cex.lim</code> was used instead.</li>
-<li>A month that starts on the first day of the week (e.g., a Saturday with the default <code>w.shift = 0</code>) no longer has a whole row of the previous month’s dates above it.</li>
-<li>When <code>year</code> isn’t given and the data cover several years, the earliest year is now selected, rather than the year of the first row (which differed for unsorted data). Missing dates no longer count as a separate year.</li>
+<code>"wd"</code> as a <code>pollutant</code> is vector-averaged, and <code>difference = TRUE</code> with it errors.</li>
 <li>
-<code>w.shift</code> must now be a whole number; values like <code>1.5</code> previously gave a garbled calendar and a stream of warnings.</li>
-<li>
-<code>percentile</code> now defaults to <code>95</code>, so <code>statistic = "percentile"</code> works without also setting <code>percentile</code>.</li>
-<li>Setting <code>annotate</code> alongside <code>windflow</code> now warns that the labels can’t be shown, rather than silently dropping them.</li>
-<li>The <code>type</code> documentation now correctly describes the layout: a single <code>type</code> forms the columns, and <code>c("month", type)</code> makes the months the columns.</li>
-<li>With <code>statistic = "percentile"</code>, the default key title now reads, e.g., “95th percentile o3” rather than “percentile o3”.</li>
-<li>The returned <code>data</code> no longer includes the unused <code>dateColour</code> column.</li>
-<li>
-<code>remove.empty = FALSE</code> now shows every month of each year, as intended. Previously, months before the first data or after the last were never shown, e.g., data from March to October gave no January, February, November or December panels.</li>
+<code>xlab</code> is respected, captions show the confidence interval correctly, and single panels keep their titles.</li>
 </ul></li>
+<li><p><code><a href="../reference/trajLevel.html">trajLevel()</a></code> with <code>statistic = "cwt"</code> or <code>"pscf"</code> and <code>smooth = TRUE</code> returns the <code>statistic</code> and <code>percentile</code> columns.</p></li>
+<li><p><code><a href="../reference/windRose.html">windRose()</a></code> and <code><a href="../reference/polarFreq.html">polarFreq()</a></code> clean wind data consistently with non-default <code>ws</code>/<code>wd</code> names; <code>rm.neg</code> previously had no effect. This may change outputs.</p></li>
 </ul></div>
+</div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="3.2.0" id="openair-320">openair 3.2.0<a class="anchor" aria-label="anchor" href="#openair-320"></a></h2><p class="text-muted">CRAN release: 2026-11-19</p>
