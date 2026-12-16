@@ -3,212 +3,162 @@
 ## Breaking Changes
 
 - "Don't split the data" is now `NULL` rather than `"default"`:
-  - `type` now defaults to `NULL`, as does `group` in `distPlot()`, `variationPlot()` (and so `timeVariation()`) and `scatterPlot()`. `timeProp()` also accepts `proportion = NULL` to show unsplit bars in a single colour.
-  - `"default"` (and `NA` for `scatterPlot()`'s `group`) is still accepted and works exactly as before, but `NULL` is preferred.
-  - When the data aren't split, returned data no longer include a placeholder `default` column (or, for `variationPlot()`, `timeVariation()` and `distPlot()`, a `type` column) labelling the whole dataset, e.g., in `aqStats()`, `modStats()` and the `data` of plotting functions. `cutData()` with no `type` returns the data unchanged; `cutData(type = "default")` still adds the column.
-  - Why? `NULL` is the conventional way to say "nothing" in R (e.g., `ggplot2::facet_wrap(NULL)` and `dplyr`'s `.by = NULL`), whereas `"default"` looked like a setting and was easy to confuse with a column name. Internally, `"default"` was treated as a real conditioning variable, which is why the placeholder column appeared in outputs; handling "no split" as `NULL` removes it and simplifies the code.
+  - `type` defaults to `NULL`, as does `group` in `distPlot()`, `variationPlot()` (and so `timeVariation()`) and `scatterPlot()`. `timeProp()` accepts `proportion = NULL` for unsplit bars.
+  - `"default"` (and `NA` for `scatterPlot()`'s `group`) still works, but `NULL` is preferred, as is conventional in R (e.g., `ggplot2::facet_wrap(NULL)`, `dplyr`'s `.by = NULL`).
+  - Unsplit outputs no longer include a placeholder `default` (or `type`) column, e.g., in `aqStats()`, `modStats()` and plot `data`. `cutData()` with no `type` returns the data unchanged.
 
-- `selectByDate()` no longer guesses the format of character `start` and `end` dates. It accepts yyyy-mm-dd and dd/mm/yyyy, optionally with HH:MM or HH:MM:SS; use the new `format` argument for anything else (e.g., `format = "%m/%d/%Y"`).
+- `selectByDate()` no longer guesses the format of character dates. It accepts yyyy-mm-dd and dd/mm/yyyy, optionally with a time; use the new `format` argument for anything else.
 
-- `splitByDate()` now generates `labels` from `dates` by default, e.g., `"before 2003-01-01"`/`"after 2003-01-01"`, or `"<= 2003-01-01"`, `"2003-01-01 to 2004-01-01"`, `"> 2004-01-01"` for several dates. Use `labels = c("before", "after")` for the old behaviour.
+- `splitByDate()` now labels partitions from `dates` by default, e.g., `"before 2003-01-01"`/`"after 2003-01-01"`. Use `labels = c("before", "after")` for the old behaviour.
 
-- `rollingQuantile()` now names its count column `n_<pollutant>` (e.g., `n_o3`) rather than `counts`, consistent with `rollingMean()`.
+- `rollingQuantile()` names its count column `n_<pollutant>` (e.g., `n_o3`) rather than `counts`, like `rollingMean()`.
 
 ## New Features
 
-- `quickText()` now accepts a vector of strings, returning one label for each, e.g., for the `labels` of a ggplot2 scale.
+- Polar plots (`windRose()`, `pollutionRose()`, `polarPlot()`, `polarFreq()`, `percentileRose()`, `polarAnnulus()`, `polarCluster()`, `polarDiff()`) gain `compass.points`: `8` or `16` for intercardinal labels, `0` for none (#398).
 
-- `conditionalEval()`'s `col.var` now accepts `colourOpts()`, like `cols` in other functions.
+- `variationPlot()` and `timeVariation()` gain `windflow`, adding arrows of the vector-averaged wind to each point.
 
-- `scatterPlot()` gains `breaks`, to bin its continuous colour scales into categories, e.g., air quality bands. This applies to `z` and to `method = "level"`, `"hexbin"` and `"density"`, and works like `breaks` in, e.g., `polarPlot()`. Its colour keys (and binned legends for `"level"`, `"hexbin"` and `"density"`) now also span the full height or width of the plot, like other openair functions, rather than being drawn at ggplot2's small default size. The same applies to the wind speed bias key of `windRose()` when comparing two sets of wind data (`ws2`/`wd2`).
+- `windflow` improvements:
+  - `windflowOpts()` gains `legend` and `legend.title` to add a legend of arrows labelled by wind speed.
+  - Arrow lengths now scale linearly with wind speed from 0 m/s, rather than with its square root relative to the calmest value, which exaggerated differences between light winds. Arrowheads scale with arrow length.
 
-- Colour scales are now shared across `calendarPlot()`, `corPlot()`, `polarAnnulus()`, `polarFreq()`, `polarPlot()`, `scatterPlot()`, `trajLevel()` and `trendLevel()`, so behave consistently:
-  - Continuous colour keys now use "pretty" breaks, which typically label more values (e.g., `polarPlot(mydata, "nox")` previously labelled only 100 and 200). Keys on a transformed scale (e.g., `trans = TRUE`) use breaks suited to that transform; `polarAnnulus()` previously used linear breaks here, which bunched up on a log scale.
-  - Missing grid cells in `trajLevel()` are now transparent when `breaks` are used, as they already were for continuous scales, rather than grey.
+- openair objects gain `grid::grid.draw()`, `as.data.frame()` and `tibble::as_tibble()` methods, so they work with `ggplot2::ggsave()` and their data can be extracted directly.
 
-- `timeAverage()` is substantially faster, particularly for large datasets with many sites: around 18x for hourly data from 20 sites with `data.thresh`. The duplicate date check used by several functions is also much faster.
+- `timeAverage()` is much faster, e.g., ~18x for hourly data from 20 sites with `data.thresh`. The duplicate date check used by several functions is also faster.
 
-- Polar plots (`windRose()`, `pollutionRose()`, `polarPlot()`, `polarFreq()`, `percentileRose()`, `polarAnnulus()`, `polarCluster()`, `polarDiff()`) gain `compass.points`: `8` adds NE/SE/SW/NW, `16` adds NNE/ENE/etc., and `0` removes all compass labels (#398).
+- Colour scales are now shared across `calendarPlot()`, `corPlot()`, `polarAnnulus()`, `polarFreq()`, `polarPlot()`, `scatterPlot()`, `trajLevel()` and `trendLevel()`:
+  - Continuous keys use "pretty" breaks, which typically label more values, and breaks suited to any transform (e.g., `trans = TRUE`).
+  - Out-of-range values are squished to the ends of the scale in `polarAnnulus()` and `scatterPlot()`, like `polarPlot()`.
+  - Missing `trajLevel()` cells are transparent when `breaks` are used.
 
-- `selectByDate()` gains `format` to control how `start` and `end` are read. A character `end` includes the whole period its format specifies, e.g., `start = "2003-06", end = "2003-08", format = "%Y-%m"` selects June to August.
+- `scatterPlot()` gains `breaks` to bin continuous colour scales (e.g., into air quality bands), for `z` and for `method = "level"`, `"hexbin"` and `"density"`. Its colour keys now span the full plot, as do the `windRose()` bias key when using `ws2`/`wd2`.
 
-- `splitByDate()` gains `right`, controlling whether a time exactly on a split date falls in the earlier (`TRUE`, the default) or later (`FALSE`) partition. It also now reads `dates` like `selectByDate()` (yyyy-mm-dd, yyyy/mm/dd or dd/mm/yyyy, optionally with a time).
+- `openColours()` uses version 9 of the Scientific Colour Maps: many palettes are updated, and `"batlowO"`, `"bukavu"`, `"delphi"`, `"fes"`, `"oleron"` and `"ston"` are new. `openSchemes()` gains `"multiseq"` and `"cyclic"` palette types.
 
-- `rollingQuantile()` gains `new.name` to name its quantile columns, e.g., `new.name = c("o3_low", "o3_high")`.
+- `runRegression()` gains `type`, e.g., `type = "site"` to run separate rolling regressions per site. Previously, data from several sites gave an error.
 
-- `openColours()` now uses version 9 of Fabio Crameri's Scientific Colour Maps. Many existing palettes have updated colours (e.g., `"bam"`, `"broc"`, `"cork"`, `"hawaii"`, `"lisbon"` and `"vik"`), and six palettes are new: `"batlowO"`, `"bukavu"`, `"delphi"`, `"fes"`, `"oleron"` and `"ston"`. `openSchemes()` gains `"multiseq"` (`"bukavu"`, `"fes"`, `"oleron"`) and `"cyclic"` (`"bamO"`, `"batlowO"`, `"brocO"`, `"corkO"`, `"romaO"`, `"vikO"`) `palette_type`s; these palettes are no longer listed as sequential.
+- `quickText()` accepts a vector of strings, e.g., for the `labels` of a ggplot2 scale.
 
-- openair objects gain `grid::grid.draw()`, `as.data.frame()` and `tibble::as_tibble()` methods, so they can be saved with `ggplot2::ggsave()` and their data extracted directly. Use `subset` to choose between several data frames (e.g., from `timeVariation()`).
+- `selectByDate()` gains `format`. A character `end` includes the whole period its format implies, e.g., `end = "2003-08", format = "%Y-%m"` includes all of August.
 
-- `variationPlot()` and `timeVariation()` gain `windflow`, adding arrows showing the vector-averaged wind for each point (separately for each `group`). The averaged `ws` and `wd` are returned in `data`.
+- `splitByDate()` gains `right`, controlling which partition a time exactly on a split date falls in.
 
-- `windflowOpts()` gains `legend` and `legend.title`. `legend = TRUE` adds a legend of arrows labelled with the wind speeds they represent, drawn at the same lengths as on the plot. It is off by default. Arrowheads are now sized in proportion to the arrow length so they match the legend.
+- `rollingQuantile()` gains `new.name` to name its quantile columns.
 
-- `windflow` arrow lengths now increase linearly with wind speed, starting from 0 m/s. Previously, lengths scaled with the square root of wind speed relative to the calmest value in the data, which exaggerated differences between light winds. A lower `limits` of `NA` now means `0`.
+- `conditionalEval()`'s `col.var` accepts `colourOpts()`.
 
-- `polarPlot()` gives more informative errors and warnings:
-  - Invalid arguments (e.g., an unknown `statistic`, `percentile` outside 0-100, a non-positive `upper`, or `"york_slope"` without `x_error`/`y_error`) now give clear errors rather than obscure failures. A malformed `limits` now errors rather than being silently ignored.
-  - A `percentile` that looks like a proportion (e.g., `0.9`) gives a warning suggesting `90`, and a `wd` that looks like it is in radians gives a warning.
-  - Data where the radial variable `x` has only one value, or where no surface could be calculated at all, now give clear errors.
-  - When there are too few data to fit a surface, the warning now says which panel is affected, how many bins have data, and what to try. With `uncertainty = TRUE` this is now an informative error, and `type` being ignored now gives a warning.
-
-- `modStats()` matches `statistic` case-insensitively (e.g., `"rmse"`) and passes `method` (e.g., `"spearman"`) to `cor.test()` for `r`. Its documentation now gives the formula for each statistic.
-
-- `runRegression()` gains `type`, so rolling regressions can be calculated separately for each site (e.g., `type = "site"`) or any other `cutData()` option, without windows spanning groups. Previously, data from several sites gave an error.
+- `modStats()` matches `statistic` case-insensitively, passes `method` (e.g., `"spearman"`) to `cor.test()` for `r`, and documents each statistic's formula.
 
 ## Bug Fixes
 
-- `quickText()` fixes:
-  - Text is only formatted as a whole word, so e.g. `no3` no longer becomes "nO<sub>3</sub>", nor `pm100` "PM<sub>10</sub>0".
-  - Overlapping text is formatted correctly, e.g. `pmcoarse`, `pmfine` and `km/hour` (previously "PM<sub>coarse</sub>oarse" etc.).
-  - Matching ignores case, so e.g. `PMC` and `UG/M3` are formatted too.
-  - Labels no longer gain a trailing space, and `tau` is now recognised.
-  - Text with more than one line break (`\n`) now shows every line, rather than silently dropping all but the first two.
-  - Backslashes are kept as typed; previously, e.g., `"C:\\data"` was left unformatted.
+### Across functions
 
-- `scatterPlot(linear = TRUE)` no longer fails to draw for long variable names, or for names containing an apostrophe when `auto.text = FALSE`.
+- `trajPlot()` and `trajLevel()` now handle trajectories crossing the 180th meridian (e.g., New Zealand and the Pacific). With lat/lon `crs`, these were drawn across the whole world; with local projections (e.g., `crs = 2193`), distant countries could be smeared across the map.
 
-- `polarFreq()` fixes:
-  - Wind speed bins are now drawn in the right place, e.g., 0 to 1 m/s rather than 0.5 to 1.5 m/s; previously every bin was drawn half a `ws.int` too far out.
-  - An unsupported `statistic` (e.g., `"min"`) now gives an informative error, rather than "argument is not a matrix".
-  - `wd.nint` is now respected when the wind direction column isn't called `"wd"`.
+- `timeAverage()`:
+  - Repeated clock times when the clocks go back (e.g., 01:00 BST and GMT) are no longer averaged as one period, and missing periods are padded with `NA` in daylight saving time data. Output is always sorted by date.
+  - Wind direction is `NA` for `statistic = "sd"`, `"percentile"` or `"sum"`, which previously gave meaningless values.
+  - `start.date` and `end.date` (also in `datePad()`, `aqStats()` and `calcPercentile()`) are read like `selectByDate()`; dd/mm/yyyy dates were previously misread.
 
-- `calcPercentile()` fixes:
-  - More than one `pollutant` now gives a clear error.
-  - Repeated `percentile` values no longer give duplicate `.x`/`.y` columns.
-  - It is faster, as only `pollutant` is averaged rather than every column in `mydata`.
+- Plot labels are handled consistently: legend titles can be overridden with `ggplot2::labs()`, any default label can be removed with `NULL`, `auto.text` applies to all labels, and unused titles no longer leave blank space.
 
-- `trajLevel()` output data from `statistic = "cwt"` or `"pscf"` with `smooth = TRUE` now includes the `statistic` (and `percentile`) columns, as other statistics do.
+- Refined the built-in `theme`s: clearer title, subtitle and caption hierarchy and spacing; fixed `fontsize` turning text black in `"dark"` and missing graticules in `"print"` maps.
 
-- `openColours()` fixes:
-  - ColorBrewer qualitative palettes (e.g., `"Set1"`) now return their maximum number of colours by default, like other qualitative palettes, and warn when interpolated beyond it.
-  - `begin` and `end` now act continuously rather than snapping to each palette's defining colours, and now also work for ColorBrewer diverging palettes.
-  - `begin` and `end` now select a subset of the colours of qualitative palettes, e.g., `openColours("okabeito", end = 0.9)` drops its final black.
-  - With `direction = -1`, all qualitative palettes now reverse their first `n` colours, as ColorBrewer palettes did; others previously took the last `n` colours.
-  - `n` is now validated, and invalid `scheme` values give clearer errors.
+- All plotting functions give a clear error when there is nothing to plot.
 
-- `timeAverage()` no longer merges repeated clock times when the clocks go back, e.g., 01:00 BST and 01:00 GMT in data in `"Europe/London"` time, which were previously averaged as one period. Output is now always sorted by date.
+- Percentile labels use the correct ordinal suffix (previously, e.g., "11st", "13rd", "2th").
 
-- `timeAverage()` now adds `NA` rows for missing periods in data with daylight saving time, as it already did for data in UTC/GMT.
+- `print()` on openair objects returns invisibly and writes to standard output (so works with `capture.output()`, R Markdown and Quarto). `head()`, `tail()` and `summary()` no longer print, and warn on missing `subset`s.
 
-- `timeAverage()` now returns `NA` for wind direction when `statistic` is `"sd"`, `"percentile"` or `"sum"`. These were previously applied to the wind components (or, for `"sum"`, to the directions themselves), giving meaningless values, e.g., `"sd"` directions were always between 0 and 90 degrees. `"mean"` and `"median"` are unchanged.
+### By function
 
-- `polarAnnulus()` fixes:
-  - `statistic = "cpf"` without a `percentile` now warns and uses the 75th percentile, as `polarPlot()` does. Previously, the CPF was silently zero everywhere.
-  - With more than one `pollutant`, a `type` is no longer silently ignored; the plot is split by both. Only one `type` can be used alongside several pollutants.
-  - `period = "trend"` no longer returns grid cells with missing dates at the start and end of each year.
-  - `period = "weekday"` now places each hour correctly, rather than the last hour of each day at the same position as the first hour of the next.
-  - An invalid `resolution` now gives a clear error. The `"ultra.fine"` resolution is now documented, and the documentation of `date.pad` has been corrected.
-  - `period = "hour"` now runs from 0 to 24, with each hour placed in the middle of its interval, and its axis labels are at the right hours. Previously, the axis stopped at 23 and labels were up to an hour out (e.g., "24" at 23:00).
-  - Time bins are now placed at their middles, so all periods are slightly more accurately positioned.
+- `calcPercentile()` errors on more than one `pollutant`, handles repeated `percentile`s, and is faster.
 
-- `runRegression()` now checks `run.len`, which must be a whole number of at least 3. Previously, a fractional `run.len` (e.g., `2.5`) silently gave incorrect regressions, `run.len = 2` gave meaningless results (a line through two points always has R² = 1), and a `run.len` longer than the data gave an unclear error.
+- `calendarPlot()`:
+  - `remove.empty = FALSE` shows every month of each year, as intended.
+  - Months starting on the first day of the week no longer have a whole row of the previous month above them.
+  - `cex.date` sets day-of-month label size; it was previously ignored.
+  - `percentile` defaults to `95`, so `statistic = "percentile"` works alone, and the key title includes it.
+  - The earliest year is selected by default, rather than that of the first row.
+  - `w.shift` must be a whole number, `annotate` with `windflow` warns, the `type` docs describe the layout correctly, and `data` drops the unused `dateColour` column.
 
-- `scatterPlot()` fixes:
-  - Dates on the y axis are now shown as dates, rather than as numbers of seconds. Dates were already supported on the x axis.
-  - `method = "hexbin"` now uses the same default continuous colour palette as the other methods, rather than stretching the qualitative `"hue"` palette across its colour scale. With `linear = TRUE`, its fitted equations are now placed in the same way as for `method = "scatter"`, and it no longer gives a message about the formula used.
-  - `ref.x` and `ref.y` now work correctly with `method = "density"`, and use the type of the other axis (e.g., dates) correctly with `method = "scatter"`.
-  - `plot.type = "l"` and `"b"` with a `group` no longer warn about an unknown `shape` aesthetic.
-  - Options for `type` passed through `...` (e.g., `hemisphere = "southern"`) are now used when `avg.time` isn't set. Previously they were silently ignored.
+- `conditionalEval()` uses `title`, `subtitle` and `caption` for the whole figure.
 
-- `trajPlot()` and `trajLevel()` handle trajectories crossing the 180th meridian (e.g., in New Zealand and the Pacific):
-  - With a lat/lon `crs` (including the default, `4326`), trajectories crossing the 180th meridian were drawn (and gridded) across the whole world. Their longitudes are now converted to 0-360 so they are continuous, and the base map is shifted to match. Data that don't cross the 180th meridian are unaffected.
-  - With local projections (e.g., New Zealand Transverse Mercator, `crs = 2193`), countries far from the plotted area could be smeared into grey bands across the map. The base map is now cropped to the plotted area before it is projected.
+- `corPlot()`:
+  - Pairs with no overlapping data are shown in the new `col.na` colour rather than erroring.
+  - Annotations are drawn once per cell, so are no longer sometimes hidden.
+  - Gridlines are no longer drawn behind the ellipses.
 
-- `timePlot()` fixes:
-  - It no longer errors when `windflow` is used with `group = TRUE` and no `type`.
-  - `normalise` now applies within each `type` panel and `group`. Previously, series were normalised only by pollutant, e.g., with `group = "site"` all sites were scaled by the same value, and with a date only one panel was 100 on that date.
-  - `stack = TRUE` no longer drops data (with a "Removed rows" warning) for 29 February when the first year of data isn't a leap year, or around daylight saving time changes, e.g., in `"Europe/London"` time.
-  - A `type` or `group` column called `variable` or `value` now gives a clear error. Previously it gave an obscure "Names must be unique" error.
-  - `date.pad = TRUE` now works when `group` is a column in the data, padding each group separately. Previously it gave a "duplicate dates" error.
-  - The default y axis label now uses `name.pol`, rather than the column names.
-  - With `stack = TRUE` (or `type = "year"`), the returned data now have their real dates. Previously all dates were moved into the same year, as they are for plotting.
-  - `normalise` with a date now works with `Date` columns, and reads the date in the time zone of the data rather than always in GMT. It also accepts `Date` and `POSIXct` objects, and strings like `"1998-01-01"` as well as `"1/1/1998"`, like `selectByDate()`. It now warns when a series has no data near the date (its nearest value is still used), or when a series would be normalised by zero.
-  - A `name.pol` of the wrong length now gives an error. Previously, a single name for several pollutants silently gave numbered labels, e.g., `"name1"`, `"name2"`.
-  - An invalid `smooth_k` now gives a clear error, rather than failing when the smooth is fitted.
-
-- `TheilSen()` with `deseason = TRUE` now warns when the data aren't deseasonalised, i.e., when `avg.time` is `"season"` or `"year"`, or there are 2 years or fewer of monthly data. Previously `deseason` was silently ignored. Imputed months are also now drawn at the same `size` as other points, and gaps in the data no longer give "Removed rows containing missing values" warnings.
-
-- `smoothTrend()` fixes:
-  - `deseason = TRUE` now warns when `avg.time = "year"` or there are too few data to deseasonalise, rather than silently skipping it. Other non-monthly `avg.time` values (e.g., `"week"`) now give a clear error, rather than an obscure one.
-  - Imputed months (shown when `deseason = TRUE`) are now drawn at the same size as other points, rather than at the default size with an "empty aesthetic" warning.
-  - With `simulate = TRUE`, the bootstrap refits now use `k`. Previously only the first fit did, so the confidence intervals came from a different model to the trend line.
-  - When a GAM can't be fitted (e.g., too few data for `k`), the fall back to a loess smooth now gives a warning naming the affected panels, and the returned `fit` data gain a `method` column (`"gam"`, `"loess"` or `"none"`). Previously this happened silently, which was common with `type = "season"` and only a few years of data.
-  - The returned `fit` dates now keep the timezone of the data.
-  - `type = "variable"` (a column called `variable`) no longer errors. In the returned data, the column is renamed `theVar`, as `variable` holds the pollutant names.
-  - Missing averaged values, e.g., the months outside each season with `type = "season"`, no longer give "Removed rows containing missing values" warnings.
-
-- `timeAverage()` and `datePad()` (and so `aqStats()` and `calcPercentile()`) now read `start.date` and `end.date` like `selectByDate()`. Previously dd/mm/yyyy dates were misread, e.g., `"1/1/1998"` as 19 January in year 1.
-
-- `datePad()` now works with `Date` columns at intervals other than daily (e.g., weekly).
+- `datePad()` works with `Date` columns at non-daily intervals.
 
 - `distPlot()`:
-  - `method = "density"` now shows density for the default `position = "identity"` and counts for other positions, as documented; these were the wrong way round, so the y values didn't match the axis label.
-  - `log = TRUE` now removes values `<= 0` with a message rather than warning about infinite values. The docs also now note that `binwidth` is in log10 units when `log = TRUE`.
-  - `group = "pollutant"` (or `type = "pollutant"`) now works, e.g., to overlay several pollutants in one panel; previously it errored.
-  - The returned `data` now keeps the `pollutant` column.
-  - `position = "dodge"` with `method = "freqpoly"` (as already with `"density"`) and any non-identity `position` with `method = "ecdf"` now fall back to `"identity"` with a message, rather than being silently changed or giving a meaningless plot.
+  - `method = "density"` shows density for `position = "identity"` and counts otherwise, as documented; these were swapped.
+  - `group = "pollutant"` and `type = "pollutant"` work, and `data` keeps the `pollutant` column.
+  - `log = TRUE` removes values `<= 0` with a message, and unsupported `position`s fall back to `"identity"` with a message.
 
-- `polarPlot(statistic = "percentile")` works again; previously it always errored when making the legend title. Setting `min.bin` so high that no bins remain now gives an informative error rather than a row-count mismatch.
-
-- `importImperial()` now accepts several `pollutant`s (e.g., `pollutant = c("nox", "no2")`); previously this gave an error.
+- `importImperial()` accepts several `pollutant`s.
 
 - `modStats()`:
-  - Groups with fewer than 3 complete pairs give `NA` for `r` and `P` rather than an error.
-  - Statistics that can't be calculated (e.g., `COE` for constant observations) are now `NA` rather than `-Inf`, `Inf` or `-1`.
-  - `rank.name` is added to `type` if needed (previously ranking silently did nothing), and `"COE"` is added to `statistic` when ranking.
-  - Output `type` columns follow the order given in `type`.
+  - Groups with fewer than 3 pairs give `NA` for `r` and `P` rather than an error, and incalculable statistics are `NA` rather than `-Inf`, `Inf` or `-1`.
+  - Ranking with `rank.name` works (previously it silently did nothing), and `type` columns follow the order given.
 
-- `splitByDate()` now returns `mydata` unchanged apart from the new column; previously it re-sorted rows, dropped rows with missing dates and altered other columns. It also now handles mixed `Date`/`POSIXct` inputs, split dates at the end of the data, and `POSIXct` dates in other time zones, and errors on unsorted `dates`.
+- `polarAnnulus()`:
+  - Time bins are placed at their middles; `period = "hour"` runs 0-24 with correct labels, and `period = "weekday"` places each hour correctly.
+  - `period = "trend"` no longer has missing cells at the start and end of each year.
+  - `statistic = "cpf"` without `percentile` uses the 75th, as in `polarPlot()`, rather than giving zero everywhere.
+  - A `type` with several pollutants is no longer silently ignored, and an invalid `resolution` errors.
+
+- `polarDiff()` errors on more than one `type` and passes all label arguments to `polarPlot()`. `polarCluster()` checks `key.position` before clustering.
+
+- `polarFreq()`:
+  - Wind speed bins are drawn in the right place; previously half a `ws.int` too far out.
+  - An unsupported `statistic` errors informatively, and `wd.nint` works with non-default `wd` names.
+
+- `polarPlot()`:
+  - `statistic = "percentile"` works again.
+  - Clearer errors and warnings for invalid arguments, proportion-like `percentile`s, radian-like `wd`, malformed `limits`, and too few data (now naming the panel).
+
+- `quickText()`:
+  - Only whole words are formatted (e.g., `no3` no longer becomes "nO<sub>3</sub>"), overlaps like `pmcoarse` are handled, and matching ignores case.
+  - Multi-line text keeps every line, backslashes are kept, `tau` is recognised, and there's no trailing space.
+
+- `runRegression()` checks `run.len` is a whole number of at least 3; other values silently gave wrong or meaningless results.
+
+- `scatterPlot()`:
+  - Dates on the y axis are shown as dates.
+  - `method = "hexbin"` uses the default continuous palette and places `linear = TRUE` equations like `"scatter"`.
+  - `ref.x`/`ref.y` work with `method = "density"` and date axes, and `key.title` is respected for all methods.
+  - `linear = TRUE` no longer fails for long or apostrophe-containing names, `plot.type = "l"`/`"b"` with `group` no longer warns, and `type` options in `...` are used without `avg.time`.
 
 - `selectByDate()`:
-  - Dates not matching `format` now error rather than being misread (e.g., `"2003-06"` as 20 March 2006).
-  - `end` always includes the whole day when no time is given, including for `Date`s.
-  - Invalid `month`, `hour` or `day` values, `hour` with `Date` data, and multiple `start`/`end` values now give clear errors.
+  - Dates not matching `format` error rather than being misread (e.g., `"2003-06"` as 20 March 2006).
+  - `end` includes the whole day when no time is given, including for `Date`s.
+  - Invalid `month`, `hour` or `day`, `hour` with `Date` data, and multiple `start`/`end` values error.
 
-- `polarDiff()` gives a clear error for more than one `type`, and `polarCluster()` checks `key.position` before clustering.
+- `smoothTrend()`:
+  - With `simulate = TRUE`, bootstrap refits use `k`, so intervals match the trend line.
+  - Falling back from a GAM to loess now warns, and `fit` gains a `method` column.
+  - `deseason = TRUE` warns when it can't deseasonalise, and non-monthly `avg.time` errors clearly.
+  - `type = "variable"` works, `fit` dates keep their time zone, and imputed and missing points no longer warn.
 
-- All plotting functions give a clear error when there is nothing to plot (no rows, or a variable with only missing values).
+- `splitByDate()` returns `mydata` unchanged apart from the new column (previously it re-sorted, dropped and altered rows), handles mixed date types and time zones, and errors on unsorted `dates`.
 
-- Plot labels are handled consistently: legend titles can be overridden with `ggplot2::labs()`, any default label can be removed with `NULL`, and `auto.text` applies to all labels. Unused titles no longer leave blank space. `variationPlot()` and `timeVariation()` now respect `xlab`, `timeVariation()` captions show the confidence interval correctly, and `polarDiff()` passes all label arguments to `polarPlot()`.
+- `TheilSen()` with `deseason = TRUE` warns when it can't deseasonalise, rather than silently ignoring it. Imputed and missing points no longer warn.
 
-- Refined the built-in `theme`s: clearer hierarchy and spacing for titles, subtitles and captions; right-aligned captions in `"modern"`, `"soft"` and `"print"`; slightly smaller axis and strip text in `"default"` and `"dark"`. Fixed settings being lost, e.g., `fontsize` turning text black in `"dark"`, and missing vertical graticules in `"print"` maps.
+- `timePlot()`:
+  - `normalise` applies within each panel and group, works with `Date` columns and the data's time zone, accepts the same date formats as `selectByDate()`, and warns about distant or zero values.
+  - `stack = TRUE` no longer drops 29 February or daylight saving dates, and returns real dates.
+  - `date.pad = TRUE` works with a `group` column, and `windflow` with `group = TRUE` no longer errors.
+  - The y axis label uses `name.pol`, which must have the right length; `variable`/`value` columns and invalid `smooth_k` error clearly.
 
-- `polarAnnulus()` and `scatterPlot()` now squish out-of-range colour values to the ends of the scale rather than treating them as missing, like `polarPlot()`.
+- `timeVariation()` and `variationPlot()`:
+  - `"wd"` as a `pollutant` is vector-averaged, and `difference = TRUE` with it errors.
+  - `xlab` is respected, captions show the confidence interval correctly, and single panels keep their titles.
 
-- `scatterPlot()` respects `key.title` for all methods.
+- `trajLevel()` with `statistic = "cwt"` or `"pscf"` and `smooth = TRUE` returns the `statistic` and `percentile` columns.
 
-- `conditionalEval()` uses `title`, `subtitle` and `caption` for the whole figure rather than repeating the title on each panel.
-
-- `timeVariation()` with a single panel (e.g., `panels = "hour"`) keeps its title, subtitle and caption.
-
-- `variationPlot()` and `timeVariation()` no longer error when `"wd"` is a `pollutant`, and vector-average it with `group` (previously 350 and 10 degrees averaged to 180). `difference = TRUE` with `"wd"` now gives a clear error.
-
-- `windRose()` and `polarFreq()` clean wind data consistently with non-default `ws`/`wd` column names; previously `rm.neg` had no effect and out-of-range `wd` was kept. This may change outputs.
-
-- Methods for openair objects:
-  - `print()` returns the object invisibly and writes to standard output (so it works with `capture.output()`, R Markdown and Quarto), with a more compact description. Long calls now display correctly, also in `results()`.
-  - `head()`, `tail()` and `summary()` return their results without printing, and warn about (rather than error on) missing `subset`s.
-
-- Percentile labels now use the correct ordinal suffix for every value: `trendLevel()` and `polarAnnulus()` previously gave, e.g., "11st", "12nd" and "13rd", and `polarPlot()` gave, e.g., "1th" and "2th".
-
-- `corPlot()` no longer errors when two variables have no data at the same times (or too few to correlate). The pair is now shown as a circle filled with the new `col.na` argument (default `"grey"`, or black with `theme = "dark"`), with no annotation, and is treated as uncorrelated when clustering.
-
-- `corPlot()` annotations are now drawn once per cell. Previously each label was drawn many times over and relied on `check_overlap` to hide the copies, which could also hide genuine labels (e.g., some cells had no label when some correlations were missing).
-
-- `corPlot()` no longer draws gridlines behind the ellipses. They were meant to be removed already, but the openair themes' own gridline settings took precedence.
-
-- `calendarPlot()` fixes:
-  - `cex.date` now sets the size of the day-of-month labels. Previously it was ignored and `cex.lim` was used instead.
-  - A month that starts on the first day of the week (e.g., a Saturday with the default `w.shift = 0`) no longer has a whole row of the previous month's dates above it.
-  - When `year` isn't given and the data cover several years, the earliest year is now selected, rather than the year of the first row (which differed for unsorted data). Missing dates no longer count as a separate year.
-  - `w.shift` must now be a whole number; values like `1.5` previously gave a garbled calendar and a stream of warnings.
-  - `percentile` now defaults to `95`, so `statistic = "percentile"` works without also setting `percentile`.
-  - Setting `annotate` alongside `windflow` now warns that the labels can't be shown, rather than silently dropping them.
-  - The `type` documentation now correctly describes the layout: a single `type` forms the columns, and `c("month", type)` makes the months the columns.
-  - With `statistic = "percentile"`, the default key title now reads, e.g., "95th percentile o3" rather than "percentile o3".
-  - The returned `data` no longer includes the unused `dateColour` column.
-  - `remove.empty = FALSE` now shows every month of each year, as intended. Previously, months before the first data or after the last were never shown, e.g., data from March to October gave no January, February, November or December panels.
+- `windRose()` and `polarFreq()` clean wind data consistently with non-default `ws`/`wd` names; `rm.neg` previously had no effect. This may change outputs.
 
 # openair 3.2.0
 
