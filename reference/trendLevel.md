@@ -280,7 +280,7 @@ trendLevel(
 
 - ...:
 
-  Addition options are passed on to
+  Additional options are passed on to
   [`cutData()`](https://openair-project.github.io/openair/reference/cutData.md)
   for `type` handling. Some additional arguments are also available,
   varying somewhat in different plotting functions:

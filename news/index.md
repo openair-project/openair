@@ -234,6 +234,10 @@
   [`summary()`](https://rdrr.io/r/base/summary.html) no longer print,
   and warn on missing `subset`s.
 
+- A `pollutant` (or other variable) named like a date-based `type` that
+  isn’t in the data (e.g., `pollutant = "weekday"`) now gives a clear
+  “Can’t find the variable(s)” error, rather than an obscure one.
+
 #### By function
 
 - [`calcPercentile()`](https://openair-project.github.io/openair/reference/calcPercentile.md)
@@ -276,6 +280,9 @@
     keeps the `pollutant` column.
   - `log = TRUE` removes values `<= 0` with a message, and unsupported
     `position`s fall back to `"identity"` with a message.
+
+- [`importADMS()`](https://openair-project.github.io/openair/reference/importADMS.md)
+  no longer prints the class of each column.
 
 - [`importImperial()`](https://openair-project.github.io/openair/reference/importImperial.md)
   accepts several `pollutant`s.
