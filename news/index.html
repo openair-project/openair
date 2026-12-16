@@ -176,7 +176,7 @@
 <code>statistic = "cpf"</code> without <code>percentile</code> uses the 75th, as in <code><a href="../reference/polarPlot.html">polarPlot()</a></code>, rather than giving zero everywhere.</li>
 <li>A <code>type</code> with several pollutants is no longer silently ignored, and an invalid <code>resolution</code> errors.</li>
 </ul></li>
-<li><p><code><a href="../reference/polarDiff.html">polarDiff()</a></code> errors on more than one <code>type</code> and passes all label arguments to <code><a href="../reference/polarPlot.html">polarPlot()</a></code>. <code><a href="../reference/polarCluster.html">polarCluster()</a></code> checks <code>key.position</code> before clustering.</p></li>
+<li><p><code><a href="../reference/polarDiff.html">polarDiff()</a></code> errors on more than one <code>type</code>, passes all label arguments to <code><a href="../reference/polarPlot.html">polarPlot()</a></code>, and works with <code>breaks</code> (previously an obscure error). <code><a href="../reference/polarCluster.html">polarCluster()</a></code> checks <code>key.position</code> before clustering.</p></li>
 <li>
 <p><code><a href="../reference/polarFreq.html">polarFreq()</a></code>:</p>
 <ul><li>Wind speed bins are drawn in the right place; previously half a <code>ws.int</code> too far out.</li>
@@ -241,6 +241,7 @@
 </ul></li>
 <li><p><code><a href="../reference/trajLevel.html">trajLevel()</a></code> with <code>statistic = "cwt"</code> or <code>"pscf"</code> and <code>smooth = TRUE</code> returns the <code>statistic</code> and <code>percentile</code> columns.</p></li>
 <li><p><code><a href="../reference/windRose.html">windRose()</a></code> and <code><a href="../reference/polarFreq.html">polarFreq()</a></code> clean wind data consistently with non-default <code>ws</code>/<code>wd</code> names; <code>rm.neg</code> previously had no effect. This may change outputs.</p></li>
+<li><p><code><a href="../reference/windRose.html">windRose()</a></code> with <code>ws2</code>/<code>wd2</code> accepts <code><a href="../reference/colourOpts.html">colourOpts()</a></code> for <code>cols</code>; previously it errored.</p></li>
 </ul></div>
 </div>
 </div>

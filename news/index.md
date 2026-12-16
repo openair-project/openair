@@ -302,8 +302,9 @@
     an invalid `resolution` errors.
 
 - [`polarDiff()`](https://openair-project.github.io/openair/reference/polarDiff.md)
-  errors on more than one `type` and passes all label arguments to
-  [`polarPlot()`](https://openair-project.github.io/openair/reference/polarPlot.md).
+  errors on more than one `type`, passes all label arguments to
+  [`polarPlot()`](https://openair-project.github.io/openair/reference/polarPlot.md),
+  and works with `breaks` (previously an obscure error).
   [`polarCluster()`](https://openair-project.github.io/openair/reference/polarCluster.md)
   checks `key.position` before clustering.
 
@@ -404,6 +405,11 @@
   [`polarFreq()`](https://openair-project.github.io/openair/reference/polarFreq.md)
   clean wind data consistently with non-default `ws`/`wd` names;
   `rm.neg` previously had no effect. This may change outputs.
+
+- [`windRose()`](https://openair-project.github.io/openair/reference/windRose.md)
+  with `ws2`/`wd2` accepts
+  [`colourOpts()`](https://openair-project.github.io/openair/reference/colourOpts.md)
+  for `cols`; previously it errored.
 
 ## openair 3.2.0
 
