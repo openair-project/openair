@@ -150,6 +150,9 @@
 <li>
 <code>period = "weekday"</code> now places each hour correctly, rather than the last hour of each day at the same position as the first hour of the next.</li>
 <li>An invalid <code>resolution</code> now gives a clear error. The <code>"ultra.fine"</code> resolution is now documented, and the documentation of <code>date.pad</code> has been corrected.</li>
+<li>
+<code>period = "hour"</code> now runs from 0 to 24, with each hour placed in the middle of its interval, and its axis labels are at the right hours. Previously, the axis stopped at 23 and labels were up to an hour out (e.g., “24” at 23:00).</li>
+<li>Time bins are now placed at their middles, so all periods are slightly more accurately positioned.</li>
 </ul></li>
 <li><p><code><a href="../reference/runRegression.html">runRegression()</a></code> now checks <code>run.len</code>, which must be a whole number of at least 3. Previously, a fractional <code>run.len</code> (e.g., <code>2.5</code>) silently gave incorrect regressions, <code>run.len = 2</code> gave meaningless results (a line through two points always has R² = 1), and a <code>run.len</code> longer than the data gave an unclear error.</p></li>
 <li>

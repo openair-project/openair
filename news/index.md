@@ -309,6 +309,12 @@
   - An invalid `resolution` now gives a clear error. The `"ultra.fine"`
     resolution is now documented, and the documentation of `date.pad`
     has been corrected.
+  - `period = "hour"` now runs from 0 to 24, with each hour placed in
+    the middle of its interval, and its axis labels are at the right
+    hours. Previously, the axis stopped at 23 and labels were up to an
+    hour out (e.g., “24” at 23:00).
+  - Time bins are now placed at their middles, so all periods are
+    slightly more accurately positioned.
 
 - [`runRegression()`](https://openair-project.github.io/openair/reference/runRegression.md)
   now checks `run.len`, which must be a whole number of at least 3.
