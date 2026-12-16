@@ -41,7 +41,9 @@ controls how this value is used to create breaks. Can be one of:
 the same number of measurements in them). This is equivalent to
 \code{\link[=cutData]{cutData()}}.
 \item \code{"interval"} - splits the range into \emph{n} bins of equal width.
-\item \code{"width"} - splits the range into some number of bins with width \emph{n}.
+\item \code{"width"} - splits the range into bins of width \emph{n}, starting and ending
+on multiples of \emph{n} (e.g., \code{breaks = 10} gives \verb{0 to 10}, \verb{10 to 20}, and
+so on).
 \item \code{"pretty"} - splits the range into \emph{approximately} \emph{n} bins with
 aesthetically pleasing breakpoints using \code{\link[=pretty]{pretty()}}.
 \item \code{"wd"} - splits the range into wind direction bins by passing it
@@ -54,10 +56,11 @@ created. For example, if \code{breaks = c(0, 10, 20, 30, 40, 50)} and \code{max.
 are made.}
 
 \item{include.lowest}{logical, indicating if an \code{x[i]} equal to the lowest
-(or highest, for \code{right = FALSE}) 'breaks' value should be included.}
+(or highest, for \code{right = FALSE}) 'breaks' value should be included. If
+\code{NULL}, defaults to \code{TRUE}.}
 
 \item{right}{logical, indicating if the intervals should be closed on the
-right (and open on the left) or vice versa.}
+right (and open on the left) or vice versa. If \code{NULL}, defaults to \code{TRUE}.}
 
 \item{dig.lab}{Integer which is used when labels are not given. It determines
 the number of digits used in formatting the break numbers. If \code{NULL}, the

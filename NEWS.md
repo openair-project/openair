@@ -67,6 +67,12 @@
 
 - All plotting functions give a clear error when there is nothing to plot.
 
+- `breaks`/`breakOpts()`:
+  - Breakpoints you give are no longer rounded, e.g., `c(0, 12.5, 25)` previously became `c(0, 12, 25)`, putting values in the wrong bin.
+  - Breaks extended to cover the data are rounded to the precision of the breaks, not to whole numbers (e.g., "0.1 to 0.4" rather than "0.1 to 1").
+  - `method = "width"` bins all have the given width, rather than the first and last stopping at the data.
+  - Tied quantiles that give fewer bins than asked for now warn, the wrong number of `labels` errors clearly, `max.bins` works with unsorted breaks, and inputs are validated.
+
 - Percentile labels use the correct ordinal suffix (previously, e.g., "11st", "13rd", "2th").
 
 - `print()` on openair objects returns invisibly and writes to standard output (so works with `capture.output()`, R Markdown and Quarto). `head()`, `tail()` and `summary()` no longer print, and warn on missing `subset`s.

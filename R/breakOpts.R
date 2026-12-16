@@ -32,7 +32,9 @@
 #'
 #'   - `"interval"` - splits the range into *n* bins of equal width.
 #'
-#'   - `"width"` - splits the range into some number of bins with width *n*.
+#'   - `"width"` - splits the range into bins of width *n*, starting and ending
+#'   on multiples of *n* (e.g., `breaks = 10` gives `0 to 10`, `10 to 20`, and
+#'   so on).
 #'
 #'   - `"pretty"` - splits the range into *approximately* *n* bins with
 #'   aesthetically pleasing breakpoints using [pretty()].
@@ -47,10 +49,11 @@
 #'   are made.
 #'
 #' @param include.lowest logical, indicating if an `x[i]` equal to the lowest
-#'   (or highest, for `right = FALSE`) 'breaks' value should be included.
+#'   (or highest, for `right = FALSE`) 'breaks' value should be included. If
+#'   `NULL`, defaults to `TRUE`.
 #'
 #' @param right logical, indicating if the intervals should be closed on the
-#'   right (and open on the left) or vice versa.
+#'   right (and open on the left) or vice versa. If `NULL`, defaults to `TRUE`.
 #'
 #' @param dig.lab Integer which is used when labels are not given. It determines
 #'   the number of digits used in formatting the break numbers. If `NULL`, the
@@ -71,6 +74,14 @@ breakOpts <- function(
   dig.lab = NULL
 ) {
   method <- rlang::arg_match(method, multiple = FALSE)
+  check_break_opts(
+    breaks = breaks,
+    method = method,
+    max.bins = max.bins,
+    include.lowest = include.lowest,
+    right = right,
+    dig.lab = dig.lab
+  )
   list(
     breaks = breaks,
     labels = labels,
@@ -151,6 +162,100 @@ resolve_break_opts <- function(
 }
 
 
+#' Check the inputs to breakOpts()
+#' @noRd
+check_break_opts <- function(
+  breaks,
+  method,
+  max.bins,
+  include.lowest,
+  right,
+  dig.lab,
+  call = rlang::caller_env()
+) {
+  is_whole <- function(x, min) {
+    is.numeric(x) && length(x) == 1 && !is.na(x) && x >= min && x == round(x)
+  }
+
+  if (!is.null(breaks)) {
+    if (!is.numeric(breaks) || length(breaks) == 0 || anyNA(breaks)) {
+      cli::cli_abort(
+        "{.arg breaks} must be a number or a numeric vector of breakpoints, \\
+        not {.obj_type_friendly {breaks}}.",
+        call = call
+      )
+    }
+    if (
+      method == "wd" && !(length(breaks) == 1 && breaks %in% c(4, 8, 16, 32))
+    ) {
+      cli::cli_abort(
+        "{.arg breaks} must be one of 4, 8, 16 or 32 when {.arg method} is \\
+        {.val wd}.",
+        call = call
+      )
+    }
+    if (length(breaks) == 1 && method != "width" && !is_whole(breaks, 1)) {
+      cli::cli_abort(
+        "A single {.arg breaks} must be a whole number of bins of at least 1 \\
+        when {.arg method} is {.val {method}}.",
+        call = call
+      )
+    }
+    if (length(breaks) == 1 && method == "width" && !(breaks > 0)) {
+      cli::cli_abort(
+        "{.arg breaks} must be a positive bin width when {.arg method} is \\
+        {.val width}.",
+        call = call
+      )
+    }
+  }
+
+  if (!is.null(max.bins) && !is_whole(max.bins, 1)) {
+    cli::cli_abort(
+      "{.arg max.bins} must be a whole number of at least 1.",
+      call = call
+    )
+  }
+  if (!is.null(dig.lab) && !is_whole(dig.lab, 0)) {
+    cli::cli_abort(
+      "{.arg dig.lab} must be a whole number of at least 0.",
+      call = call
+    )
+  }
+  if (!is.null(include.lowest) && !rlang::is_bool(include.lowest)) {
+    cli::cli_abort(
+      "{.arg include.lowest} must be {.code TRUE} or {.code FALSE}.",
+      call = call
+    )
+  }
+  if (!is.null(right) && !rlang::is_bool(right)) {
+    cli::cli_abort(
+      "{.arg right} must be {.code TRUE} or {.code FALSE}.",
+      call = call
+    )
+  }
+
+  invisible()
+}
+
+#' Number of decimal places needed to show every value of x (at most 10)
+#' @noRd
+n_decimals <- function(x) {
+  x <- x[is.finite(x)]
+  for (d in 0:10) {
+    if (all(abs(round(x, d) - x) < 1e-10 * pmax(1, abs(x)))) {
+      return(d)
+    }
+  }
+  10L
+}
+
+#' Round x outwards to a multiple of accuracy, ignoring floating point noise
+#' @noRd
+round_outwards <- function(x, accuracy, f) {
+  f(round(x / accuracy, 8)) * accuracy
+}
+
 #' Handle cutting numeric vectors for discretising plots
 #' @noRd
 cut_plot_breaks <- function(x, opts) {
@@ -168,65 +273,90 @@ cut_plot_breaks <- function(x, opts) {
     return(new_x)
   }
 
-  # if only one break, use as number of intervals
+  x_range <- range(x, na.rm = TRUE)
+
+  # if only one break, use it to calculate breaks with `method`
   if (length(breaks) == 1) {
-    # get range of data
-    x_range <- range(x, na.rm = TRUE)
-
-    # number - get quantiles
-    if (method == "number") {
-      breaks <- stats::quantile(
+    n <- breaks
+    breaks <- switch(
+      method,
+      number = unname(stats::quantile(
         x,
-        probs = seq(0, 1, length.out = breaks + 1),
+        probs = seq(0, 1, length.out = n + 1),
         na.rm = TRUE
-      ) |>
-        unname()
+      )),
+      interval = seq(x_range[1], x_range[2], length.out = n + 1),
+      width = seq(
+        round_any(x_range[1], n, floor),
+        round_any(x_range[2], n, ceiling),
+        by = n
+      ),
+      pretty = pretty(x_range, n = n)
+    )
+
+    # make data-derived breaks look nice by rounding them to as few decimal
+    # places as keep them distinct; "width" and "pretty" are already round, and
+    # user-given breakpoints are used as given
+    if (method %in% c("number", "interval")) {
+      breaks <- round_safely(breaks, n = 10, n_min = opts$dig.lab %||% 0)
     }
 
-    # interval - get range of values w/ length "breaks"
-    if (method == "interval") {
-      breaks <- seq(x_range[1], x_range[2], length.out = breaks + 1)
-    }
-
-    # width - get range of values w/ width "breaks"
-    if (method == "width") {
-      # ensure start/end divide into breaks
-      x_range_floor <- round_any(x_range[1], breaks, floor)
-      x_range_ceil <- round_any(x_range[2], breaks, ceiling)
-      breaks <- seq(x_range_floor, x_range_ceil, by = breaks)
-      breaks[1] <- x_range[1]
-      breaks[length(breaks)] <- x_range[2]
-    }
-
-    # pretty - get nice breakpoints
-    if (method == "pretty") {
-      breaks <- pretty(x_range, n = breaks)
+    n_made <- length(unique(breaks)) - 1
+    if (method == "number" && n_made >= 1 && n_made < n) {
+      cli::cli_warn(
+        c(
+          "!" = "Only {n_made} of {n} quantile bin{?s} \\
+          could be made, as the data have many tied values.",
+          "i" = "Use {.code breakOpts(method = \"interval\")} or give \\
+          {.arg breaks} as a vector of breakpoints."
+        ),
+        call = NULL
+      )
     }
   }
+
+  breaks <- sort(unique(breaks))
 
   # honour max.bins argument
-  n_bins <- length(breaks) - 1
-  if (n_bins > (opts$max.bins %||% (n_bins + 1))) {
-    breaks <- unique(c(breaks[1:(opts$max.bins)], max(breaks)))
+  max_bins <- opts$max.bins
+  if (!is.null(max_bins) && length(breaks) - 1 > max_bins) {
+    breaks <- c(breaks[seq_len(max_bins)], max(breaks))
   }
 
-  # ensure breaks look nice by rounding to appropriate decimal places
-  breaks <- round_safely(breaks, n = 10, n_min = opts$dig.lab %||% 0)
-
-  # ensure breaks covers all data
-  if (max(breaks) < max(x, na.rm = TRUE)) {
-    breaks[length(breaks)] <- ceiling(max(x, na.rm = TRUE))
+  # ensure breaks cover all data, rounding outwards to the precision of breaks
+  accuracy <- 10^-n_decimals(breaks)
+  if (max(breaks) < x_range[2]) {
+    breaks[length(breaks)] <- round_outwards(x_range[2], accuracy, ceiling)
   }
-  if (min(breaks) > min(x, na.rm = TRUE)) {
-    breaks[1] <- floor(min(x, na.rm = TRUE))
+  if (min(breaks) > x_range[1]) {
+    breaks[1] <- round_outwards(x_range[1], accuracy, floor)
   }
 
-  # cut x into breaks
-  breaks <- sort(unique(breaks))
+  if (length(breaks) < 2) {
+    cli::cli_abort(
+      c(
+        "x" = "Can't make any bins with {.arg breaks}, as all the data are \\
+        the same value ({x_range[1]}).",
+        "i" = "Give {.arg breaks} as a vector of breakpoints."
+      ),
+      call = NULL
+    )
+  }
+
+  if (!is.null(labels) && length(labels) != length(breaks) - 1) {
+    cli::cli_abort(
+      c(
+        "x" = "{length(labels)} {.arg labels} given for \\
+        {length(breaks) - 1} bin{?s}.",
+        "i" = "Give one label per bin, one fewer than the number of breakpoints."
+      ),
+      call = NULL
+    )
+  }
 
   # assign labels if no labels are given
   labels <- labels %||%
-    get_labels_from_breaks(breaks, labels, sep = " to ", dig.lab = opts$dig.lab)
+    get_labels_from_breaks(breaks, sep = " to ", dig.lab = opts$dig.lab)
 
   # cut data
   cut(
