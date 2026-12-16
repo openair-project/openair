@@ -155,3 +155,22 @@ test_that("timePlot windflow works with group = TRUE and no type", {
   )
   expect_no_error(ggplot2::ggplotGrob(out$plot))
 })
+
+test_that("windflowOpts() validates its inputs", {
+  expect_error(windflowOpts(limits = 5), "length 2")
+  expect_error(windflowOpts(range = c(-1, 1)), "non-negative")
+  expect_error(windflowOpts(legend = "yes"), "legend")
+  expect_no_error(windflowOpts(limits = c(0, NA), range = c(0, 1)))
+})
+
+test_that("plain windflow lists are resolved without partial matching", {
+  expect_false(resolve_windflow_opts(list(legend.title = "Wind"))$legend)
+  expect_equal(
+    suppressWarnings(resolve_windflow_opts(list(scale = 2)))$range,
+    c(0.2, 2)
+  )
+  expect_warning(
+    resolve_windflow_opts(list(colr = "red")),
+    "unknown `windflow` option"
+  )
+})

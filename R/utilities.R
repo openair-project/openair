@@ -55,6 +55,23 @@ date_formats <- c(
 
 # ---- 2. Checking inputs -----------------------------------------------------
 
+#' Warn about unknown names in a list of options (e.g., from `breakOpts()`)
+#'
+#' Catches typos in plain lists, which would otherwise be silently ignored.
+#' @param known The option names to accept.
+#' @param arg The plotting function argument the options were given to.
+#' @noRd
+warn_unknown_opts <- function(x, known, arg, call = rlang::caller_env()) {
+  unknown <- setdiff(names(x), known)
+  if (length(unknown) > 0) {
+    cli::cli_warn(
+      "Ignoring unknown {.arg {arg}} option{?s}: {.val {unknown}}.",
+      call = call
+    )
+  }
+  invisible(x)
+}
+
 #' Check variables are present and numeric
 #'
 #' Non-numeric variables are coerced with a warning, but an error is raised if

@@ -8,10 +8,10 @@
 #' correct length. Use `method` to change between lines and bands.
 #'
 #' @param intercept The axis intercept(s) for the reference lines. Should be
-#'   numeric, dates, or date-times depending on the axis types. If another data
-#'   type is provided, it will attempt to be coerced to the correct type using
-#'   [as.numeric()], [lubridate::as_date()] or [lubridate::as_datetime()],
-#'   respectively.
+#'   numeric, dates, or date-times depending on the axis types. Dates can also
+#'   be given as strings in yyyy-mm-dd, yyyy/mm/dd or dd/mm/yyyy format,
+#'   optionally followed by HH:MM or HH:MM:SS, and are read in the time zone of
+#'   the data.
 #'
 #' @param alpha Numeric value between `0` and `1` specifying the transparency of
 #'   the lines. Default is `1` (fully opaque) for lines and `0.1` for bands.
@@ -24,11 +24,11 @@
 #'   dashed) or a string (e.g., `"solid"`, `"dashed"`). Default is `1` (solid).
 #'
 #' @param linewidth Numeric value specifying the width of the lines. Default is
-#'   `1` for lines and `0` for bands.
+#'   `0.6` for lines and `0` for bands.
 #'
 #' @param label,label_size,label_colour,label_color `label` takes character
 #'   string to add a direct label to the reference line. For `ref.x` this will
-#'   be on the right hand side of the plot, and for `ref.y` this will be on top.
+#'   be on top of the plot, and for `ref.y` this will be on the right hand side.
 #'   `label_size` and `label_colour` set label aesthetics, with the latter
 #'   defaulting to `colour` if not set.
 #'
@@ -115,8 +115,14 @@ layer_ref <- function(
   which = c("y", "x"),
   type = c("numeric", "datetime", "date"),
   other_type = c("numeric", "datetime", "date"),
-  tz = NULL
+  tz = NULL,
+  call = rlang::caller_env()
 ) {
+  which <- rlang::arg_match(which)
+  type <- rlang::arg_match(type)
+  other_type <- rlang::arg_match(other_type)
+  arg <- paste0("ref.", which)
+
   # if ref is missing, do nothing
   if (is.null(ref)) {
     return(NULL)
@@ -127,94 +133,108 @@ layer_ref <- function(
     ref <- refOpts(intercept = ref)
   }
 
-  # plain lists (e.g., legacy `list(h = 10)`) may not define a method
-  ref$method <- ref$method %||% "line"
+  # plain lists may use legacy lattice names (e.g., `list(h = 10, col = "red")`)
+  warn_unknown_opts(
+    ref,
+    known = c(names(formals(refOpts)), "h", "v", "col", "lty", "lwd"),
+    arg = arg,
+    call = call
+  )
+  # the first of the given options that is set
+  opt <- \(...) purrr::detect(ref[c(...)], Negate(is.null))
+
+  # plain lists may not define a method
+  method <- ref[["method"]] %||% "line"
 
   # look for intercept, v and h (latter two legacy values)
-  intercept <- ref$intercept %||% ref$h %||% ref$v
+  intercept <- opt("intercept", "h", "v")
   n <- length(intercept)
 
   # check there are an even number of intercepts for bands method
-  if (ref$method == "band" && n %% 2 != 0) {
+  if (method == "band" && n %% 2 != 0) {
     cli::cli_abort(
-      "{.fun openair::refOpts} requires an even number of \\
-      {.arg intercept} values when {.arg method} is {.val band}."
+      "{.arg {arg}} needs an even number of {.arg intercept} values when \\
+      {.arg method} is {.val band}.",
+      call = call
     )
   }
 
-  # coerce intercepts to correct types
-  if (type == "numeric") {
-    if (!is.numeric(intercept)) {
-      intercept_original <- intercept
-      intercept <- as.numeric(intercept)
-      if (anyNA(intercept)) {
-        cli::cli_abort(
-          "{.arg {paste0(which, '.ref')}} expects {.type {1}} but wasn't able \\
-        to coerce the given intercept ({.type {intercept_original}}) to \\
-        {.type {1}}."
-        )
-      }
-    }
-  }
-
-  if (type == "datetime") {
-    if (!lubridate::is.POSIXct(intercept)) {
-      intercept_original <- intercept
-      intercept <- lubridate::as_datetime(intercept, tz = tz)
-      if (anyNA(intercept)) {
-        cli::cli_abort(
-          "{.arg {paste0(which, '.ref')}} expects {.type {Sys.time()}} but \\
-        wasn't able to coerce the given intercept \\
-        ({.type {intercept_original}}) to {.type {Sys.time()}}."
-        )
-      }
-    }
-  }
-
-  if (type == "date" && !lubridate::is.Date(intercept)) {
+  # coerce intercepts to correct types; character dates are read strictly in
+  # the time zone of the data, like `selectByDate()`
+  if (type == "numeric" && !is.numeric(intercept)) {
     intercept_original <- intercept
-    intercept <- lubridate::as_date(intercept)
+    intercept <- suppressWarnings(as.numeric(intercept))
     if (anyNA(intercept)) {
       cli::cli_abort(
-        "{.arg {paste0(which, '.ref')}} expects {.type {Sys.Date()}} but \\
-        wasn't able to coerce the given intercept \\
-        ({.type {intercept_original}}) to {.type {Sys.Date()}}."
+        "{.arg {arg}} must be numeric, not {.obj_type_friendly \\
+        {intercept_original}}.",
+        call = call
       )
     }
   }
 
-  # need to format "Inf" correctly for ggplot2 bands
-  if (other_type == "numeric") {
-    neg_inf <- -Inf
-    pos_inf <- Inf
-  } else if (other_type == "datetime") {
-    neg_inf <- datetime_inf(-Inf, tz = tz)
-    pos_inf <- datetime_inf(Inf, tz = tz)
-  } else if (other_type == "date") {
-    neg_inf <- date_inf(-Inf)
-    pos_inf <- date_inf(Inf)
+  needs_parsing <- type %in% c("datetime", "date") &&
+    !lubridate::is.POSIXct(intercept) &&
+    !(type == "date" && lubridate::is.Date(intercept))
+  if (needs_parsing) {
+    # a loop (rather than purrr) keeps parsing errors free of "In index: 1"
+    parsed <- vector("list", length(intercept))
+    for (i in seq_along(intercept)) {
+      parsed[[i]] <- as_strict_datetime(
+        intercept[[i]],
+        formats = date_formats,
+        tz = tz %||% "UTC",
+        arg = arg,
+        call = call
+      )
+    }
+    intercept <- do.call(c, parsed)
   }
 
-  # recycle aesthetics if needed
-  n_needed <- ifelse(ref$method == "band", n / 2, n)
-  alpha <- rep(ref$alpha %||% 1, length.out = n_needed)
-  colour <- rep(ref$colour %||% ref$col %||% "black", length.out = n_needed)
-  linetype <- rep(ref$linetype %||% ref$lty %||% 1, length.out = n_needed)
-  linewidth <- rep(ref$linewidth %||% ref$lwd %||% 0.6, length.out = n_needed)
-  label_size <- rep(ref$label_size %||% 10, length.out = n_needed)
-  label_colour <- rep(
-    ref$label_colour %||% ref$colour %||% ref$col %||% "black",
-    length.out = n_needed
+  if (type == "date") {
+    intercept <- lubridate::as_date(intercept)
+  }
+
+  # need to format "Inf" correctly for ggplot2 bands
+  neg_inf <- switch(
+    other_type,
+    numeric = -Inf,
+    datetime = datetime_inf(-Inf, tz = tz),
+    date = date_inf(-Inf)
+  )
+  pos_inf <- switch(
+    other_type,
+    numeric = Inf,
+    datetime = datetime_inf(Inf, tz = tz),
+    date = date_inf(Inf)
   )
 
-  label <- ref$label
-  use_label <- !all(is.null(label))
+  # recycle aesthetics if needed
+  n_needed <- if (method == "band") n / 2 else n
+  recycle <- \(x) rep(x, length.out = n_needed)
+  alpha <- recycle(opt("alpha") %||% 1)
+  colour <- recycle(opt("colour", "color", "col") %||% "black")
+  linetype <- recycle(opt("linetype", "lty") %||% 1)
+  linewidth <- recycle(opt("linewidth", "lwd") %||% 0.6)
+  label_size <- recycle(opt("label_size") %||% 10)
+  label_colour <- recycle(
+    opt("label_colour", "label_color", "colour", "color", "col") %||% "black"
+  )
+
+  label <- ref[["label"]]
+  use_label <- !is.null(label)
   if (use_label) {
     if (length(label) != n_needed) {
-      if (ref$method == "band") {
-        cli::cli_abort("One {.arg label} needed per pair of {.arg intercept}s.")
+      if (method == "band") {
+        cli::cli_abort(
+          "{.arg {arg}} needs one {.arg label} per pair of {.arg intercept}s.",
+          call = call
+        )
       } else {
-        cli::cli_abort("One {.arg label} needed per {.arg intercept}.")
+        cli::cli_abort(
+          "{.arg {arg}} needs one {.arg label} per {.arg intercept}.",
+          call = call
+        )
       }
     }
     rlang::check_installed(
@@ -226,7 +246,7 @@ layer_ref <- function(
 
   # choose appropriate function
   if (which == "x") {
-    if (ref$method == "band") {
+    if (method == "band") {
       geom_fun <- \(intercept, ...) {
         ggplot2::annotate(
           geom = "rect",
@@ -246,7 +266,7 @@ layer_ref <- function(
       legendry::annotate_top(aesthetic = intercept, label = label, ...)
     }
   } else if (which == "y") {
-    if (ref$method == "band") {
+    if (method == "band") {
       geom_fun <- \(intercept, ...) {
         ggplot2::annotate(
           geom = "rect",
@@ -268,13 +288,9 @@ layer_ref <- function(
   }
 
   # Build list of geoms
-  if (ref$method == "band") {
+  if (method == "band") {
     # pair up the intercepts
-    ids <- ceiling(seq_along(intercept) / 2)
-    pairs <- list()
-    for (i in unique(ids)) {
-      pairs <- append(pairs, list(intercept[which(ids == i)]))
-    }
+    pairs <- unname(split(intercept, ceiling(seq_along(intercept) / 2)))
 
     geoms <- purrr::pmap(
       .l = list(pairs, alpha, colour, linetype, linewidth),
@@ -305,7 +321,7 @@ layer_ref <- function(
   }
 
   if (use_label) {
-    if (ref$method == "band") {
+    if (method == "band") {
       intercept <- purrr::map_vec(pairs, \(x) {
         x[1] + (x[2] - x[1]) / 2
       })

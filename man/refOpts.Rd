@@ -20,10 +20,10 @@ refOpts(
 }
 \arguments{
 \item{intercept}{The axis intercept(s) for the reference lines. Should be
-numeric, dates, or date-times depending on the axis types. If another data
-type is provided, it will attempt to be coerced to the correct type using
-\code{\link[=as.numeric]{as.numeric()}}, \code{\link[lubridate:as_date]{lubridate::as_date()}} or \code{\link[lubridate:as_datetime]{lubridate::as_datetime()}},
-respectively.}
+numeric, dates, or date-times depending on the axis types. Dates can also
+be given as strings in yyyy-mm-dd, yyyy/mm/dd or dd/mm/yyyy format,
+optionally followed by HH:MM or HH:MM:SS, and are read in the time zone of
+the data.}
 
 \item{alpha}{Numeric value between \code{0} and \code{1} specifying the transparency of
 the lines. Default is \code{1} (fully opaque) for lines and \code{0.1} for bands.}
@@ -36,11 +36,11 @@ preferentially if both are given.}
 dashed) or a string (e.g., \code{"solid"}, \code{"dashed"}). Default is \code{1} (solid).}
 
 \item{linewidth}{Numeric value specifying the width of the lines. Default is
-\code{1} for lines and \code{0} for bands.}
+\code{0.6} for lines and \code{0} for bands.}
 
 \item{label, label_size, label_colour, label_color}{\code{label} takes character
 string to add a direct label to the reference line. For \code{ref.x} this will
-be on the right hand side of the plot, and for \code{ref.y} this will be on top.
+be on top of the plot, and for \code{ref.y} this will be on the right hand side.
 \code{label_size} and \code{label_colour} set label aesthetics, with the latter
 defaulting to \code{colour} if not set.}
 

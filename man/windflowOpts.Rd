@@ -33,8 +33,8 @@ lengths (in cm) of the windflow arrows. Arrow length increases linearly
 with wind speed, from \code{range[1]} at the lower limit to \code{range[2]} at the
 upper limit; use \code{range = c(0, ...)} for lengths exactly proportional to
 wind speed. The default is broadly appropriate throughout
-\code{openair}, but if plots are beings saved at different resolutions it may be
-appropriate to to tweak this.}
+\code{openair}, but if plots are being saved at different resolutions it may be
+appropriate to tweak this.}
 
 \item{arrow.angle, arrow.length, arrow.ends, arrow.type}{Passed to the
 respective arguments of \code{\link[grid:arrow]{grid::arrow()}}; used to control various arrow
@@ -81,7 +81,7 @@ functions like \code{\link[=trendLevel]{trendLevel()}}.
 This function provides a convenient way to set default options for \code{windflow}
 layers in \code{openair} plots, which typically show the mean wind speed and
 direction as compass arrows. It returns a list of options that can be passed
-to \code{layer_windflow()}.
+to the \code{windflow} argument of functions like \code{\link[=trendLevel]{trendLevel()}}.
 }
 \examples{
 

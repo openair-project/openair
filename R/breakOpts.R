@@ -140,25 +140,25 @@ resolve_break_opts <- function(
       c(
         "x" = "The {.arg breaks} argument must be either a numeric vector or a named list.",
         "i" = "See {.fun openair::breakOpts} for more detail."
-      )
+      ),
+      call = env
     )
   }
 
-  # format as breakOpts
-  out <-
-    breakOpts(
-      breaks = x$breaks %||% default_opts$breaks,
-      labels = x$labels %||% extra.args$labels %||% default_opts$labels,
-      method = x$method %||% default_opts$method,
-      max.bins = x$max.bins %||% default_opts$max.bins,
-      include.lowest = x$include.lowest %||%
-        default_opts$include.lowest %||%
-        TRUE,
-      right = x$right %||% default_opts$right %||% TRUE,
-      dig.lab = x$dig.lab %||% extra.args$dig.lab %||% default_opts$dig.lab
-    )
+  warn_unknown_opts(x, names(formals(breakOpts)), arg = "breaks", call = env)
 
-  out
+  # format as breakOpts; `[[` avoids partial matching of names
+  breakOpts(
+    breaks = x[["breaks"]] %||% default_opts$breaks,
+    labels = x[["labels"]] %||% extra.args$labels %||% default_opts$labels,
+    method = x[["method"]] %||% default_opts$method,
+    max.bins = x[["max.bins"]] %||% default_opts$max.bins,
+    include.lowest = x[["include.lowest"]] %||%
+      default_opts$include.lowest %||%
+      TRUE,
+    right = x[["right"]] %||% default_opts$right %||% TRUE,
+    dig.lab = x[["dig.lab"]] %||% extra.args$dig.lab %||% default_opts$dig.lab
+  )
 }
 
 

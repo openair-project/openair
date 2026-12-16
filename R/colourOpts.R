@@ -55,20 +55,24 @@ resolve_colour_opts <- function(x, n, ...) {
       c(
         "x" = "The {.arg cols} argument must be either {.type {letters}} or a named list.",
         "i" = "See {.fun openair::colourOpts} for more detail."
-      )
+      ),
+      call = NULL
     )
   }
 
+  warn_unknown_opts(x, names(formals(colourOpts)), arg = "cols", call = NULL)
+
   defaults <- colourOpts(...)
 
+  # `[[` avoids partial matching of names
   openColours(
-    scheme = x$scheme %||% defaults$scheme,
+    scheme = x[["scheme"]] %||% defaults$scheme,
     n = n,
-    alpha = x$alpha %||% defaults$alpha,
-    begin = x$begin %||% defaults$begin,
-    end = x$end %||% defaults$end,
-    direction = x$direction %||% defaults$direction,
-    lightness = x$lightness %||% defaults$lightness,
-    saturation = x$saturation %||% defaults$saturation
+    alpha = x[["alpha"]] %||% defaults$alpha,
+    begin = x[["begin"]] %||% defaults$begin,
+    end = x[["end"]] %||% defaults$end,
+    direction = x[["direction"]] %||% defaults$direction,
+    lightness = x[["lightness"]] %||% defaults$lightness,
+    saturation = x[["saturation"]] %||% defaults$saturation
   )
 }

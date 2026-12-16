@@ -22,6 +22,7 @@
 - `windflow` improvements:
   - `windflowOpts()` gains `legend` and `legend.title` to add a legend of arrows labelled by wind speed.
   - Arrow lengths now scale linearly with wind speed from 0 m/s, rather than with its square root relative to the calmest value, which exaggerated differences between light winds. Arrowheads scale with arrow length.
+  - `windflowOpts()` validates `limits` and `range`, and a lattice-style `scale` alone no longer gives zero-length arrows.
 
 - openair objects gain `grid::grid.draw()`, `as.data.frame()` and `tibble::as_tibble()` methods, so they work with `ggplot2::ggsave()` and their data can be extracted directly.
 
@@ -68,10 +69,14 @@
 - All plotting functions give a clear error when there is nothing to plot.
 
 - `breaks`/`breakOpts()`:
-  - Breakpoints you give are no longer rounded, e.g., `c(0, 12.5, 25)` previously became `c(0, 12, 25)`, putting values in the wrong bin.
-  - Breaks extended to cover the data are rounded to the precision of the breaks, not to whole numbers (e.g., "0.1 to 0.4" rather than "0.1 to 1").
-  - `method = "width"` bins all have the given width, rather than the first and last stopping at the data.
-  - Tied quantiles that give fewer bins than asked for now warn, the wrong number of `labels` errors clearly, `max.bins` works with unsorted breaks, and inputs are validated.
+  - Breakpoints you give are no longer rounded (e.g., `12.5` became `12`, putting values in the wrong bin).
+  - Breaks extended to cover the data keep the precision of the breaks (e.g., "0.1 to 0.4", not "0.1 to 1").
+  - `method = "width"` bins all have the given width.
+  - Tied quantiles giving fewer bins now warn, mismatched `labels` error clearly, `max.bins` works with unsorted breaks, and inputs are validated.
+
+- `ref.x`/`ref.y` read character dates like `selectByDate()` (e.g., `"1/6/2002"` previously errored), and errors name the right argument.
+
+- Typos in plain-list options (e.g., `breaks = list(label = ...)`) now warn rather than being silently ignored.
 
 - Percentile labels use the correct ordinal suffix (previously, e.g., "11st", "13rd", "2th").
 

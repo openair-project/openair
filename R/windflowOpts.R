@@ -3,7 +3,7 @@
 #' This function provides a convenient way to set default options for `windflow`
 #' layers in `openair` plots, which typically show the mean wind speed and
 #' direction as compass arrows. It returns a list of options that can be passed
-#' to `layer_windflow()`.
+#' to the `windflow` argument of functions like [trendLevel()].
 #'
 #' @param limits Numeric vector of length 2 specifying the limits for wind
 #'   speed. An `NA` upper limit is the maximum wind speed in the data, and an
@@ -15,8 +15,8 @@
 #'   with wind speed, from `range[1]` at the lower limit to `range[2]` at the
 #'   upper limit; use `range = c(0, ...)` for lengths exactly proportional to
 #'   wind speed. The default is broadly appropriate throughout
-#'   `openair`, but if plots are beings saved at different resolutions it may be
-#'   appropriate to to tweak this.
+#'   `openair`, but if plots are being saved at different resolutions it may be
+#'   appropriate to tweak this.
 #'
 #' @param arrow.angle,arrow.length,arrow.ends,arrow.type Passed to the
 #'   respective arguments of [grid::arrow()]; used to control various arrow
@@ -109,6 +109,8 @@ windflowOpts <- function(
     range <- NULL
   }
 
+  check_windflow_opts(limits, range, legend, windflow)
+
   list(
     limits = limits,
     range = range,
@@ -171,33 +173,86 @@ resolve_windflow_opts <- function(x, ...) {
     )
   }
 
+  warn_unknown_opts(
+    x,
+    known = c(names(formals(windflowOpts)), lattice_args),
+    arg = "windflow",
+    call = rlang::caller_env()
+  )
+
   # get the defaults, overriding anything function-specific with ...
   # need to do it this way to catch lattice args
   default_opts <- windflowOpts(...)
+  default_opts$range <- default_opts$range %||% c(0.1, 1)
 
-  if ("scale" %in% names(x)) {
-    default_opts$range <- default_opts$range * x$scale
+  if (!is.null(x[["scale"]])) {
+    default_opts$range <- default_opts$range * x[["scale"]]
   }
 
-  out <-
-    windflowOpts(
-      limits = x$limits %||% default_opts$limits,
-      range = x$range %||% default_opts$range %||% c(0.1, 1),
-      arrow.angle = x$arrow.angle %||% default_opts$arrow.angle,
-      arrow.length = x$arrow.length %||% default_opts$arrow.length,
-      arrow.ends = x$arrow.ends %||% default_opts$arrow.ends,
-      arrow.type = x$arrow.type %||% default_opts$arrow.type,
-      lineend = x$lineend %||% default_opts$lineend,
-      alpha = x$alpha %||% default_opts$alpha,
-      colour = x$colour %||% x$col %||% default_opts$colour,
-      linetype = x$linetype %||% x$lty %||% default_opts$linetype,
-      linewidth = x$linewidth %||% x$lwd %||% default_opts$linewidth,
-      legend = x$legend %||% default_opts$legend,
-      legend.title = x$legend.title %||% default_opts$legend.title,
-      windflow = x$windflow %||% default_opts$windflow
-    )
+  # `[[` avoids partial matching of names (e.g., `legend` for `legend.title`)
+  windflowOpts(
+    limits = x[["limits"]] %||% default_opts$limits,
+    range = x[["range"]] %||% default_opts$range,
+    arrow.angle = x[["arrow.angle"]] %||% default_opts$arrow.angle,
+    arrow.length = x[["arrow.length"]] %||% default_opts$arrow.length,
+    arrow.ends = x[["arrow.ends"]] %||% default_opts$arrow.ends,
+    arrow.type = x[["arrow.type"]] %||% default_opts$arrow.type,
+    lineend = x[["lineend"]] %||% default_opts$lineend,
+    alpha = x[["alpha"]] %||% default_opts$alpha,
+    colour = x[["colour"]] %||%
+      x[["color"]] %||%
+      x[["col"]] %||%
+      default_opts$colour,
+    linetype = x[["linetype"]] %||% x[["lty"]] %||% default_opts$linetype,
+    linewidth = x[["linewidth"]] %||% x[["lwd"]] %||% default_opts$linewidth,
+    legend = x[["legend"]] %||% default_opts$legend,
+    legend.title = x[["legend.title"]] %||% default_opts$legend.title,
+    windflow = x[["windflow"]] %||% default_opts$windflow
+  )
+}
 
-  out
+#' Check the inputs to windflowOpts()
+#' @noRd
+check_windflow_opts <- function(
+  limits,
+  range,
+  legend,
+  windflow,
+  call = rlang::caller_env()
+) {
+  if (!(is.numeric(limits) || all(is.na(limits))) || length(limits) != 2) {
+    cli::cli_abort(
+      "{.arg limits} must be a numeric vector of length 2 (use {.code NA} \\
+      for a limit set by the data).",
+      call = call
+    )
+  }
+  if (
+    !is.null(range) &&
+      (!is.numeric(range) ||
+        length(range) != 2 ||
+        anyNA(range) ||
+        any(range < 0))
+  ) {
+    cli::cli_abort(
+      "{.arg range} must be a numeric vector of two non-negative arrow \\
+      lengths.",
+      call = call
+    )
+  }
+  if (!rlang::is_bool(legend)) {
+    cli::cli_abort(
+      "{.arg legend} must be {.code TRUE} or {.code FALSE}.",
+      call = call
+    )
+  }
+  if (!rlang::is_bool(windflow)) {
+    cli::cli_abort(
+      "{.arg windflow} must be {.code TRUE} or {.code FALSE}.",
+      call = call
+    )
+  }
+  invisible()
 }
 
 # Function to create a windflow layer using the resolved options; `mapping` can

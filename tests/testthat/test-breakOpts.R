@@ -65,3 +65,14 @@ test_that("breakOpts() validates its inputs", {
   expect_error(breakOpts(right = NA), "right")
   expect_no_error(breakOpts(c(0, 10.5, 20), max.bins = 2, right = FALSE))
 })
+
+test_that("unknown options in plain lists warn", {
+  expect_warning(
+    resolve_break_opts(list(breaks = 3, label = c("a", "b", "c")), list()),
+    "unknown `breaks` option"
+  )
+  expect_warning(
+    resolve_colour_opts(list(scheme = "viridis", alpah = 0.5), 3),
+    "unknown `cols` option"
+  )
+})
