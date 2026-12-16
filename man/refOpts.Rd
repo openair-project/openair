@@ -15,7 +15,8 @@ refOpts(
   label_colour = NULL,
   color = NULL,
   label_color = NULL,
-  method = c("line", "band", "zone")
+  method = c("line", "band", "zone", "rug"),
+  side = NULL
 )
 }
 \arguments{
@@ -53,10 +54,16 @@ defaulting to \code{colour} if not set.}
 \code{c(0, 10, 20, 30)} shades 0 to 10, 10 to 20 and 20 to 30. Useful for
 air quality index bands. By default, each zone gets a colour from the
 sequential \code{"YlOrRd"} palette.
+\item \code{"rug"}: short ticks at the edge of the plot at each \code{intercept}, which
+mark values without drawing across the data. See \code{side}.
 }
 
 Bands and zones can be open-ended: use \code{-Inf} or \code{Inf} to shade to the
 edge of the plot, e.g., \code{c(40, Inf)} or \code{c("2020-01-01", Inf)}.}
+
+\item{side}{Which edge of the plot to draw rugs on. For \code{ref.x}, one of
+\code{"bottom"} (the default), \code{"top"} or \code{"both"}; for \code{ref.y}, one of
+\code{"left"} (the default), \code{"right"} or \code{"both"}. Only used when \code{method = "rug"}.}
 }
 \value{
 A list of options that can be passed to the \code{ref.x} or \code{ref.y}
@@ -65,8 +72,8 @@ arguments of functions like \code{\link[=timePlot]{timePlot()}}.
 \description{
 This function provides a convenient way to set default options for \code{ref.x} or
 \code{ref.y} layers in \code{openair} plots, which show some form of horizontal or
-vertical reference line, band or zone. All arguments besides \code{label} are
-recycled to the number of lines, bands or zones. Use \code{method} to choose
+vertical reference line, band, zone or rug. All arguments besides \code{label} are
+recycled to the number of lines, bands, zones or rugs. Use \code{method} to choose
 between them.
 }
 \examples{

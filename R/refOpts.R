@@ -2,8 +2,8 @@
 #'
 #' This function provides a convenient way to set default options for `ref.x` or
 #' `ref.y` layers in `openair` plots, which show some form of horizontal or
-#' vertical reference line, band or zone. All arguments besides `label` are
-#' recycled to the number of lines, bands or zones. Use `method` to choose
+#' vertical reference line, band, zone or rug. All arguments besides `label` are
+#' recycled to the number of lines, bands, zones or rugs. Use `method` to choose
 #' between them.
 #'
 #' @param intercept The axis intercept(s) for the reference lines. Should be
@@ -43,8 +43,16 @@
 #'   air quality index bands. By default, each zone gets a colour from the
 #'   sequential `"YlOrRd"` palette.
 #'
+#'   - `"rug"`: short ticks at the edge of the plot at each `intercept`, which
+#'   mark values without drawing across the data. See `side`.
+#'
 #'   Bands and zones can be open-ended: use `-Inf` or `Inf` to shade to the
 #'   edge of the plot, e.g., `c(40, Inf)` or `c("2020-01-01", Inf)`.
+#'
+#' @param side Which edge of the plot to draw rugs on. For `ref.x`, one of
+#'   `"bottom"` (the default), `"top"` or `"both"`; for `ref.y`, one of
+#'   `"left"` (the default), `"right"` or `"both"`. Only used when `method =
+#'   "rug"`.
 #'
 #' @return A list of options that can be passed to the `ref.x` or `ref.y`
 #'   arguments of functions like [timePlot()].
@@ -102,11 +110,24 @@ refOpts <- function(
   label_colour = NULL,
   color = NULL,
   label_color = NULL,
-  method = c("line", "band", "zone")
+  method = c("line", "band", "zone", "rug"),
+  side = NULL
 ) {
   method <- rlang::arg_match(method)
 
-  if (method != "line") {
+  if (!is.null(side)) {
+    side <- rlang::arg_match(
+      side,
+      c("bottom", "top", "left", "right", "both")
+    )
+    if (method != "rug") {
+      cli::cli_warn(
+        "{.arg side} is only used when {.arg method} is {.val rug}."
+      )
+    }
+  }
+
+  if (method %in% c("band", "zone")) {
     if (missing(alpha)) {
       alpha <- if (method == "zone") 0.2 else 0.1
     }
@@ -130,7 +151,8 @@ refOpts <- function(
     label = label,
     label_size = label_size,
     label_colour = label_colour %||% label_color %||% colour,
-    method = method
+    method = method,
+    side = side
   )
 }
 
@@ -170,6 +192,26 @@ layer_ref <- function(
 
   # plain lists may not define a method
   method <- ref[["method"]] %||% "line"
+  # bands and zones shade regions; lines and rugs mark single values
+  is_region <- method %in% c("band", "zone")
+
+  # the plot edge(s) to draw rugs on, as `geom_rug(sides)`
+  if (method == "rug") {
+    rug_sides <- if (which == "x") {
+      c(bottom = "b", top = "t", both = "bt")
+    } else {
+      c(left = "l", right = "r", both = "lr")
+    }
+    side <- ref[["side"]] %||% names(rug_sides)[1]
+    if (!side %in% names(rug_sides)) {
+      cli::cli_abort(
+        "{.arg {arg}} rugs can be drawn on the {.or {.val {names(rug_sides)}}}, \\
+        not {.val {side}}.",
+        call = call
+      )
+    }
+    rug_sides <- rug_sides[[side]]
+  }
 
   # look for intercept, v and h (latter two legacy values)
   intercept <- opt("intercept", "h", "v")
@@ -240,10 +282,10 @@ layer_ref <- function(
   }
 
   is_inf <- is.infinite(as.numeric(intercept))
-  if (method == "line" && any(is_inf)) {
+  if (!is_region && any(is_inf)) {
     cli::cli_abort(
       c(
-        "x" = "{.arg {arg}} lines can't be at an infinite {.arg intercept}.",
+        "x" = "{.arg {arg}} {method}s can't be at an infinite {.arg intercept}.",
         "i" = "Use {.code method = \"band\"} or {.code method = \"zone\"} to \\
         shade to the edge of the plot."
       ),
@@ -273,7 +315,7 @@ layer_ref <- function(
   )
 
   # recycle aesthetics if needed
-  n_needed <- switch(method, line = n, band = n / 2, zone = n - 1)
+  n_needed <- switch(method, band = n / 2, zone = n - 1, n)
   recycle <- \(x) rep(x, length.out = n_needed)
   alpha <- recycle(opt("alpha") %||% 1)
   colour <- recycle(opt("colour", "color", "col") %||% "black")
@@ -315,7 +357,7 @@ layer_ref <- function(
 
   # choose appropriate function
   if (which == "x") {
-    if (method != "line") {
+    if (is_region) {
       geom_fun <- \(intercept, ...) {
         ggplot2::annotate(
           geom = "rect",
@@ -324,6 +366,16 @@ layer_ref <- function(
           ymin = neg_inf,
           ymax = pos_inf,
           ...
+        )
+      }
+    } else if (method == "rug") {
+      geom_fun <- \(intercept, ...) {
+        ggplot2::geom_rug(
+          data = data.frame(x = intercept),
+          mapping = ggplot2::aes(x = .data$x),
+          sides = rug_sides,
+          ...,
+          inherit.aes = FALSE
         )
       }
     } else {
@@ -335,7 +387,7 @@ layer_ref <- function(
       legendry::annotate_top(aesthetic = intercept, label = label, ...)
     }
   } else if (which == "y") {
-    if (method != "line") {
+    if (is_region) {
       geom_fun <- \(intercept, ...) {
         ggplot2::annotate(
           geom = "rect",
@@ -344,6 +396,16 @@ layer_ref <- function(
           xmin = neg_inf,
           xmax = pos_inf,
           ...
+        )
+      }
+    } else if (method == "rug") {
+      geom_fun <- \(intercept, ...) {
+        ggplot2::geom_rug(
+          data = data.frame(y = intercept),
+          mapping = ggplot2::aes(y = .data$y),
+          sides = rug_sides,
+          ...,
+          inherit.aes = FALSE
         )
       }
     } else {
@@ -357,7 +419,7 @@ layer_ref <- function(
   }
 
   # Build list of geoms
-  if (method != "line") {
+  if (is_region) {
     # the lower and upper bound of each band (separate pairs) or zone
     # (consecutive values)
     pairs <- if (method == "band") {
@@ -396,7 +458,7 @@ layer_ref <- function(
   }
 
   if (use_label) {
-    if (method != "line") {
+    if (is_region) {
       # label the middle of each region, or its finite end if it is open-ended
       if (any(purrr::map_lgl(pairs, \(x) all(is.infinite(as.numeric(x)))))) {
         cli::cli_abort(

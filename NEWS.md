@@ -39,7 +39,7 @@
 
 - `runRegression()` gains `type`, e.g., `type = "site"` to run separate rolling regressions per site. Previously, data from several sites gave an error.
 
-- `refOpts()` gains `method = "zone"` to shade between consecutive intercepts, e.g., air quality bands. Bands and zones can be open-ended with `-Inf`/`Inf`, e.g., `refOpts(c("2020-01-01", Inf), method = "band")`.
+- `refOpts()` gains `method = "zone"` to shade between consecutive intercepts (e.g., air quality bands), and `method = "rug"` for ticks at the plot edge (choose which with `side`). Bands and zones can be open-ended with `-Inf`/`Inf`, e.g., `refOpts(c("2020-01-01", Inf), method = "band")`.
 
 - `quickText()` accepts a vector of strings, e.g., for the `labels` of a ggplot2 scale.
 

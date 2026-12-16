@@ -128,3 +128,51 @@ test_that("bands and zones have no border unless linewidth is set", {
   )
   expect_equal(layers[[1]]$aes_params$colour, "red")
 })
+
+test_that("rugs mark each intercept at the plot edge", {
+  layers <- layer_ref(
+    refOpts(c(10, 20), method = "rug", colour = c("red", "blue")),
+    "y",
+    "numeric",
+    "numeric"
+  )
+  expect_length(layers, 2)
+  expect_s3_class(layers[[1]]$geom, "GeomRug")
+  expect_equal(layers[[1]]$geom_params$sides, "l")
+  expect_equal(layers[[2]]$aes_params$colour, "blue")
+
+  layers <- layer_ref(
+    refOpts("1/6/2002", method = "rug"),
+    "x",
+    type = "datetime",
+    other_type = "numeric",
+    tz = "GMT"
+  )
+  expect_equal(layers[[1]]$geom_params$sides, "b")
+  expect_equal(
+    layers[[1]]$data$x,
+    as.POSIXct("2002-06-01", tz = "GMT")
+  )
+
+  expect_error(
+    layer_ref(refOpts(c(1, Inf), method = "rug"), "y", "numeric", "numeric"),
+    "rugs can't be at an infinite"
+  )
+})
+
+test_that("`side` controls which edge rugs are drawn on", {
+  sides <- function(ref, which) {
+    layer_ref(ref, which, "numeric", "numeric")[[1]]$geom_params$sides
+  }
+  expect_equal(sides(refOpts(1, method = "rug", side = "top"), "x"), "t")
+  expect_equal(sides(refOpts(1, method = "rug", side = "both"), "x"), "bt")
+  expect_equal(sides(refOpts(1, method = "rug", side = "right"), "y"), "r")
+  expect_equal(sides(refOpts(1, method = "rug", side = "both"), "y"), "lr")
+
+  expect_error(
+    sides(refOpts(1, method = "rug", side = "left"), "x"),
+    "`ref.x` rugs can be drawn on"
+  )
+  expect_error(refOpts(1, method = "rug", side = "middle"), "must be one of")
+  expect_warning(refOpts(1, side = "top"), "only used when")
+})
