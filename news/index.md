@@ -130,6 +130,12 @@
   regressions per site. Previously, data from several sites gave an
   error.
 
+- [`refOpts()`](https://openair-project.github.io/openair/reference/refOpts.md)
+  gains `method = "zone"` to shade between consecutive intercepts (e.g.,
+  air quality bands), and `method = "rug"` for ticks at the plot edge
+  (choose which with `side`). Bands and zones can be open-ended with
+  `-Inf`/`Inf`, e.g., `refOpts(c("2020-01-01", Inf), method = "band")`.
+
 - [`quickText()`](https://openair-project.github.io/openair/reference/quickText.md)
   accepts a vector of strings, e.g., for the `labels` of a ggplot2
   scale.
@@ -211,7 +217,8 @@
 - `ref.x`/`ref.y` read character dates like
   [`selectByDate()`](https://openair-project.github.io/openair/reference/selectByDate.md)
   (e.g., `"1/6/2002"` previously errored), and errors name the right
-  argument.
+  argument. Bands no longer have a hairline border unless `linewidth` is
+  set.
 
 - Typos in plain-list options (e.g., `breaks = list(label = ...)`) now
   warn rather than being silently ignored.

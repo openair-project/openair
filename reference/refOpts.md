@@ -2,11 +2,9 @@
 
 This function provides a convenient way to set default options for
 `ref.x` or `ref.y` layers in `openair` plots, which show some form of
-horizontal or vertical reference line or band. `intercept` can be a
-vector of any length (for lines) or an even numbered vector representing
-pairs of bounds (for bands); all other arguments besides `label` will be
-recycled to be the correct length. Use `method` to change between lines
-and bands.
+horizontal or vertical reference line, band, zone or rug. All arguments
+besides `label` are recycled to the number of lines, bands, zones or
+rugs. Use `method` to choose between them.
 
 ## Usage
 
@@ -22,7 +20,8 @@ refOpts(
   label_colour = NULL,
   color = NULL,
   label_color = NULL,
-  method = c("line", "band")
+  method = c("line", "band", "zone", "rug"),
+  side = NULL
 )
 ```
 
@@ -67,10 +66,30 @@ refOpts(
 
 - method:
 
-  One of `"line"` or `"band"`. The former will create any number of
-  horizontal or vertical reference lines at `intercept` values. The
-  latter will use pairs of `intercept` values to create any number of
-  horizontal or vertical shaded areas/bands.
+  One of:
+
+  - `"line"`: horizontal or vertical reference lines at each
+    `intercept`.
+
+  - `"band"`: shaded areas between pairs of `intercept` values, e.g.,
+    `c(10, 20, 30, 40)` shades 10 to 20 and 30 to 40.
+
+  - `"zone"`: shaded areas between consecutive `intercept` values, e.g.,
+    `c(0, 10, 20, 30)` shades 0 to 10, 10 to 20 and 20 to 30. Useful for
+    air quality index bands. By default, each zone gets a colour from
+    the sequential `"YlOrRd"` palette.
+
+  - `"rug"`: short ticks at the edge of the plot at each `intercept`,
+    which mark values without drawing across the data. See `side`.
+
+  Bands and zones can be open-ended: use `-Inf` or `Inf` to shade to the
+  edge of the plot, e.g., `c(40, Inf)` or `c("2020-01-01", Inf)`.
+
+- side:
+
+  Which edge of the plot to draw rugs on. For `ref.x`, one of `"bottom"`
+  (the default), `"top"` or `"both"`; for `ref.y`, one of `"left"` (the
+  default), `"right"` or `"both"`. Only used when `method = "rug"`.
 
 ## Value
 
@@ -107,6 +126,20 @@ timePlot(
     c(200, 225, 250, 275),
     colour = c("purple", "green"),
     method = "band"
+  )
+)
+
+
+# use the 'zone' method for consecutive bands, e.g., for air quality bands;
+# `Inf` shades to the edge of the plot
+timePlot(
+  mydata,
+  pollutant = "pm10",
+  avg.time = "month",
+  ref.y = refOpts(
+    c(0, 20, 40, Inf),
+    colour = c("green", "orange", "red"),
+    method = "zone"
   )
 )
 ```
