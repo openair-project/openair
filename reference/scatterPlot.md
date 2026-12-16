@@ -415,8 +415,8 @@ scatterPlot(
 
 - key:
 
-  Deprecated; please use `key.position`. If `FALSE`, sets `key.position`
-  to `"none"`.
+  **\[deprecated\]** Please use `key.position`. If `FALSE`, sets
+  `key.position` to `"none"`.
 
 - ...:
 
@@ -537,8 +537,9 @@ scatterPlot(dat2004,
   x = "nox", y = "no2", type = "weekday", key =
     FALSE
 )
-#> Warning: The `key` argument is deprecated. Please use `key.position = "none"` to remove
-#> a legend.
+#> Warning: The `key` argument of `scatterPlot()` is deprecated as of openair 3.0.0.
+#> ℹ Please use the `key.position` argument instead.
+#> ℹ Use `key.position = "none"` to remove the legend.
 #> Warning: Removed 20 rows containing missing values or values outside the scale range
 #> (`geom_point()`).
 

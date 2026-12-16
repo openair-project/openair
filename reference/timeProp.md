@@ -241,8 +241,8 @@ timeProp(
 
 - key:
 
-  Deprecated; please use `key.position`. If `FALSE`, sets `key.position`
-  to `"none"`.
+  **\[deprecated\]** Please use `key.position`. If `FALSE`, sets
+  `key.position` to `"none"`.
 
 - ...:
 

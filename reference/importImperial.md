@@ -184,9 +184,9 @@ between species, but include between two and five sites per species.
 Therefore, the data should represent 'London scale' meteorology, rather
 than local conditions.
 
-`importKCL()` is equivalent to `importImperial()` and is provided for
-back-compatibility reasons only. New users should use
-`importImperial()`.
+**\[deprecated\]** `importKCL()` is equivalent to `importImperial()` and
+is provided for back-compatibility reasons only. Please use
+`importImperial()` instead.
 
 ## See also
 

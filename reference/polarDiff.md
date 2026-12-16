@@ -484,7 +484,7 @@ polarDiff(
 
   `key`
 
-  :   Deprecated; please use `key.position`. If `FALSE`, sets
+  :   **\[deprecated\]** Please use `key.position`. If `FALSE`, sets
       `key.position` to `"none"`.
 
 ## Value
