@@ -312,7 +312,7 @@ percentileRose <- function(
       percentiles <- mydata |>
         dplyr::group_by(.data[[wd]]) |>
         dplyr::reframe(
-          {{ pollutant }} := stats::quantile(
+          "{pollutant}" := stats::quantile(
             .data[[pollutant]],
             probs = percentile / 100,
             na.rm = TRUE
