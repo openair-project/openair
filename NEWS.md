@@ -110,6 +110,8 @@
   - `group = "pollutant"` and `type = "pollutant"` work, and `data` keeps the `pollutant` column.
   - `log = TRUE` removes values `<= 0` with a message, and unsupported `position`s fall back to `"identity"` with a message.
 
+- `importADMS()` no longer prints the class of each column.
+
 - `importImperial()` accepts several `pollutant`s.
 
 - `modStats()`:

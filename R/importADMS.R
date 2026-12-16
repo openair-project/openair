@@ -351,7 +351,6 @@ import_adms_bgd <- function(
     ans <- ans[-ids, ]
     cli::cli_warn("Missing dates detected, removing {length(ids)} line{?s}.")
   }
-  print(unlist(sapply(ans, class)))
   ans
 }
 
@@ -494,7 +493,6 @@ import_adms_met <- function(
     met <- met[-ids, ]
     cli::cli_warn("Missing dates detected, removing {length(ids)} line{?s}.")
   }
-  print(unlist(sapply(met, class)))
   met
 }
 
@@ -853,7 +851,6 @@ import_adms_pst <- function(
     cli::cli_warn("Missing dates detected, removing {length(ids)} line{?s}.")
   }
 
-  print(unlist(sapply(ans, class)))
   names(ans) <- gsub("..", replacement = "", names(ans), fixed = TRUE)
   ans
 }
