@@ -245,11 +245,15 @@ timeVariation <- function(
 
   # month.last deprecation
   if ("month.last" %in% names(extra.args)) {
+    lifecycle::deprecate_warn(
+      "3.0.0",
+      "timeVariation(month.last)",
+      "timeVariation(panels)",
+      details = if (isTRUE(extra.args$month.last)) {
+        'Setting `panels = c("hour.weekday", "hour", "weekday", "month")`.'
+      }
+    )
     if (isTRUE(extra.args$month.last)) {
-      cli::cli_warn(c(
-        "!" = "{.arg month.last} has been deprecated. Please use the {.arg panels} argument for flexible control over panels.",
-        "i" = "Setting {.arg panels} to {.val {c(\"hour.weekday\", \"hour\", \"weekday\", \"month\")}}."
-      ))
       panels <- c("hour.weekday", "hour", "weekday", "month")
     }
     extra.args$month.last <- NULL

@@ -84,10 +84,27 @@ breakOpts <- function(
 
 #' Standardise the use of breaks
 #' @noRd
-resolve_break_opts <- function(x, extra.args, ...) {
+resolve_break_opts <- function(
+  x,
+  extra.args,
+  ...,
+  env = rlang::caller_env(),
+  user_env = rlang::caller_env(2)
+) {
   # if NULL, don't use breaks
   if (is.null(x)) {
     return(breakOpts(breaks = NULL))
+  }
+
+  if (!is.null(extra.args$labels)) {
+    deprecate_arg(
+      "3.1.0",
+      "labels",
+      with = "breaks",
+      details = "Use `breaks = breakOpts(breaks = ..., labels = ...)`.",
+      env = env,
+      user_env = user_env
+    )
   }
 
   # get the defaults, overriding anything function-specific with ...

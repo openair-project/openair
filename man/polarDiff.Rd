@@ -316,8 +316,8 @@ passed to \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.}
 categorical legend. With many categories a single column or row can make
 the key fit poorly in the plot. The user can thus choose to use several
 columns by setting \code{key.columns} to be less than the number of categories.}
-    \item{\code{key}}{Deprecated; please use \code{key.position}. If \code{FALSE}, sets
-\code{key.position} to \code{"none"}.}
+    \item{\code{key}}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Please use \code{key.position}. If
+\code{FALSE}, sets \code{key.position} to \code{"none"}.}
   }}
 }
 \value{

@@ -157,8 +157,9 @@ reliable dataset. The exact sites used varies between species, but include
 between two and five sites per species. Therefore, the data should represent
 'London scale' meteorology, rather than local conditions.
 
-\code{\link[=importKCL]{importKCL()}} is equivalent to \code{\link[=importImperial]{importImperial()}} and is provided for
-back-compatibility reasons only. New users should use \code{\link[=importImperial]{importImperial()}}.
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} \code{\link[=importKCL]{importKCL()}} is equivalent to
+\code{\link[=importImperial]{importImperial()}} and is provided for back-compatibility reasons only.
+Please use \code{\link[=importImperial]{importImperial()}} instead.
 }
 \examples{
 ## import all pollutants from Marylebone Rd from 1990:2009

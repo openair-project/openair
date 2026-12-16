@@ -37,18 +37,13 @@ test_that("map_type() handles zero-row and non-data-frame results", {
 })
 
 test_that("check_key_header() combines header and footer without stray newlines", {
-  expect_warning(
-    expect_equal(check_key_header("x", list(key.header = "a")), "a"),
-    "deprecated"
+  # called from a function, as in a plotting function
+  f <- function(...) check_key_header("x", list(...))
+  lifecycle::expect_deprecated(expect_equal(f(key.header = "a"), "a"))
+  lifecycle::expect_deprecated(
+    expect_equal(f(key.header = "a", key.footer = "b"), "a\nb")
   )
-  expect_warning(
-    expect_equal(
-      check_key_header("x", list(key.header = "a", key.footer = "b")),
-      "a\nb"
-    ),
-    "deprecated"
-  )
-  expect_equal(check_key_header("x", list()), "x")
+  expect_equal(f(), "x")
 })
 
 test_that("check_key_position() errors from the calling function", {

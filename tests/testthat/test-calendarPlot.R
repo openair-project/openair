@@ -115,8 +115,10 @@ test_that("supplying breaks produces a factor conc.mat column", {
     pollutant = "o3",
     year = 2003,
     month = 1,
-    breaks = c(0, 40, 80, 200),
-    labels = c("low", "mid", "high"),
+    breaks = breakOpts(
+      breaks = c(0, 40, 80, 200),
+      labels = c("low", "mid", "high")
+    ),
     plot = FALSE
   )
   expect_true(is.factor(cp_cat$data$conc.mat))

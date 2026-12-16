@@ -214,12 +214,13 @@ calendarPlot <-
 
     # correct use of annotate
     if (annotate %in% c("ws", "wd")) {
-      cli::cli_warn(
-        c(
-          "!" = "{.arg annotate} in {.fun openair::calendarPlot} no longer supports {.val ws} or {.val wd}.",
-          "i" = "Please use the {.arg windflow} argument instead for more thorough control over the appearance of the windflow arrow.",
-          "i" = "Setting {.arg windflow} to {TRUE}."
-        )
+      lifecycle::deprecate_warn(
+        "3.0.0",
+        I(
+          '`calendarPlot(annotate = "ws")` and `calendarPlot(annotate = "wd")`'
+        ),
+        "calendarPlot(windflow)",
+        details = "Setting `windflow = TRUE`."
       )
       annotate <- "none"
       windflow <- windflowOpts(range = c(0.01, 0.5), linewidth = 0.75)
@@ -305,11 +306,11 @@ calendarPlot <-
     key.title <- check_key_header(key.title, extra.args)
 
     if ("col.arrow" %in% names(extra.args)) {
-      cli::cli_warn(
-        c(
-          "!" = "The {.arg col.arrow} argument of {.fun openair::calendarPlot} has been deprecated.",
-          "i" = "Please use the {.arg windflow} argument with {.fun openair::windflowOpts} to control the appearance of the windflow arrow."
-        )
+      lifecycle::deprecate_warn(
+        "3.0.0",
+        "calendarPlot(col.arrow)",
+        "calendarPlot(windflow)",
+        details = "Use `windflow = windflowOpts(colour = ...)` to set the colour of the windflow arrows."
       )
       windflow$colour <- extra.args$col.arrow
       extra.args$col.arrow <- NULL

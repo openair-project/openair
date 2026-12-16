@@ -53,8 +53,8 @@ This may be useful when the plot \emph{data} is of more interest, or the plot is
 required to appear later (e.g., later in a Quarto document, or to be saved
 to a file).}
 
-\item{key}{Deprecated; please use \code{key.position}. If \code{FALSE}, sets
-\code{key.position} to \code{"none"}.}
+\item{key}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Please use \code{key.position}. If
+\code{FALSE}, sets \code{key.position} to \code{"none"}.}
 
 \item{...}{Other arguments passed on to \code{\link[=windRose]{windRose()}}.}
 }

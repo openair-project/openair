@@ -29,6 +29,7 @@ Imports:
     graphics,
     grDevices,
     grid,
+    lifecycle,
     lubridate,
     methods,
     mgcv,

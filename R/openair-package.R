@@ -91,6 +91,7 @@
 #' @keywords internal
 "_PACKAGE"
 ## usethis namespace: start
+#' @importFrom lifecycle deprecated
 #' @importFrom Rcpp evalCpp
 #' @importFrom rlang %||%
 #' @importFrom rlang .data

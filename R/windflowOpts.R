@@ -157,12 +157,17 @@ resolve_windflow_opts <- function(x, ...) {
   lattice_args <- c("col", "lty", "lwd", "scale")
   used_lattice_args <- lattice_args[lattice_args %in% names(x)]
   if (length(used_lattice_args) > 0) {
-    cli::cli_warn(
-      c(
-        "!" = "The following lattice-style arguments were used in the {.arg windflow} list: {used_lattice_args}.",
-        "i" = "These have been automatically translated to their {.pkg ggplot2} equivalents, but please update your code to use ggplot2-style arguments (e.g., {.arg colour} instead of {.arg col}).",
-        "i" = "See {.fun openair::windflowOpts} for more detail on the available options."
-      )
+    lifecycle::deprecate_warn(
+      "3.0.0",
+      I(paste0(
+        "Lattice-style `windflow` options (",
+        paste0("`", used_lattice_args, "`", collapse = ", "),
+        ")"
+      )),
+      I("the ggplot2-style options of `windflowOpts()`, e.g., `colour`"),
+      details = "They have been translated to their ggplot2 equivalents.",
+      # the user called the plotting function that called this
+      user_env = rlang::caller_env(2)
     )
   }
 

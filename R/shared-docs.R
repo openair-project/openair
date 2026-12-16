@@ -170,8 +170,8 @@
 #'   required to appear later (e.g., later in a Quarto document, or to be saved
 #'   to a file).
 #'
-#' @param key Deprecated; please use `key.position`. If `FALSE`, sets
-#'   `key.position` to `"none"`.
+#' @param key `r lifecycle::badge("deprecated")` Please use `key.position`. If
+#'   `FALSE`, sets `key.position` to `"none"`.
 #'
 #' @param ... Addition options are passed on to [cutData()] for `type` handling.
 #'   Some additional arguments are also available, varying somewhat in different

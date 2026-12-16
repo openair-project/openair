@@ -81,6 +81,7 @@ export(variationPlot)
 export(windRose)
 export(windflowOpts)
 importFrom(Rcpp,evalCpp)
+importFrom(lifecycle,deprecated)
 importFrom(rlang,
   "%||%",
   ":=",

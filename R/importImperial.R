@@ -87,8 +87,9 @@
 #' between two and five sites per species. Therefore, the data should represent
 #' 'London scale' meteorology, rather than local conditions.
 #'
-#' [importKCL()] is equivalent to [importImperial()] and is provided for
-#' back-compatibility reasons only. New users should use [importImperial()].
+#' `r lifecycle::badge("deprecated")` [importKCL()] is equivalent to
+#' [importImperial()] and is provided for back-compatibility reasons only.
+#' Please use [importImperial()] instead.
 #'
 #' @inheritParams importAURN
 #' @param site Site code of the network site to import e.g. "my1" is Marylebone
@@ -419,13 +420,7 @@ importKCL <-
     to_narrow = FALSE,
     progress = TRUE
   ) {
-    cli::cli_warn(
-      c(
-        "i" = "{.fun openair::importKCL} has been superseded by, and is equivalent to, {.fun openair::importImperial}. {.strong Please use {.fun openair::importImperial} going forward.}"
-      ),
-      .frequency = "regularly",
-      .frequency_id = "imperial"
-    )
+    lifecycle::deprecate_warn("2.19.0", "importKCL()", "importImperial()")
 
     importImperial(
       site = site,

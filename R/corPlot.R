@@ -161,21 +161,14 @@ corPlot <- function(
 
   # deprecated lower arg
   if ("lower" %in% names(extra.args)) {
+    lifecycle::deprecate_warn(
+      "3.0.0",
+      "corPlot(lower)",
+      "corPlot(triangle)",
+      details = if (isTRUE(extra.args$lower)) 'Setting `triangle = "lower"`.'
+    )
     if (isTRUE(extra.args$lower)) {
-      cli::cli_warn(
-        c(
-          "!" = "The {.arg lower} argument has been deprecated. Setting {.arg triangle} to {.val lower}.",
-          "i" = "Please use the {.arg triangle} argument directly in {.fun openair::corPlot}."
-        )
-      )
       triangle <- "lower"
-    } else {
-      cli::cli_warn(
-        c(
-          "!" = "The {.arg lower} argument has been deprecated.",
-          "i" = "Please use the {.arg triangle} argument directly in {.fun openair::corPlot}."
-        )
-      )
     }
   }
 

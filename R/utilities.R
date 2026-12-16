@@ -207,15 +207,70 @@ check_duplicate_rows <- function(mydata, type = NULL, fn = cli::cli_warn) {
 
 # ---- 3. Plotting arguments --------------------------------------------------
 
+#' Warn that an argument of an openair function is deprecated
+#'
+#' A wrapper around [lifecycle::deprecate_warn()] that names the openair
+#' function the user called, e.g., "The `key` argument of `polarPlot()` is
+#' deprecated as of openair 3.0.0. Please use the `key.position` argument
+#' instead."
+#'
+#' @param when The openair version in which `arg` was deprecated.
+#' @param arg,with The deprecated argument and, optionally, its replacement.
+#' @param details Further detail, passed to [lifecycle::deprecate_warn()].
+#' @param env The environment of the openair function the user called, used to
+#'   name it.
+#' @param user_env The environment it was called from, so lifecycle can tell
+#'   whether the user or a package used the deprecated argument.
+#' @noRd
+deprecate_arg <- function(
+  when,
+  arg,
+  with = NULL,
+  details = NULL,
+  env = rlang::caller_env(),
+  user_env = rlang::caller_env(2)
+) {
+  call <- rlang::frame_call(env)
+  fn <- if (rlang::is_call(call)) rlang::call_name(call)
+
+  # e.g., if called with `do.call()`, the function's name isn't known
+  if (is.null(fn)) {
+    what <- I(paste0("The `", arg, "` argument"))
+    with <- if (!is.null(with)) I(paste0("the `", with, "` argument"))
+  } else {
+    what <- paste0(fn, "(", arg, ")")
+    with <- if (!is.null(with)) paste0(fn, "(", with, ")")
+  }
+
+  lifecycle::deprecate_warn(
+    when = when,
+    what = what,
+    with = with,
+    details = details,
+    env = rlang::ns_env("openair"),
+    user_env = user_env
+  )
+}
+
 #' Handle the deprecated `key.header` and `key.footer` arguments
 #'
 #' @return `key.title`, or `key.header` and `key.footer` pasted together if
 #'   either was used.
 #' @noRd
-check_key_header <- function(key.title, extra.args) {
+check_key_header <- function(
+  key.title,
+  extra.args,
+  env = rlang::caller_env(),
+  user_env = rlang::caller_env(2)
+) {
   if (uses_key_header(extra.args)) {
-    cli::cli_warn(
-      "{.arg key.header} and {.arg key.footer} are deprecated. Please use {.arg key.title} to set a single legend name."
+    deprecate_arg(
+      "3.0.0",
+      if ("key.header" %in% names(extra.args)) "key.header" else "key.footer",
+      with = "key.title",
+      details = "`key.header` and `key.footer` are pasted together as the legend title.",
+      env = env,
+      user_env = user_env
     )
     key.title <- paste(
       c(extra.args$key.header, extra.args$key.footer),
@@ -240,11 +295,17 @@ uses_key_header <- function(extra.args) {
 check_key_position <- function(
   key.position,
   key,
-  call = rlang::caller_env()
+  call = rlang::caller_env(),
+  user_env = rlang::caller_env(2)
 ) {
   if (!is.null(key)) {
-    cli::cli_warn(
-      'The {.arg key} argument is deprecated. Please use {.code key.position = "none"} to remove a legend.'
+    deprecate_arg(
+      "3.0.0",
+      "key",
+      with = "key.position",
+      details = 'Use `key.position = "none"` to remove the legend.',
+      env = call,
+      user_env = user_env
     )
 
     if (isFALSE(key)) {
