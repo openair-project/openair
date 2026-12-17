@@ -110,38 +110,10 @@ used.</p></dd>
 
 
 <dt id="arg-avg-time">avg.time<a class="anchor" aria-label="anchor" href="#arg-avg-time"></a></dt>
-<dd><p>This defines the time period to average to. Can be <code>"sec"</code>,
-<code>"min"</code>, <code>"hour"</code>, <code>"day"</code>, <code>"DSTday"</code>, <code>"week"</code>, <code>"month"</code>, <code>"quarter"</code> or
-<code>"year"</code>. For much increased flexibility a number can precede these options
-followed by a space. For example, an average of 2 months would be
-<code>avg.time = "2 month"</code>. In addition, <code>avg.time</code> can equal <code>"season"</code>, in
-which case 3-month seasonal values are calculated with spring defined as
-March, April, May and so on.</p>
-<p><strong>Period boundary behaviour:</strong> how bin boundaries are determined depends on
-the type of period:</p><ul><li><p><em>Single-unit periods</em> (<code>"hour"</code>, <code>"day"</code>, <code>"week"</code>, etc.) are floored to
-the start of the enclosing unit in the data's timezone (e.g. <code>"day"</code>
-floors to midnight). <code>"DSTday"</code> is treated as <code>"day"</code>.</p></li>
-<li><p><em>Multi-unit fixed-length periods</em> (<code>"3 day"</code>, <code>"6 hour"</code>, <code>"2 week"</code>,
-etc.) use epoch-aligned arithmetic: bin boundaries are fixed multiples of
-the period length counted from 1970-01-01, so the same calendar dates
-always fall in the same bin regardless of where the data starts, and bins
-run continuously across month boundaries without resetting at the start of
-each month. For example, with <code>avg.time = "3 day"</code> a bin that begins on
-29 January will end on 31 January, and the next bin begins on 1 February
-— the month boundary does not start a new bin.</p></li>
-<li><p><em>Calendar periods</em> (<code>"month"</code>, <code>"quarter"</code>, <code>"year"</code>) are floored to the
-start of the enclosing calendar unit, so they correctly respect variable
-month and year lengths.</p></li>
-</ul><p>Note that <code>avg.time</code> can be <em>less</em> than the time interval of the original
-series, in which case the series is expanded to the new time interval. This
-is useful, for example, for calculating a 15-minute time series from an
-hourly one where an hourly value is repeated for each new 15-minute period.
-Note that when expanding data in this way it is necessary to ensure that
-the time interval of the original series is an exact multiple of <code>avg.time</code>
-e.g. hour to 10 minutes, day to hour. Also, the input time series must have
-consistent time gaps between successive intervals so that <code><a href="timeAverage.html">timeAverage()</a></code>
-can work out how much 'padding' to apply. To pad-out data in this way
-choose <code>fill = TRUE</code>.</p></dd>
+<dd><p>The period the data are averaged to before the trend is
+fitted. Can be any <code>avg.time</code> accepted by <code><a href="timeAverage.html">timeAverage()</a></code>, e.g., <code>"month"</code>
+(the default), <code>"season"</code> or <code>"year"</code>. Note that <code>deseason = TRUE</code>
+requires monthly data.</p></dd>
 
 
 <dt id="arg-data-thresh">data.thresh<a class="anchor" aria-label="anchor" href="#arg-data-thresh"></a></dt>
@@ -198,10 +170,9 @@ which uses the standard errors of the GAM.</p></dd>
 
 <dt id="arg-autocor">autocor<a class="anchor" aria-label="anchor" href="#arg-autocor"></a></dt>
 <dd><p>Should autocorrelation be considered in the trend uncertainty
-estimates? The default is <code>FALSE</code>. Only used when <code>simulate = TRUE</code>, when a
-block bootstrap is used. Generally, accounting for autocorrelation
-increases the uncertainty of the trend estimate sometimes by a large
-amount.</p></dd>
+estimates? The default is <code>FALSE</code>. If <code>TRUE</code>, a block bootstrap is used,
+which generally increases the uncertainty of the trend estimate, sometimes
+by a large amount. Only used when <code>simulate = TRUE</code>.</p></dd>
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
@@ -339,8 +310,8 @@ properly, e.g., by subscripting the "2" in "NO2". Passed to <code><a href="quick
 
 
 <dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
-<dd><p>Show a progress bar when many groups make up <code>type</code>? Defaults
-to <code>TRUE</code>.</p></dd>
+<dd><p>Show progress bars while the data are averaged? Defaults to
+<code>TRUE</code>.</p></dd>
 
 
 <dt id="arg-plot">plot<a class="anchor" aria-label="anchor" href="#arg-plot"></a></dt>

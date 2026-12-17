@@ -53,47 +53,11 @@ smoothTrend(
 
 - avg.time:
 
-  This defines the time period to average to. Can be `"sec"`, `"min"`,
-  `"hour"`, `"day"`, `"DSTday"`, `"week"`, `"month"`, `"quarter"` or
-  `"year"`. For much increased flexibility a number can precede these
-  options followed by a space. For example, an average of 2 months would
-  be `avg.time = "2 month"`. In addition, `avg.time` can equal
-  `"season"`, in which case 3-month seasonal values are calculated with
-  spring defined as March, April, May and so on.
-
-  **Period boundary behaviour:** how bin boundaries are determined
-  depends on the type of period:
-
-  - *Single-unit periods* (`"hour"`, `"day"`, `"week"`, etc.) are
-    floored to the start of the enclosing unit in the data's timezone
-    (e.g. `"day"` floors to midnight). `"DSTday"` is treated as `"day"`.
-
-  - *Multi-unit fixed-length periods* (`"3 day"`, `"6 hour"`,
-    `"2 week"`, etc.) use epoch-aligned arithmetic: bin boundaries are
-    fixed multiples of the period length counted from 1970-01-01, so the
-    same calendar dates always fall in the same bin regardless of where
-    the data starts, and bins run continuously across month boundaries
-    without resetting at the start of each month. For example, with
-    `avg.time = "3 day"` a bin that begins on 29 January will end on 31
-    January, and the next bin begins on 1 February — the month boundary
-    does not start a new bin.
-
-  - *Calendar periods* (`"month"`, `"quarter"`, `"year"`) are floored to
-    the start of the enclosing calendar unit, so they correctly respect
-    variable month and year lengths.
-
-  Note that `avg.time` can be *less* than the time interval of the
-  original series, in which case the series is expanded to the new time
-  interval. This is useful, for example, for calculating a 15-minute
-  time series from an hourly one where an hourly value is repeated for
-  each new 15-minute period. Note that when expanding data in this way
-  it is necessary to ensure that the time interval of the original
-  series is an exact multiple of `avg.time` e.g. hour to 10 minutes, day
-  to hour. Also, the input time series must have consistent time gaps
-  between successive intervals so that
-  [`timeAverage()`](https://openair-project.github.io/openair/reference/timeAverage.md)
-  can work out how much 'padding' to apply. To pad-out data in this way
-  choose `fill = TRUE`.
+  The period the data are averaged to before the trend is fitted. Can be
+  any `avg.time` accepted by
+  [`timeAverage()`](https://openair-project.github.io/openair/reference/timeAverage.md),
+  e.g., `"month"` (the default), `"season"` or `"year"`. Note that
+  `deseason = TRUE` requires monthly data.
 
 - data.thresh:
 
@@ -155,10 +119,9 @@ smoothTrend(
 - autocor:
 
   Should autocorrelation be considered in the trend uncertainty
-  estimates? The default is `FALSE`. Only used when `simulate = TRUE`,
-  when a block bootstrap is used. Generally, accounting for
-  autocorrelation increases the uncertainty of the trend estimate
-  sometimes by a large amount.
+  estimates? The default is `FALSE`. If `TRUE`, a block bootstrap is
+  used, which generally increases the uncertainty of the trend estimate,
+  sometimes by a large amount. Only used when `simulate = TRUE`.
 
 - type:
 
@@ -334,8 +297,7 @@ smoothTrend(
 
 - progress:
 
-  Show a progress bar when many groups make up `type`? Defaults to
-  `TRUE`.
+  Show progress bars while the data are averaged? Defaults to `TRUE`.
 
 - plot:
 
