@@ -45,43 +45,10 @@ least one variable to plot.}
 plotted, in which case a form like \code{pollutant = c("nox", "co")} should be
 used.}
 
-\item{avg.time}{This defines the time period to average to. Can be \code{"sec"},
-\code{"min"}, \code{"hour"}, \code{"day"}, \code{"DSTday"}, \code{"week"}, \code{"month"}, \code{"quarter"} or
-\code{"year"}. For much increased flexibility a number can precede these options
-followed by a space. For example, an average of 2 months would be
-\code{avg.time = "2 month"}. In addition, \code{avg.time} can equal \code{"season"}, in
-which case 3-month seasonal values are calculated with spring defined as
-March, April, May and so on.
-
-\strong{Period boundary behaviour:} how bin boundaries are determined depends on
-the type of period:
-\itemize{
-\item \emph{Single-unit periods} (\code{"hour"}, \code{"day"}, \code{"week"}, etc.) are floored to
-the start of the enclosing unit in the data's timezone (e.g. \code{"day"}
-floors to midnight). \code{"DSTday"} is treated as \code{"day"}.
-\item \emph{Multi-unit fixed-length periods} (\code{"3 day"}, \code{"6 hour"}, \code{"2 week"},
-etc.) use epoch-aligned arithmetic: bin boundaries are fixed multiples of
-the period length counted from 1970-01-01, so the same calendar dates
-always fall in the same bin regardless of where the data starts, and bins
-run continuously across month boundaries without resetting at the start of
-each month. For example, with \code{avg.time = "3 day"} a bin that begins on
-29 January will end on 31 January, and the next bin begins on 1 February
-— the month boundary does not start a new bin.
-\item \emph{Calendar periods} (\code{"month"}, \code{"quarter"}, \code{"year"}) are floored to the
-start of the enclosing calendar unit, so they correctly respect variable
-month and year lengths.
-}
-
-Note that \code{avg.time} can be \emph{less} than the time interval of the original
-series, in which case the series is expanded to the new time interval. This
-is useful, for example, for calculating a 15-minute time series from an
-hourly one where an hourly value is repeated for each new 15-minute period.
-Note that when expanding data in this way it is necessary to ensure that
-the time interval of the original series is an exact multiple of \code{avg.time}
-e.g. hour to 10 minutes, day to hour. Also, the input time series must have
-consistent time gaps between successive intervals so that \code{\link[=timeAverage]{timeAverage()}}
-can work out how much 'padding' to apply. To pad-out data in this way
-choose \code{fill = TRUE}.}
+\item{avg.time}{The period the data are averaged to before the trend is
+fitted. Can be any \code{avg.time} accepted by \code{\link[=timeAverage]{timeAverage()}}, e.g., \code{"month"}
+(the default), \code{"season"} or \code{"year"}. Note that \code{deseason = TRUE}
+requires monthly data.}
 
 \item{data.thresh}{The data capture threshold to use (\%). A value of zero
 means that all available data will be used in a particular period
@@ -122,10 +89,9 @@ which uses the standard errors of the GAM.}
 \item{n}{Number of bootstrap simulations if \code{simulate = TRUE}.}
 
 \item{autocor}{Should autocorrelation be considered in the trend uncertainty
-estimates? The default is \code{FALSE}. Only used when \code{simulate = TRUE}, when a
-block bootstrap is used. Generally, accounting for autocorrelation
-increases the uncertainty of the trend estimate sometimes by a large
-amount.}
+estimates? The default is \code{FALSE}. If \code{TRUE}, a block bootstrap is used,
+which generally increases the uncertainty of the trend estimate, sometimes
+by a large amount. Only used when \code{simulate = TRUE}.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
 before plotting. \code{NULL} (the default) produces a single panel using the
@@ -241,8 +207,8 @@ properly, e.g., by subscripting the "2" in "NO2". Passed to \code{\link[=quickTe
 
 \item{ci}{Should confidence intervals be plotted? The default is \code{TRUE}.}
 
-\item{progress}{Show a progress bar when many groups make up \code{type}? Defaults
-to \code{TRUE}.}
+\item{progress}{Show progress bars while the data are averaged? Defaults to
+\code{TRUE}.}
 
 \item{plot}{When \code{openair} plots are created they are automatically printed
 to the active graphics device. \code{plot = FALSE} deactivates this behaviour.

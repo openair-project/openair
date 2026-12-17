@@ -43,6 +43,11 @@
 #'   will plot the 5th, 50th and 95th percentile values together on the same
 #'   plot (only with a single `pollutant`).
 #'
+#' @param avg.time The period the data are averaged to before the trend is
+#'   fitted. Can be any `avg.time` accepted by [timeAverage()], e.g., `"month"`
+#'   (the default), `"season"` or `"year"`. Note that `deseason = TRUE`
+#'   requires monthly data.
+#'
 #' @param simulate Should bootstrap simulations (residual resampling) be used to
 #'   estimate the confidence intervals of the trend? The default is `FALSE`,
 #'   which uses the standard errors of the GAM.
@@ -50,12 +55,14 @@
 #' @param n Number of bootstrap simulations if `simulate = TRUE`.
 #'
 #' @param autocor Should autocorrelation be considered in the trend uncertainty
-#'   estimates? The default is `FALSE`. Only used when `simulate = TRUE`, when a
-#'   block bootstrap is used. Generally, accounting for autocorrelation
-#'   increases the uncertainty of the trend estimate sometimes by a large
-#'   amount.
+#'   estimates? The default is `FALSE`. If `TRUE`, a block bootstrap is used,
+#'   which generally increases the uncertainty of the trend estimate, sometimes
+#'   by a large amount. Only used when `simulate = TRUE`.
 #'
 #' @param ci Should confidence intervals be plotted? The default is `TRUE`.
+#'
+#' @param progress Show progress bars while the data are averaged? Defaults to
+#'   `TRUE`.
 #'
 #' @param group The grouping variable to use, if any. Setting this to a
 #'   variable in the data frame fits and plots a separate trend for each group in
