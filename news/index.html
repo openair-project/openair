@@ -236,7 +236,12 @@
 <code>type = "variable"</code> works, <code>fit</code> dates keep their time zone, and imputed and missing points no longer warn.</li>
 </ul></li>
 <li><p><code><a href="../reference/splitByDate.html">splitByDate()</a></code> returns <code>mydata</code> unchanged apart from the new column (previously it re-sorted, dropped and altered rows), handles mixed date types and time zones, and errors on unsorted <code>dates</code>.</p></li>
-<li><p><code><a href="../reference/TheilSen.html">TheilSen()</a></code> with <code>deseason = TRUE</code> warns when it can’t deseasonalise, rather than silently ignoring it. Imputed and missing points no longer warn.</p></li>
+<li>
+<p><code><a href="../reference/TheilSen.html">TheilSen()</a></code>:</p>
+<ul><li>The random seed is restored after bootstrapping, rather than reset for the rest of the session.</li>
+<li>
+<code>deseason = TRUE</code> warns when it can’t deseasonalise, rather than silently ignoring it. Imputed and missing points no longer warn.</li>
+</ul></li>
 <li>
 <p><code><a href="../reference/timePlot.html">timePlot()</a></code>:</p>
 <ul><li>

@@ -411,9 +411,12 @@
   re-sorted, dropped and altered rows), handles mixed date types and
   time zones, and errors on unsorted `dates`.
 
-- [`TheilSen()`](https://openair-project.github.io/openair/reference/TheilSen.md)
-  with `deseason = TRUE` warns when it can’t deseasonalise, rather than
-  silently ignoring it. Imputed and missing points no longer warn.
+- [`TheilSen()`](https://openair-project.github.io/openair/reference/TheilSen.md):
+
+  - The random seed is restored after bootstrapping, rather than reset
+    for the rest of the session.
+  - `deseason = TRUE` warns when it can’t deseasonalise, rather than
+    silently ignoring it. Imputed and missing points no longer warn.
 
 - [`timePlot()`](https://openair-project.github.io/openair/reference/timePlot.md):
 

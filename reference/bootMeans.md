@@ -99,8 +99,8 @@ dataset before the data is cut into categories using `type`.
 # work with vectors
 test <- rnorm(20, mean = 10)
 bootMeanDF(test)
-#>          mean      min      max  n
-#> Mean 9.804436 9.368752 10.20849 20
+#>         mean      min      max  n
+#> Mean 9.68997 9.164859 10.19627 20
 
 # how does nox vary by intervals of wind speed?
 results <- binData(mydata, bin = "ws", uncer = "nox")
