@@ -423,7 +423,7 @@ process_theilsen_subset <- function(
     # can't deseason less than 2 years of data
     if (deseason && nrow(mydata) <= 24) {
       cli::cli_warn(
-        "{.arg deseason} needs more than 2 years of monthly data; trend calculated using data that have not been deseasonalised."
+        "{.arg deseason} needs more than 2 years of monthly data; trend fitted to data that have not been deseasonalised."
       )
       deseason <- FALSE
     }

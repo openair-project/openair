@@ -266,3 +266,12 @@ test_that("the deseason warning isn't wrapped by dplyr", {
   expect_true(any(grepl("not been deseasonalised", w)))
   expect_false(any(grepl("mutate", w)))
 })
+
+test_that("TheilSen() doesn't reset the user's random seed, but is reproducible", {
+  set.seed(42)
+  expected <- runif(1)
+  set.seed(42)
+  res <- TheilSen(dat, pollutant = "nox", plot = FALSE, progress = FALSE)
+  expect_identical(runif(1), expected)
+  expect_identical(res$data$res2, ts_res$data$res2)
+})

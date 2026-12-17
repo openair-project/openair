@@ -173,7 +173,9 @@
 
 - `splitByDate()` returns `mydata` unchanged apart from the new column (previously it re-sorted, dropped and altered rows), handles mixed date types and time zones, and errors on unsorted `dates`.
 
-- `TheilSen()` with `deseason = TRUE` warns when it can't deseasonalise, rather than silently ignoring it. Imputed and missing points no longer warn.
+- `TheilSen()`:
+  - The random seed is restored after bootstrapping, rather than reset for the rest of the session.
+  - `deseason = TRUE` warns when it can't deseasonalise, rather than silently ignoring it. Imputed and missing points no longer warn.
 
 - `timePlot()`:
   - `normalise` applies within each panel and group, works with `Date` columns and the data's time zone, accepts the same date formats as `selectByDate()`, and warns about distant or zero values.
