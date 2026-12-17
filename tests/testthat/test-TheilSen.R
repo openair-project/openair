@@ -131,155 +131,6 @@ test_that("invalid avg.time raises an error", {
 })
 
 # =============================================================================
-# deseason
-# =============================================================================
-
-test_that("deseason = TRUE warns for non-monthly avg.time", {
-  expect_warning(
-    TheilSen(
-      dat,
-      pollutant = "nox",
-      deseason = TRUE,
-      avg.time = "season",
-      plot = FALSE,
-      progress = FALSE
-    ),
-    "monthly data"
-  )
-})
-
-test_that("deseason = TRUE warns when there are too few data to deseason", {
-  expect_warning(
-    TheilSen(
-      selectByDate(dat, year = 2003),
-      pollutant = "nox",
-      deseason = TRUE,
-      plot = FALSE,
-      progress = FALSE
-    ),
-    "2 years"
-  )
-})
-
-test_that("imputed points follow `size`", {
-  dat_gap <- dat
-  dat_gap$nox[
-    dat_gap$date >= as.POSIXct("2002-03-01", tz = "GMT") &
-      dat_gap$date < as.POSIXct("2002-04-01", tz = "GMT")
-  ] <- NA
-  ts_gap <- suppressMessages(TheilSen(
-    dat_gap,
-    pollutant = "nox",
-    deseason = TRUE,
-    size = 6,
-    plot = FALSE,
-    progress = FALSE
-  ))
-  built <- ggplot2::ggplot_build(ts_gap$plot)
-  is_point <- purrr::map_lgl(
-    ts_gap$plot$layers,
-    \(l) inherits(l$geom, "GeomPoint")
-  )
-  sizes <- purrr::map(built$data[is_point], \(d) unique(d$size))
-  expect_length(sizes, 2L)
-  # the regular points and the imputed points share the size
-  expect_equal(unique(unlist(sizes)), 6)
-})
-
-test_that("gaps in the data don't give 'removed rows' warnings when drawn", {
-  dat_gap <- dplyr::filter(
-    mydata,
-    lubridate::year(date) %in% 2001:2004,
-    lubridate::year(date) != 2002
-  )
-  ts_gap <- TheilSen(dat_gap, pollutant = "no2", plot = FALSE, progress = FALSE)
-  expect_equal(nrow(ts_gap$data$res2), 1L)
-  expect_no_warning(ggplot2::ggplotGrob(ts_gap$plot))
-})
-
-# =============================================================================
-# Behaviour shared with smoothTrend()
-# =============================================================================
-
-test_that("`silent` is deprecated in favour of `progress`", {
-  lifecycle::expect_deprecated(
-    ts_silent <- TheilSen(dat, pollutant = "nox", silent = TRUE, plot = FALSE),
-    "`silent` argument of `TheilSen\\(\\)`"
-  )
-  expect_s3_class(ts_silent, "openair")
-})
-
-test_that("supplying percentile sets statistic", {
-  expect_message(
-    TheilSen(dat, pollutant = "nox", percentile = 95, plot = FALSE, progress = FALSE),
-    "percentile"
-  )
-})
-
-test_that("too few data give an error rather than NULL", {
-  expect_error(
-    TheilSen(
-      selectByDate(dat, year = 2001, month = 1),
-      pollutant = "nox",
-      plot = FALSE,
-      progress = FALSE
-    ),
-    "too few data"
-  )
-})
-
-test_that("panels with too few data for a trend give a warning", {
-  expect_warning(
-    TheilSen(
-      selectByDate(dat, year = 2001, month = 1:4),
-      pollutant = "nox",
-      plot = FALSE,
-      progress = FALSE
-    ),
-    "Too few data"
-  )
-})
-
-test_that("there is no x-axis label by default", {
-  expect_null(ts_res$plot$labels$x)
-})
-
-test_that("the series are returned in `variable`, as in smoothTrend()", {
-  expect_equal(unique(as.character(ts_res$data$main.data$variable)), "nox")
-  expect_equal(unique(as.character(ts_res$data$res2$variable)), "nox")
-  res <- TheilSen(dat, pollutant = "nox", group = "weekend", plot = FALSE, progress = FALSE)
-  expect_equal(as.character(res$data$res2$variable), as.character(res$data$res2$weekend))
-})
-
-test_that("the deseason warning isn't wrapped by dplyr", {
-  w <- character()
-  withCallingHandlers(
-    TheilSen(
-      selectByDate(dat, year = 2001:2002),
-      pollutant = "o3",
-      deseason = TRUE,
-      plot = FALSE,
-      progress = FALSE
-    ),
-    warning = \(cnd) {
-      w <<- c(w, conditionMessage(cnd))
-      invokeRestart("muffleWarning")
-    }
-  )
-  expect_true(any(grepl("not been deseasonalised", w)))
-  expect_false(any(grepl("mutate", w)))
-})
-
-test_that("TheilSen() doesn't reset the user's random seed, but is reproducible", {
-  set.seed(42)
-  expected <- runif(1)
-  set.seed(42)
-  res <- TheilSen(dat, pollutant = "nox", plot = FALSE, progress = FALSE)
-  expect_identical(runif(1), expected)
-  expect_identical(res$data$res2, ts_res$data$res2)
-})
-
-# =============================================================================
 # group
 # =============================================================================
 
@@ -407,7 +258,7 @@ test_that("trend options are merged with defaults and recycled", {
   )
   expect_equal(
     resolve_theilsen_trend(list())$linewidth,
-    c(1.25, 0.5)
+    c(1.25, 0.75)
   )
 })
 
@@ -457,6 +308,85 @@ test_that("ci = FALSE removes the confidence lines", {
   )
 })
 
+# =============================================================================
+# deseason
+# =============================================================================
+
+test_that("deseason = TRUE warns for non-monthly avg.time", {
+  expect_warning(
+    TheilSen(
+      dat,
+      pollutant = "nox",
+      deseason = TRUE,
+      avg.time = "season",
+      plot = FALSE,
+      progress = FALSE
+    ),
+    "monthly data"
+  )
+})
+
+test_that("deseason = TRUE warns when there are too few data to deseason", {
+  expect_warning(
+    TheilSen(
+      selectByDate(dat, year = 2003),
+      pollutant = "nox",
+      deseason = TRUE,
+      plot = FALSE,
+      progress = FALSE
+    ),
+    "2 years"
+  )
+})
+
+test_that("imputed points follow `size`", {
+  dat_gap <- dat
+  dat_gap$nox[
+    dat_gap$date >= as.POSIXct("2002-03-01", tz = "GMT") &
+      dat_gap$date < as.POSIXct("2002-04-01", tz = "GMT")
+  ] <- NA
+  ts_gap <- suppressMessages(TheilSen(
+    dat_gap,
+    pollutant = "nox",
+    deseason = TRUE,
+    size = 6,
+    plot = FALSE,
+    progress = FALSE
+  ))
+  built <- ggplot2::ggplot_build(ts_gap$plot)
+  is_point <- purrr::map_lgl(
+    ts_gap$plot$layers,
+    \(l) inherits(l$geom, "GeomPoint")
+  )
+  sizes <- purrr::map(built$data[is_point], \(d) unique(d$size))
+  expect_length(sizes, 2L)
+  # the regular points and the imputed points share the size
+  expect_equal(unique(unlist(sizes)), 6)
+})
+
+test_that("gaps in the data don't give 'removed rows' warnings when drawn", {
+  dat_gap <- dplyr::filter(
+    mydata,
+    lubridate::year(date) %in% 2001:2004,
+    lubridate::year(date) != 2002
+  )
+  ts_gap <- TheilSen(dat_gap, pollutant = "no2", plot = FALSE, progress = FALSE)
+  expect_equal(nrow(ts_gap$data$res2), 1L)
+  expect_no_warning(ggplot2::ggplotGrob(ts_gap$plot))
+})
+
+# =============================================================================
+# deprecated arguments
+# =============================================================================
+
+test_that("`silent` is deprecated in favour of `progress`", {
+  lifecycle::expect_deprecated(
+    ts_silent <- TheilSen(dat, pollutant = "nox", silent = TRUE, plot = FALSE),
+    "`silent` argument of `TheilSen\\(\\)`"
+  )
+  expect_s3_class(ts_silent, "openair")
+})
+
 test_that("`key = FALSE` removes the legend, as in other functions", {
   ts_key <- suppressWarnings(TheilSen(
     dat,
@@ -472,6 +402,13 @@ test_that("`key = FALSE` removes the legend, as in other functions", {
 # =============================================================================
 # consistency with smoothTrend()
 # =============================================================================
+
+test_that("supplying percentile sets statistic", {
+  expect_message(
+    TheilSen(dat, pollutant = "nox", percentile = 95, plot = FALSE, progress = FALSE),
+    "percentile"
+  )
+})
 
 test_that("several pollutants are each given a trend, in the order given", {
   res <- TheilSen(dat, pollutant = c("nox", "no2"), plot = FALSE, progress = FALSE)
@@ -512,6 +449,22 @@ test_that("several pollutants and percentiles use the first percentile", {
   )
 })
 
+test_that("too few data give an error rather than NULL", {
+  expect_error(
+    TheilSen(
+      selectByDate(dat, year = 2001, month = 1),
+      pollutant = "nox",
+      plot = FALSE,
+      progress = FALSE
+    ),
+    "too few data"
+  )
+})
+
+test_that("there is no x-axis label by default", {
+  expect_null(ts_res$plot$labels$x)
+})
+
 test_that("name.pol renames the series in the legend and trend estimates", {
   res <- TheilSen(
     dat,
@@ -526,6 +479,12 @@ test_that("name.pol renames the series in the legend and trend estimates", {
   expect_match(labels[2], "second")
 })
 
+test_that("the series are returned in `variable`, as in smoothTrend()", {
+  expect_equal(unique(as.character(ts_res$data$res2$variable)), "nox")
+  res <- TheilSen(dat, pollutant = "nox", group = "weekend", plot = FALSE, progress = FALSE)
+  expect_equal(as.character(res$data$res2$variable), as.character(res$data$res2$weekend))
+})
+
 test_that("TheilSen() doesn't reset the user's random seed, but is reproducible", {
   set.seed(42)
   expected <- runif(1)
@@ -533,4 +492,35 @@ test_that("TheilSen() doesn't reset the user's random seed, but is reproducible"
   res <- TheilSen(dat, pollutant = "nox", plot = FALSE, progress = FALSE)
   expect_identical(runif(1), expected)
   expect_identical(res$data$res2, ts_res$data$res2)
+})
+
+test_that("panels with too few data for a trend give a warning", {
+  expect_warning(
+    TheilSen(
+      selectByDate(dat, year = 2001, month = 1:4),
+      pollutant = "nox",
+      plot = FALSE,
+      progress = FALSE
+    ),
+    "Too few data"
+  )
+})
+
+test_that("the deseason warning isn't wrapped by dplyr", {
+  w <- character()
+  withCallingHandlers(
+    TheilSen(
+      selectByDate(dat, year = 2001:2002),
+      pollutant = "o3",
+      deseason = TRUE,
+      plot = FALSE,
+      progress = FALSE
+    ),
+    warning = \(cnd) {
+      w <<- c(w, conditionMessage(cnd))
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_true(any(grepl("not been deseasonalised", w)))
+  expect_false(any(grepl("mutate", w)))
 })

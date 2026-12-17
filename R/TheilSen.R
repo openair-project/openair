@@ -633,7 +633,7 @@ resolve_theilsen_trend <- function(trend) {
     !rlang::is_list(trend) || (length(trend) > 0 && !rlang::is_named(trend))
   ) {
     cli::cli_abort(
-      "{.arg trend} must be a named list, e.g., {.code list(linetype = c(1, 5), linewidth = c(1.25, 0.5))}."
+      "{.arg trend} must be a named list, e.g., {.code list(linetype = c(1, 5), linewidth = c(1.25, 0.75))}."
     )
   }
 
@@ -941,11 +941,10 @@ build_theilsen_plot <- function(
       parse = TRUE,
       show.legend = FALSE
     ) +
-    ggplot2::scale_colour_manual(
-      values = resolve_colour_opts(cols, n_groups),
+    scale_discrete_openair(
+      cols,
       breaks = group_levels,
       labels = group_labels,
-      drop = FALSE,
       guide = theGuide
     ) +
     group_scale(ggplot2::scale_shape_manual, extra.args$shape) +
