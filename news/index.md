@@ -161,6 +161,16 @@
   `"spearman"`) to [`cor.test()`](https://rdrr.io/r/stats/cor.test.html)
   for `r`, and documents each statistic’s formula.
 
+- [`smoothTrend()`](https://openair-project.github.io/openair/reference/smoothTrend.md)
+  gains `group`, to fit a trend for each group in the same panel (with a
+  single `pollutant` and `percentile`), and `key.title`. Its returned
+  `data` now lists its `subsets` (`"data"` and `"fit"`), so
+  [`print()`](https://rdrr.io/r/base/print.html),
+  [`summary()`](https://rdrr.io/r/base/summary.html), `results()` and
+  [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) treat
+  them as separate data frames. Several pollutants are now shown in the
+  order given, rather than alphabetically.
+
 ### Bug Fixes
 
 #### Across functions

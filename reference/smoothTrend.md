@@ -18,10 +18,12 @@ smoothTrend(
   n = 200,
   autocor = FALSE,
   type = NULL,
+  group = NULL,
   cols = "brewer1",
   theme = "default",
   ref.x = NULL,
   ref.y = NULL,
+  key.title = NULL,
   key.columns = NULL,
   key.rows = NULL,
   key.position = "bottom",
@@ -189,6 +191,16 @@ smoothTrend(
   two are given, the first is used for the columns and the second for
   the rows.
 
+- group:
+
+  The grouping variable to use, if any. Setting this to a variable in
+  the data frame fits and plots a separate trend for each group in the
+  same panel, in different colours. If set to a variable that is a
+  character or factor, those categories or factor levels will be used
+  directly. If set to a numeric variable, it will split that variable in
+  to quantiles. `group` can only be used with a single `pollutant` and
+  `percentile`.
+
 - cols:
 
   Colours to use for plotting. Can be a pre-set palette (e.g.,
@@ -261,6 +273,12 @@ smoothTrend(
   to customise the colour/width/type/etc. of each line. See
   [`refOpts()`](https://openair-project.github.io/openair/reference/refOpts.md)
   for more details.
+
+- key.title:
+
+  Used to set the title of the legend. The legend title is passed to
+  [`quickText()`](https://openair-project.github.io/openair/reference/quickText.md)
+  if `auto.text = TRUE`.
 
 - key.columns, key.rows:
 
@@ -400,7 +418,8 @@ object. Its `data` is a list of two data frames: `data`, the averaged
 with an `imputed` column flagging gap-filled values; and `fit`, the
 fitted trend (`pred`) and its confidence interval (`lower`, `upper`),
 with a `method` column recording whether a `"gam"` or `"loess"` smooth
-was used (or `"none"` if neither could be fitted).
+was used (or `"none"` if neither could be fitted). With `group`, both
+also include a column named after the `group` variable.
 
 ## Details
 
@@ -451,6 +470,9 @@ smoothTrend(mydata, pollutant = "nox")
 # trend plot by each of 8 wind sectors
 if (FALSE) { # \dontrun{
 smoothTrend(mydata, pollutant = "o3", type = "wd", ylab = "o3 (ppb)")
+
+# separate trends for weekdays and weekends in the same panel
+smoothTrend(mydata, pollutant = "nox", group = "weekend")
 
 # several pollutants, no plotting symbol
 smoothTrend(mydata, pollutant = c("no2", "o3", "pm10", "pm25"), shape = NA)
