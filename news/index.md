@@ -42,6 +42,10 @@
   `counts`, like
   [`rollingMean()`](https://openair-project.github.io/openair/reference/rollingMean.md).
 
+- [`TheilSen()`](https://openair-project.github.io/openair/reference/TheilSen.md)
+  gives an error when there are too few data, rather than returning
+  `NULL`.
+
 ### New Features
 
 - Polar plots
@@ -170,6 +174,22 @@
   [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) treat
   them as separate data frames. Several pollutants are now shown in the
   order given, rather than alphabetically.
+
+- [`TheilSen()`](https://openair-project.github.io/openair/reference/TheilSen.md)
+  behaves more like
+  [`smoothTrend()`](https://openair-project.github.io/openair/reference/smoothTrend.md):
+
+  - Supplying `percentile` sets `statistic = "percentile"`, and
+    `statistic` accepts anything
+    [`timeAverage()`](https://openair-project.github.io/openair/reference/timeAverage.md)
+    does.
+  - `silent` is deprecated in favour of `progress`, which also hides the
+    bootstrap progress bar.
+  - Panels with too few data for a trend (fewer than 6 values) give a
+    warning naming them.
+  - The returned data name the pollutant in a `variable` column.
+  - No x-axis label by default, and empty panels are dropped with two
+    `type`s.
 
 ### Bug Fixes
 

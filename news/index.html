@@ -68,6 +68,7 @@
 <li><p><code><a href="../reference/selectByDate.html">selectByDate()</a></code> no longer guesses the format of character dates. It accepts yyyy-mm-dd and dd/mm/yyyy, optionally with a time; use the new <code>format</code> argument for anything else.</p></li>
 <li><p><code><a href="../reference/splitByDate.html">splitByDate()</a></code> now labels partitions from <code>dates</code> by default, e.g., <code>"before 2003-01-01"</code>/<code>"after 2003-01-01"</code>. Use <code>labels = c("before", "after")</code> for the old behaviour.</p></li>
 <li><p><code><a href="../reference/rollingQuantile.html">rollingQuantile()</a></code> names its count column <code>n_&lt;pollutant&gt;</code> (e.g., <code>n_o3</code>) rather than <code>counts</code>, like <code><a href="../reference/rollingMean.html">rollingMean()</a></code>.</p></li>
+<li><p><code><a href="../reference/TheilSen.html">TheilSen()</a></code> gives an error when there are too few data, rather than returning <code>NULL</code>.</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="new-features-development-version">New Features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
@@ -100,6 +101,15 @@
 <li><p><code><a href="../reference/conditionalEval.html">conditionalEval()</a></code>’s <code>col.var</code> accepts <code><a href="../reference/colourOpts.html">colourOpts()</a></code>.</p></li>
 <li><p><code><a href="../reference/modStats.html">modStats()</a></code> matches <code>statistic</code> case-insensitively, passes <code>method</code> (e.g., <code>"spearman"</code>) to <code><a href="https://rdrr.io/r/stats/cor.test.html" class="external-link">cor.test()</a></code> for <code>r</code>, and documents each statistic’s formula.</p></li>
 <li><p><code><a href="../reference/smoothTrend.html">smoothTrend()</a></code> gains <code>group</code>, to fit a trend for each group in the same panel (with a single <code>pollutant</code> and <code>percentile</code>), and <code>key.title</code>. Its returned <code>data</code> now lists its <code>subsets</code> (<code>"data"</code> and <code>"fit"</code>), so <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code>results()</code> and <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> treat them as separate data frames. Several pollutants are now shown in the order given, rather than alphabetically.</p></li>
+<li>
+<p><code><a href="../reference/TheilSen.html">TheilSen()</a></code> behaves more like <code><a href="../reference/smoothTrend.html">smoothTrend()</a></code>:</p>
+<ul><li>Supplying <code>percentile</code> sets <code>statistic = "percentile"</code>, and <code>statistic</code> accepts anything <code><a href="../reference/timeAverage.html">timeAverage()</a></code> does.</li>
+<li>
+<code>silent</code> is deprecated in favour of <code>progress</code>, which also hides the bootstrap progress bar.</li>
+<li>Panels with too few data for a trend (fewer than 6 values) give a warning naming them.</li>
+<li>The returned data name the pollutant in a <code>variable</code> column.</li>
+<li>No x-axis label by default, and empty panels are dropped with two <code>type</code>s.</li>
+</ul></li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>

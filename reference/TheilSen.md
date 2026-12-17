@@ -38,7 +38,7 @@ TheilSen(
   date.breaks = 7,
   date.format = NULL,
   plot = TRUE,
-  silent = FALSE,
+  progress = TRUE,
   ...
 )
 ```
@@ -107,15 +107,15 @@ TheilSen(
 
 - statistic:
 
-  Statistic used for calculating monthly values. Default is `"mean"`,
-  but can also be `"percentile"`. See
+  Statistic used for calculating the averaged (by default, monthly)
+  values. Default is `"mean"`; any statistic accepted by
   [`timeAverage()`](https://openair-project.github.io/openair/reference/timeAverage.md)
-  for more details.
+  can be used (e.g., `"median"`, `"max"` or `"percentile"`).
 
 - percentile:
 
-  Single percentile value to use if `statistic = "percentile"` is
-  chosen.
+  Single percentile value to use with `statistic = "percentile"`.
+  Supplying `percentile` sets `statistic = "percentile"` automatically.
 
 - data.thresh:
 
@@ -286,9 +286,11 @@ TheilSen(
   plot is required to appear later (e.g., later in a Quarto document, or
   to be saved to a file).
 
-- silent:
+- progress:
 
-  When `FALSE` the function will give updates on trend-fitting progress.
+  Show progress bars while the data are averaged and the trends are
+  bootstrapped? Defaults to `TRUE`. Replaces the deprecated `silent`
+  argument (`silent = TRUE` is equivalent to `progress = FALSE`).
 
 - ...:
 

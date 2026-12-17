@@ -102,7 +102,7 @@ day of the week or a certain time of day are unexpected.</p>
 <span>  date.breaks <span class="op">=</span> <span class="fl">7</span>,</span>
 <span>  date.format <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  plot <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  silent <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  progress <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -160,13 +160,14 @@ December is considered as belonging to winter of the following year.</p></dd>
 
 
 <dt id="arg-statistic">statistic<a class="anchor" aria-label="anchor" href="#arg-statistic"></a></dt>
-<dd><p>Statistic used for calculating monthly values. Default is
-<code>"mean"</code>, but can also be <code>"percentile"</code>. See <code><a href="timeAverage.html">timeAverage()</a></code> for
-more details.</p></dd>
+<dd><p>Statistic used for calculating the averaged (by default,
+monthly) values. Default is <code>"mean"</code>; any statistic accepted by
+<code><a href="timeAverage.html">timeAverage()</a></code> can be used (e.g., <code>"median"</code>, <code>"max"</code> or <code>"percentile"</code>).</p></dd>
 
 
 <dt id="arg-percentile">percentile<a class="anchor" aria-label="anchor" href="#arg-percentile"></a></dt>
-<dd><p>Single percentile value to use if <code>statistic = "percentile"</code> is chosen.</p></dd>
+<dd><p>Single percentile value to use with <code>statistic = "percentile"</code>. Supplying <code>percentile</code> sets <code>statistic = "percentile"</code>
+automatically.</p></dd>
 
 
 <dt id="arg-data-thresh">data.thresh<a class="anchor" aria-label="anchor" href="#arg-data-thresh"></a></dt>
@@ -319,9 +320,10 @@ required to appear later (e.g., later in a Quarto document, or to be saved
 to a file).</p></dd>
 
 
-<dt id="arg-silent">silent<a class="anchor" aria-label="anchor" href="#arg-silent"></a></dt>
-<dd><p>When <code>FALSE</code> the function will give updates on trend-fitting
-progress.</p></dd>
+<dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
+<dd><p>Show progress bars while the data are averaged and the
+trends are bootstrapped? Defaults to <code>TRUE</code>. Replaces the deprecated
+<code>silent</code> argument (<code>silent = TRUE</code> is equivalent to <code>progress = FALSE</code>).</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
