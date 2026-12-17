@@ -57,12 +57,13 @@
 #'   the data are split up into spring: March, April, May etc. Note that
 #'   December is considered as belonging to winter of the following year.
 #'
-#' @param statistic Statistic used for calculating monthly values. Default is
-#'   `"mean"`, but can also be `"percentile"`. See [timeAverage()] for
-#'   more details.
+#' @param statistic Statistic used for calculating the averaged (by default,
+#'   monthly) values. Default is `"mean"`; any statistic accepted by
+#'   [timeAverage()] can be used (e.g., `"median"`, `"max"` or `"percentile"`).
 #'
-#' @param percentile Single percentile value to use if `statistic =
-#'   "percentile"` is chosen.
+#' @param percentile Single percentile value to use with `statistic =
+#'   "percentile"`. Supplying `percentile` sets `statistic = "percentile"`
+#'   automatically.
 #'
 #' @param data.thresh The data capture threshold to use (%) when aggregating the
 #'   data using `avg.time`. A value of zero means that all available data will
@@ -118,8 +119,9 @@
 #'   differences in the %/yr trend estimate therefore, depending on whether
 #'   monthly or annual values are considered.
 #'
-#' @param silent When `FALSE` the function will give updates on trend-fitting
-#'   progress.
+#' @param progress Show progress bars while the data are averaged and the
+#'   trends are bootstrapped? Defaults to `TRUE`. Replaces the deprecated
+#'   `silent` argument (`silent = TRUE` is equivalent to `progress = FALSE`).
 #'
 #' @export TheilSen
 #'
@@ -201,7 +203,7 @@ TheilSen <- function(
   date.breaks = 7,
   date.format = NULL,
   plot = TRUE,
-  silent = FALSE,
+  progress = TRUE,
   ...
 ) {
   # no conditioning is NULL ("default" is accepted for compatibility)
@@ -221,6 +223,14 @@ TheilSen <- function(
     deseason <- FALSE
   }
 
+  # supplying a percentile sets the statistic
+  if (!missing(percentile) && statistic != "percentile") {
+    cli::cli_inform(
+      "{.arg percentile} provided ({.val {percentile}}); setting {.arg statistic} to {.val percentile}."
+    )
+    statistic <- "percentile"
+  }
+
   if (length(cols) == 1 && cols == "greyscale") {
     trend$col <- c("black", "black")
     data.col <- "darkgrey"
@@ -231,6 +241,25 @@ TheilSen <- function(
 
   # extra.args setup
   extra.args <- capture_dots(...)
+
+  # `silent` has been replaced by `progress`, in line with smoothTrend()
+  if ("silent" %in% names(extra.args)) {
+    deprecate_arg("3.3.0", "silent", with = "progress")
+    if (missing(progress)) {
+      progress <- !isTRUE(extra.args$silent)
+    }
+    extra.args$silent <- NULL
+  }
+
+  # "variable" names the pollutant in the returned data, as in smoothTrend(),
+  # so move a `type` column of that name out of the way
+  if ("variable" %in% type) {
+    mydata <- dplyr::rename(mydata, theVar = "variable")
+    type[type == "variable"] <- "theVar"
+  }
+
+  # all variables the data are split by
+  vars <- c(type, "variable")
 
   # 2. Time Interval & Data Preparation
   interval <- find_time_interval(mydata$date)
@@ -260,31 +289,37 @@ TheilSen <- function(
     percentile = percentile,
     data.thresh = data.thresh,
     interval = interval,
-    progress = !silent
+    progress = progress
   )
 
+  # `variable` names the series of each trend, as in smoothTrend()
+  mydata$variable <- factor(pollutant)
+
   # 3. Calculate Theil-Sen statistics (Bootstrap)
+  # NB: calculated outside of mutate() so that any warnings aren't wrapped
   split.data <- mydata |>
-    dplyr::group_by(dplyr::across(dplyr::all_of(type))) |>
+    dplyr::group_by(dplyr::across(dplyr::all_of(vars))) |>
     tidyr::nest() |>
-    dplyr::mutate(
-      data = purrr::map(
-        .data$data,
-        process_theilsen_subset,
-        pollutant = pollutant,
-        avg.time = avg.time,
-        deseason = deseason,
-        alpha = alpha,
-        autocor = autocor,
-        silent = silent,
-        .progress = "Taking Bootstrap Samples"
-      )
-    ) |>
-    tidyr::unnest(cols = c("data")) |>
     dplyr::ungroup()
+  split.data$data <- purrr::map(
+    split.data$data,
+    process_theilsen_subset,
+    pollutant = pollutant,
+    avg.time = avg.time,
+    deseason = deseason,
+    alpha = alpha,
+    autocor = autocor,
+    .progress = if (progress) "Taking Bootstrap Samples" else FALSE
+  )
+  split.data <- tidyr::unnest(split.data, cols = c("data"))
 
   if (nrow(split.data) < 2) {
-    return(NULL)
+    cli::cli_abort(
+      c(
+        "x" = "There are too few data to calculate a trend.",
+        "i" = "After averaging to {.val {avg.time}}, fewer than 2 values remain."
+      )
+    )
   }
 
   split.data <- dplyr::mutate(
@@ -297,17 +332,20 @@ TheilSen <- function(
     upper = 365 * .data$upper.b
   )
 
+  # tell the user (once) about any panels with too few data for a trend
+  warn_theilsen_no_trend(split.data, vars)
+
   # 4. Aggregate Results & Calculate Percentage Trends
   res2 <- dplyr::summarise(
     split.data,
     dplyr::across(dplyr::everything(), ~ mean(.x, na.rm = TRUE)),
-    .by = dplyr::all_of(c(type, "p.stars"))
+    .by = dplyr::all_of(c(vars, "p.stars"))
   ) |>
     tidyr::drop_na()
 
-  percent_data <- add_percentage_change(split.data, type)
-  split.data <- join_by_type(dplyr::left_join, split.data, percent_data, type)
-  res2 <- join_by_type(dplyr::left_join, res2, percent_data, type)
+  percent_data <- add_percentage_change(split.data, vars)
+  split.data <- join_by_type(dplyr::left_join, split.data, percent_data, vars)
+  res2 <- join_by_type(dplyr::left_join, res2, percent_data, vars)
 
   # 5. Build and output plot
   thePlot <- build_theilsen_plot(
@@ -354,8 +392,7 @@ process_theilsen_subset <- function(
   avg.time,
   deseason,
   alpha,
-  autocor,
-  silent
+  autocor
 ) {
   if (all(is.na(mydata[[pollutant]]))) {
     return(data.frame(
@@ -444,10 +481,33 @@ process_theilsen_subset <- function(
     results$date,
     results$conc,
     alpha,
-    autocor,
-    silent = silent
+    autocor
   )
   dplyr::full_join(all.results, MKresults, by = "date")
+}
+
+# Warn once about any panels with too few data for a trend
+warn_theilsen_no_trend <- function(split.data, vars) {
+  no_trend <- split.data |>
+    dplyr::summarise(none = all(is.na(.data$b)), .by = dplyr::all_of(vars)) |>
+    dplyr::filter(.data$none)
+
+  if (nrow(no_trend) == 0) {
+    return(invisible())
+  }
+
+  # name panels by their type and series, as smoothTrend() does
+  panels <- no_trend |>
+    dplyr::select(dplyr::all_of(vars)) |>
+    dplyr::mutate(dplyr::across(dplyr::everything(), as.character)) |>
+    purrr::pmap_chr(\(...) paste(c(...), collapse = ", "))
+
+  cli::cli_warn(
+    c(
+      "!" = "Too few data to calculate a trend for {length(panels)} panel{?s}: {.val {panels}}.",
+      "i" = "A trend needs at least 6 averaged values."
+    )
+  )
 }
 
 # Add percentage change per year
@@ -500,14 +560,13 @@ pct_per_year <- function(slope, intercept, date_start, date_end) {
 }
 
 # Function to calculate Theil-Sen slope estimates, confidence intervals, and p values
-mk_stats <- function(x, y, alpha, autocor, silent) {
+mk_stats <- function(x, y, alpha, autocor) {
   # Run the bootstrap regression on the RAW uncentered data
   estimates <- regci(
     as.numeric(x),
     y,
     alpha = alpha,
-    autocor = autocor,
-    pr = silent
+    autocor = autocor
   )$regci
   p <- estimates[2, 5]
 
@@ -666,7 +725,7 @@ build_theilsen_plot <- function(
       type,
       extra.args,
       auto.text = auto.text,
-      drop = FALSE
+      drop = TRUE
     ) +
     scale_x_openair_date(
       date.breaks = date.breaks,
@@ -678,7 +737,6 @@ build_theilsen_plot <- function(
     labs_openair(
       extra.args,
       auto.text,
-      x = "year",
       y = pollutant
     )
 }

@@ -31,7 +31,7 @@ TheilSen(
   date.breaks = 7,
   date.format = NULL,
   plot = TRUE,
-  silent = FALSE,
+  progress = TRUE,
   ...
 )
 }
@@ -78,11 +78,12 @@ that for \code{"year"}, six or more years are required. For \code{"season"}
 the data are split up into spring: March, April, May etc. Note that
 December is considered as belonging to winter of the following year.}
 
-\item{statistic}{Statistic used for calculating monthly values. Default is
-\code{"mean"}, but can also be \code{"percentile"}. See \code{\link[=timeAverage]{timeAverage()}} for
-more details.}
+\item{statistic}{Statistic used for calculating the averaged (by default,
+monthly) values. Default is \code{"mean"}; any statistic accepted by
+\code{\link[=timeAverage]{timeAverage()}} can be used (e.g., \code{"median"}, \code{"max"} or \code{"percentile"}).}
 
-\item{percentile}{Single percentile value to use if \code{statistic = "percentile"} is chosen.}
+\item{percentile}{Single percentile value to use with \code{statistic = "percentile"}. Supplying \code{percentile} sets \code{statistic = "percentile"}
+automatically.}
 
 \item{data.thresh}{The data capture threshold to use (\%) when aggregating the
 data using \code{avg.time}. A value of zero means that all available data will
@@ -201,8 +202,9 @@ This may be useful when the plot \emph{data} is of more interest, or the plot is
 required to appear later (e.g., later in a Quarto document, or to be saved
 to a file).}
 
-\item{silent}{When \code{FALSE} the function will give updates on trend-fitting
-progress.}
+\item{progress}{Show progress bars while the data are averaged and the
+trends are bootstrapped? Defaults to \code{TRUE}. Replaces the deprecated
+\code{silent} argument (\code{silent = TRUE} is equivalent to \code{progress = FALSE}).}
 
 \item{...}{Additional options are passed on to \code{\link[=cutData]{cutData()}} for \code{type} handling.
 Some additional arguments are also available, varying somewhat in different

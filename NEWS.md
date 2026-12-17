@@ -13,6 +13,8 @@
 
 - `rollingQuantile()` names its count column `n_<pollutant>` (e.g., `n_o3`) rather than `counts`, like `rollingMean()`.
 
+- `TheilSen()` gives an error when there are too few data, rather than returning `NULL`.
+
 ## New Features
 
 - Polar plots (`windRose()`, `pollutionRose()`, `polarPlot()`, `polarFreq()`, `percentileRose()`, `polarAnnulus()`, `polarCluster()`, `polarDiff()`) gain `compass.points`: `8` or `16` for intercardinal labels, `0` for none (#398).
@@ -54,6 +56,13 @@
 - `modStats()` matches `statistic` case-insensitively, passes `method` (e.g., `"spearman"`) to `cor.test()` for `r`, and documents each statistic's formula.
 
 - `smoothTrend()` gains `group`, to fit a trend for each group in the same panel (with a single `pollutant` and `percentile`), and `key.title`. Its returned `data` now lists its `subsets` (`"data"` and `"fit"`), so `print()`, `summary()`, `results()` and `as.data.frame()` treat them as separate data frames. Several pollutants are now shown in the order given, rather than alphabetically.
+
+- `TheilSen()` behaves more like `smoothTrend()`:
+  - Supplying `percentile` sets `statistic = "percentile"`, and `statistic` accepts anything `timeAverage()` does.
+  - `silent` is deprecated in favour of `progress`, which also hides the bootstrap progress bar.
+  - Panels with too few data for a trend (fewer than 6 values) give a warning naming them.
+  - The returned data name the pollutant in a `variable` column.
+  - No x-axis label by default, and empty panels are dropped with two `type`s.
 
 ## Bug Fixes
 

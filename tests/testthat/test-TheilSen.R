@@ -8,7 +8,7 @@ if (!identical(Sys.getenv("NOT_CRAN"), "true")) {
 dat <- selectByDate(mydata, year = 2001:2003)
 
 # Shared result — default settings
-ts_res <- TheilSen(dat, pollutant = "nox", plot = FALSE, silent = TRUE)
+ts_res <- TheilSen(dat, pollutant = "nox", plot = FALSE, progress = FALSE)
 
 # =============================================================================
 # Return value structure
@@ -68,12 +68,16 @@ test_that("main.data has one row per monthly average", {
 # =============================================================================
 
 test_that("avg.time = 'year' produces fewer rows in main.data than 'month'", {
-  ts_yr <- TheilSen(
-    dat,
-    pollutant = "nox",
-    avg.time = "year",
-    plot = FALSE,
-    silent = TRUE
+  # NB: three years are too few for a trend
+  expect_warning(
+    ts_yr <- TheilSen(
+      dat,
+      pollutant = "nox",
+      avg.time = "year",
+      plot = FALSE,
+      progress = FALSE
+    ),
+    "Too few data"
   )
   expect_lt(nrow(ts_yr$data$main.data), nrow(ts_res$data$main.data))
 })
@@ -88,7 +92,7 @@ test_that("slope.percent = TRUE adds slope.percent to res2", {
     pollutant = "nox",
     slope.percent = TRUE,
     plot = FALSE,
-    silent = TRUE
+    progress = FALSE
   )
   expect_true("slope.percent" %in% names(ts_pct$data$res2))
 })
@@ -103,7 +107,7 @@ test_that("type = 'season' produces four rows in res2", {
     pollutant = "nox",
     type = "season",
     plot = FALSE,
-    silent = TRUE
+    progress = FALSE
   )
   expect_equal(nrow(ts_s$data$res2), 4L)
   expect_true("season" %in% names(ts_s$data$res2))
@@ -120,7 +124,7 @@ test_that("invalid avg.time raises an error", {
       pollutant = "nox",
       avg.time = "week",
       plot = FALSE,
-      silent = TRUE
+      progress = FALSE
     ),
     regexp = "avg.time"
   )
@@ -138,7 +142,7 @@ test_that("deseason = TRUE warns for non-monthly avg.time", {
       deseason = TRUE,
       avg.time = "season",
       plot = FALSE,
-      silent = TRUE
+      progress = FALSE
     ),
     "monthly data"
   )
@@ -151,7 +155,7 @@ test_that("deseason = TRUE warns when there are too few data to deseason", {
       pollutant = "nox",
       deseason = TRUE,
       plot = FALSE,
-      silent = TRUE
+      progress = FALSE
     ),
     "2 years"
   )
@@ -169,7 +173,7 @@ test_that("imputed points follow `size`", {
     deseason = TRUE,
     size = 6,
     plot = FALSE,
-    silent = TRUE
+    progress = FALSE
   ))
   point_layers <- purrr::keep(
     ts_gap$plot$layers,
@@ -187,7 +191,78 @@ test_that("gaps in the data don't give 'removed rows' warnings when drawn", {
     lubridate::year(date) %in% 2001:2004,
     lubridate::year(date) != 2002
   )
-  ts_gap <- TheilSen(dat_gap, pollutant = "no2", plot = FALSE, silent = TRUE)
+  ts_gap <- TheilSen(dat_gap, pollutant = "no2", plot = FALSE, progress = FALSE)
   expect_equal(nrow(ts_gap$data$res2), 1L)
   expect_no_warning(ggplot2::ggplotGrob(ts_gap$plot))
+})
+
+# =============================================================================
+# Behaviour shared with smoothTrend()
+# =============================================================================
+
+test_that("`silent` is deprecated in favour of `progress`", {
+  lifecycle::expect_deprecated(
+    ts_silent <- TheilSen(dat, pollutant = "nox", silent = TRUE, plot = FALSE),
+    "`silent` argument of `TheilSen\\(\\)`"
+  )
+  expect_s3_class(ts_silent, "openair")
+})
+
+test_that("supplying percentile sets statistic", {
+  expect_message(
+    TheilSen(dat, pollutant = "nox", percentile = 95, plot = FALSE, progress = FALSE),
+    "percentile"
+  )
+})
+
+test_that("too few data give an error rather than NULL", {
+  expect_error(
+    TheilSen(
+      selectByDate(dat, year = 2001, month = 1),
+      pollutant = "nox",
+      plot = FALSE,
+      progress = FALSE
+    ),
+    "too few data"
+  )
+})
+
+test_that("panels with too few data for a trend give a warning", {
+  expect_warning(
+    TheilSen(
+      selectByDate(dat, year = 2001, month = 1:4),
+      pollutant = "nox",
+      plot = FALSE,
+      progress = FALSE
+    ),
+    "Too few data"
+  )
+})
+
+test_that("there is no x-axis label by default", {
+  expect_null(ts_res$plot$labels$x)
+})
+
+test_that("the series are returned in `variable`, as in smoothTrend()", {
+  expect_equal(unique(as.character(ts_res$data$main.data$variable)), "nox")
+  expect_equal(unique(as.character(ts_res$data$res2$variable)), "nox")
+})
+
+test_that("the deseason warning isn't wrapped by dplyr", {
+  w <- character()
+  withCallingHandlers(
+    TheilSen(
+      selectByDate(dat, year = 2001:2002),
+      pollutant = "o3",
+      deseason = TRUE,
+      plot = FALSE,
+      progress = FALSE
+    ),
+    warning = \(cnd) {
+      w <<- c(w, conditionMessage(cnd))
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_true(any(grepl("not been deseasonalised", w)))
+  expect_false(any(grepl("mutate", w)))
 })
