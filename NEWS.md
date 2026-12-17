@@ -13,9 +13,9 @@
 
 - `rollingQuantile()` names its count column `n_<pollutant>` (e.g., `n_o3`) rather than `counts`, like `rollingMean()`.
 
-- `TheilSen()` gives an error when there are too few data, rather than returning `NULL`.
-
 - `smoothTrend()` and `TheilSen()` now share one argument order: data and grouping first (`pollutant`, `type`, `group`), then averaging (`avg.time`, `statistic`, `percentile`, `data.thresh`, `deseason`), then the model, then plot styling. Arguments passed by position after `pollutant` (e.g., `TheilSen(mydata, "nox", TRUE)` for `deseason`) need naming. `TheilSen()`'s default plot also looks different; see New Features.
+
+- `TheilSen()` gives an error when there are too few data, rather than returning `NULL`.
 
 ## New Features
 
@@ -1004,6 +1004,7 @@
 - NEW `importEurope` to provide access to some the data from the
   `saqgetr` package.
 
+
 ## openair 2.6-6
 
 - fix bug in `TheilSen` when no missing data and `deseason = TRUE`
@@ -1233,6 +1234,7 @@ supplied)
 - refine check on DST
 - Always report data capture % in `aqStats`
 
+
 # openair 1.6 
 
 - Don't force integer results for `importAURN`
@@ -1438,6 +1440,7 @@ not)
 	changes
 *	Allow method = "density" in `trajLevel`
 
+
 # openair 0.8-0 
 
 *	make sure missing dates are plotted properly in `scatterPlot`
@@ -1541,6 +1544,7 @@ not)
 *	Allow better annotation of `calendarPlot` - highlight values
 	above/below a certain threshold.
 
+
 # openair 0.5-25 
 
 *	Fix bug when type = "wd" - would add missing data to north
@@ -1584,6 +1588,7 @@ not)
 
 # openair 0.5-17 
 
+
 *	Update to [IN DEVELOPMENT] GoogleMapsPlot.
         (1 lat,lon default handling)
 
@@ -1599,6 +1604,7 @@ not)
 *	Add vector averaging option to `timeAverage` for wind speed.
 
 # openair 0.5-14 
+
 
 - NEW FUNCTION polarCluster for undertaking k-means clustering of
 bivariate polar plots
@@ -1809,6 +1815,7 @@ bivariate polar plots
 
 # openair 0.4-12 
 
+
 *	Added y.relation option to `smoothTrend` and MannKendall to
          allow flexible y-scales.
 *	NEW FUNCTION '`percentileRose`' for flexible plotting of
@@ -1824,12 +1831,15 @@ bivariate polar plots
 *	 Removed dependency of date for polar functions where
          time-based types are not required.
 
+
 # openair 0.4-11 
+
 
 *	More consistent use of strips in default plot (remove them)
 *	Add percentage units to `windRose` and `pollutionRose` on radial scale
 
 # openair 0.4-10 
+
 
 *	Fixed `calendarPlot` main/quickText handling.
 *	Fixed `calendarPlot` first day of month error.
@@ -1845,10 +1855,12 @@ bivariate polar plots
 *	Added new cutData type option 'daylight', enabled using new function
 	cutDaylight.
 
+
 # openair 0.4-7 
 
 *     Added new function conditionalQuantile for model
       evaluation purposes.
 *     Fixed `importAURN` to account for a change in web domain
       address at AEA.
+
 
