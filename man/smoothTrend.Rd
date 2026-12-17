@@ -17,10 +17,12 @@ smoothTrend(
   n = 200,
   autocor = FALSE,
   type = NULL,
+  group = NULL,
   cols = "brewer1",
   theme = "default",
   ref.x = NULL,
   ref.y = NULL,
+  key.title = NULL,
   key.columns = NULL,
   key.rows = NULL,
   key.position = "bottom",
@@ -147,6 +149,14 @@ possible pollutant source is active or not).
 Most \code{openair} plotting functions can take two \code{type} arguments. If two are
 given, the first is used for the columns and the second for the rows.}
 
+\item{group}{The grouping variable to use, if any. Setting this to a
+variable in the data frame fits and plots a separate trend for each group in
+the same panel, in different colours. If set to a variable that is a
+character or factor, those categories or factor levels will be used
+directly. If set to a numeric variable, it will split that variable in to
+quantiles. \code{group} can only be used with a single \code{pollutant} and
+\code{percentile}.}
+
 \item{cols}{Colours to use for plotting. Can be a pre-set palette (e.g.,
 \code{"turbo"}, \code{"viridis"}, \code{"tol"}, \code{"Dark2"}, etc.) or a user-defined vector
 of R colours (e.g., \code{c("yellow", "green", "blue", "black")} - see
@@ -194,6 +204,9 @@ details.}
 intercepts to draw lines, or a list such as that provided by \code{\link[=refOpts]{refOpts()}} to
 customise the colour/width/type/etc. of each line. See \code{\link[=refOpts]{refOpts()}} for more
 details.}
+
+\item{key.title}{Used to set the title of the legend. The legend title is
+passed to \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.}
 
 \item{key.columns, key.rows}{Number of columns or rows to be used in a
 categorical legend. With many categories a single column or row can make
@@ -283,7 +296,8 @@ deseasonalised) values that are plotted, with an \code{imputed} column flagging
 gap-filled values; and \code{fit}, the fitted trend (\code{pred}) and its confidence
 interval (\code{lower}, \code{upper}), with a \code{method} column recording whether a
 \code{"gam"} or \code{"loess"} smooth was used (or \code{"none"} if neither could be
-fitted).
+fitted). With \code{group}, both also include a column named after the \code{group}
+variable.
 }
 \description{
 Use non-parametric methods to calculate time series trends
@@ -316,6 +330,9 @@ smoothTrend(mydata, pollutant = "nox")
 # trend plot by each of 8 wind sectors
 \dontrun{
 smoothTrend(mydata, pollutant = "o3", type = "wd", ylab = "o3 (ppb)")
+
+# separate trends for weekdays and weekends in the same panel
+smoothTrend(mydata, pollutant = "nox", group = "weekend")
 
 # several pollutants, no plotting symbol
 smoothTrend(mydata, pollutant = c("no2", "o3", "pm10", "pm25"), shape = NA)

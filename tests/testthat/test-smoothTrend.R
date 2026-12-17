@@ -187,6 +187,20 @@ test_that("deseason = TRUE warns (not errors) for avg.time = 'year'", {
   expect_true(any(grepl("not been deseasonalised", warnings)))
 })
 
+test_that("deseason = TRUE warns (not errors) for avg.time = 'season'", {
+  warnings <- testthat::capture_warnings(
+    smoothTrend(
+      dat,
+      pollutant = "nox",
+      deseason = TRUE,
+      avg.time = "season",
+      plot = FALSE,
+      progress = FALSE
+    )
+  )
+  expect_true(any(grepl("not been deseasonalised", warnings)))
+})
+
 test_that("deseason = TRUE warns when there are too few data to deseason", {
   expect_warning(
     smoothTrend(
@@ -295,4 +309,67 @@ test_that("NA months (e.g., type = 'season') don't warn when drawn", {
 
 test_that("fitted dates keep the data's timezone", {
   expect_equal(attr(st$data$fit$date, "tzone"), "GMT")
+})
+
+# --- group ---------------------------------------------------------------------
+
+test_that("group fits a separate trend for each group", {
+  st_grp <- smoothTrend(
+    dat,
+    pollutant = "nox",
+    group = "weekend",
+    plot = FALSE,
+    progress = FALSE
+  )
+  expect_setequal(
+    as.character(unique(st_grp$data$data$variable)),
+    c("weekday", "weekend")
+  )
+  expect_setequal(
+    as.character(unique(st_grp$data$fit$variable)),
+    c("weekday", "weekend")
+  )
+  expect_true("weekend" %in% names(st_grp$data$data))
+  expect_true("weekend" %in% names(st_grp$data$fit))
+  # one colour per group
+  cols <- ggplot2::layer_data(st_grp$plot, 2)$colour
+  expect_length(unique(cols), 2L)
+})
+
+test_that("group needs a single pollutant and can't also be a type", {
+  expect_error(
+    smoothTrend(dat, c("nox", "no2"), group = "weekend", plot = FALSE),
+    "single"
+  )
+  expect_error(
+    smoothTrend(dat, "nox", type = "weekend", group = "weekend", plot = FALSE),
+    "also used in"
+  )
+})
+
+test_that("pollutants are shown in the order given", {
+  st_ord <- smoothTrend(
+    dat,
+    pollutant = c("o3", "nox"),
+    plot = FALSE,
+    progress = FALSE
+  )
+  expect_equal(levels(st_ord$data$data$variable), c("o3", "nox"))
+})
+
+test_that("key.title sets the legend title", {
+  st_kt <- smoothTrend(
+    dat,
+    pollutant = c("nox", "no2"),
+    key.title = "pollutant",
+    auto.text = FALSE,
+    plot = FALSE,
+    progress = FALSE
+  )
+  expect_equal(st_kt$plot$labels$colour, "pollutant")
+})
+
+test_that("the data and fit are returned as subsets", {
+  expect_equal(st$data$subsets, c("data", "fit"))
+  expect_equal(nrow(as.data.frame(st, subset = "fit")), nrow(st$data$fit))
 })

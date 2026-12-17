@@ -53,6 +53,8 @@
 
 - `modStats()` matches `statistic` case-insensitively, passes `method` (e.g., `"spearman"`) to `cor.test()` for `r`, and documents each statistic's formula.
 
+- `smoothTrend()` gains `group`, to fit a trend for each group in the same panel (with a single `pollutant` and `percentile`), and `key.title`. Its returned `data` now lists its `subsets` (`"data"` and `"fit"`), so `print()`, `summary()`, `results()` and `as.data.frame()` treat them as separate data frames. Several pollutants are now shown in the order given, rather than alphabetically.
+
 ## Bug Fixes
 
 ### Across functions
