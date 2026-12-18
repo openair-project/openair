@@ -322,7 +322,11 @@ polarCluster <-
         shape = 15,
         show.legend = TRUE
       ) +
-      coord_radial_openair(r.axis.inside = angle.scale) +
+      ggplot2::ggproto(
+        NULL,
+        ggplot2::coord_radial(r.axis.inside = angle.scale),
+        inner_radius = c(0, 1) * 0.475
+      ) +
       scale_x_compass(points = compass.points) +
       ggplot2::scale_y_continuous(
         limits = range(pretty(results.grid$x, 6)),

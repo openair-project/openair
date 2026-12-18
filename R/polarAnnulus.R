@@ -607,7 +607,15 @@ polarAnnulus <-
         na.rm = TRUE,
         show.legend = TRUE
       ) +
-      coord_radial_openair(offset, r.axis.inside = angle.scale, clip = "off") +
+      ggplot2::ggproto(
+        NULL,
+        ggplot2::coord_radial(
+          inner.radius = offset / 100,
+          r.axis.inside = angle.scale,
+          clip = "off"
+        ),
+        inner_radius = c(offset / 100, 1) * 0.475
+      ) +
       scale_x_compass(points = compass.points) +
       theme_openair(
         theme = theme,
