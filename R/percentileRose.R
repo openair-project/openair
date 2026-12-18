@@ -508,11 +508,7 @@ percentileRose <- function(
     ggplot2::ggplot(
       ggplot2::aes(x = .data[["wd"]], y = .data[["pollutant"]])
     ) +
-    ggplot2::ggproto(
-      NULL,
-      ggplot2::coord_radial(r.axis.inside = angle.scale),
-      inner_radius = c(offset / 100, 1) * 0.475
-    ) +
+    coord_radial_openair(offset, r.axis.inside = angle.scale) +
     scale_x_compass(points = compass.points) +
     ggplot2::scale_y_continuous(
       expand = ggplot2::expansion(c(0, 0.1)),

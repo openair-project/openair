@@ -270,15 +270,11 @@ polarFreq <- function(
       colour = border.col,
       show.legend = TRUE
     ) +
-    ggplot2::ggproto(
-      NULL,
-      ggplot2::coord_radial(
-        clip = "on",
-        r.axis.inside = angle.scale,
-        rlim = c(NA, max.ws),
-        inner.radius = offset / 100
-      ),
-      inner_radius = c(offset / 100, 1) * 0.475
+    coord_radial_openair(
+      offset,
+      clip = "on",
+      r.axis.inside = angle.scale,
+      rlim = c(NA, max.ws)
     ) +
     scale_x_compass(points = compass.points) +
     ggplot2::scale_y_continuous(

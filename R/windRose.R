@@ -494,15 +494,11 @@ windRose <- function(
         linewidth = 0.8,
         inherit.aes = FALSE
       ) +
-      ggplot2::ggproto(
-        NULL,
-        ggplot2::coord_radial(
-          inner.radius = offset / 100,
-          r.axis.inside = angle.scale,
-          rlim = c(0, total_r),
-          clip = "off"
-        ),
-        inner_radius = c(offset / 100, 1) * 0.475
+      coord_radial_openair(
+        offset,
+        r.axis.inside = angle.scale,
+        rlim = c(0, total_r),
+        clip = "off"
       ) +
       ggplot2::scale_y_continuous(
         limits = c(0, total_r),
@@ -818,15 +814,11 @@ windRose <- function(
         linewidth = 0.25
       )
     ) +
-    ggplot2::ggproto(
-      NULL,
-      ggplot2::coord_radial(
-        inner.radius = offset / 100,
-        r.axis.inside = angle.scale,
-        rlim = c(0, max.freq),
-        clip = "off"
-      ),
-      inner_radius = c(offset / 100, 1) * 0.475
+    coord_radial_openair(
+      offset,
+      r.axis.inside = angle.scale,
+      rlim = c(0, max.freq),
+      clip = "off"
     ) +
     ggplot2::scale_y_continuous(
       expand = ggplot2::expansion(if (normalise) c(0, 0) else c(0, 0.1)),
