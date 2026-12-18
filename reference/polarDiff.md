@@ -401,10 +401,12 @@ polarDiff(
         designed for reports and publication-style figures, particularly
         where a calmer appearance improves readability.
 
-      - `"print"`, a strictly greyscale theme optimised for
-        black-and-white reproduction, with stronger structural elements
-        such as clearer gridlines and axis definitions to ensure good
-        contrast and readability in printed or photocopied outputs.
+      - `"print"`, a greyscale theme optimised for black-and-white
+        reproduction, with stronger structural elements such as clearer
+        gridlines and axis definitions to ensure good contrast and
+        readability in printed or photocopied outputs. Diverging scales
+        (e.g., in `polarDiff()`) are the one exception, using red for
+        positive values so the sign stays readable.
 
       Please note that if a global theme is set with
       [`ggplot2::theme_set()`](https://ggplot2.tidyverse.org/reference/get_theme.html)
@@ -502,7 +504,10 @@ another, or two co-located instruments.
 
 The analysis works by calculating the polar plot surface for the
 `before` and `after` periods and then subtracting the `before` surface
-from the `after` surface.
+from the `after` surface. Options that control how a surface is
+calculated (e.g., `statistic`, `k`, `min.bin`) apply to the `before` and
+`after` surfaces; options that control its appearance (e.g., `theme`,
+`breaks`, `key.position`) apply to the plot of the difference.
 
 ## See also
 

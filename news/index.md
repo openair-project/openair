@@ -60,6 +60,14 @@
   gain `compass.points`: `8` or `16` for intercardinal labels, `0` for
   none ([\#398](https://github.com/openair-project/openair/issues/398)).
 
+- The built-in `theme`s now set diverging colour scales, used by
+  [`polarDiff()`](https://openair-project.github.io/openair/reference/polarDiff.md),
+  [`windRose()`](https://openair-project.github.io/openair/reference/windRose.md)
+  with `ws2`/`wd2`,
+  [`corPlot()`](https://openair-project.github.io/openair/reference/corPlot.md)
+  and `trajLevel(statistic = "difference")`: `"modern"` red-blue,
+  `"dark"` berlin, `"soft"` purple-orange and `"print"` grey-red.
+
 - [`variationPlot()`](https://openair-project.github.io/openair/reference/variationPlot.md)
   and
   [`timeVariation()`](https://openair-project.github.io/openair/reference/timeVariation.md)
@@ -339,9 +347,9 @@
     an invalid `resolution` errors.
 
 - [`polarDiff()`](https://openair-project.github.io/openair/reference/polarDiff.md)
-  errors on more than one `type`, passes all label arguments to
-  [`polarPlot()`](https://openair-project.github.io/openair/reference/polarPlot.md),
-  and works with `breaks` (previously an obscure error).
+  errors on more than one `type`, passes all label and display options
+  (e.g., `theme`, `key.columns`, `col.na`) to the difference plot, and
+  works with `breaks` (previously an obscure error).
   [`polarCluster()`](https://openair-project.github.io/openair/reference/polarCluster.md)
   checks `key.position` before clustering.
 

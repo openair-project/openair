@@ -155,10 +155,14 @@ conditionalEval(
     for reports and publication-style figures, particularly where a
     calmer appearance improves readability.
 
-  - `"print"`, a strictly greyscale theme optimised for black-and-white
+  - `"print"`, a greyscale theme optimised for black-and-white
     reproduction, with stronger structural elements such as clearer
     gridlines and axis definitions to ensure good contrast and
-    readability in printed or photocopied outputs.
+    readability in printed or photocopied outputs. Diverging scales
+    (e.g., in
+    [`polarDiff()`](https://openair-project.github.io/openair/reference/polarDiff.md))
+    are the one exception, using red for positive values so the sign
+    stays readable.
 
   Please note that if a global theme is set with
   [`ggplot2::theme_set()`](https://ggplot2.tidyverse.org/reference/get_theme.html)

@@ -197,10 +197,11 @@ dashboards and reports.</p></li>
 background tones, subtle gridlines, and gently desaturated colours,
 designed for reports and publication-style figures, particularly where a
 calmer appearance improves readability.</p></li>
-<li><p><code>"print"</code>, a strictly greyscale theme optimised for black-and-white
-reproduction, with stronger structural elements such as clearer gridlines
-and axis definitions to ensure good contrast and readability in printed or
-photocopied outputs.</p></li>
+<li><p><code>"print"</code>, a greyscale theme optimised for black-and-white reproduction,
+with stronger structural elements such as clearer gridlines and axis
+definitions to ensure good contrast and readability in printed or
+photocopied outputs. Diverging scales (e.g., in <code><a href="polarDiff.html">polarDiff()</a></code>) are the one
+exception, using red for positive values so the sign stays readable.</p></li>
 </ul><p>Please note that if a global theme is set with <code><a href="https://ggplot2.tidyverse.org/reference/get_theme.html" class="external-link">ggplot2::theme_set()</a></code> to
 anything other than the default <code><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">ggplot2::theme_grey()</a></code>, the selected
 openair theme will not be fully applied; instead, only minimal adjustments

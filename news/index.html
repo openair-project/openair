@@ -73,6 +73,7 @@
 <div class="section level3">
 <h3 id="new-features-development-version">New Features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
 <ul><li><p>Polar plots (<code><a href="../reference/windRose.html">windRose()</a></code>, <code><a href="../reference/pollutionRose.html">pollutionRose()</a></code>, <code><a href="../reference/polarPlot.html">polarPlot()</a></code>, <code><a href="../reference/polarFreq.html">polarFreq()</a></code>, <code><a href="../reference/percentileRose.html">percentileRose()</a></code>, <code><a href="../reference/polarAnnulus.html">polarAnnulus()</a></code>, <code><a href="../reference/polarCluster.html">polarCluster()</a></code>, <code><a href="../reference/polarDiff.html">polarDiff()</a></code>) gain <code>compass.points</code>: <code>8</code> or <code>16</code> for intercardinal labels, <code>0</code> for none (<a href="https://github.com/openair-project/openair/issues/398" class="external-link">#398</a>).</p></li>
+<li><p>The built-in <code>theme</code>s now set diverging colour scales, used by <code><a href="../reference/polarDiff.html">polarDiff()</a></code>, <code><a href="../reference/windRose.html">windRose()</a></code> with <code>ws2</code>/<code>wd2</code>, <code><a href="../reference/corPlot.html">corPlot()</a></code> and <code>trajLevel(statistic = "difference")</code>: <code>"modern"</code> red-blue, <code>"dark"</code> berlin, <code>"soft"</code> purple-orange and <code>"print"</code> grey-red.</p></li>
 <li><p><code><a href="../reference/variationPlot.html">variationPlot()</a></code> and <code><a href="../reference/timeVariation.html">timeVariation()</a></code> gain <code>windflow</code>, adding arrows of the vector-averaged wind to each point.</p></li>
 <li>
 <p><code>windflow</code> improvements:</p>
@@ -189,7 +190,7 @@
 <code>statistic = "cpf"</code> without <code>percentile</code> uses the 75th, as in <code><a href="../reference/polarPlot.html">polarPlot()</a></code>, rather than giving zero everywhere.</li>
 <li>A <code>type</code> with several pollutants is no longer silently ignored, and an invalid <code>resolution</code> errors.</li>
 </ul></li>
-<li><p><code><a href="../reference/polarDiff.html">polarDiff()</a></code> errors on more than one <code>type</code>, passes all label arguments to <code><a href="../reference/polarPlot.html">polarPlot()</a></code>, and works with <code>breaks</code> (previously an obscure error). <code><a href="../reference/polarCluster.html">polarCluster()</a></code> checks <code>key.position</code> before clustering.</p></li>
+<li><p><code><a href="../reference/polarDiff.html">polarDiff()</a></code> errors on more than one <code>type</code>, passes all label and display options (e.g., <code>theme</code>, <code>key.columns</code>, <code>col.na</code>) to the difference plot, and works with <code>breaks</code> (previously an obscure error). <code><a href="../reference/polarCluster.html">polarCluster()</a></code> checks <code>key.position</code> before clustering.</p></li>
 <li>
 <p><code><a href="../reference/polarFreq.html">polarFreq()</a></code>:</p>
 <ul><li>Wind speed bins are drawn in the right place; previously half a <code>ws.int</code> too far out.</li>

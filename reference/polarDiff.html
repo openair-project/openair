@@ -382,10 +382,11 @@ dashboards and reports.</p></li>
 background tones, subtle gridlines, and gently desaturated colours,
 designed for reports and publication-style figures, particularly where a
 calmer appearance improves readability.</p></li>
-<li><p><code>"print"</code>, a strictly greyscale theme optimised for black-and-white
-reproduction, with stronger structural elements such as clearer gridlines
-and axis definitions to ensure good contrast and readability in printed or
-photocopied outputs.</p></li>
+<li><p><code>"print"</code>, a greyscale theme optimised for black-and-white reproduction,
+with stronger structural elements such as clearer gridlines and axis
+definitions to ensure good contrast and readability in printed or
+photocopied outputs. Diverging scales (e.g., in <code>polarDiff()</code>) are the one
+exception, using red for positive values so the sign stays readable.</p></li>
 </ul><p>Please note that if a global theme is set with <code><a href="https://ggplot2.tidyverse.org/reference/get_theme.html" class="external-link">ggplot2::theme_set()</a></code> to
 anything other than the default <code><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">ggplot2::theme_grey()</a></code>, the selected
 openair theme will not be fully applied; instead, only minimal adjustments
@@ -461,7 +462,10 @@ pollutant. For example, data from two sites that are close to one another, or
 two co-located instruments.</p>
 <p>The analysis works by calculating the polar plot surface for the <code>before</code> and
 <code>after</code> periods and then subtracting the <code>before</code> surface from the <code>after</code>
-surface.</p>
+surface. Options that control how a surface is calculated (e.g., <code>statistic</code>,
+<code>k</code>, <code>min.bin</code>) apply to the <code>before</code> and <code>after</code> surfaces; options that
+control its appearance (e.g., <code>theme</code>, <code>breaks</code>, <code>key.position</code>) apply to the
+plot of the difference.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
