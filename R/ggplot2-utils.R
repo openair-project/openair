@@ -399,18 +399,6 @@ resolve_compass_points <- function(points) {
   points
 }
 
-# ggplot2 radial coordinates for polar plots. coord_radial() draws the circle
-# with a radius of 0.4 of the panel; openair enlarges it to 0.475 so the plot
-# fills the panel. `offset` is the radius of the central hole, as a percentage
-# of the outer radius. `...` is passed to coord_radial() (e.g., `rlim`, `clip`).
-coord_radial_openair <- function(offset = 0, ...) {
-  ggplot2::ggproto(
-    NULL,
-    ggplot2::coord_radial(...),
-    inner_radius = c(offset / 100, 1) * 0.475
-  )
-}
-
 # ggplot2 date/datetime x-axis scale using openair's `date.breaks` and
 # `date.format` arguments. `date.breaks` can be `NULL` (ggplot2 defaults), a
 # number (the approximate number of breaks) or a string giving the distance
