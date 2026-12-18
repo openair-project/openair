@@ -7,21 +7,22 @@
 smoothTrend(
   mydata,
   pollutant = "nox",
+  type = NULL,
+  group = NULL,
   avg.time = "month",
-  data.thresh = 0,
   statistic = "mean",
   percentile = NA,
-  k = NULL,
+  data.thresh = 0,
   deseason = FALSE,
+  k = NULL,
   simulate = FALSE,
   n = 200,
   autocor = FALSE,
-  type = NULL,
-  group = NULL,
-  cols = "brewer1",
-  theme = "default",
+  ci = TRUE,
   ref.x = NULL,
   ref.y = NULL,
+  cols = "brewer1",
+  theme = "default",
   key.title = NULL,
   key.columns = NULL,
   key.rows = NULL,
@@ -30,7 +31,6 @@ smoothTrend(
   date.breaks = 7,
   date.format = NULL,
   auto.text = TRUE,
-  ci = TRUE,
   progress = TRUE,
   plot = TRUE,
   key = NULL,
@@ -41,57 +41,9 @@ smoothTrend(
 \item{mydata}{A data frame of time series. Must include a \code{date} field and at
 least one variable to plot.}
 
-\item{pollutant}{Name of variable to plot. Two or more pollutants can be
-plotted, in which case a form like \code{pollutant = c("nox", "co")} should be
-used.}
-
-\item{avg.time}{The period the data are averaged to before the trend is
-fitted. Can be any \code{avg.time} accepted by \code{\link[=timeAverage]{timeAverage()}}, e.g., \code{"month"}
-(the default), \code{"season"} or \code{"year"}. Note that \code{deseason = TRUE}
-requires monthly data.}
-
-\item{data.thresh}{The data capture threshold to use (\%). A value of zero
-means that all available data will be used in a particular period
-regardless if of the number of values available. Conversely, a value of 100
-will mean that all data will need to be present for the average to be
-calculated, else it is recorded as \code{NA}. See also \code{interval}, \code{start.date}
-and \code{end.date} to see whether it is advisable to set these other options.}
-
-\item{statistic}{Statistic used for calculating the averaged (by default,
-monthly) values. Default is \code{"mean"}; any statistic accepted by
-\code{\link[=timeAverage]{timeAverage()}} can be used (e.g., \code{"median"}, \code{"max"} or \code{"percentile"}).}
-
-\item{percentile}{Percentile value(s) to use with \code{statistic = "percentile"}. Supplying \code{percentile} sets \code{statistic = "percentile"}
-automatically. Can be a vector of numbers e.g. \code{percentile = c(5, 50, 95)}
-will plot the 5th, 50th and 95th percentile values together on the same
-plot (only with a single \code{pollutant}).}
-
-\item{k}{The basis dimension of the smooth fitted by \code{\link[mgcv:gam]{mgcv::gam()}}, which
-sets the maximum flexibility ("wiggliness") of the trend. By default \code{k} is
-chosen by \code{mgcv} (10), and the amount of smoothing within that limit is
-optimised automatically. Setting a lower \code{k} forces a smoother trend. \code{k}
-must be smaller than the number of averaged values in each panel. If a GAM
-cannot be fitted (e.g., too few data for \code{k}), a loess smooth is used
-instead, with a warning.}
-
-\item{deseason}{Should the data be deseasonalised first? If \code{TRUE} the
-function \code{stl} is used (seasonal trend decomposition using loess). This
-requires monthly data (\code{avg.time = "month"}) and more than 2 years of it;
-with less, a warning is given and the data are not deseasonalised. Note
-that if \code{TRUE} missing data are first imputed using a linear regression by
-month because \code{stl} cannot handle missing data. In this case the plot shows
-where the missing data have been imputed as a grey filled circle.}
-
-\item{simulate}{Should bootstrap simulations (residual resampling) be used to
-estimate the confidence intervals of the trend? The default is \code{FALSE},
-which uses the standard errors of the GAM.}
-
-\item{n}{Number of bootstrap simulations if \code{simulate = TRUE}.}
-
-\item{autocor}{Should autocorrelation be considered in the trend uncertainty
-estimates? The default is \code{FALSE}. If \code{TRUE}, a block bootstrap is used,
-which generally increases the uncertainty of the trend estimate, sometimes
-by a large amount. Only used when \code{simulate = TRUE}.}
+\item{pollutant}{The name of the pollutant(s) to plot. Several pollutants,
+e.g., \code{pollutant = c("nox", "no2")}, are each given their own trend in the
+same panel.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
 before plotting. \code{NULL} (the default) produces a single panel using the
@@ -122,6 +74,65 @@ character or factor, those categories or factor levels will be used
 directly. If set to a numeric variable, it will split that variable in to
 quantiles. \code{group} can only be used with a single \code{pollutant} and
 \code{percentile}.}
+
+\item{avg.time}{The period the data are averaged to before the trend is
+fitted. Can be any \code{avg.time} accepted by \code{\link[=timeAverage]{timeAverage()}}, e.g., \code{"month"}
+(the default), \code{"season"} or \code{"year"}. Note that \code{deseason = TRUE}
+requires monthly data.}
+
+\item{statistic}{Statistic used for calculating the averaged (by default,
+monthly) values. Default is \code{"mean"}; any statistic accepted by
+\code{\link[=timeAverage]{timeAverage()}} can be used (e.g., \code{"median"}, \code{"max"} or \code{"percentile"}).}
+
+\item{percentile}{Percentile value(s) to use with \code{statistic = "percentile"}. Supplying \code{percentile} sets \code{statistic = "percentile"}
+automatically. Several values, e.g., \code{percentile = c(5, 50, 95)}, are each
+given their own trend in the same panel (only with a single \code{pollutant}).}
+
+\item{data.thresh}{The data capture threshold to use (\%) when averaging the
+data using \code{avg.time}. A value of zero means that all available data will be
+used in a particular period regardless of the number of values available.
+Conversely, a value of 100 will mean that all data will need to be present
+for the average to be calculated, else it is recorded as \code{NA}.}
+
+\item{deseason}{Should the data be deseasonalised first? If \code{TRUE} the
+function \code{stl} is used (seasonal trend decomposition using loess). This
+requires monthly data (\code{avg.time = "month"}) and more than 2 years of it;
+otherwise, a warning is given and the data are not deseasonalised. Note that
+if \code{TRUE} missing data are first imputed using a linear regression by month
+because \code{stl} cannot handle missing data. In this case the plot shows where
+the missing data have been imputed as a grey filled circle.}
+
+\item{k}{The basis dimension of the smooth fitted by \code{\link[mgcv:gam]{mgcv::gam()}}, which
+sets the maximum flexibility ("wiggliness") of the trend. By default \code{k} is
+chosen by \code{mgcv} (10), and the amount of smoothing within that limit is
+optimised automatically. Setting a lower \code{k} forces a smoother trend. \code{k}
+must be smaller than the number of averaged values in each panel. If a GAM
+cannot be fitted (e.g., too few data for \code{k}), a loess smooth is used
+instead, with a warning.}
+
+\item{simulate}{Should bootstrap simulations (residual resampling) be used to
+estimate the confidence intervals of the trend? The default is \code{FALSE},
+which uses the standard errors of the GAM.}
+
+\item{n}{Number of bootstrap simulations if \code{simulate = TRUE}.}
+
+\item{autocor}{Should autocorrelation be considered in the trend uncertainty
+estimates? The default is \code{FALSE}. If \code{TRUE}, a block bootstrap is used,
+which generally increases the uncertainty of the trend estimate, sometimes
+by a large amount. Only used when \code{simulate = TRUE}.}
+
+\item{ci}{Should the confidence interval of the trend be shown? The default
+is \code{TRUE}.}
+
+\item{ref.x}{Either a single value or values representing the x axis
+intercepts to draw lines, or a list such as that provided by \code{\link[=refOpts]{refOpts()}} to
+customise the colour/width/type/etc. of each line. See \code{\link[=refOpts]{refOpts()}} for more
+details.}
+
+\item{ref.y}{Either a single value or values representing the y axis
+intercepts to draw lines, or a list such as that provided by \code{\link[=refOpts]{refOpts()}} to
+customise the colour/width/type/etc. of each line. See \code{\link[=refOpts]{refOpts()}} for more
+details.}
 
 \item{cols}{Colours to use for plotting. Can be a pre-set palette (e.g.,
 \code{"turbo"}, \code{"viridis"}, \code{"tol"}, \code{"Dark2"}, etc.) or a user-defined vector
@@ -161,16 +172,6 @@ anything other than the default \code{\link[ggplot2:theme_grey]{ggplot2::theme_g
 openair theme will not be fully applied; instead, only minimal adjustments
 (such as legend positioning) will be made.}
 
-\item{ref.x}{Either a single value or values representing the x axis
-intercepts to draw lines, or a list such as that provided by \code{\link[=refOpts]{refOpts()}} to
-customise the colour/width/type/etc. of each line. See \code{\link[=refOpts]{refOpts()}} for more
-details.}
-
-\item{ref.y}{Either a single value or values representing the y axis
-intercepts to draw lines, or a list such as that provided by \code{\link[=refOpts]{refOpts()}} to
-customise the colour/width/type/etc. of each line. See \code{\link[=refOpts]{refOpts()}} for more
-details.}
-
 \item{key.title}{Used to set the title of the legend. The legend title is
 passed to \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.}
 
@@ -183,11 +184,10 @@ columns by setting \code{key.columns} to be less than the number of categories.}
 arguments include \code{"top"}, \code{"right"}, \code{"bottom"}, \code{"left"} and \code{"none"},
 the last of which removes the legend entirely.}
 
-\item{name.pol}{This option can be used to give alternative names for the
-variables plotted. Instead of taking the column headings as names, the user
-can supply replacements. For example, if a column had the name "nox" and
-the user wanted a different description, then setting \code{name.pol = "nox before change"} can be used. If more than one pollutant is plotted then use
-\code{c} e.g. \code{name.pol = c("nox here", "o3 there")}.}
+\item{name.pol}{Alternative names for the series shown in the legend (and,
+for \code{\link[=TheilSen]{TheilSen()}}, the trend estimates), in the order they are plotted;
+i.e., the pollutants, percentiles or \code{group} levels. For example,
+\verb{pollutant = c("nox", "no2"), name.pol = c("NOx", "NO2")}.}
 
 \item{date.breaks}{Either a number of major x-axis intervals to use, or a
 character string giving the distance between breaks like \code{"2 weeks"}, or
@@ -204,8 +204,6 @@ the date like "Jan-2012" set \code{date.format = "\%b-\%Y"}.}
 \item{auto.text}{Either \code{TRUE} (default) or \code{FALSE}. If \code{TRUE} titles and
 axis labels will automatically try and format pollutant names and units
 properly, e.g., by subscripting the "2" in "NO2". Passed to \code{\link[=quickText]{quickText()}}.}
-
-\item{ci}{Should confidence intervals be plotted? The default is \code{TRUE}.}
 
 \item{progress}{Show progress bars while the data are averaged? Defaults to
 \code{TRUE}.}

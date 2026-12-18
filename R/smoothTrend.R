@@ -22,26 +22,9 @@
 #' Trends can be considered in a very wide range of ways, controlled by setting
 #' `type` - see examples below.
 #'
+#' @inheritParams shared_trend_params
 #' @inheritParams timePlot
 #' @inheritParams timeAverage
-#'
-#' @param deseason Should the data be deseasonalised first? If `TRUE` the
-#'   function `stl` is used (seasonal trend decomposition using loess). This
-#'   requires monthly data (`avg.time = "month"`) and more than 2 years of it;
-#'   with less, a warning is given and the data are not deseasonalised. Note
-#'   that if `TRUE` missing data are first imputed using a linear regression by
-#'   month because `stl` cannot handle missing data. In this case the plot shows
-#'   where the missing data have been imputed as a grey filled circle.
-#'
-#' @param statistic Statistic used for calculating the averaged (by default,
-#'   monthly) values. Default is `"mean"`; any statistic accepted by
-#'   [timeAverage()] can be used (e.g., `"median"`, `"max"` or `"percentile"`).
-#'
-#' @param percentile Percentile value(s) to use with `statistic =
-#'   "percentile"`. Supplying `percentile` sets `statistic = "percentile"`
-#'   automatically. Can be a vector of numbers e.g. `percentile = c(5, 50, 95)`
-#'   will plot the 5th, 50th and 95th percentile values together on the same
-#'   plot (only with a single `pollutant`).
 #'
 #' @param avg.time The period the data are averaged to before the trend is
 #'   fitted. Can be any `avg.time` accepted by [timeAverage()], e.g., `"month"`
@@ -59,18 +42,8 @@
 #'   which generally increases the uncertainty of the trend estimate, sometimes
 #'   by a large amount. Only used when `simulate = TRUE`.
 #'
-#' @param ci Should confidence intervals be plotted? The default is `TRUE`.
-#'
 #' @param progress Show progress bars while the data are averaged? Defaults to
 #'   `TRUE`.
-#'
-#' @param group The grouping variable to use, if any. Setting this to a
-#'   variable in the data frame fits and plots a separate trend for each group in
-#'   the same panel, in different colours. If set to a variable that is a
-#'   character or factor, those categories or factor levels will be used
-#'   directly. If set to a numeric variable, it will split that variable in to
-#'   quantiles. `group` can only be used with a single `pollutant` and
-#'   `percentile`.
 #'
 #' @param k The basis dimension of the smooth fitted by [mgcv::gam()], which
 #'   sets the maximum flexibility ("wiggliness") of the trend. By default `k` is
@@ -120,21 +93,22 @@
 smoothTrend <- function(
   mydata,
   pollutant = "nox",
+  type = NULL,
+  group = NULL,
   avg.time = "month",
-  data.thresh = 0,
   statistic = "mean",
   percentile = NA,
-  k = NULL,
+  data.thresh = 0,
   deseason = FALSE,
+  k = NULL,
   simulate = FALSE,
   n = 200,
   autocor = FALSE,
-  type = NULL,
-  group = NULL,
-  cols = "brewer1",
-  theme = "default",
+  ci = TRUE,
   ref.x = NULL,
   ref.y = NULL,
+  cols = "brewer1",
+  theme = "default",
   key.title = NULL,
   key.columns = NULL,
   key.rows = NULL,
@@ -143,7 +117,6 @@ smoothTrend <- function(
   date.breaks = 7,
   date.format = NULL,
   auto.text = TRUE,
-  ci = TRUE,
   progress = TRUE,
   plot = TRUE,
   key = NULL,
@@ -260,7 +233,7 @@ smoothTrend <- function(
 
   # prepare data
   mydata <-
-    prepare_smoothtrend_data(
+    prepare_trend_data(
       mydata,
       pollutant = pollutant,
       type = c(type, group),
@@ -519,9 +492,11 @@ smoothTrend <- function(
   )
 }
 
-#' Prepares smoothtrend data - check, cut, timeavg, reshape
+#' Prepares trend data for smoothTrend() and TheilSen() - check, cut, average
+#' and reshape. Returns the averaged values in `value`, with `variable` naming
+#' each pollutant (or percentile)
 #' @noRd
-prepare_smoothtrend_data <- function(
+prepare_trend_data <- function(
   mydata,
   pollutant,
   type,
