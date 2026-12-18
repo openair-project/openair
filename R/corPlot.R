@@ -137,9 +137,9 @@ corPlot <- function(
   # check key.position
   key.position <- check_key_position(key.position, key)
 
-  # default colour based on theme
+  # default colour based on theme; correlations are centred on zero
   if (missing(cols)) {
-    cols <- get_theme_cols(cols, theme, "seq")
+    cols <- get_theme_cols(cols, theme, "div")
   }
   if (missing(col.na)) {
     col.na <- get_theme_col_na(col.na, theme)

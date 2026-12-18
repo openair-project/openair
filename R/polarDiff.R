@@ -12,7 +12,10 @@
 #'
 #' The analysis works by calculating the polar plot surface for the `before` and
 #' `after` periods and then subtracting the `before` surface from the `after`
-#' surface.
+#' surface. Options that control how a surface is calculated (e.g., `statistic`,
+#' `k`, `min.bin`) apply to the `before` and `after` surfaces; options that
+#' control its appearance (e.g., `theme`, `breaks`, `key.position`) apply to the
+#' plot of the difference.
 #'
 #' @inheritParams polarPlot
 #' @param before,after Data frames representing the "before" and "after" cases.
@@ -144,38 +147,38 @@ polarDiff <- function(
     limits
   }
 
-  # build final polarPlot args, merging defaults with user-supplied Args
-  plot_args <- utils::modifyList(
-    list(
-      cols = openColours("vik", n = 9),
-      key.position = "right",
-      par.settings = list(axis.line = list(col = "black")),
-      alpha = 1,
-      key.title = paste("Difference", pollutant_name, sep = " ")
-    ),
-    extra.args[intersect(
-      names(extra.args),
-      c(
-        "cols",
-        "key.position",
-        "par.settings",
-        "alpha",
-        "key.title",
-        "title",
-        "angle.scale",
-        "compass.points",
-        "breaks"
-      )
-    )]
+  # arguments that only control how the before/after surfaces are calculated;
+  # everything else (e.g., `theme`, `key.columns`, labels) sets how the
+  # difference is drawn. `trans` is excluded as a square-root scale can't show
+  # negative differences.
+  surface_only <- c(
+    "statistic",
+    "exclude.missing",
+    "uncertainty",
+    "percentile",
+    "weights",
+    "min.bin",
+    "k",
+    "normalise",
+    "ws_spread",
+    "wd_spread",
+    "x_error",
+    "y_error",
+    "kernel",
+    "tau",
+    "formula.label",
+    "trans",
+    "force.positive"
   )
 
-  # pass on plot labels, handled by polarPlot() via labs_openair(). Not merged
-  # with modifyList(), which would drop NULLs (e.g., `caption = NULL`).
-  label_args <- extra.args[intersect(
-    names(extra.args),
-    c("xlab", "ylab", "title", "subtitle", "caption", "tag")
-  )]
-  plot_args[names(label_args)] <- label_args
+  # final polarPlot args: user options, with defaults suited to a difference.
+  # NB: `[<-` rather than modifyList(), which would drop NULLs (e.g., `caption
+  # = NULL`)
+  plot_args <- extra.args[setdiff(names(extra.args), surface_only)]
+  plot_args$cols <- plot_args$cols %||%
+    get_theme_cols(openColours("vik", n = 9), plot_args$theme, "div")
+  plot_args$key.title <- plot_args$key.title %||%
+    paste("Difference", pollutant_name, sep = " ")
 
   # for non-default types, rename type column to avoid polarPlot date coercion
   if (!is.null(type)) {

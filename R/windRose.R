@@ -436,9 +436,12 @@ windRose <- function(
 
     # Diverging colour scale (expect cols to be length-3 low/mid/high)
     if (cols_missing) {
-      cols <- c("steelblue3", "white", "tomato2")
+      cols <- get_theme_cols(NULL, theme, "div")
+    }
+    cols <- if (is.null(cols)) {
+      c("steelblue3", "white", "tomato2")
     } else {
-      cols <- resolve_colour_opts(cols, n = 3L)
+      resolve_colour_opts(cols, n = 3L)
     }
 
     fill_guide <- guide_openair(

@@ -207,3 +207,17 @@ test_that("windRose with ws2/wd2 accepts colourOpts()", {
     )
   )
 })
+
+test_that("windRose with ws2/wd2 takes its diverging colours from theme", {
+  # differences either side of zero, so 0 is within the fill scale
+  dat2 <- dat
+  dat2$ws2 <- dat2$ws * rep_len(c(0.7, 1.3, 1), nrow(dat2))
+  dat2$wd2 <- (dat2$wd + 10) %% 360
+  mid_fill <- function(theme) {
+    p <- windRose(dat2, ws2 = "ws2", wd2 = "wd2", theme = theme, plot = FALSE)
+    ggplot2::ggplot_build(p$plot)$plot$scales$get_scales("fill")$map(0)
+  }
+  expect_equal(mid_fill("default"), "#FFFFFF")
+  # berlin has a dark midpoint
+  expect_lt(sum(grDevices::col2rgb(mid_fill("dark"))), 100)
+})

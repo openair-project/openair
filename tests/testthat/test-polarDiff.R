@@ -74,6 +74,30 @@ test_that("compass.points and angle.scale are passed to the final plot", {
   expect_equal(p$plot$coordinates$r_axis_inside, 45)
 })
 
+test_that("display options such as theme are passed to the final plot", {
+  p <- polarDiff(before, after, theme = "dark", plot = FALSE)
+  expect_false(identical(p$plot$theme, pd$plot$theme))
+})
+
+test_that("theme sets the diverging colours, unless cols is given", {
+  fill_at <- function(p, z) {
+    ggplot2::ggplot_build(p$plot)$plot$scales$get_scales("fill")$map(z)
+  }
+  dark <- polarDiff(before, after, theme = "dark", plot = FALSE)
+  # berlin has a dark midpoint; the default vik a light one
+  expect_lt(sum(grDevices::col2rgb(fill_at(dark, 0))), 100)
+  expect_gt(sum(grDevices::col2rgb(fill_at(pd, 0))), 600)
+
+  dark_cols <- polarDiff(
+    before,
+    after,
+    theme = "dark",
+    cols = "vik",
+    plot = FALSE
+  )
+  expect_gt(sum(grDevices::col2rgb(fill_at(dark_cols, 0))), 600)
+})
+
 test_that("polarDiff errors clearly with more than one type", {
   expect_error(
     polarDiff(before, after, type = c("season", "weekend"), plot = FALSE),

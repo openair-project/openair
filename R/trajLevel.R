@@ -214,18 +214,22 @@ trajLevel <- function(
   # check key.position
   key.position <- check_key_position(key.position, key)
 
-  # default colour based on theme
-  if (missing(cols)) {
-    cols <- get_theme_cols(cols, theme, "seq")
-  }
-  set_theme_map_args(theme)
-
   # checks
   statistic <- tolower(statistic)
   rlang::arg_match(
     statistic,
     c("frequency", "hexbin", "difference", "pscf", "cwt", "sqtba")
   )
+
+  # default colour based on theme; differences are centred on zero
+  if (missing(cols)) {
+    cols <- get_theme_cols(
+      cols,
+      theme,
+      if (statistic == "difference") "div" else "seq"
+    )
+  }
+  set_theme_map_args(theme)
 
   # check that SQTBA is not being used with a type
   if (statistic == "sqtba" && !is.null(type)) {

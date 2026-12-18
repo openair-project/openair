@@ -19,6 +19,8 @@
 
 - Polar plots (`windRose()`, `pollutionRose()`, `polarPlot()`, `polarFreq()`, `percentileRose()`, `polarAnnulus()`, `polarCluster()`, `polarDiff()`) gain `compass.points`: `8` or `16` for intercardinal labels, `0` for none (#398).
 
+- The built-in `theme`s now set diverging colour scales, used by `polarDiff()`, `windRose()` with `ws2`/`wd2`, `corPlot()` and `trajLevel(statistic = "difference")`: `"modern"` red-blue, `"dark"` berlin, `"soft"` purple-orange and `"print"` grey-red.
+
 - `variationPlot()` and `timeVariation()` gain `windflow`, adding arrows of the vector-averaged wind to each point.
 
 - `windflow` improvements:
@@ -137,7 +139,7 @@
   - `statistic = "cpf"` without `percentile` uses the 75th, as in `polarPlot()`, rather than giving zero everywhere.
   - A `type` with several pollutants is no longer silently ignored, and an invalid `resolution` errors.
 
-- `polarDiff()` errors on more than one `type`, passes all label arguments to `polarPlot()`, and works with `breaks` (previously an obscure error). `polarCluster()` checks `key.position` before clustering.
+- `polarDiff()` errors on more than one `type`, passes all label and display options (e.g., `theme`, `key.columns`, `col.na`) to the difference plot, and works with `breaks` (previously an obscure error). `polarCluster()` checks `key.position` before clustering.
 
 - `polarFreq()`:
   - Wind speed bins are drawn in the right place; previously half a `ws.int` too far out.

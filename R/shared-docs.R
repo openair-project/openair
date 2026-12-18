@@ -65,10 +65,11 @@
 #'   designed for reports and publication-style figures, particularly where a
 #'   calmer appearance improves readability.
 #'
-#'   - `"print"`, a strictly greyscale theme optimised for black-and-white
-#'   reproduction, with stronger structural elements such as clearer gridlines
-#'   and axis definitions to ensure good contrast and readability in printed or
-#'   photocopied outputs.
+#'   - `"print"`, a greyscale theme optimised for black-and-white reproduction,
+#'   with stronger structural elements such as clearer gridlines and axis
+#'   definitions to ensure good contrast and readability in printed or
+#'   photocopied outputs. Diverging scales (e.g., in [polarDiff()]) are the one
+#'   exception, using red for positive values so the sign stays readable.
 #'
 #'   Please note that if a global theme is set with [ggplot2::theme_set()] to
 #'   anything other than the default [ggplot2::theme_grey()], the selected

@@ -126,10 +126,11 @@ dashboards and reports.
 background tones, subtle gridlines, and gently desaturated colours,
 designed for reports and publication-style figures, particularly where a
 calmer appearance improves readability.
-\item \code{"print"}, a strictly greyscale theme optimised for black-and-white
-reproduction, with stronger structural elements such as clearer gridlines
-and axis definitions to ensure good contrast and readability in printed or
-photocopied outputs.
+\item \code{"print"}, a greyscale theme optimised for black-and-white reproduction,
+with stronger structural elements such as clearer gridlines and axis
+definitions to ensure good contrast and readability in printed or
+photocopied outputs. Diverging scales (e.g., in \code{\link[=polarDiff]{polarDiff()}}) are the one
+exception, using red for positive values so the sign stays readable.
 }
 
 Please note that if a global theme is set with \code{\link[ggplot2:theme_set]{ggplot2::theme_set()}} to

@@ -83,7 +83,9 @@ user_has_set_theme <- function() {
   !identical(ggplot2::get_theme(), ggplot2::theme_gray())
 }
 
-# theme colours
+# theme colours. `type` is "qual", "seq" or "div"; diverging palettes run from
+# cool (negative) to warm (positive). The default theme returns `cols`, the
+# calling function's own default.
 get_theme_cols <- function(cols, theme, type) {
   theme <- theme %||% "default"
 
@@ -98,19 +100,26 @@ get_theme_cols <- function(cols, theme, type) {
   .theme_palettes <- list(
     modern = list(
       qual = "observable",
-      seq = "viridis"
+      seq = "viridis",
+      div = colourOpts("RdBu", direction = -1)
     ),
     dark = list(
       qual = "okabeito",
-      seq = colourOpts("batlow", begin = 0.15, end = 1)
+      seq = colourOpts("batlow", begin = 0.15, end = 1),
+      # dark midpoint, so zero blends into the dark panel
+      div = "berlin"
     ),
     soft = list(
       qual = "tol.muted",
-      seq = "lipari"
+      seq = "lipari",
+      div = colourOpts("PuOr", direction = -1, saturation = 0.35)
     ),
     print = list(
       qual = colourOpts("grayC", begin = 0.1, end = 0.9),
-      seq = colourOpts("grayC", begin = 0.1, end = 0.9)
+      seq = colourOpts("grayC", begin = 0.1, end = 0.9),
+      # no greyscale palette can show the sign of a difference, so red is used
+      # for positive values
+      div = colourOpts("RdGy", direction = -1)
     )
   )
 

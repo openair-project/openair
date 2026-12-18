@@ -124,3 +124,20 @@ test_that("corPlot errors when more than one type is supplied", {
     regexp = "type"
   )
 })
+
+# --- colours -----------------------------------------------------------------
+
+test_that("theme sets a diverging palette; the default theme is unchanged", {
+  fill_at <- function(p, z) {
+    ggplot2::ggplot_build(p$plot)$plot$scales$get_scales("fill")$map(z)
+  }
+  default_cols <- openColours("default", 100)
+  expect_equal(
+    fill_at(result, c(-1, 1)),
+    substr(default_cols[c(1, 100)], 1, 7)
+  )
+
+  # "dark" uses berlin, which has a dark midpoint
+  dark <- corPlot(dat, theme = "dark", plot = FALSE)
+  expect_lt(sum(grDevices::col2rgb(fill_at(dark, 0))), 100)
+})

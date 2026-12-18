@@ -195,3 +195,29 @@ test_that("pollutant can be passed as a variable", {
   )
   expect_true("nox" %in% names(out$data))
 })
+
+test_that("theme gives differences a diverging palette, other statistics a sequential one", {
+  fill_levels <- function(statistic) {
+    out <- trajLevel(
+      traj,
+      pollutant = "nox",
+      statistic = statistic,
+      theme = "dark",
+      map = FALSE,
+      plot = FALSE
+    )
+    lv <- levels(out$data$nox)
+    sc <- ggplot2::ggplot_build(out$plot)$plot$scales$get_scales("fill")
+    sc$map(factor(lv, levels = lv))
+  }
+  # berlin (diverging) is light at both ends and dark in the middle
+  diff_cols <- fill_levels("difference")
+  brightness <- colSums(grDevices::col2rgb(diff_cols))
+  mid <- ceiling(length(brightness) / 2)
+  expect_lt(brightness[mid], brightness[1])
+  expect_lt(brightness[mid], brightness[length(brightness)])
+
+  # frequencies keep the theme's sequential palette (batlow)
+  freq_cols <- fill_levels("frequency")
+  expect_false(any(freq_cols %in% diff_cols))
+})

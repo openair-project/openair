@@ -210,7 +210,13 @@ test_that("`silent` is deprecated in favour of `progress`", {
 
 test_that("supplying percentile sets statistic", {
   expect_message(
-    TheilSen(dat, pollutant = "nox", percentile = 95, plot = FALSE, progress = FALSE),
+    TheilSen(
+      dat,
+      pollutant = "nox",
+      percentile = 95,
+      plot = FALSE,
+      progress = FALSE
+    ),
     "percentile"
   )
 })
