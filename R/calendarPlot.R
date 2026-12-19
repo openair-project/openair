@@ -56,11 +56,17 @@
 #'   (with a warning, if set) when `windflow` is used.
 #'
 #' @param type `type` determines how the data are split, i.e., conditioned, and
-#'   then plotted. Only one type can be used with this function, as one faceting
-#'   'direction' is reserved by the month of the year. If a single `type` is
-#'   given, its levels will form the columns of the resulting grid, with the
-#'   months as rows. Alternatively, `c("month", type)` can be specified to swap
-#'   these, so the months form the columns and `type` the rows.
+#'   then plotted. Usually only one type can be used with this function, as one
+#'   faceting 'direction' is reserved by the month of the year. If a single
+#'   `type` is given, its levels will form the columns of the resulting grid,
+#'   with the months as rows. Alternatively, `c("month", type)` can be specified
+#'   to swap these, so the months form the columns and `type` the rows.
+#'
+#'   If only one month is plotted (e.g., selected using `month` and `year`), the
+#'   month is shown as the plot title rather than a facet. A single `type` is
+#'   then wrapped (with `"wd"` laid out like a compass), and two types can be
+#'   given, such as `c("site", "weekend")`, the first forming the columns and
+#'   the second the rows.
 #'
 #'   `type = "year"` is a special case for [calendarPlot()] and will
 #'   automatically prevent a single year from being selected (unless specified
@@ -108,8 +114,10 @@
 #'   abbreviate "Monday" to "Mon".
 #'
 #' @param remove.empty Should months with no data present be removed? Default is
-#'   `TRUE`. If `FALSE`, every month of each year in the data is shown (or only
-#'   those in `month`, if given), including months with no data at all.
+#'   `TRUE`. If `FALSE`, every month from the first to the last year of the
+#'   data is shown (or only those in `month`, if given), including months with
+#'   no data at all. For example, `year = c(2001, 2003)` also shows every month
+#'   of 2002.
 #'
 #' @param show.year If only a single year is being plotted, should the calendar
 #'   labels include the year label? `TRUE` creates labels like "January-2000",
@@ -228,24 +236,11 @@ calendarPlot <-
 
     check_type(type, max = 2)
 
-    # if 2 types provided, one must be "month", and use that to work out the
-    # rows/cols assignment
-    if (length(type) == 2L) {
-      if (!"month" %in% type) {
-        cli::cli_abort(
-          "In {.fun openair::calendarPlot}, at least one {.arg type} must be {.val month}."
-        )
-      }
-
-      # c("month", type) puts the months in the columns
-      months_as_cols <- which(type == "month") == 1
-
-      type <- unique(type[type != "month"])
-    } else {
-      # one type, so months form the rows and any other type the columns
-      type <- normalise_type(setdiff(type, "month"))
-      months_as_cols <- FALSE
-    }
+    # "month" is always used to build the calendars, so only matters for the
+    # layout: c("month", type) puts the months in the columns, otherwise they
+    # form the rows. The layout is worked out by calendar_facets()
+    months_as_cols <- length(type) == 2L && identical(type[1], "month")
+    type <- normalise_type(setdiff(type, "month"))
 
     annotate <- rlang::arg_match(annotate, c("date", "value", "none"))
 
@@ -317,7 +312,7 @@ calendarPlot <-
     }
 
     # check a single year
-    if (missing(year) && !identical(type, "year")) {
+    if (missing(year) && !"year" %in% type) {
       unique_years <- unique(stats::na.omit(lubridate::year(mydata$date)))
       if (length(unique_years) > 1) {
         year <- min(unique_years)
@@ -331,7 +326,7 @@ calendarPlot <-
     }
 
     # if type is year, don't show years
-    if (identical(type, "year")) {
+    if ("year" %in% type) {
       show.year <- FALSE
     }
 
@@ -346,9 +341,9 @@ calendarPlot <-
       ...
     )
 
-    # need to replace type if "wd" to retain "wd" col
-    if (identical(type, "wd")) {
-      type <- "wd_cuts"
+    # need to rename type "wd" to retain the "wd" col
+    if ("wd" %in% type) {
+      type[type == "wd"] <- "wd_cuts"
     }
 
     # every day of every year in the data - to be bound later. Whole years are
@@ -410,26 +405,20 @@ calendarPlot <-
       mydata$date <- lubridate::as_date(mydata$date)
     }
 
-    # make sure all days are available
-    if (identical(type, "year")) {
-      mydata <-
-        dplyr::left_join(
-          data.frame(date = all_dates) |>
-            cutData("year"),
-          mydata,
-          by = c("date", type)
-        )
-    } else {
-      # every date, for every level of `type` (if any)
-      all_rows <- data.frame(date = all_dates)
-      if (!is.null(type)) {
-        all_rows <- tidyr::crossing(
-          all_rows,
-          dplyr::distinct(mydata, .data[[type]])
-        )
-      }
-      mydata <- dplyr::left_join(all_rows, mydata, by = c("date", type))
+    # make sure all days are available, for every level of `type` (if any);
+    # "year" follows from the date, so isn't crossed with every date
+    all_rows <- data.frame(date = all_dates)
+    if ("year" %in% type) {
+      all_rows <- cutData(all_rows, "year")
     }
+    cross_type <- setdiff(type, "year")
+    if (length(cross_type) > 0L) {
+      all_rows <- tidyr::crossing(
+        all_rows,
+        dplyr::distinct(mydata, dplyr::across(dplyr::all_of(cross_type)))
+      )
+    }
+    mydata <- dplyr::left_join(all_rows, mydata, by = c("date", type))
 
     # split by year-month, and set 'type' to this
     if (show.year) {
@@ -457,7 +446,7 @@ calendarPlot <-
       if (
         (any(verify_duplicates$month_counts > 1L) ||
           dplyr::n_distinct(verify_duplicates$years) > 1L) &&
-          !identical(type, "year")
+          !"year" %in% type
       ) {
         mydata <- dplyr::mutate(
           mydata,
@@ -467,13 +456,6 @@ calendarPlot <-
       }
 
       mydata <- dplyr::select(mydata, -"years")
-    }
-
-    # type always includes "cuts"; get_facet() puts type[1] in the columns
-    if (months_as_cols) {
-      type <- c("cuts", type)
-    } else {
-      type <- c(type, "cuts")
     }
 
     # drop empty months?
@@ -495,10 +477,17 @@ calendarPlot <-
       mydata <- selectByDate(mydata, month = month)
     }
 
-    # transform data into a calendar grid
+    # facets and title, now the months to plot are known
+    layout <- calendar_facets(
+      type,
+      months_as_cols = months_as_cols,
+      months = unique(as.character(mydata$cuts))
+    )
+
+    # transform data into a calendar grid, one for each month of each type
     mydata <- map_type(
       mydata,
-      type = type,
+      type = c(type, "cuts"),
       fun = \(df) prepare_calendar_grid(df, pollutant, w.shift)
     ) |>
       # retain actual numerical value (retain for categorical scales)
@@ -518,9 +507,9 @@ calendarPlot <-
         mydata,
         dplyr::select(
           original_data,
-          dplyr::any_of(c("date", "ws", "wd", type[type != "cuts"]))
+          dplyr::any_of(c("date", "ws", "wd", type))
         ),
-        by = c("date", type[type != "cuts"])
+        by = c("date", type)
       )
 
     # get weekday abbreviation for axis
@@ -559,10 +548,12 @@ calendarPlot <-
         size.unit = "pt"
       ) +
       get_facet(
-        type,
+        layout$facet,
         extra.args,
         auto.text = auto.text,
-        drop = remove.empty
+        drop = remove.empty,
+        # a wrapped wd is laid out like a compass
+        wd_layout = identical(layout$facet, "wd_cuts")
       ) +
       ggplot2::coord_cartesian(expand = FALSE, ratio = 1) +
       theme_openair(
@@ -578,6 +569,7 @@ calendarPlot <-
       labs_openair(
         extra.args,
         auto.text,
+        title = layout$title,
         fill = key.title
       ) +
       ggplot2::scale_x_continuous(
@@ -658,6 +650,39 @@ calendarPlot <-
     )
   }
 
+#' Work out the facets and title of a calendarPlot
+#'
+#' @param type The non-month `type`(s), or `NULL`.
+#' @param months_as_cols `TRUE` if months should form the columns of a grid.
+#' @param months The months to be plotted, as labelled in the `cuts` column.
+#' @returns A list of `facet`, passed to `get_facet()`, and `title`.
+#' @noRd
+calendar_facets <- function(
+  type,
+  months_as_cols,
+  months,
+  call = rlang::caller_env()
+) {
+  # one month is shown as the title, unless there's nothing else to facet by
+  if (length(months) == 1L && !is.null(type)) {
+    return(list(facet = type, title = months))
+  }
+
+  if (length(type) == 2L) {
+    cli::cli_abort(
+      c(
+        "x" = "Two {.arg type} values without {.val month} need data for one month, not {length(months)}.",
+        "i" = "Use {.arg month} and {.arg year} to select a single month, or include {.val month} in {.arg type}."
+      ),
+      call = call
+    )
+  }
+
+  # get_facet() puts the first type in the columns
+  facet <- if (months_as_cols) c("cuts", type) else c(type, "cuts")
+  list(facet = facet, title = NULL)
+}
+
 #' @noRd
 prepare_calendar_data <- function(
   mydata,
@@ -694,8 +719,8 @@ prepare_calendar_data <- function(
 
   # need to extract wd if using for cuts
   cut_names <- NULL
-  if (identical(type, "wd")) {
-    cut_names <- "wd_cuts"
+  if ("wd" %in% type) {
+    cut_names <- replace(type, type == "wd", "wd_cuts")
   }
 
   # check input data

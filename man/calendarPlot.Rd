@@ -57,11 +57,17 @@ available years.}
 use the \code{month} option where month is a numeric 1:12 e.g. \code{month = c(1, 12)} to only plot January and December.}
 
 \item{type}{\code{type} determines how the data are split, i.e., conditioned, and
-then plotted. Only one type can be used with this function, as one faceting
-'direction' is reserved by the month of the year. If a single \code{type} is
-given, its levels will form the columns of the resulting grid, with the
-months as rows. Alternatively, \code{c("month", type)} can be specified to swap
-these, so the months form the columns and \code{type} the rows.
+then plotted. Usually only one type can be used with this function, as one
+faceting 'direction' is reserved by the month of the year. If a single
+\code{type} is given, its levels will form the columns of the resulting grid,
+with the months as rows. Alternatively, \code{c("month", type)} can be specified
+to swap these, so the months form the columns and \code{type} the rows.
+
+If only one month is plotted (e.g., selected using \code{month} and \code{year}), the
+month is shown as the plot title rather than a facet. A single \code{type} is
+then wrapped (with \code{"wd"} laid out like a compass), and two types can be
+given, such as \code{c("site", "weekend")}, the first forming the columns and
+the second the rows.
 
 \code{type = "year"} is a special case for \code{\link[=calendarPlot]{calendarPlot()}} and will
 automatically prevent a single year from being selected (unless specified
@@ -196,8 +202,10 @@ number of letters to abbreviate until. For example, \code{w.abbr.len = 3} will
 abbreviate "Monday" to "Mon".}
 
 \item{remove.empty}{Should months with no data present be removed? Default is
-\code{TRUE}. If \code{FALSE}, every month of each year in the data is shown (or only
-those in \code{month}, if given), including months with no data at all.}
+\code{TRUE}. If \code{FALSE}, every month from the first to the last year of the
+data is shown (or only those in \code{month}, if given), including months with
+no data at all. For example, \code{year = c(2001, 2003)} also shows every month
+of 2002.}
 
 \item{show.year}{If only a single year is being plotted, should the calendar
 labels include the year label? \code{TRUE} creates labels like "January-2000",

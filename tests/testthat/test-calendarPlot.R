@@ -161,7 +161,7 @@ test_that("more than two type values raises an error", {
   )
 })
 
-test_that("two types without 'month' raises an error", {
+test_that("two types without 'month' raise an error for several months", {
   expect_error(
     calendarPlot(
       dat,
@@ -170,7 +170,37 @@ test_that("two types without 'month' raises an error", {
       type = c("season", "year"),
       plot = FALSE
     ),
-    regexp = "month"
+    regexp = "one month, not 12"
+  )
+})
+
+test_that("two types without 'month' facet a single month", {
+  res <- calendarPlot(
+    dat1,
+    pollutant = "o3",
+    type = c("weekend", "season"),
+    plot = FALSE
+  )
+  expect_equal(names(res$plot$facet$params$cols), "weekend")
+  expect_equal(names(res$plot$facet$params$rows), "season")
+  expect_match(as.character(res$plot$labels$title), "January-2003")
+  expect_setequal(levels(droplevels(res$data$cuts)), "January-2003")
+})
+
+test_that("type = c('year', type) compares one month across years", {
+  dat_jan <- selectByDate(mydata, year = 2002:2003, month = 1)
+  res <- calendarPlot(
+    dat_jan,
+    pollutant = "o3",
+    type = c("year", "weekend"),
+    plot = FALSE
+  )
+  expect_match(as.character(res$plot$labels$title), "January")
+  # each year's grid only holds that year's dates
+  dated <- dplyr::filter(res$data, !is.na(.data$date))
+  expect_equal(
+    as.character(lubridate::year(dated$date)),
+    as.character(dated$year)
   )
 })
 
@@ -347,6 +377,18 @@ test_that("percentile key title uses the right ordinal, unless key.title is set"
   expect_equal(res$plot$labels$fill, "my title")
 })
 
+test_that("one type is wrapped when only one month is plotted", {
+  res <- calendarPlot(dat1, pollutant = "o3", type = "weekday", plot = FALSE)
+  expect_s3_class(res$plot$facet, "FacetWrap")
+  expect_equal(names(res$plot$facet$params$facets), "weekday")
+  expect_match(as.character(res$plot$labels$title), "January-2003")
+
+  # no type still facets by month, without a title
+  res <- calendarPlot(dat1, pollutant = "o3", plot = FALSE)
+  expect_null(res$plot$labels$title)
+  expect_equal(names(res$plot$facet$params$facets), "cuts")
+})
+
 test_that("type = c('month', type) puts the months in the columns", {
   res <- calendarPlot(
     dat,
@@ -363,5 +405,41 @@ test_that("no data for the requested year raises an error", {
   expect_error(
     calendarPlot(dat, pollutant = "o3", year = 1900, plot = FALSE),
     regexp = "No data"
+  )
+})
+
+# --- calendar_facets() --------------------------------------------------------
+
+test_that("calendar_facets() lays out every combination of types and months", {
+  one <- "January-2003"
+  two <- c("January-2003", "February-2003")
+
+  # one month is the title, with the other type(s) as facets
+  expect_equal(
+    calendar_facets("site", FALSE, one),
+    list(facet = "site", title = one)
+  )
+  expect_equal(
+    calendar_facets(c("site", "weekend"), FALSE, one),
+    list(facet = c("site", "weekend"), title = one)
+  )
+
+  # with nothing else to facet by, months are always facets
+  expect_equal(
+    calendar_facets(NULL, FALSE, one),
+    list(facet = "cuts", title = NULL)
+  )
+  expect_equal(
+    calendar_facets(NULL, FALSE, two),
+    list(facet = "cuts", title = NULL)
+  )
+
+  # several months are rows, or columns for c("month", type)
+  expect_equal(calendar_facets("site", FALSE, two)$facet, c("site", "cuts"))
+  expect_equal(calendar_facets("site", TRUE, two)$facet, c("cuts", "site"))
+
+  expect_error(
+    calendar_facets(c("site", "weekend"), FALSE, two),
+    regexp = "one month, not 2"
   )
 })
