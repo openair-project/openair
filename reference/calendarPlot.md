@@ -74,11 +74,18 @@ calendarPlot(
 - type:
 
   `type` determines how the data are split, i.e., conditioned, and then
-  plotted. Only one type can be used with this function, as one faceting
-  'direction' is reserved by the month of the year. If a single `type`
-  is given, its levels will form the columns of the resulting grid, with
-  the months as rows. Alternatively, `c("month", type)` can be specified
-  to swap these, so the months form the columns and `type` the rows.
+  plotted. Usually only one type can be used with this function, as one
+  faceting 'direction' is reserved by the month of the year. If a single
+  `type` is given, its levels will form the columns of the resulting
+  grid, with the months as rows. Alternatively, `c("month", type)` can
+  be specified to swap these, so the months form the columns and `type`
+  the rows.
+
+  If only one month is plotted (e.g., selected using `month` and
+  `year`), the month is shown as the plot title rather than a facet. A
+  single `type` is then wrapped (with `"wd"` laid out like a compass),
+  and two types can be given, such as `c("site", "weekend")`, the first
+  forming the columns and the second the rows.
 
   `type = "year"` is a special case for `calendarPlot()` and will
   automatically prevent a single year from being selected (unless
@@ -281,8 +288,10 @@ calendarPlot(
 - remove.empty:
 
   Should months with no data present be removed? Default is `TRUE`. If
-  `FALSE`, every month of each year in the data is shown (or only those
-  in `month`, if given), including months with no data at all.
+  `FALSE`, every month from the first to the last year of the data is
+  shown (or only those in `month`, if given), including months with no
+  data at all. For example, `year = c(2001, 2003)` also shows every
+  month of 2002.
 
 - show.year:
 

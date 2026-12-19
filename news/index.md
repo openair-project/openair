@@ -68,6 +68,13 @@
   and `trajLevel(statistic = "difference")`: `"modern"` red-blue,
   `"dark"` berlin, `"soft"` purple-orange and `"print"` grey-red.
 
+- When only one month is plotted,
+  [`calendarPlot()`](https://openair-project.github.io/openair/reference/calendarPlot.md)
+  shows it as the title and wraps a single `type` (with `"wd"` laid out
+  like a compass), rather than putting every panel in one row. Two
+  `type`s without `"month"` are also allowed, e.g.,
+  `type = c("site", "weekend")` with a single `month` and `year`.
+
 - [`variationPlot()`](https://openair-project.github.io/openair/reference/variationPlot.md)
   and
   [`timeVariation()`](https://openair-project.github.io/openair/reference/timeVariation.md)

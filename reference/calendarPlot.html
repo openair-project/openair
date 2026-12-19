@@ -135,11 +135,16 @@ use the <code>month</code> option where month is a numeric 1:12 e.g. <code>month
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
 <dd><p><code>type</code> determines how the data are split, i.e., conditioned, and
-then plotted. Only one type can be used with this function, as one faceting
-'direction' is reserved by the month of the year. If a single <code>type</code> is
-given, its levels will form the columns of the resulting grid, with the
-months as rows. Alternatively, <code>c("month", type)</code> can be specified to swap
-these, so the months form the columns and <code>type</code> the rows.</p>
+then plotted. Usually only one type can be used with this function, as one
+faceting 'direction' is reserved by the month of the year. If a single
+<code>type</code> is given, its levels will form the columns of the resulting grid,
+with the months as rows. Alternatively, <code>c("month", type)</code> can be specified
+to swap these, so the months form the columns and <code>type</code> the rows.</p>
+<p>If only one month is plotted (e.g., selected using <code>month</code> and <code>year</code>), the
+month is shown as the plot title rather than a facet. A single <code>type</code> is
+then wrapped (with <code>"wd"</code> laid out like a compass), and two types can be
+given, such as <code>c("site", "weekend")</code>, the first forming the columns and
+the second the rows.</p>
 <p><code>type = "year"</code> is a special case for <code>calendarPlot()</code> and will
 automatically prevent a single year from being selected (unless specified
 using the <code>year</code> argument) and set <code>show.year</code> to <code>FALSE</code>.</p></dd>
@@ -303,8 +308,10 @@ abbreviate "Monday" to "Mon".</p></dd>
 
 <dt id="arg-remove-empty">remove.empty<a class="anchor" aria-label="anchor" href="#arg-remove-empty"></a></dt>
 <dd><p>Should months with no data present be removed? Default is
-<code>TRUE</code>. If <code>FALSE</code>, every month of each year in the data is shown (or only
-those in <code>month</code>, if given), including months with no data at all.</p></dd>
+<code>TRUE</code>. If <code>FALSE</code>, every month from the first to the last year of the
+data is shown (or only those in <code>month</code>, if given), including months with
+no data at all. For example, <code>year = c(2001, 2003)</code> also shows every month
+of 2002.</p></dd>
 
 
 <dt id="arg-show-year">show.year<a class="anchor" aria-label="anchor" href="#arg-show-year"></a></dt>
