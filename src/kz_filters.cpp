@@ -3,7 +3,8 @@ using namespace Rcpp;
 
 // Kolmogorov-Zurbenko filter: applies k passes of a uniform moving average of
 // window width m. NAs are excluded from the average; if the fraction of
-// non-NA values in the window falls below data_thresh the output is NA.
+// non-NA values in the window falls below data_thresh, or there are none, the
+// output is NA.
 //
 // Uses a sliding window so each pass is O(n) regardless of m.
 // [[Rcpp::export]]
@@ -41,7 +42,8 @@ NumericVector kz_cpp(NumericVector x, int m, int k, double data_thresh = 0.5) {
       int window_size = cur_right - cur_left + 1;
 
       // Emit average if enough non-NA data, otherwise NA.
-      buf_b[i] = (count >= data_thresh * window_size) ? (sum / count) : NA_REAL;
+      bool enough = count > 0 && count >= data_thresh * window_size;
+      buf_b[i] = enough ? (sum / count) : NA_REAL;
 
       if (i < n - 1) {
         // Remove the element that drops off the left as the window advances.
@@ -136,7 +138,8 @@ NumericVector kza_cpp(NumericVector x, int m, int k, double sensitivity = 1.0,
     int    count = prefix_count[end + 1] - prefix_count[start];
     double sum   = prefix_sum[end + 1]   - prefix_sum[start];
 
-    result[i] = (count >= data_thresh * window_size) ? (sum / count) : NA_REAL;
+    bool enough = count > 0 && count >= data_thresh * window_size;
+    result[i] = enough ? (sum / count) : NA_REAL;
   }
 
   return result;

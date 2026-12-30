@@ -131,6 +131,8 @@
 
 - `importImperial()` accepts several `pollutant`s.
 
+- `kzFilter()` and `kzaFilter()` only warn about `comp.names` when it is set by the user, and give `NA` rather than `NaN` for windows with no data when `data.thresh = 0`. `kzaFilter()` errors when `m` is less than 3, like `kzFilter()`.
+
 - `modStats()`:
   - Groups with fewer than 3 pairs give `NA` for `r` and `P` rather than an error, and incalculable statistics are `NA` rather than `-Inf`, `Inf` or `-1`.
   - Ranking with `rank.name` works (previously it silently did nothing), and `type` columns follow the order given.

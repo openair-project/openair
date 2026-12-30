@@ -58,20 +58,19 @@ smaller near the series edges. Default is \code{0.25} (25\%).}
 
 \item{type}{Used for splitting the data further. Passed to \code{\link[=cutData]{cutData()}}.}
 
-\item{components}{Logical. If \code{TRUE} (default) and more than one \code{m} value is
-supplied, component columns are added by differencing adjacent filtered
-series.}
+\item{components}{Logical. If \code{TRUE} (default), component columns are added by
+differencing adjacent filtered series. A single \code{m} value gives two
+components: the data minus the filtered series, and the filtered series.}
 
 \item{comp.names}{Character vector of names for the component columns. Must
-have length \code{length(m) + 1}. Defaults to \code{c("sub_day", "diurnal", "synoptic", "intermediate", "seasonal", "trend")} to match the default \code{m} values. If
-the length does not match, numbered names (\code{comp_1}, \code{comp_2}, ...) are
-used with a warning.}
+have length \code{length(m) + 1}. Defaults to \code{c("sub_day", "diurnal", "synoptic", "intermediate", "seasonal", "trend")} to match the default \code{m} values. For
+other numbers of windows, numbered names (\code{comp_1}, \code{comp_2}, ...) are used
+by default, or with a warning if \code{comp.names} is the wrong length.}
 
 \item{to_narrow}{Logical. If \code{TRUE}, return the data in tidy (long) format
 with a \code{component} column and a \code{value} column instead of one column per
 component. Intermediate filter columns (\verb{kz(a)_*}) are dropped. Default is
-\code{FALSE}. Ignored when \code{components = FALSE} or a single \code{m} value is
-supplied.}
+\code{FALSE}. Ignored when \code{components = FALSE}.}
 
 \item{...}{Passed to \code{\link[=cutData]{cutData()}} for use with \code{type}.}
 

@@ -73,21 +73,20 @@
 #'
 #' @param type Used for splitting the data further. Passed to [cutData()].
 #'
-#' @param components Logical. If `TRUE` (default) and more than one `m` value is
-#'   supplied, component columns are added by differencing adjacent filtered
-#'   series.
+#' @param components Logical. If `TRUE` (default), component columns are added by
+#'   differencing adjacent filtered series. A single `m` value gives two
+#'   components: the data minus the filtered series, and the filtered series.
 #'
 #' @param comp.names Character vector of names for the component columns. Must
 #'   have length `length(m) + 1`. Defaults to `c("sub_day", "diurnal", "synoptic",
-#'   "intermediate", "seasonal", "trend")` to match the default `m` values. If
-#'   the length does not match, numbered names (`comp_1`, `comp_2`, ...) are
-#'   used with a warning.
+#'   "intermediate", "seasonal", "trend")` to match the default `m` values. For
+#'   other numbers of windows, numbered names (`comp_1`, `comp_2`, ...) are used
+#'   by default, or with a warning if `comp.names` is the wrong length.
 #'
 #' @param to_narrow Logical. If `TRUE`, return the data in tidy (long) format
 #'   with a `component` column and a `value` column instead of one column per
 #'   component. Intermediate filter columns (`kz(a)_*`) are dropped. Default is
-#'   `FALSE`. Ignored when `components = FALSE` or a single `m` value is
-#'   supplied.
+#'   `FALSE`. Ignored when `components = FALSE`.
 #'
 #' @param ... Passed to [cutData()] for use with `type`.
 #'
@@ -157,9 +156,12 @@ kzFilter <- function(
   # resolve component names
   n_comp <- length(m) + 1L
   if (length(comp.names) != n_comp) {
-    cli::cli_warn(
-      "{.arg comp.names} has length {length(comp.names)} but {n_comp} components will be produced. Using numbered names."
-    )
+    # only warn if the user chose the names and they would be used
+    if (components && !missing(comp.names)) {
+      cli::cli_warn(
+        "{.arg comp.names} has length {length(comp.names)} but {n_comp} components will be produced. Using numbered names."
+      )
+    }
     comp.names <- paste0("comp_", seq_len(n_comp))
   }
 
@@ -274,6 +276,10 @@ kzaFilter <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  if (any(m < 3L)) {
+    cli::cli_abort("All values of {.arg m} must be at least {.val {3L}}.")
+  }
+
   if (length(k) == 1L) {
     k <- rep(k, length(m))
   }
@@ -294,9 +300,12 @@ kzaFilter <- function(
   # resolve component names
   n_comp <- length(m) + 1L
   if (length(comp.names) != n_comp) {
-    cli::cli_warn(
-      "{.arg comp.names} has length {length(comp.names)} but {n_comp} components will be produced. Using numbered names."
-    )
+    # only warn if the user chose the names and they would be used
+    if (components && !missing(comp.names)) {
+      cli::cli_warn(
+        "{.arg comp.names} has length {length(comp.names)} but {n_comp} components will be produced. Using numbered names."
+      )
+    }
     comp.names <- paste0("comp_", seq_len(n_comp))
   }
 
