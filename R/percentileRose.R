@@ -266,7 +266,7 @@ percentileRose <- function(
       thedata <- subset(percentiles, percentile == i)
 
       if (smooth) {
-        min.dat <- min(thedata)
+        min.dat <- min(thedata, na.rm = TRUE)
 
         ## fit a spline through the data; making sure it goes through each wd value
         spline.res <- stats::spline(
@@ -323,11 +323,13 @@ percentileRose <- function(
     }
 
     if (tolower(method) == "cpf") {
+      # proportions of the measured values only, as in polarPlot(); counting
+      # missing values as samples would make CPF depend on data capture
       percentiles1 <- mydata |>
         dplyr::group_by(.data[[wd]]) |>
         dplyr::summarise(dplyr::across(
           dplyr::where(is.numeric),
-          ~ length(which(.x < overall.lower)) / length(.x)
+          ~ mean(.x < overall.lower, na.rm = TRUE)
         ))
 
       percentiles1$percentile <- min(percentile)
@@ -336,7 +338,7 @@ percentileRose <- function(
         dplyr::group_by(.data[[wd]]) |>
         dplyr::summarise(dplyr::across(
           dplyr::where(is.numeric),
-          ~ length(which(.x > upper)) / length(.x)
+          ~ mean(.x > upper, na.rm = TRUE)
         ))
 
       percentiles2$percentile <- max(percentile)
@@ -351,7 +353,10 @@ percentileRose <- function(
     ## pre-compute valid wd index set once — wind directions are constant across
     ## all percentile levels so there is no need to recompute inside the loop
     if (smooth) {
-      smooth_wds <- unique(percentiles[[wd]])
+      # leave out directions with no data, or the spline would fill them in
+      smooth_wds <- unique(
+        percentiles[[wd]][!is.na(percentiles[[pollutant]])]
+      )
       smooth_ids <- lapply(smooth_wds, function(x) {
         seq(from = x - angle / 2, to = x + angle / 2)
       })

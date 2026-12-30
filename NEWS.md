@@ -141,6 +141,8 @@
   - Groups with fewer than 3 pairs give `NA` for `r` and `P` rather than an error, and incalculable statistics are `NA` rather than `-Inf`, `Inf` or `-1`.
   - Ranking with `rank.name` works (previously it silently did nothing), and `type` columns follow the order given.
 
+- `percentileRose()` with `method = "cpf"` no longer counts missing pollutant values as samples, which understated probabilities in proportion to the missing data. Results now agree with the definition used in `polarPlot()`. Directions with no measurements are gaps rather than zero, and `smooth = TRUE` no longer fills them in from their neighbours.
+
 - `polarAnnulus()`:
   - Time bins are placed at their middles; `period = "hour"` runs 0-24 with correct labels, and `period = "weekday"` places each hour correctly.
   - `period = "trend"` no longer has missing cells at the start and end of each year.

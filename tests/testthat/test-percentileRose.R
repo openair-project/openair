@@ -78,6 +78,51 @@ test_that("method = 'cpf' with a single percentile returns a valid object", {
   expect_s3_class(pr_cpf, "openair")
 })
 
+test_that("method = 'cpf' doesn't count missing values as samples", {
+  # east always has the highest values, and half of its data are missing
+  dat_na <- data.frame(
+    wd = rep(c(90, 270), each = 20),
+    nox = c(rep(c(100, NA), 10), rep(1, 20))
+  )
+  cpf <- function(dat) {
+    res <- percentileRose(
+      dat,
+      pollutant = "nox",
+      method = "cpf",
+      percentile = 50,
+      plot = FALSE
+    )$data
+    res <- res[res$percentile == 50 & res$wd %in% c(85, 95), ]
+    unique(res$pollutant[!is.na(res$pollutant)])
+  }
+
+  expect_equal(cpf(dat_na), 1)
+  # rows with no measurement make no difference
+  expect_equal(cpf(dat_na), cpf(stats::na.omit(dat_na)))
+})
+
+test_that("directions with no measurements are not filled in", {
+  dat_gap <- data.frame(
+    wd = rep(seq(10, 360, by = 10), each = 10),
+    nox = rep(1:10, 36)
+  )
+  dat_gap$nox[dat_gap$wd == 90] <- NA
+  rose <- function(dat, ...) {
+    percentileRose(dat, pollutant = "nox", percentile = 50, plot = FALSE, ...)$data
+  }
+
+  gap <- rose(dat_gap, method = "cpf")
+  gap_wd <- unique(gap$wd[is.na(gap$pollutant)])
+  expect_equal(gap_wd, c(85, 95))
+
+  for (method in c("default", "cpf")) {
+    expect_equal(
+      rose(dat_gap, method = method, smooth = TRUE),
+      rose(stats::na.omit(dat_gap), method = method, smooth = TRUE)
+    )
+  }
+})
+
 test_that("method = 'cpf' with multiple percentiles raises an error", {
   expect_error(
     percentileRose(
