@@ -177,7 +177,7 @@ mydata <- kzFilter(mydata, pollutant = "nox")
 # Tidy long format
 mydata <- kzFilter(mydata, pollutant = "nox", to_narrow = TRUE)
 
-# Single window size (no component decomposition)
+# Single window size (two components returned)
 mydata <- kzFilter(mydata, pollutant = "nox", m = 24, k = 5)
 } # }
 
@@ -188,7 +188,7 @@ mydata <- kzaFilter(mydata, pollutant = "nox")
 # Tidy long format
 mydata <- kzaFilter(mydata, pollutant = "nox", to_narrow = TRUE)
 
-# Single window size (no component decomposition)
+# Single window size (two components returned)
 mydata <- kzaFilter(mydata, pollutant = "nox", m = 24, k = 5)
 } # }
 ```
