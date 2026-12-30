@@ -107,7 +107,7 @@
 #' # Tidy long format
 #' mydata <- kzFilter(mydata, pollutant = "nox", to_narrow = TRUE)
 #'
-#' # Single window size (no component decomposition)
+#' # Single window size (two components returned)
 #' mydata <- kzFilter(mydata, pollutant = "nox", m = 24, k = 5)
 #' }
 kzFilter <- function(
@@ -129,111 +129,20 @@ kzFilter <- function(
   to_narrow = FALSE,
   ...
 ) {
-  # no conditioning is NULL ("default" is accepted for compatibility)
-  type <- normalise_type(type)
-
-  if (any(m < 3L)) {
-    cli::cli_abort("All values of {.arg m} must be at least {.val {3L}}.")
-  }
-
-  if (length(k) == 1L) {
-    k <- rep(k, length(m))
-  }
-  if (length(k) != length(m)) {
-    cli::cli_abort(
-      "{.arg k} must have length {.val {1}} or {.val {length(m)}} (the length of {.arg m}), not {.val {length(k)}}."
-    )
-  }
-  if (any(k < 1L)) {
-    cli::cli_abort("All values of {.arg k} must be at least {.val {1L}}.")
-  }
-
-  # pollutants must be present and numeric
-  mydata <- check_numeric(mydata, vars = pollutant)
-
-  multi_poll <- length(pollutant) > 1L
-
-  # resolve component names
-  n_comp <- length(m) + 1L
-  if (length(comp.names) != n_comp) {
-    # only warn if the user chose the names and they would be used
-    if (components && !missing(comp.names)) {
-      cli::cli_warn(
-        "{.arg comp.names} has length {length(comp.names)} but {n_comp} components will be produced. Using numbered names."
-      )
-    }
-    comp.names <- paste0("comp_", seq_len(n_comp))
-  }
-
-  mydata <- cutData(mydata, type = type, ...)
-  check_duplicate_rows(mydata, type, fn = cli::cli_abort)
-
-  calc_kz_df <- function(mydata) {
-    for (p in pollutant) {
-      filt_cols <- character(length(m))
-
-      for (i in seq_along(m)) {
-        col_name <- if (multi_poll) {
-          paste0("kz_", m[i], "_", p)
-        } else {
-          paste0("kz_", m[i])
-        }
-        mydata[[col_name]] <- kz_cpp(
-          mydata[[p]],
-          as.integer(m[i]),
-          as.integer(k[i]),
-          as.numeric(data.thresh)
-        )
-        filt_cols[i] <- col_name
-      }
-
-      if (components) {
-        n <- length(m)
-        for (j in seq_len(n + 1L)) {
-          comp_name <- if (multi_poll) {
-            paste0(comp.names[j], "_", p)
-          } else {
-            comp.names[j]
-          }
-          if (j == 1L) {
-            mydata[[comp_name]] <- mydata[[p]] - mydata[[filt_cols[1L]]]
-          } else if (j <= n) {
-            mydata[[comp_name]] <- mydata[[filt_cols[j - 1L]]] -
-              mydata[[filt_cols[j]]]
-          } else {
-            mydata[[comp_name]] <- mydata[[filt_cols[n]]]
-          }
-        }
-      }
-    }
-    mydata
-  }
-
-  mydata <- map_type(
+  kz_decompose(
     mydata,
+    pollutant = pollutant,
+    m = m,
+    k = k,
+    filter = \(x, m, k) kz_cpp(x, m, k, data.thresh),
+    prefix = "kz",
     type = type,
-    fun = calc_kz_df
+    components = components,
+    comp.names = comp.names,
+    default_names = missing(comp.names),
+    to_narrow = to_narrow,
+    ...
   )
-
-  if (to_narrow && components) {
-    actual_comp_cols <- if (multi_poll) {
-      as.vector(outer(comp.names, pollutant, paste, sep = "_"))
-    } else {
-      comp.names
-    }
-    mydata <- mydata |>
-      dplyr::select(-dplyr::matches("^kz_\\d+")) |>
-      tidyr::pivot_longer(
-        cols = dplyr::all_of(actual_comp_cols),
-        names_to = "component",
-        values_to = "value"
-      ) |>
-      dplyr::mutate(
-        component = factor(.data$component, levels = actual_comp_cols)
-      )
-  }
-
-  return(mydata)
 }
 
 #' @param sensitivity Numeric. Controls how aggressively the window shrinks at
@@ -250,7 +159,7 @@ kzFilter <- function(
 #' # Tidy long format
 #' mydata <- kzaFilter(mydata, pollutant = "nox", to_narrow = TRUE)
 #'
-#' # Single window size (no component decomposition)
+#' # Single window size (two components returned)
 #' mydata <- kzaFilter(mydata, pollutant = "nox", m = 24, k = 5)
 #' }
 kzaFilter <- function(
@@ -273,11 +182,53 @@ kzaFilter <- function(
   to_narrow = FALSE,
   ...
 ) {
+  kz_decompose(
+    mydata,
+    pollutant = pollutant,
+    m = m,
+    k = k,
+    filter = \(x, m, k) kza_cpp(x, m, k, sensitivity, data.thresh),
+    prefix = "kza",
+    type = type,
+    components = components,
+    comp.names = comp.names,
+    default_names = missing(comp.names),
+    to_narrow = to_narrow,
+    ...
+  )
+}
+
+#' Shared workings of kzFilter() and kzaFilter()
+#'
+#' @param filter Function of a numeric vector, a window size and a number of
+#'   iterations, returning the filtered vector.
+#' @param prefix Prefix of the filtered columns, `"kz"` or `"kza"`.
+#' @param default_names Is `comp.names` the default, rather than set by the
+#'   user? If so, there is no warning when it doesn't match `m`.
+#' @noRd
+kz_decompose <- function(
+  mydata,
+  pollutant,
+  m,
+  k,
+  filter,
+  prefix,
+  type,
+  components,
+  comp.names,
+  default_names,
+  to_narrow,
+  ...,
+  call = rlang::caller_env()
+) {
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
   if (any(m < 3L)) {
-    cli::cli_abort("All values of {.arg m} must be at least {.val {3L}}.")
+    cli::cli_abort(
+      "All values of {.arg m} must be at least {.val {3L}}.",
+      call = call
+    )
   }
 
   if (length(k) == 1L) {
@@ -285,23 +236,25 @@ kzaFilter <- function(
   }
   if (length(k) != length(m)) {
     cli::cli_abort(
-      "{.arg k} must have length {.val {1}} or {.val {length(m)}} (the length of {.arg m}), not {.val {length(k)}}."
+      "{.arg k} must have length {.val {1}} or {.val {length(m)}} (the length of {.arg m}), not {.val {length(k)}}.",
+      call = call
     )
   }
   if (any(k < 1L)) {
-    cli::cli_abort("All values of {.arg k} must be at least {.val {1L}}.")
+    cli::cli_abort(
+      "All values of {.arg k} must be at least {.val {1L}}.",
+      call = call
+    )
   }
 
   # pollutants must be present and numeric
-  mydata <- check_numeric(mydata, vars = pollutant)
-
-  multi_poll <- length(pollutant) > 1L
+  mydata <- check_numeric(mydata, vars = pollutant, call = call)
 
   # resolve component names
   n_comp <- length(m) + 1L
   if (length(comp.names) != n_comp) {
     # only warn if the user chose the names and they would be used
-    if (components && !missing(comp.names)) {
+    if (components && !default_names) {
       cli::cli_warn(
         "{.arg comp.names} has length {length(comp.names)} but {n_comp} components will be produced. Using numbered names."
       )
@@ -309,74 +262,47 @@ kzaFilter <- function(
     comp.names <- paste0("comp_", seq_len(n_comp))
   }
 
+  # columns are only labelled by pollutant when there are several
+  name_cols <- function(x, p) {
+    if (length(pollutant) > 1L) paste0(x, "_", p) else x
+  }
+
   mydata <- cutData(mydata, type = type, ...)
   check_duplicate_rows(mydata, type, fn = cli::cli_abort)
 
-  calc_kza_df <- function(mydata) {
+  filter_pollutants <- function(mydata) {
     for (p in pollutant) {
-      filt_cols <- character(length(m))
-
-      for (i in seq_along(m)) {
-        col_name <- if (multi_poll) {
-          paste0("kza_", m[i], "_", p)
-        } else {
-          paste0("kza_", m[i])
-        }
-        mydata[[col_name]] <- kza_cpp(
-          mydata[[p]],
-          as.integer(m[i]),
-          as.integer(k[i]),
-          as.numeric(sensitivity),
-          as.numeric(data.thresh)
-        )
-        filt_cols[i] <- col_name
-      }
+      filtered <- purrr::map2(m, k, \(m, k) {
+        filter(mydata[[p]], as.integer(m), as.integer(k))
+      })
+      mydata[name_cols(paste0(prefix, "_", m), p)] <- filtered
 
       if (components) {
-        n <- length(m)
-        for (j in seq_len(n + 1L)) {
-          comp_name <- if (multi_poll) {
-            paste0(comp.names[j], "_", p)
-          } else {
-            comp.names[j]
-          }
-          if (j == 1L) {
-            mydata[[comp_name]] <- mydata[[p]] - mydata[[filt_cols[1L]]]
-          } else if (j <= n) {
-            mydata[[comp_name]] <- mydata[[filt_cols[j - 1L]]] -
-              mydata[[filt_cols[j]]]
-          } else {
-            mydata[[comp_name]] <- mydata[[filt_cols[n]]]
-          }
-        }
+        # differences between successively smoother series, then the smoothest
+        rougher <- c(list(mydata[[p]]), filtered[-length(m)])
+        smoothest <- filtered[length(m)]
+        mydata[name_cols(comp.names, p)] <-
+          c(purrr::map2(rougher, filtered, `-`), smoothest)
       }
     }
     mydata
   }
 
-  mydata <- map_type(
-    mydata,
-    type = type,
-    fun = calc_kza_df
-  )
+  mydata <- map_type(mydata, type = type, fun = filter_pollutants)
 
   if (to_narrow && components) {
-    actual_comp_cols <- if (multi_poll) {
-      as.vector(outer(comp.names, pollutant, paste, sep = "_"))
-    } else {
-      comp.names
-    }
+    comp_cols <- purrr::map(pollutant, \(p) name_cols(comp.names, p)) |>
+      purrr::list_c()
+
     mydata <- mydata |>
-      dplyr::select(-dplyr::matches("^kza_\\d+")) |>
+      dplyr::select(-dplyr::matches(paste0("^", prefix, "_\\d+"))) |>
       tidyr::pivot_longer(
-        cols = dplyr::all_of(actual_comp_cols),
+        cols = dplyr::all_of(comp_cols),
         names_to = "component",
         values_to = "value"
       ) |>
-      dplyr::mutate(
-        component = factor(.data$component, levels = actual_comp_cols)
-      )
+      dplyr::mutate(component = factor(.data$component, levels = comp_cols))
   }
 
-  return(mydata)
+  mydata
 }
