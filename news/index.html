@@ -129,6 +129,11 @@
 <li><p>Refined the built-in <code>theme</code>s: clearer title, subtitle and caption hierarchy and spacing; fixed <code>fontsize</code> turning text black in <code>"dark"</code> and missing graticules in <code>"print"</code> maps.</p></li>
 <li><p>All plotting functions give a clear error when there is nothing to plot.</p></li>
 <li>
+<p>Arguments which take a single number or string are checked more consistently, with clear errors:</p>
+<ul><li>Several <code>pollutant</code>s given to a function which only takes one (e.g., <code><a href="../reference/calendarPlot.html">calendarPlot()</a></code>, <code><a href="../reference/TheilSen.html">TheilSen()</a></code> and <code><a href="../reference/rollingMean.html">rollingMean()</a></code>).</li>
+<li>Invalid <code>ws.int</code> or <code>angle</code> (<code><a href="../reference/windRose.html">windRose()</a></code>), <code>ws.int</code> or <code>min.bin</code> (<code><a href="../reference/polarFreq.html">polarFreq()</a></code>), <code>width</code> (<code><a href="../reference/rollingMean.html">rollingMean()</a></code> and <code><a href="../reference/rollingQuantile.html">rollingQuantile()</a></code>), <code>lambda</code> (<code><a href="../reference/WhittakerSmooth.html">WhittakerSmooth()</a></code>) and <code>data.thresh</code> (<code><a href="../reference/kzFilter.html">kzFilter()</a></code> and <code><a href="../reference/kzFilter.html">kzaFilter()</a></code>). Several of these previously gave meaningless results without a warning.</li>
+</ul></li>
+<li>
 <p><code>breaks</code>/<code><a href="../reference/breakOpts.html">breakOpts()</a></code>:</p>
 <ul><li>Breakpoints you give are no longer rounded (e.g., <code>12.5</code> became <code>12</code>, putting values in the wrong bin).</li>
 <li>Breaks extended to cover the data keep the precision of the breaks (e.g., “0.1 to 0.4”, not “0.1 to 1”).</li>

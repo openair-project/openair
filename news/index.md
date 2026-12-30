@@ -248,6 +248,31 @@
 - All plotting functions give a clear error when there is nothing to
   plot.
 
+- Arguments which take a single number or string are checked more
+  consistently, with clear errors:
+
+  - Several `pollutant`s given to a function which only takes one (e.g.,
+    [`calendarPlot()`](https://openair-project.github.io/openair/reference/calendarPlot.md),
+    [`TheilSen()`](https://openair-project.github.io/openair/reference/TheilSen.md)
+    and
+    [`rollingMean()`](https://openair-project.github.io/openair/reference/rollingMean.md)).
+  - Invalid `ws.int` or `angle`
+    ([`windRose()`](https://openair-project.github.io/openair/reference/windRose.md)),
+    `ws.int` or `min.bin`
+    ([`polarFreq()`](https://openair-project.github.io/openair/reference/polarFreq.md)),
+    `width`
+    ([`rollingMean()`](https://openair-project.github.io/openair/reference/rollingMean.md)
+    and
+    [`rollingQuantile()`](https://openair-project.github.io/openair/reference/rollingQuantile.md)),
+    `lambda`
+    ([`WhittakerSmooth()`](https://openair-project.github.io/openair/reference/WhittakerSmooth.md))
+    and `data.thresh`
+    ([`kzFilter()`](https://openair-project.github.io/openair/reference/kzFilter.md)
+    and
+    [`kzaFilter()`](https://openair-project.github.io/openair/reference/kzFilter.md)).
+    Several of these previously gave meaningless results without a
+    warning.
+
 - `breaks`/[`breakOpts()`](https://openair-project.github.io/openair/reference/breakOpts.md):
 
   - Breakpoints you give are no longer rounded (e.g., `12.5` became
