@@ -171,6 +171,11 @@
   - `end` includes the whole day when no time is given, including for `Date`s.
   - Invalid `month`, `hour` or `day`, `hour` with `Date` data, and multiple `start`/`end` values error.
 
+- `selectRunning()`:
+  - Date-based `type`s (e.g., `"weekday"`) no longer add many rows with the wrong labels and no data.
+  - An existing column called `name` is replaced; previously, using the function twice corrupted both columns.
+  - `threshold` is compared exactly rather than being rounded, any column name can be used for `pollutant`, and invalid arguments error clearly.
+
 - `smoothTrend()`:
   - With `simulate = TRUE`, bootstrap refits use `k`, so intervals match the trend line.
   - Falling back from a GAM to loess now warns, and `fit` gains a `method` column.

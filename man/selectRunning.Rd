@@ -2,7 +2,7 @@
 % Please edit documentation in R/selectRunning.R
 \name{selectRunning}
 \alias{selectRunning}
-\title{Function to extract run lengths greater than a threshold}
+\title{Function to select runs of values meeting a criterion}
 \usage{
 selectRunning(
   mydata,
@@ -18,44 +18,51 @@ selectRunning(
 )
 }
 \arguments{
-\item{mydata}{A data frame with a \code{date} field and at least one numeric
-\code{pollutant} field to analyse.}
+\item{mydata}{A data frame containing a \code{date} field and at least one numeric
+column to analyse.}
 
-\item{pollutant}{Name of variable to process.}
+\item{pollutant}{The name of the numeric column to analyse, e.g., \code{"nox"}.}
 
-\item{criterion}{Condition to select run lengths e.g. \code{">"} with select data
-more than \code{threshold}.}
+\item{criterion}{The comparison to make between \code{pollutant} and \code{threshold}.
+One of: \code{">"} (the default), \code{">="}, \code{"<"}, \code{"<="}, \code{"=="} or \code{"!="}.}
 
-\item{run.len}{Run length for extracting contiguous values of \code{pollutant}
-meeting the \code{criterion} in relation to the \code{threshold}.}
+\item{run.len}{The minimum number of consecutive values of \code{pollutant} which
+must meet the \code{criterion} to be selected.}
 
-\item{threshold}{The threshold value for \code{pollutant} above which data should
-be extracted.}
+\item{threshold}{The number to compare \code{pollutant} with, using \code{criterion}.}
 
-\item{type}{Used for splitting the data further. Passed to \code{\link[=cutData]{cutData()}}.}
+\item{type}{The way to split the data into groups, which are processed
+separately. Can be anything accepted by \code{\link[=cutData]{cutData()}}, such as the name of a
+column (e.g., \code{"site"}) or a built-in type (e.g., \code{"season"}). Note that a
+run ends when the group changes so, for example, runs can't continue past
+midnight when \code{type = "weekday"}. When \code{type = "hour"}, a run is the same
+hour on consecutive days.}
 
 \item{name}{The name of the column to be appended to the data frame when
-\code{mode = "flag"}.}
+\code{mode = "flag"}. If \code{mydata} already has a column with this name, it is
+replaced.}
 
-\item{result}{A vector of length 2, defining how to label the run lengths
-when \code{mode = "flag"}. The first object should be the label for the \code{TRUE}
-label, and the second the \code{FALSE} label - e.g., \code{c("yes", "no")}.}
+\item{result}{A vector of length 2, defining how to label the rows when \code{mode = "flag"}. The first is the label for rows in a selected run, and the second
+the label for all other rows - e.g., \code{c("yes", "no")}.}
 
-\item{mode}{Changes how the function behaves. When \code{mode = "flag"}, the
-default, the function appends a column flagging where the criteria was met.
-Alternatively, \code{"filter"} will filter \code{mydata} to only return rows where
-the criteria was met.}
+\item{mode}{The type of output to return. One of:
+\itemize{
+\item \code{"flag"} (the default), which appends a column flagging the rows in a
+selected run.
+\item \code{"filter"}, which only returns the rows in a selected run.
+}}
 
-\item{...}{Passed to \code{\link[=cutData]{cutData()}} for use with \code{type}.}
+\item{...}{Additional arguments passed to \code{\link[=cutData]{cutData()}} for use with \code{type}.}
 }
 \value{
-A data frame
+A data frame, ordered by \code{date} (within each site, for example, if
+used as a \code{type}).
 }
 \description{
-This is a utility function to extract runs of values above a certain
-threshold. For example, for a data frame of hourly NOx values we would like
-to extract all those hours where the concentration is at least 500 for
-contiguous periods of 5 or more hours.
+This is a utility function to select runs of consecutive values that meet a
+criterion, such as being above a certain threshold. For example, for a data
+frame of hourly NOx values we may want to select all those hours where the
+concentration is above 500 for contiguous periods of 5 or more hours.
 }
 \details{
 This function is useful, for example, for selecting pollution episodes from a
@@ -64,17 +71,21 @@ It may also be of more general use when analysing air pollution and
 atmospheric composition data. For example, \code{\link[=selectRunning]{selectRunning()}} could be used to
 extract continuous periods of rainfall --- which could be important for
 particle concentrations.
+
+Missing values end a run, as do gaps in the dates. Any gaps are filled with
+rows of missing data, so with \code{mode = "flag"} more rows can be returned than
+were supplied.
 }
 \examples{
-# extract those hours where there are at least 5 consecutive NOx
+# flag those hours where there are at least 5 consecutive NOx
 # concentrations above 500 units
-mydata <- selectRunning(mydata, run.len = 5, threshold = 500)
+episodes <- selectRunning(mydata, run.len = 5, threshold = 500)
 
 # make a polar plot of those conditions, which shows that those
 # conditions are dominated by low wind speeds, not
 # in-canyon recirculation
 \dontrun{
-polarPlot(mydata, pollutant = "nox", type = "criterion")
+polarPlot(episodes, pollutant = "nox", type = "criterion")
 }
 }
 \author{
