@@ -177,6 +177,7 @@
 </ul></li>
 <li><p><code><a href="../reference/importADMS.html">importADMS()</a></code> no longer prints the class of each column.</p></li>
 <li><p><code><a href="../reference/importImperial.html">importImperial()</a></code> accepts several <code>pollutant</code>s.</p></li>
+<li><p><code><a href="../reference/kzFilter.html">kzFilter()</a></code> and <code><a href="../reference/kzFilter.html">kzaFilter()</a></code> only warn about <code>comp.names</code> when it is set by the user, and give <code>NA</code> rather than <code>NaN</code> for windows with no data when <code>data.thresh = 0</code>. <code><a href="../reference/kzFilter.html">kzaFilter()</a></code> errors when <code>m</code> is less than 3, like <code><a href="../reference/kzFilter.html">kzFilter()</a></code>.</p></li>
 <li>
 <p><code><a href="../reference/modStats.html">modStats()</a></code>:</p>
 <ul><li>Groups with fewer than 3 pairs give <code>NA</code> for <code>r</code> and <code>P</code> rather than an error, and incalculable statistics are <code>NA</code> rather than <code>-Inf</code>, <code>Inf</code> or <code>-1</code>.</li>

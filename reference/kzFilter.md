@@ -86,24 +86,26 @@ kzaFilter(
 
 - components:
 
-  Logical. If `TRUE` (default) and more than one `m` value is supplied,
-  component columns are added by differencing adjacent filtered series.
+  Logical. If `TRUE` (default), component columns are added by
+  differencing adjacent filtered series. A single `m` value gives two
+  components: the data minus the filtered series, and the filtered
+  series.
 
 - comp.names:
 
   Character vector of names for the component columns. Must have length
   `length(m) + 1`. Defaults to
   `c("sub_day", "diurnal", "synoptic", "intermediate", "seasonal", "trend")`
-  to match the default `m` values. If the length does not match,
-  numbered names (`comp_1`, `comp_2`, ...) are used with a warning.
+  to match the default `m` values. For other numbers of windows,
+  numbered names (`comp_1`, `comp_2`, ...) are used by default, or with
+  a warning if `comp.names` is the wrong length.
 
 - to_narrow:
 
   Logical. If `TRUE`, return the data in tidy (long) format with a
   `component` column and a `value` column instead of one column per
   component. Intermediate filter columns (`kz(a)_*`) are dropped.
-  Default is `FALSE`. Ignored when `components = FALSE` or a single `m`
-  value is supplied.
+  Default is `FALSE`. Ignored when `components = FALSE`.
 
 - ...:
 

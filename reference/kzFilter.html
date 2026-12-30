@@ -151,24 +151,23 @@ smaller near the series edges. Default is <code>0.25</code> (25%).</p></dd>
 
 
 <dt id="arg-components">components<a class="anchor" aria-label="anchor" href="#arg-components"></a></dt>
-<dd><p>Logical. If <code>TRUE</code> (default) and more than one <code>m</code> value is
-supplied, component columns are added by differencing adjacent filtered
-series.</p></dd>
+<dd><p>Logical. If <code>TRUE</code> (default), component columns are added by
+differencing adjacent filtered series. A single <code>m</code> value gives two
+components: the data minus the filtered series, and the filtered series.</p></dd>
 
 
 <dt id="arg-comp-names">comp.names<a class="anchor" aria-label="anchor" href="#arg-comp-names"></a></dt>
 <dd><p>Character vector of names for the component columns. Must
-have length <code>length(m) + 1</code>. Defaults to <code>c("sub_day", "diurnal", "synoptic", "intermediate", "seasonal", "trend")</code> to match the default <code>m</code> values. If
-the length does not match, numbered names (<code>comp_1</code>, <code>comp_2</code>, ...) are
-used with a warning.</p></dd>
+have length <code>length(m) + 1</code>. Defaults to <code>c("sub_day", "diurnal", "synoptic", "intermediate", "seasonal", "trend")</code> to match the default <code>m</code> values. For
+other numbers of windows, numbered names (<code>comp_1</code>, <code>comp_2</code>, ...) are used
+by default, or with a warning if <code>comp.names</code> is the wrong length.</p></dd>
 
 
 <dt id="arg-to-narrow">to_narrow<a class="anchor" aria-label="anchor" href="#arg-to-narrow"></a></dt>
 <dd><p>Logical. If <code>TRUE</code>, return the data in tidy (long) format
 with a <code>component</code> column and a <code>value</code> column instead of one column per
 component. Intermediate filter columns (<code>kz(a)_*</code>) are dropped. Default is
-<code>FALSE</code>. Ignored when <code>components = FALSE</code> or a single <code>m</code> value is
-supplied.</p></dd>
+<code>FALSE</code>. Ignored when <code>components = FALSE</code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

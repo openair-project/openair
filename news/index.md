@@ -332,6 +332,15 @@
 - [`importImperial()`](https://openair-project.github.io/openair/reference/importImperial.md)
   accepts several `pollutant`s.
 
+- [`kzFilter()`](https://openair-project.github.io/openair/reference/kzFilter.md)
+  and
+  [`kzaFilter()`](https://openair-project.github.io/openair/reference/kzFilter.md)
+  only warn about `comp.names` when it is set by the user, and give `NA`
+  rather than `NaN` for windows with no data when `data.thresh = 0`.
+  [`kzaFilter()`](https://openair-project.github.io/openair/reference/kzFilter.md)
+  errors when `m` is less than 3, like
+  [`kzFilter()`](https://openair-project.github.io/openair/reference/kzFilter.md).
+
 - [`modStats()`](https://openair-project.github.io/openair/reference/modStats.md):
 
   - Groups with fewer than 3 pairs give `NA` for `r` and `P` rather than
