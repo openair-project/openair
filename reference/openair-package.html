@@ -67,39 +67,45 @@ Tools to analyse, interpret and understand air pollution data. Data are typicall
 
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>This is a UK Natural Environment Research Council (NERC) funded
-knowledge exchange project that aims to make available innovative analysis
-tools for air pollution data; with additional support from Defra. The tools
-have generally been developed to analyse data of hourly resolution (or at
-least a regular time series) both for air pollution monitoring and
-dispersion modelling. The availability of meteorological data at the same
-time resolution greatly enhances the capabilities of these tools.</p>
-<p><code>openair</code> contains collection of functions to analyse air pollution data.
-Typically it is expected that data are hourly means, although most
-functions consider other time periods. The principal aim to make available
-analysis techniques that most users of air quality data and model output
-would not normally have access to. The functions consist of those developed
-by the authors and a growing number from other researchers.</p>
-<p>The package also provides access to a wide range of data sources including
-the UK Automatic Urban and Rural Network (AURN), networks run by Imperial
-College London (e.g., the LAQN) and the Scottish Air Quality Network
-(SAQN).</p>
-<p>The package has a number of requirements for input data and these are
-discussed in the manual (available in the <code>openair</code> book at
-<a href="https://openair-project.github.io/openair/">https://openair-project.github.io/openair/</a>). The key requirements are
-that a date or date-time field must have the name <code>date</code> (and can be <code>Date</code>
-or <code>POSIXct</code> format), that wind speed is represented as <code>ws</code> and that wind
-direction is <code>wd</code>.</p>
-<p>Most functions work in a very straightforward way, but offer many options
-for finer control and perhaps more in-depth analysis.</p>
-<p>NOTE: openair assumes that data are not expressed in local time where
-'Daylight Saving Time' is used. All functions check that this is the case
-and issue a warning if TRUE. It is recommended that data are expressed in
-UTC/GMT (or a fixed offset from) to avoid potential problems with R and
-<code>openair</code> functions. The <code>openair</code> book provides advice on these issues
-(available on the website).</p>
-<p>To check to see if <code>openair</code> has been correctly installed, try some of the
-examples below.</p>
+    <p><code>openair</code> is a collection of functions to analyse air quality data,
+or more generally atmospheric composition data, from both monitoring and
+dispersion modelling. It includes functions for:</p><ul><li><p><strong>Accessing data</strong> from several hundred UK monitoring sites, e.g., the
+Automatic Urban and Rural Network (AURN), the Scottish Air Quality Network
+(SAQN) and networks run by Imperial College London (e.g., the LAQN). See
+<code><a href="importUKAQ.html">importUKAQ()</a></code> and <code><a href="importImperial.html">importImperial()</a></code>.</p></li>
+<li><p><strong>Time series and trend analysis</strong>, e.g., <code><a href="timePlot.html">timePlot()</a></code>,
+<code><a href="timeVariation.html">timeVariation()</a></code>, <code><a href="calendarPlot.html">calendarPlot()</a></code> and <code><a href="TheilSen.html">TheilSen()</a></code>.</p></li>
+<li><p><strong>Directional analysis</strong> to help characterise different sources of
+pollution, e.g., <code><a href="windRose.html">windRose()</a></code> and <code><a href="polarPlot.html">polarPlot()</a></code>.</p></li>
+<li><p><strong>Trajectory analysis</strong> of HYSPLIT back trajectories, e.g., <code><a href="trajPlot.html">trajPlot()</a></code>,
+<code><a href="trajLevel.html">trajLevel()</a></code> and <code><a href="trajCluster.html">trajCluster()</a></code>.</p></li>
+<li><p><strong>Model evaluation</strong>, e.g., <code><a href="modStats.html">modStats()</a></code> and <code><a href="TaylorDiagram.html">TaylorDiagram()</a></code>.</p></li>
+<li><p><strong>Manipulating data</strong>, e.g., <code><a href="timeAverage.html">timeAverage()</a></code> and <code><a href="selectByDate.html">selectByDate()</a></code>.</p></li>
+</ul><p>Most functions work in a very straightforward way, but offer many options
+for finer control and more in-depth analysis. In particular, most can split
+data by season, day of the week, site, and so on, using the <code>type</code> argument
+(see <code><a href="cutData.html">cutData()</a></code>).</p>
+<p>The project was initially funded by the UK Natural Environment Research
+Council (NERC), with additional support from Defra.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="input-data">Input data<a class="anchor" aria-label="anchor" href="#input-data"></a></h2>
+
+
+
+<p>Data are typically hourly, although most functions work with other regular
+time series. The key requirements are:</p><ul><li><p>Dates or date-times must be in a column named <code>date</code>, in <code>Date</code> or
+<code>POSIXct</code> format.</p></li>
+<li><p>Wind speed and direction are expected in columns named <code>ws</code> and <code>wd</code>,
+although many functions have <code>ws</code> and <code>wd</code> arguments to use other names.
+Having meteorological data at the same time resolution as the pollutant
+data greatly enhances what can be done.</p></li>
+<li><p>Dates should be in UTC/GMT (or a fixed offset from it), rather than a
+local time with daylight saving time, which can cause problems. Many
+functions give a message if they detect daylight saving time, but not all of
+them check.</p></li>
+</ul><p>The <a href="https://openair-project.github.io/book/" class="external-link">openair book</a> discusses these
+requirements in more detail.</p>
     </div>
     <div class="section level2">
     <h2 id="the-openair-class">The <code>openair</code> class<a class="anchor" aria-label="anchor" href="#the-openair-class"></a></h2>
@@ -108,30 +114,36 @@ examples below.</p>
 
 <p>As well as generating the plots themselves, <code>openair</code> plotting functions
 also return an object of class <code>"openair"</code>. The object includes three main
-components:</p><ul><li><p><code>call</code>, the command used to generate the plot.</p></li>
-<li><p><code>data</code>, the data frame of summarised information used to make the
-plot.</p></li>
-<li><p><code>plot</code>, the plot itself.</p></li>
-</ul><p>If retained, e.g., using <code>output &lt;- polarPlot(mydata, "nox")</code>, this output
+components:</p><ul><li><p><code>plot</code>, the plot itself, usually a <code>ggplot2</code> object.</p></li>
+<li><p><code>data</code>, the data frame of summarised information used to make the plot.</p></li>
+<li><p><code>call</code>, the command used to generate the plot.</p></li>
+</ul><p>Some functions return more than one plot or data frame, in which case <code>plot</code>
+or <code>data</code> is a list, and some add further components. For example,
+<code><a href="timeVariation.html">timeVariation()</a></code> returns a list of plots and a list of data frames, one for
+each panel.</p>
+<p>If retained, e.g., using <code>output &lt;- polarPlot(mydata, "nox")</code>, this output
 can be used to recover the data, reproduce or rework the original plot or
-undertake further analysis.</p>
-<p>An <code>openair</code> output can be manipulated using a number of generic
-operations, including <code>print</code>, <code>plot</code> and <code>summary</code>. The examples below
-show some examples of using an <code>openair</code> object.</p>
-    </div>
+undertake further analysis. The following can be used with <code>openair</code>
+objects:</p><ul><li><p><code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> to draw the plot, and <code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggplot2::ggsave()</a></code> to save
+it.</p></li>
+<li><p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="https://rdrr.io/r/utils/head.html" class="external-link">head()</a></code> and <code><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail()</a></code> to inspect the data.</p></li>
+<li><p><code>results()</code>, <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> and <code><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">tibble::as_tibble()</a></code> to extract the
+data.</p></li>
+</ul></div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Most reference details are given under the specific functions.
-The principal reference is below.</p><ul><li><p>Carslaw, D.C. and K. Ropkins, (2012) openair — an R package for
-air quality data analysis.  Environmental Modelling &amp; Software.
-Volume 27-28, 52-61.</p></li>
-</ul></div>
+The principal reference is:</p>
+<p>Carslaw, D.C. and K. Ropkins (2012). openair — An R package for air
+quality data analysis. Environmental Modelling &amp; Software 27-28, 52-61.
+<a href="https://doi.org/10.1016/j.envsoft.2011.09.008" class="external-link">doi:10.1016/j.envsoft.2011.09.008</a>
+.</p>
+    </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p>See <a href="https://openair-project.github.io/openair/">https://openair-project.github.io/openair/</a> for up to date
-information on the project, and the openair book
-(<a href="https://openair-project.github.io/book/" class="external-link">https://openair-project.github.io/book/</a>) for thorough documentation and
-examples.</p></div>
+    <div class="dont-index"><p>The <a href="https://openair-project.github.io/openair/">openair website</a>
+for up to date information on the project, and the <a href="https://openair-project.github.io/book/" class="external-link">openair book</a> for thorough documentation
+and examples.</p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -143,22 +155,50 @@ examples.</p></div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span><span class="co"># load package</span></span></span>
-<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://openair-project.github.io/openair/">openair</a></span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># draw a wind rose, and keep the output</span></span></span>
+<span class="r-in"><span><span class="va">rose</span> <span class="op">&lt;-</span> <span class="fu"><a href="windRose.html">windRose</a></span><span class="op">(</span><span class="va">mydata</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="openair-package-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># traditional wind rose</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="windRose.html">windRose</a></span><span class="op">(</span><span class="va">mydata</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># see the call</span></span></span>
+<span class="r-in"><span><span class="va">rose</span><span class="op">$</span><span class="va">call</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> windRose(mydata = mydata)</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># polar plot</span></span></span>
-<span class="r-in"><span><span class="va">polar_nox</span> <span class="op">&lt;-</span> <span class="fu"><a href="polarPlot.html">polarPlot</a></span><span class="op">(</span><span class="va">mydata</span>, pollutant <span class="op">=</span> <span class="st">"nox"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># summarise the data used in the plot</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">rose</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        wd            freqs            calm         panel.fun     mean.wd      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Min.   : 30.0   Min.   : 2601   Min.   :0.3   Length   :12   Min.   :-118.3  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  1st Qu.:112.5   1st Qu.: 3284   1st Qu.:0.3   N.unique : 1   1st Qu.:-118.3  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Median :195.0   Median : 4619   Median :0.3   N.blank  : 0   Median :-118.3  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Mean   :195.0   Mean   : 5391   Mean   :0.3   Min.nchar: 6   Mean   :-118.3  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  3rd Qu.:277.5   3rd Qu.: 6848   3rd Qu.:0.3   Max.nchar: 6   3rd Qu.:-118.3  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Max.   :360.0   Max.   :10802   Max.   :0.3                  Max.   :-118.3  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       norm       Interval1        Interval2       Interval3    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Min.   : NA   Min.   :0.4253   Min.   :2.393   Min.   :3.579  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  1st Qu.: NA   1st Qu.:0.5917   1st Qu.:2.701   1st Qu.:4.332  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Median : NA   Median :0.8066   Median :4.298   Median :6.608  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Mean   :NaN   Mean   :1.0052   Mean   :3.986   Mean   :6.379  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  3rd Qu.: NA   3rd Qu.:1.2943   3rd Qu.:4.845   3rd Qu.:7.515  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Max.   : NA   Max.   :2.1664   Max.   :5.391   Max.   :9.576  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  NAs    :12                                                    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    Interval4     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Min.   : 4.008  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  1st Qu.: 5.061  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Median : 7.117  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Mean   : 8.306  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  3rd Qu.:10.551  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Max.   :16.644  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  </span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># see call</span></span></span>
-<span class="r-in"><span><span class="va">polar_nox</span><span class="op">$</span><span class="va">call</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># get data</span></span></span>
-<span class="r-in"><span><span class="va">polar_nox</span><span class="op">$</span><span class="va">data</span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="co"># extract the data</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">rose</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    wd freqs calm panel.fun mean.wd norm Interval1 Interval2 Interval3 Interval4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  30  4426  0.3    4.4887  -118.3   NA 0.9891989  4.548466  6.304988  6.819618</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  60  3310  0.3    4.4887  -118.3   NA 0.4653241  2.671762  4.332753  5.100075</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  90  3208  0.3    4.4887  -118.3   NA 0.4252631  2.472997  4.328131  4.942913</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 120  2601  0.3    4.4887  -118.3   NA 0.5546910  2.392875  3.579298  4.007642</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 150  3148  0.3    4.4887  -118.3   NA 0.6039969  2.710282  4.093928  4.850465</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 180  6632  0.3    4.4887  -118.3   NA 0.7103126  3.787307  7.321921 10.218641</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
