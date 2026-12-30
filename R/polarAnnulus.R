@@ -239,6 +239,7 @@ polarAnnulus <-
       )
     }
     check_type(type, max = 2)
+    check_timezone(local.tz)
 
     # extra.args setup
     extra.args <- capture_dots(...)

@@ -187,6 +187,7 @@ kzaFilter <- function(
 ) {
   # a fraction, unlike the percentages used elsewhere in openair
   check_number(data.thresh, min = 0, max = 1)
+  check_number(sensitivity, min = 0)
 
   kz_decompose(
     mydata,
@@ -230,12 +231,9 @@ kz_decompose <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
-  if (any(m < 3L)) {
-    cli::cli_abort(
-      "All values of {.arg m} must be at least {.val {3L}}.",
-      call = call
-    )
-  }
+  # missing or very large values of m crash R
+  check_whole_numbers(m, min = 3, call = call)
+  check_whole_numbers(k, min = 1, call = call)
 
   if (length(k) == 1L) {
     k <- rep(k, length(m))
@@ -243,12 +241,6 @@ kz_decompose <- function(
   if (length(k) != length(m)) {
     cli::cli_abort(
       "{.arg k} must have length {.val {1}} or {.val {length(m)}} (the length of {.arg m}), not {.val {length(k)}}.",
-      call = call
-    )
-  }
-  if (any(k < 1L)) {
-    cli::cli_abort(
-      "All values of {.arg k} must be at least {.val {1L}}.",
       call = call
     )
   }

@@ -210,6 +210,8 @@ timeVariation <- function(
   }
 
   check_type(type, max = 1)
+  check_number(B, min = 1, whole = TRUE)
+  check_timezone(local.tz)
 
   # each panel scales its own arrows, so a single windflow legend is only
   # meaningful if the scale is fixed

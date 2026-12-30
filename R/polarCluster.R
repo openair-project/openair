@@ -144,6 +144,8 @@ polarCluster <-
     # avoid R check annoyances
     u <- v <- z <- strip <- strip.left <- NULL
 
+    check_whole_numbers(n.clusters, min = 1)
+
     # default colour based on theme
     if (missing(cols)) {
       cols <- get_theme_cols(cols, theme, "qual")

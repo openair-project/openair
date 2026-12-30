@@ -72,6 +72,7 @@ WhittakerSmooth <- function(
   if (!rlang::is_na(lambda)) {
     check_number(lambda, min = 0)
   }
+  check_number(d, min = 1, whole = TRUE)
 
   # check inputs: pollutants numeric
   mydata <- check_data_numeric(mydata, vars = pollutant)

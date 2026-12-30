@@ -146,6 +146,7 @@ corPlot <- function(
   }
 
   check_type(type, max = 1)
+  check_number(r.thresh, min = 0, max = 1)
 
   # extra.args setup
   extra.args <- capture_dots(...)

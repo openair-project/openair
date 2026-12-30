@@ -87,7 +87,8 @@
 
 - Arguments which take a single number or string are checked more consistently, with clear errors:
   - Several `pollutant`s given to a function which only takes one (e.g., `calendarPlot()`, `TheilSen()` and `rollingMean()`).
-  - Invalid `ws.int` or `angle` (`windRose()`), `ws.int` or `min.bin` (`polarFreq()`), `width` (`rollingMean()` and `rollingQuantile()`), `lambda` (`WhittakerSmooth()`) and `data.thresh` (`kzFilter()` and `kzaFilter()`). Several of these previously gave meaningless results without a warning.
+  - Invalid numbers or time zones, several of which gave meaningless results without a warning: `ws.int`, `angle`, `seg` or `width` (`windRose()`), `ws.int` or `min.bin` (`polarFreq()`), `width` (`rollingMean()` and `rollingQuantile()`), `r.thresh` (`corPlot()`), `n.clusters` (`polarCluster()`), `k` or `n` (`smoothTrend()`), `n.levels`, `latitude` or `longitude` (`cutData()`), `B` (`bootMeanDF()`, `binData()`, `timeVariation()` and `variationPlot()`), and `local.tz`.
+  - Invalid `sigma` (`GaussianSmooth()`), `lambda` or `d` (`WhittakerSmooth()`), and `m`, `k`, `sensitivity` or `data.thresh` (`kzFilter()` and `kzaFilter()`). Some of these could crash R.
 
 - `breaks`/`breakOpts()`:
   - Breakpoints you give are no longer rounded (e.g., `12.5` became `12`, putting values in the wrong bin).

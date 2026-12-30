@@ -374,7 +374,7 @@ check_percentage <- function(
 #'
 #' @param min,max The smallest and largest values allowed.
 #' @param above The value `x` must be greater than, instead of `min`.
-#' @param whole Must `x` be a whole number?
+#' @param whole Must `x` be a whole number (see `is_whole()`)?
 #' @param null Can `x` be `NULL`?
 #' @noRd
 check_number <- function(
@@ -397,13 +397,15 @@ check_number <- function(
       x >= min &&
       x <= max &&
       (x > above || above == -Inf) &&
-      (!whole || rlang::is_integerish(x, finite = TRUE))
+      (!whole || is_whole(x))
   ) {
     return(invisible(x))
   }
 
   what <- if (whole) "single whole number" else "single number"
-  limits <- if (above > -Inf) {
+  limits <- if (above > -Inf && max < Inf) {
+    paste(" greater than", above, "and at most", max)
+  } else if (above > -Inf) {
     paste(" greater than", above)
   } else if (min > -Inf && max < Inf) {
     paste(" between", min, "and", max)
@@ -427,6 +429,72 @@ check_number <- function(
     ),
     call = call
   )
+}
+
+#' Are all values whole numbers which can be stored as an integer?
+#'
+#' Larger numbers become `NA` when passed to C++ code, which can crash R.
+#' @noRd
+is_whole <- function(x) {
+  rlang::is_integerish(x, finite = TRUE) && all(abs(x) <= .Machine$integer.max)
+}
+
+#' Check an argument is one or more whole numbers
+#'
+#' @param min The smallest value allowed.
+#' @noRd
+check_whole_numbers <- function(
+  x,
+  min = 1,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  if (is.numeric(x) && length(x) > 0L && is_whole(x) && all(x >= min)) {
+    return(invisible(x))
+  }
+
+  supplied <- if (is.numeric(x) && length(x) > 0L) {
+    "{.val {x}}"
+  } else {
+    "{.obj_type_friendly {x}}"
+  }
+
+  cli::cli_abort(
+    paste0(
+      "{.arg {arg}} must be one or more whole numbers of at least ",
+      min,
+      ", not ",
+      supplied,
+      "."
+    ),
+    call = call
+  )
+}
+
+#' Check an argument is `NULL` or the name of a time zone
+#'
+#' Unknown time zones are otherwise silently treated as UTC.
+#' @noRd
+check_timezone <- function(
+  x,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  check_string(x, null = TRUE, arg = arg, call = call)
+
+  # some systems have no list of time zones to check against
+  known <- suppressWarnings(OlsonNames())
+  if (!is.null(x) && length(known) > 0L && !x %in% known) {
+    cli::cli_abort(
+      c(
+        "x" = "{.arg {arg}} {.val {x}} is not a known time zone.",
+        "i" = "See {.fun OlsonNames} for the options, e.g., {.val Europe/London}."
+      ),
+      call = call
+    )
+  }
+
+  invisible(x)
 }
 
 #' Check an argument is a single string, e.g., a column name

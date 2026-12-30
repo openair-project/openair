@@ -216,6 +216,8 @@ windRose <- function(
   check_string(pollutant, null = TRUE)
   check_number(ws.int, above = 0)
   check_number(angle, above = 0)
+  check_number(width, above = 0)
+  check_number(seg, above = 0, max = 1)
 
   # check key.position
   key.position <- check_key_position(key.position, key)

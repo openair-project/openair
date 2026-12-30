@@ -125,6 +125,9 @@ variationPlot <- function(
   type <- normalise_type(type)
   group <- normalise_type(group)
 
+  check_number(B, min = 1, whole = TRUE)
+  check_timezone(local.tz)
+
   # check key.position
   key.position <- check_key_position(key.position, key = NULL)
 

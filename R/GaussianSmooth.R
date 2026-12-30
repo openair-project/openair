@@ -52,6 +52,9 @@ GaussianSmooth <- function(
   # data.thresh must be between 0 & 100
   check_percentage(data.thresh)
 
+  # missing or very large values crash R
+  check_number(sigma, above = 0, max = 1e6)
+
   # pollutants should be numeric
   mydata <- check_data_numeric(mydata, vars = pollutant)
 

@@ -70,6 +70,8 @@ binData <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  check_number(B, min = 1, whole = TRUE)
+
   # bin and uncer must be present and numeric
   mydata <- check_data_numeric(mydata, vars = c(bin, uncer))
 
@@ -136,6 +138,8 @@ bootMeanDF <- function(x, conf.int = 0.95, B = 1000) {
       "i" = "{.arg x} is {.obj_type_friendly {x}}."
     ))
   }
+
+  check_number(B, min = 1, whole = TRUE)
 
   # x must be numeric; check_data_numeric() works on data frames
   x <- check_data_numeric(data.frame(x = x), vars = "x")$x
