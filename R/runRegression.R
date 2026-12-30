@@ -73,25 +73,13 @@ runRegression <- function(
 
   # a regression needs at least 3 points to be meaningful, and the window must
   # be a whole number of rows
-  if (!rlang::is_scalar_integerish(run.len) || run.len < 3) {
-    supplied <- if (rlang::is_scalar_double(run.len)) {
-      run.len
-    } else {
-      cli::format_inline("{.obj_type_friendly {run.len}}")
-    }
-    cli::cli_abort(
-      c(
-        "x" = "{.arg run.len} must be a whole number of at least 3, not {supplied}.",
-        "i" = "A regression through two points is always a perfect fit."
-      )
-    )
-  }
+  check_number(run.len, min = 3, whole = TRUE)
   run.len <- as.integer(run.len)
 
   # 1. Preparation
   vars <- c("date", x, y)
   mydata <- check_prep(mydata, vars, type = type, remove_calms = TRUE) |>
-    check_numeric(vars = c(x, y)) |>
+    check_data_numeric(vars = c(x, y)) |>
     cutData(type, ...)
 
   if (date.pad) {

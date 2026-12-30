@@ -68,8 +68,13 @@ WhittakerSmooth <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  # `lambda = NA` selects a value automatically
+  if (!rlang::is_na(lambda)) {
+    check_number(lambda, min = 0)
+  }
+
   # check inputs: pollutants numeric
-  mydata <- check_numeric(mydata, vars = pollutant)
+  mydata <- check_data_numeric(mydata, vars = pollutant)
 
   # if p provided validate range and length
   if (!is.null(p)) {
@@ -107,7 +112,7 @@ WhittakerSmooth <- function(
   mydata <- cutData(mydata, type = type, ...)
 
   # error if duplicate dates
-  check_duplicate_rows(mydata, type, fn = cli::cli_abort)
+  check_data_duplicates(mydata, type, fn = cli::cli_abort)
 
   # replace NaN/Inf/-Inf with NA to avoid propagation through the C++ solver
   mydata <- mydata |>

@@ -82,7 +82,7 @@ polarDiff <- function(
         require_data = TRUE,
         call = call
       ) |>
-      check_numeric(vars = vars, call = call) |>
+      check_data_numeric(vars = vars, call = call) |>
       dplyr::mutate(period = period)
     data
   }

@@ -159,7 +159,7 @@ test_that("calcPercentile errors when pollutant is not in mydata", {
 test_that("calcPercentile errors for more than one pollutant", {
   expect_error(
     calcPercentile(dat, pollutant = c("o3", "no2"), percentile = 50),
-    "single column name"
+    "single string"
   )
 })
 

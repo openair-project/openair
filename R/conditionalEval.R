@@ -195,7 +195,7 @@ conditionalEval <- function(
     type,
     require_data = TRUE
   ) |>
-    check_numeric(vars = c(mod, obs, var.obs, var.mod))
+    check_data_numeric(vars = c(mod, obs, var.obs, var.mod))
   mydata <- stats::na.omit(mydata)
 
   lo <- min(mydata[, c(mod, obs)])

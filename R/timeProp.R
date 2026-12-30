@@ -81,6 +81,8 @@ timeProp <- function(
 ) {
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
+
+  check_string(pollutant)
   proportion <- normalise_type(proportion)
 
   # default colour based on theme
@@ -108,7 +110,7 @@ timeProp <- function(
     c(type, proportion),
     require_data = TRUE
   ) |>
-    check_numeric(vars = pollutant)
+    check_data_numeric(vars = pollutant)
 
   # cut data
   mydata <- cutData(mydata, c(type, proportion), ...)

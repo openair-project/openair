@@ -129,6 +129,9 @@ kzFilter <- function(
   to_narrow = FALSE,
   ...
 ) {
+  # a fraction, unlike the percentages used elsewhere in openair
+  check_number(data.thresh, min = 0, max = 1)
+
   kz_decompose(
     mydata,
     pollutant = pollutant,
@@ -182,6 +185,9 @@ kzaFilter <- function(
   to_narrow = FALSE,
   ...
 ) {
+  # a fraction, unlike the percentages used elsewhere in openair
+  check_number(data.thresh, min = 0, max = 1)
+
   kz_decompose(
     mydata,
     pollutant = pollutant,
@@ -248,7 +254,7 @@ kz_decompose <- function(
   }
 
   # pollutants must be present and numeric
-  mydata <- check_numeric(mydata, vars = pollutant, call = call)
+  mydata <- check_data_numeric(mydata, vars = pollutant, call = call)
 
   # resolve component names
   n_comp <- length(m) + 1L
@@ -268,7 +274,7 @@ kz_decompose <- function(
   }
 
   mydata <- cutData(mydata, type = type, ...)
-  check_duplicate_rows(mydata, type, fn = cli::cli_abort)
+  check_data_duplicates(mydata, type, fn = cli::cli_abort)
 
   filter_pollutants <- function(mydata) {
     for (p in pollutant) {

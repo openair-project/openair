@@ -182,7 +182,7 @@ distPlot <- function(
     setdiff(c(type, group), "pollutant"),
     require_data = TRUE
   ) |>
-    check_numeric(vars = pollutant) |>
+    check_data_numeric(vars = pollutant) |>
     tidyr::pivot_longer(
       cols = dplyr::all_of(pollutant),
       names_to = "pollutant",

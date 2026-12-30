@@ -53,7 +53,7 @@ GaussianSmooth <- function(
   check_percentage(data.thresh)
 
   # pollutants should be numeric
-  mydata <- check_numeric(mydata, vars = pollutant)
+  mydata <- check_data_numeric(mydata, vars = pollutant)
 
   # create new names if not provided or if length mismatch
   if (is.null(new.name) || length(new.name) != length(pollutant)) {
@@ -70,7 +70,7 @@ GaussianSmooth <- function(
   mydata <- cutData(mydata, type = type, ...)
 
   # error if duplicate dates
-  check_duplicate_rows(mydata, type, fn = cli::cli_abort)
+  check_data_duplicates(mydata, type, fn = cli::cli_abort)
 
   # function to perform rolling average
   calc.rolling <- function(mydata) {

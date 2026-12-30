@@ -261,14 +261,7 @@ timePlot <- function(
 
   check_type(type, max = 2)
 
-  if (
-    !is.null(smooth_k) &&
-      (!rlang::is_integerish(smooth_k, n = 1, finite = TRUE) || smooth_k < 3)
-  ) {
-    cli::cli_abort(
-      "{.arg smooth_k} should be a whole number of at least {.val {3}}."
-    )
-  }
+  check_number(smooth_k, min = 3, whole = TRUE, null = TRUE)
 
   if (!missing(statistic) && missing(avg.time)) {
     cli::cli_inform("No {.arg avg.time} specified; using {.val month}.")
@@ -696,7 +689,7 @@ prepare_timeplot_data <- function(
     require_data = TRUE,
     call = rlang::caller_env()
   ) |>
-    check_numeric(
+    check_data_numeric(
       vars = setdiff(vars, c("date", group)),
       call = rlang::caller_env()
     )
@@ -729,7 +722,7 @@ prepare_timeplot_data <- function(
   # when group is a column, duplicate check must also split by that column
   if (avg.time == "default") {
     check_type <- if (is.character(group)) c(type, group) else type
-    check_duplicate_rows(mydata, check_type, fn = cli::cli_abort)
+    check_data_duplicates(mydata, check_type, fn = cli::cli_abort)
   }
 
   # return data

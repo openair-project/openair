@@ -135,6 +135,10 @@ polarFreq <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  check_string(pollutant, null = TRUE)
+  check_number(ws.int, above = 0)
+  check_number(min.bin, min = 0)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 
@@ -178,7 +182,7 @@ polarFreq <- function(
     wd = wd,
     require_data = TRUE
   ) |>
-    check_numeric(vars = c(wd, ws, pollutant))
+    check_data_numeric(vars = c(wd, ws, pollutant))
 
   mydata <- stats::na.omit(mydata)
 

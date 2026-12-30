@@ -409,11 +409,7 @@ polarPlot <-
     # no conditioning is NULL ("default" is accepted for compatibility)
     type <- normalise_type(type)
 
-    if (!is.character(statistic) || length(statistic) != 1L) {
-      cli::cli_abort(
-        "{.arg statistic} must be a single string, not {.obj_type_friendly {statistic}}."
-      )
-    }
+    check_string(statistic)
 
     if (statistic == "percentile" && is.na(percentile[1])) {
       cli::cli_warn("{.arg percentile} value missing, using 50.")
@@ -521,18 +517,8 @@ polarPlot <-
       )
     }
 
-    if (
-      !is.numeric(min.bin) ||
-        length(min.bin) != 1L ||
-        is.na(min.bin) ||
-        min.bin < 0
-    ) {
-      cli::cli_abort("{.arg min.bin} must be a single number of 0 or more.")
-    }
-
-    if (!is.numeric(k) || length(k) != 1L || is.na(k) || k < 1) {
-      cli::cli_abort("{.arg k} must be a single positive number.")
-    }
+    check_number(min.bin, min = 0)
+    check_number(k, min = 1)
 
     if (
       !is.null(limits) &&
@@ -594,7 +580,7 @@ polarPlot <-
       type,
       require_data = TRUE
     ) |>
-      check_numeric(vars = setdiff(vars, "date"))
+      check_data_numeric(vars = setdiff(vars, "date"))
 
     mydata <- stats::na.omit(mydata)
 

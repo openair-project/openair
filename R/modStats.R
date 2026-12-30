@@ -194,11 +194,7 @@ modStats <- function(
 
   # ranking needs the model column as a type, and COE to rank by
   if (!is.null(rank.name)) {
-    if (!rlang::is_string(rank.name)) {
-      cli::cli_abort(
-        "{.arg rank.name} must be a single column name, not {.obj_type_friendly {rank.name}}."
-      )
-    }
+    check_string(rank.name)
     if (!rank.name %in% type) {
       type <- c(type, rank.name)
     }
@@ -222,7 +218,7 @@ modStats <- function(
   }
 
   mydata <- check_prep(mydata, vars, type) |>
-    check_numeric(vars = c(mod, obs))
+    check_data_numeric(vars = c(mod, obs))
 
   mydata <- cutData(mydata, type, ...)
 

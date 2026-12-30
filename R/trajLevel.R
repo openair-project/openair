@@ -254,7 +254,7 @@ trajLevel <- function(
     type,
     require_data = TRUE
   ) |>
-    check_numeric(vars = c("lat", "lon", pollutant))
+    check_data_numeric(vars = c("lat", "lon", pollutant))
 
   # make trajectories crossing the 180th meridian continuous, before gridding
   unwrapped <- unwrap_traj_lon(mydata, by = c("date", type, .combine))

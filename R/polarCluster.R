@@ -169,7 +169,7 @@ polarCluster <-
       type,
       require_data = TRUE
     ) |>
-      check_numeric(vars = c("wd", x, pollutant))
+      check_data_numeric(vars = c("wd", x, pollutant))
 
     if (is.data.frame(after)) {
       after <- check_prep(
@@ -178,7 +178,7 @@ polarCluster <-
         type,
         require_data = TRUE
       ) |>
-        check_numeric(vars = c("wd", x, pollutant))
+        check_data_numeric(vars = c("wd", x, pollutant))
     }
 
     max.x <- ceiling(max(mydata[, x], na.rm = TRUE))

@@ -165,9 +165,7 @@ smoothTrend <- function(
   # validate group; groups take the place of pollutants in the legend, so only
   # one pollutant (and percentile) can be used with them
   if (!is.null(group)) {
-    if (length(group) != 1L) {
-      cli::cli_abort("{.arg group} must be a single variable name.")
-    }
+    check_string(group)
     if (group %in% type) {
       cli::cli_abort(
         "{.arg group} variable {.val {group}} is also used in {.arg type}. Choose one or the other."
@@ -542,7 +540,7 @@ prepare_smoothtrend_data <- function(
     require_data = TRUE,
     call = rlang::caller_env()
   ) |>
-    check_numeric(vars = pollutant, call = rlang::caller_env())
+    check_data_numeric(vars = pollutant, call = rlang::caller_env())
 
   # cutData depending on type
   mydata <- cutData(mydata, type, ...)

@@ -54,6 +54,183 @@ date_formats <- c(
 )
 
 # ---- 2. Checking inputs -----------------------------------------------------
+#
+# Functions called `check_data_*()` check columns of a data frame, e.g.,
+# `check_data_numeric(mydata, vars)`. Others check the value of a single
+# argument, and are named after what it should be, e.g., `check_number(width)`.
+# `check_prep()` checks `mydata` as a whole, and tidies it ready for use.
+
+#' Check input file and prepare data
+#'
+#' Workhorse used throughout openair to check data is in an appropriate state
+#' for further analysis & plotting.
+#'
+#' @param mydata Input data from parent function
+#'
+#' @param vars The variables needed by the parent function. `mydata` is reduced
+#'   to these columns, plus any `type` columns.
+#'
+#' @param type The conditioning variable(s) used by the parent function. These
+#'   must either be columns of `mydata` or one of the built-in date-based types.
+#'
+#' @param remove_calms If `TRUE`, sets "calm" (`ws == 0`) `ws` and `wd` values
+#'   to `NA`, and rounds `wd` to the nearest 10 degrees.
+#'
+#' @param remove_negative_ws If `TRUE`, sets negative wind speeds to `NA`.
+#'
+#' @param ws,wd The names of the wind speed and wind direction columns.
+#'
+#' @param require_data If `TRUE`, error if, after preparation, `mydata` has no
+#'   rows or any of `vars` (other than `"date"`) contains only missing values.
+#'   Used by plotting functions, which otherwise fail with unhelpful errors or
+#'   return empty plots.
+#'
+#' @param call The execution environment of the calling function, used to
+#'   report errors from `require_data`.
+#'
+#' @author David Carslaw
+#' @noRd
+check_prep <- function(
+  mydata,
+  vars,
+  type,
+  remove_calms = FALSE,
+  remove_negative_ws = TRUE,
+  ws = "ws",
+  wd = "wd",
+  require_data = FALSE,
+  call = rlang::caller_env()
+) {
+  # ensure data is ungrouped
+  mydata <- dplyr::ungroup(mydata)
+
+  # variables to check for data if `require_data = TRUE`; recorded before
+  # `vars` has any `type` columns added
+  data_vars <- setdiff(vars, "date")
+
+  # variables must be in the data; a `type` can also be one of the built-in
+  # date-based types, which cutData() makes from `date` later
+  matching <- c(
+    vars %in% names(mydata),
+    type %in% c(names(mydata), "default", date_types)
+  )
+  var_names <- c(vars, type)
+
+  if (!all(matching)) {
+    cli::cli_abort(
+      "Can't find the variable(s): {.field {unique(var_names[!matching])}}.",
+      call = call
+    )
+  }
+
+  # keep any `type` columns already in the data (user-defined types must be,
+  # as checked above; built-in date-based types are created later by cutData)
+  vars <- unique(c(vars, intersect(type, names(mydata))))
+
+  # just select data needed; `[` (not `[, ]`) so a single column stays a data
+  # frame
+  mydata <- mydata[vars]
+
+  # remove rows with a missing site
+  if ("site" %in% names(mydata)) {
+    mydata <- mydata[!is.na(mydata$site), ]
+  }
+
+  # sometimes ratios are considered which can results in infinite values
+  # make sure all infinite values are set to NA
+  mydata[] <- lapply(mydata, function(x) {
+    if (is.numeric(x)) {
+      x[is.infinite(x)] <- NA
+    }
+    x
+  })
+
+  # remove negative wind speeds
+  if (
+    remove_negative_ws &&
+      ws %in% vars &&
+      is.numeric(mydata[[ws]]) &&
+      any(mydata[[ws]] < 0, na.rm = TRUE)
+  ) {
+    cli::cli_warn("Wind speed < 0; removing negative data", call = call)
+    mydata[[ws]][mydata[[ws]] < 0] <- NA
+  }
+
+  # tidy wind direction: remove out-of-range values, optionally remove calms
+  # and round, and make north 360 rather than 0
+  if (wd %in% vars && is.numeric(mydata[[wd]])) {
+    # check for wd < 0 or > 360
+    if (any(mydata[[wd]] < 0 | mydata[[wd]] > 360, na.rm = TRUE)) {
+      cli::cli_warn(
+        "Wind direction < 0 or > 360; removing these data.",
+        call = call
+      )
+      mydata[[wd]][mydata[[wd]] < 0 | mydata[[wd]] > 360] <- NA
+    }
+
+    if (remove_calms) {
+      if (ws %in% names(mydata)) {
+        mydata[[wd]][mydata[[ws]] == 0] <- NA # set wd to NA where there are calms
+        mydata[[ws]][mydata[[ws]] == 0] <- NA # remove calm ws
+      }
+
+      # round wd to the nearest 10 degrees (e.g., 5-15 becomes 10); data
+      # already rounded are unaffected. Not done for windRose/pollutionRose
+      mydata[[wd]] <- 10 * ceiling(mydata[[wd]] / 10 - 0.5)
+    }
+
+    # north is 360, not 0 (incl. angles < 5 rounded down above)
+    mydata[[wd]][mydata[[wd]] == 0] <- 360
+  }
+
+  # make sure date is ordered in time if present
+  if ("date" %in% vars) {
+    # check if date is Date or POSIXct
+    if (!inherits(mydata$date, "Date") && !inherits(mydata$date, "POSIXct")) {
+      cli::cli_abort(
+        c(
+          "x" = "{.code mydata$date} is {.type {mydata$date}}.",
+          "i" = "{.code mydata$date} must be {.type {as.Date(ISOdate(1,1,1))}} or {.type {ISOdate(1,1,1)}}."
+        ),
+        call = call
+      )
+    }
+
+    # sort by date
+    mydata <- dplyr::arrange(mydata, date)
+
+    # make sure date is the first field
+    if (names(mydata)[1] != "date") {
+      mydata <- mydata[c("date", setdiff(names(mydata), "date"))]
+    }
+
+    # remove any rows with missing dates, with a warning
+    ids <- which(is.na(mydata$date))
+    if (length(ids) > 0) {
+      mydata <- mydata[-ids, ]
+      cli::cli_warn(
+        "Missing dates detected, removing {length(ids)} lines.",
+        call = call
+      )
+    }
+
+    # daylight saving time can cause terrible problems - best avoided!!
+    if (any(lubridate::dst(mydata$date))) {
+      cli::cli_inform(
+        c("i" = "Detected data with Daylight Saving Time."),
+        call = call
+      )
+    }
+  }
+
+  # check there is something to plot, after any data have been removed above
+  if (require_data) {
+    check_data_present(mydata, data_vars, call = call)
+  }
+
+  # return data frame
+  return(mydata)
+}
 
 #' Warn about unknown names in a list of options (e.g., from `breakOpts()`)
 #'
@@ -79,7 +256,7 @@ warn_unknown_opts <- function(x, known, arg, call = rlang::caller_env()) {
 #' names).
 #' @return `mydata`, with any coerced columns.
 #' @noRd
-check_numeric <- function(mydata, vars, call = rlang::caller_env()) {
+check_data_numeric <- function(mydata, vars, call = rlang::caller_env()) {
   missing_vars <- setdiff(vars, names(mydata))
   if (length(missing_vars) > 0) {
     cli::cli_abort(
@@ -125,7 +302,7 @@ check_numeric <- function(mydata, vars, call = rlang::caller_env()) {
 #' missing values. Without this, plotting functions tend to fail deep inside
 #' with unhelpful errors, or silently return empty plots.
 #' @noRd
-check_has_data <- function(mydata, vars, call = rlang::caller_env()) {
+check_data_present <- function(mydata, vars, call = rlang::caller_env()) {
   if (nrow(mydata) == 0L) {
     cli::cli_abort(
       c(
@@ -155,6 +332,27 @@ check_has_data <- function(mydata, vars, call = rlang::caller_env()) {
   invisible(mydata)
 }
 
+#' Check for duplicate dates in `mydata`, within each `type`
+#'
+#' @param mydata Data input
+#' @param type `type` from parent function
+#' @param fn One of `cli::cli_warn` or `cli::cli_abort`
+#' @noRd
+check_data_duplicates <- function(mydata, type = NULL, fn = cli::cli_warn) {
+  # n_distinct() hashes rows via vctrs; anyDuplicated.data.frame() pastes every
+  # row into a string, which is ~400x slower on a million-row multi-site dataset
+  keys <- mydata[c("date", type)]
+  if (dplyr::n_distinct(keys) < nrow(keys)) {
+    fn(
+      c(
+        "!" = "Duplicate dates detected in {.code mydata$date}.",
+        "i" = "Are there multiple sites in {.arg mydata}? Use the {.arg type} argument to condition them separately."
+      ),
+      call = NULL
+    )
+  }
+}
+
 #' Check a percentage argument (e.g., `data.thresh` or `percentile`) is between
 #' 0 and 100
 #' @noRd
@@ -170,6 +368,98 @@ check_percentage <- function(
     )
   }
   invisible(x)
+}
+
+#' Check an argument is a single number
+#'
+#' @param min,max The smallest and largest values allowed.
+#' @param above The value `x` must be greater than, instead of `min`.
+#' @param whole Must `x` be a whole number?
+#' @param null Can `x` be `NULL`?
+#' @noRd
+check_number <- function(
+  x,
+  min = -Inf,
+  max = Inf,
+  above = -Inf,
+  whole = FALSE,
+  null = FALSE,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  if (null && is.null(x)) {
+    return(invisible(x))
+  }
+
+  is_number <- is.numeric(x) && length(x) == 1L && !is.na(x)
+  if (
+    is_number &&
+      x >= min &&
+      x <= max &&
+      (x > above || above == -Inf) &&
+      (!whole || rlang::is_integerish(x, finite = TRUE))
+  ) {
+    return(invisible(x))
+  }
+
+  what <- if (whole) "single whole number" else "single number"
+  limits <- if (above > -Inf) {
+    paste(" greater than", above)
+  } else if (min > -Inf && max < Inf) {
+    paste(" between", min, "and", max)
+  } else if (min > -Inf) {
+    paste(" of at least", min)
+  } else if (max < Inf) {
+    paste(" of at most", max)
+  }
+  or_null <- if (null) " or {.code NULL}"
+  supplied <- if (is_number) "{x}" else "{.obj_type_friendly {x}}"
+
+  cli::cli_abort(
+    paste0(
+      "{.arg {arg}} must be a ",
+      what,
+      limits,
+      or_null,
+      ", not ",
+      supplied,
+      "."
+    ),
+    call = call
+  )
+}
+
+#' Check an argument is a single string, e.g., a column name
+#'
+#' @param null Can `x` be `NULL`?
+#' @noRd
+check_string <- function(
+  x,
+  null = FALSE,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  if ((null && is.null(x)) || rlang::is_string(x)) {
+    return(invisible(x))
+  }
+
+  or_null <- if (null) " or {.code NULL}"
+  supplied <- if (is.character(x) && length(x) > 1L) {
+    "{.val {x}}"
+  } else {
+    "{.obj_type_friendly {x}}"
+  }
+
+  cli::cli_abort(
+    paste0(
+      "{.arg {arg}} must be a single string",
+      or_null,
+      ", not ",
+      supplied,
+      "."
+    ),
+    call = call
+  )
 }
 
 #' Normalise a user-supplied `type`, so that no conditioning is always `NULL`
@@ -199,27 +489,6 @@ check_type <- function(type, max = 2L, call = rlang::caller_env()) {
   }
 
   invisible(type)
-}
-
-#' Check for duplicate dates in `mydata`, within each `type`
-#'
-#' @param mydata Data input
-#' @param type `type` from parent function
-#' @param fn One of `cli::cli_warn` or `cli::cli_abort`
-#' @noRd
-check_duplicate_rows <- function(mydata, type = NULL, fn = cli::cli_warn) {
-  # n_distinct() hashes rows via vctrs; anyDuplicated.data.frame() pastes every
-  # row into a string, which is ~400x slower on a million-row multi-site dataset
-  keys <- mydata[c("date", type)]
-  if (dplyr::n_distinct(keys) < nrow(keys)) {
-    fn(
-      c(
-        "!" = "Duplicate dates detected in {.code mydata$date}.",
-        "i" = "Are there multiple sites in {.arg mydata}? Use the {.arg type} argument to condition them separately."
-      ),
-      call = NULL
-    )
-  }
 }
 
 # ---- 3. Plotting arguments --------------------------------------------------

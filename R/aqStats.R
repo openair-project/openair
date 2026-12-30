@@ -100,11 +100,11 @@ aqStats <- function(
   mydata <- cutData(mydata, type)
 
   # check for duplicate dates
-  check_duplicate_rows(mydata, type, fn = cli::cli_abort)
+  check_data_duplicates(mydata, type, fn = cli::cli_abort)
 
   # check we have the variables
   mydata <- check_prep(mydata, vars, type = NULL) |>
-    check_numeric(vars = pollutant)
+    check_data_numeric(vars = pollutant)
 
   # reorganise data
   mydata <-

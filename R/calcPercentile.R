@@ -56,11 +56,7 @@ calcPercentile <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
-  if (!rlang::is_string(pollutant)) {
-    cli::cli_abort(
-      "{.arg pollutant} must be a single column name, not {.val {pollutant}}."
-    )
-  }
+  check_string(pollutant)
   # `timeAverage()` gives `NA` percentiles for wind direction
   if (pollutant == "wd") {
     cli::cli_abort(
@@ -73,7 +69,7 @@ calcPercentile <- function(
   check_percentage(percentile)
   percentile <- unique(percentile)
 
-  mydata <- check_numeric(mydata, vars = pollutant)
+  mydata <- check_data_numeric(mydata, vars = pollutant)
 
   # keep only what's needed, so other columns aren't averaged (`type` columns
   # are kept in case `cutData()` needs them, e.g., `type = "ws"`)

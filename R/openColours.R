@@ -175,7 +175,7 @@ openColours <- function(
   lightness = 0.5
 ) {
   .check_scheme(scheme)
-  .check_n(n)
+  check_number(n, min = 0, whole = TRUE, null = TRUE, call = NULL)
   if (identical(as.numeric(n), 0)) {
     return(character(0))
   }
@@ -419,26 +419,6 @@ openSchemes <- function(
       c(
         "x" = "The following are {.emph neither} valid R colours {.emph nor} {.fun openair::openColours} palettes: {.val {scheme[!valid]}}"
       ),
-      call = NULL
-    )
-  }
-}
-
-#' Check `n` is `NULL` or a single non-negative whole number
-#' @noRd
-.check_n <- function(n) {
-  if (is.null(n)) {
-    return(invisible())
-  }
-  if (
-    !is.numeric(n) ||
-      length(n) != 1L ||
-      !is.finite(n) ||
-      n < 0 ||
-      n != round(n)
-  ) {
-    cli::cli_abort(
-      "{.arg n} must be a single whole number of colours, or {.code NULL}.",
       call = NULL
     )
   }

@@ -240,8 +240,8 @@ timeVariation <- function(
   extra.args <- capture_dots(...)
 
   # check pollutants once here, rather than once per panel in variationPlot()
-  mydata <- check_numeric(mydata, vars = pollutant)
-  check_has_data(mydata, pollutant)
+  mydata <- check_data_numeric(mydata, vars = pollutant)
+  check_data_present(mydata, pollutant)
 
   # month.last deprecation
   if ("month.last" %in% names(extra.args)) {

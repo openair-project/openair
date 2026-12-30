@@ -173,10 +173,6 @@ check_break_opts <- function(
   dig.lab,
   call = rlang::caller_env()
 ) {
-  is_whole <- function(x, min) {
-    is.numeric(x) && length(x) == 1 && !is.na(x) && x >= min && x == round(x)
-  }
-
   if (!is.null(breaks)) {
     if (!is.numeric(breaks) || length(breaks) == 0 || anyNA(breaks)) {
       cli::cli_abort(
@@ -194,7 +190,11 @@ check_break_opts <- function(
         call = call
       )
     }
-    if (length(breaks) == 1 && method != "width" && !is_whole(breaks, 1)) {
+    if (
+      length(breaks) == 1 &&
+        method != "width" &&
+        (breaks < 1 || breaks != round(breaks))
+    ) {
       cli::cli_abort(
         "A single {.arg breaks} must be a whole number of bins of at least 1 \\
         when {.arg method} is {.val {method}}.",
@@ -210,18 +210,8 @@ check_break_opts <- function(
     }
   }
 
-  if (!is.null(max.bins) && !is_whole(max.bins, 1)) {
-    cli::cli_abort(
-      "{.arg max.bins} must be a whole number of at least 1.",
-      call = call
-    )
-  }
-  if (!is.null(dig.lab) && !is_whole(dig.lab, 0)) {
-    cli::cli_abort(
-      "{.arg dig.lab} must be a whole number of at least 0.",
-      call = call
-    )
-  }
+  check_number(max.bins, min = 1, whole = TRUE, null = TRUE, call = call)
+  check_number(dig.lab, min = 0, whole = TRUE, null = TRUE, call = call)
   if (!is.null(include.lowest) && !rlang::is_bool(include.lowest)) {
     cli::cli_abort(
       "{.arg include.lowest} must be {.code TRUE} or {.code FALSE}.",

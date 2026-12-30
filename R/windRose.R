@@ -213,6 +213,10 @@ windRose <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  check_string(pollutant, null = TRUE)
+  check_number(ws.int, above = 0)
+  check_number(angle, above = 0)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 
@@ -232,8 +236,8 @@ windRose <- function(
 
   # make sure ws, wd and any pollutant are numeric, and that there is data
   # before calculating ranges below
-  mydata <- check_numeric(mydata, vars = c(ws, wd, pollutant))
-  check_has_data(mydata, c(ws, wd, pollutant))
+  mydata <- check_data_numeric(mydata, vars = c(ws, wd, pollutant))
+  check_data_present(mydata, c(ws, wd, pollutant))
 
   if (!is.na(ws2) && !is.na(wd2) && missing(angle)) {
     angle <- 10
@@ -1066,6 +1070,8 @@ pollutionRose <- function(
   key = NULL,
   ...
 ) {
+  check_string(pollutant)
+
   # extra.args args setup
   extra.args <- capture_dots(...)
 
@@ -1084,8 +1090,8 @@ pollutionRose <- function(
   }
 
   # pollutant must be numeric, and have data, before calculating breaks
-  mydata <- check_numeric(mydata, vars = pollutant)
-  check_has_data(mydata, pollutant)
+  mydata <- check_data_numeric(mydata, vars = pollutant)
+  check_data_present(mydata, pollutant)
 
   if (is.numeric(breaks) && length(breaks) == 1) {
     # breaks from the minimum to 90th percentile, which generally gives sensible

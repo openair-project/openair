@@ -265,7 +265,7 @@ timeAverage <- function(
   mydata <- cutData(mydata, type, ...)
 
   # check for duplicate dates
-  check_duplicate_rows(mydata, type, fn = cli::cli_warn)
+  check_data_duplicates(mydata, type, fn = cli::cli_warn)
 
   # select date, type, and all non-factor/character columns
   mydata <-

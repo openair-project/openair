@@ -166,6 +166,8 @@ trendLevel <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  check_string(pollutant)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 
@@ -377,7 +379,7 @@ trendLevel <- function(
     type = c(x, y, type),
     require_data = TRUE
   ) |>
-    check_numeric(vars = setdiff(temp, "date"))
+    check_data_numeric(vars = setdiff(temp, "date"))
 
   # if using windflow, need the u & v components of wind
   if (windflow$windflow) {

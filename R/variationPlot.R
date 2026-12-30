@@ -199,7 +199,7 @@ variationPlot <- function(
   # need special handling of cutData as `drop` needs to be passed separately
   mydata <- mydata |>
     check_prep(vars, c(type, group), require_data = TRUE) |>
-    check_numeric(
+    check_data_numeric(
       vars = unique(c(pollutant, if (windflow$windflow) c("ws", "wd")))
     ) |>
     (\(df) {

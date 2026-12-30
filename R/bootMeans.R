@@ -71,7 +71,7 @@ binData <- function(
   type <- normalise_type(type)
 
   # bin and uncer must be present and numeric
-  mydata <- check_numeric(mydata, vars = c(bin, uncer))
+  mydata <- check_data_numeric(mydata, vars = c(bin, uncer))
 
   if (!is.na(interval)) {
     mydata$interval <- cut(
@@ -137,8 +137,8 @@ bootMeanDF <- function(x, conf.int = 0.95, B = 1000) {
     ))
   }
 
-  # x must be numeric; check_numeric() works on data frames
-  x <- check_numeric(data.frame(x = x), vars = "x")$x
+  # x must be numeric; check_data_numeric() works on data frames
+  x <- check_data_numeric(data.frame(x = x), vars = "x")$x
 
   res <- boot_mean(x = x, conf.int = conf.int, B = B)
   res <- data.frame(

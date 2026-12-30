@@ -272,16 +272,8 @@ calendarPlot <-
       col.na <- get_theme_col_na(col.na, theme)
     }
 
-    # check w.shift
-    if (
-      !rlang::is_integerish(w.shift, n = 1, finite = TRUE) ||
-        w.shift < 0 ||
-        w.shift > 6
-    ) {
-      cli::cli_abort(
-        "{.arg w.shift} should be a whole number between {.val {0}} and {.val {6}}."
-      )
-    }
+    check_string(pollutant)
+    check_number(w.shift, min = 0, max = 6, whole = TRUE)
 
     # default key title, e.g. "95th percentile o3"
     if (missing(key.title) && statistic == "percentile") {
@@ -731,7 +723,10 @@ prepare_calendar_data <- function(
     require_data = TRUE,
     call = rlang::caller_env()
   ) |>
-    check_numeric(vars = setdiff(vars, "date"), call = rlang::caller_env()) |>
+    check_data_numeric(
+      vars = setdiff(vars, "date"),
+      call = rlang::caller_env()
+    ) |>
     cutData(type, names = cut_names, ...)
 
   return(mydata)

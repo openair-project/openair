@@ -123,7 +123,7 @@ datePad <- function(
   # Core Logic Helper
   # -----------------------------------------------------------------------
   process_group <- function(df) {
-    check_duplicate_rows(df, type, fn = cli::cli_abort)
+    check_data_duplicates(df, type, fn = cli::cli_abort)
 
     # A. Define limits for this group
     s_date <- if (is.null(start.date)) {

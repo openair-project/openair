@@ -85,6 +85,10 @@
 
 - All plotting functions give a clear error when there is nothing to plot.
 
+- Arguments which take a single number or string are checked more consistently, with clear errors:
+  - Several `pollutant`s given to a function which only takes one (e.g., `calendarPlot()`, `TheilSen()` and `rollingMean()`).
+  - Invalid `ws.int` or `angle` (`windRose()`), `ws.int` or `min.bin` (`polarFreq()`), `width` (`rollingMean()` and `rollingQuantile()`), `lambda` (`WhittakerSmooth()`) and `data.thresh` (`kzFilter()` and `kzaFilter()`). Several of these previously gave meaningless results without a warning.
+
 - `breaks`/`breakOpts()`:
   - Breakpoints you give are no longer rounded (e.g., `12.5` became `12`, putting values in the wrong bin).
   - Breaks extended to cover the data keep the precision of the breaks (e.g., "0.1 to 0.4", not "0.1 to 1").

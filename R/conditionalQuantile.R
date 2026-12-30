@@ -148,7 +148,7 @@ conditionalQuantile <- function(
     type,
     require_data = TRUE
   ) |>
-    check_numeric(vars = c(mod, obs))
+    check_data_numeric(vars = c(mod, obs))
   mydata <- stats::na.omit(mydata)
   mydata <- cutData(mydata, type)
 

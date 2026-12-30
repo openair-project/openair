@@ -52,12 +52,12 @@ test_that("check_key_position() errors from the calling function", {
   expect_equal(conditionCall(err)[[1]], quote(f))
 })
 
-test_that("check_duplicate_rows() checks dates within each type", {
+test_that("check_data_duplicates() checks dates within each type", {
   df <- data.frame(date = c(1, 1), site = c("a", "b"))
-  expect_no_warning(check_duplicate_rows(df, "site"))
-  expect_warning(check_duplicate_rows(df), "Duplicate dates")
+  expect_no_warning(check_data_duplicates(df, "site"))
+  expect_warning(check_data_duplicates(df), "Duplicate dates")
   expect_error(
-    check_duplicate_rows(df, fn = cli::cli_abort),
+    check_data_duplicates(df, fn = cli::cli_abort),
     "Duplicate dates"
   )
 })

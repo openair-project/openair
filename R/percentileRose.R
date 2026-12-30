@@ -182,7 +182,7 @@ percentileRose <- function(
     wd = wd,
     require_data = TRUE
   ) |>
-    check_numeric(vars = c(wd, pollutant))
+    check_data_numeric(vars = c(wd, pollutant))
 
   ## round wd
   mydata[[wd]] <- angle * ceiling(mydata[[wd]] / angle - 0.5)

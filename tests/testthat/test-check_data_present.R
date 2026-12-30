@@ -1,17 +1,17 @@
-# check_has_data() and check_prep(require_data = TRUE) tests
+# check_data_present() and check_prep(require_data = TRUE) tests
 dat <- data.frame(
   date = as.POSIXct("2020-01-01", tz = "GMT") + 3600 * 0:2,
   num = c(1.5, 2, NA),
   all_na = NA_real_
 )
 
-test_that("check_has_data() errors for empty data or all-missing variables", {
-  expect_error(check_has_data(dat[0, ], "num"), regexp = "has no rows")
+test_that("check_data_present() errors for empty data or all-missing variables", {
+  expect_error(check_data_present(dat[0, ], "num"), regexp = "has no rows")
   expect_error(
-    check_has_data(dat, c("num", "all_na")),
+    check_data_present(dat, c("num", "all_na")),
     regexp = "only missing values"
   )
-  expect_no_error(check_has_data(dat, "num"))
+  expect_no_error(check_data_present(dat, "num"))
 })
 
 test_that("check_prep() only checks for data when require_data = TRUE", {

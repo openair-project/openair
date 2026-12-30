@@ -209,6 +209,8 @@ TheilSen <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  check_string(pollutant)
+
   # 1. Input Checking & Argument Setup
   rlang::arg_match(avg.time, c("year", "month", "season"))
 
@@ -278,7 +280,7 @@ TheilSen <- function(
     type,
     require_data = TRUE
   ) |>
-    check_numeric(vars = pollutant)
+    check_data_numeric(vars = pollutant)
   mydata <- cutData(mydata, type, ...)
 
   mydata <- timeAverage(

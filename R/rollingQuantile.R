@@ -61,6 +61,10 @@ rollingQuantile <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  check_string(pollutant)
+  # setting width < 1 crashes R
+  check_number(width, min = 1, whole = TRUE)
+
   # check inputs
   align <- rlang::arg_match(align, multiple = FALSE)
 
@@ -95,18 +99,13 @@ rollingQuantile <- function(
   }
 
   # pollutant should be numeric
-  mydata <- check_numeric(mydata, vars = pollutant)
-
-  # setting width < 1 crashes R
-  if (width < 1L) {
-    width <- 1L
-  }
+  mydata <- check_data_numeric(mydata, vars = pollutant)
 
   # cut data
   mydata <- cutData(mydata, type = type, ...)
 
   # error if duplicate dates
-  check_duplicate_rows(mydata, type, fn = cli::cli_abort)
+  check_data_duplicates(mydata, type, fn = cli::cli_abort)
 
   # function to perform rolling average
   calc.rolling <- function(mydata) {

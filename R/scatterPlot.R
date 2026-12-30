@@ -536,7 +536,7 @@ prepare_scatter_data <- function(
     require_data = TRUE,
     call = rlang::caller_env()
   ) |>
-    check_numeric(vars = numeric_vars, call = rlang::caller_env())
+    check_data_numeric(vars = numeric_vars, call = rlang::caller_env())
 
   ## filter for log scales (require strictly positive)
   if (log.x) {

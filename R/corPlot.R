@@ -186,7 +186,7 @@ corPlot <- function(
     pollutants <- names(mydata)
   } else {
     # only check named pollutants; otherwise non-numeric columns are dropped
-    mydata <- check_numeric(mydata, vars = pollutants)
+    mydata <- check_data_numeric(mydata, vars = pollutants)
   }
 
   # keep date if about

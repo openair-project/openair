@@ -289,7 +289,7 @@ TaylorDiagram <- function(
   }
 
   # check there is data before cutData(), which fails on empty data
-  check_has_data(mydata, c(obs, mod))
+  check_data_present(mydata, c(obs, mod))
 
   mydata <- cutData(mydata, type, ...)
 
@@ -345,7 +345,7 @@ TaylorDiagram <- function(
   )
 
   # check mod and obs are numbers
-  mydata <- check_numeric(mydata, vars = c(obs, mod))
+  mydata <- check_data_numeric(mydata, vars = c(obs, mod))
 
   # remove missing data
   mydata <- stats::na.omit(mydata)

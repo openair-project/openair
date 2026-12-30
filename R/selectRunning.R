@@ -108,7 +108,7 @@ selectRunning <- function(
   mydata <- cutData(mydata, type = data_type, ...)
 
   # check for multiple sites (for example)
-  check_duplicate_rows(mydata, data_type, fn = cli::cli_abort)
+  check_data_duplicates(mydata, data_type, fn = cli::cli_abort)
 
   # numeric types can also identify time series (e.g., numeric site codes)
   if (dplyr::n_distinct(mydata[c("date", series)]) < nrow(mydata)) {
@@ -133,7 +133,7 @@ selectRunning <- function(
     vars = unique(c("date", pollutant, "__row__")),
     type = type
   ) |>
-    check_numeric(vars = pollutant)
+    check_data_numeric(vars = pollutant)
 
   # rows in a run meet the criterion and are consecutive within their group
   compare <- match.fun(criterion)
@@ -191,23 +191,9 @@ check_running_inputs <- function(
   mode,
   call = rlang::caller_env()
 ) {
-  if (!rlang::is_string(pollutant)) {
-    cli::cli_abort(
-      "{.arg pollutant} must be the name of a single column.",
-      call = call
-    )
-  }
-
-  if (!rlang::is_scalar_integerish(run.len, finite = TRUE) || run.len < 1) {
-    cli::cli_abort(
-      "{.arg run.len} must be a whole number of at least 1.",
-      call = call
-    )
-  }
-
-  if (!is.numeric(threshold) || length(threshold) != 1L || is.na(threshold)) {
-    cli::cli_abort("{.arg threshold} must be a single number.", call = call)
-  }
+  check_string(pollutant, call = call)
+  check_number(run.len, min = 1, whole = TRUE, call = call)
+  check_number(threshold, call = call)
 
   # only used to label the output
   if (mode == "flag") {
@@ -218,9 +204,7 @@ check_running_inputs <- function(
       )
     }
 
-    if (!rlang::is_string(name)) {
-      cli::cli_abort("{.arg name} must be a single string.", call = call)
-    }
+    check_string(name, call = call)
 
     if (name %in% c("date", pollutant, type)) {
       cli::cli_abort(
