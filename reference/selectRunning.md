@@ -1,9 +1,10 @@
-# Function to extract run lengths greater than a threshold
+# Function to select runs of values meeting a criterion
 
-This is a utility function to extract runs of values above a certain
-threshold. For example, for a data frame of hourly NOx values we would
-like to extract all those hours where the concentration is at least 500
-for contiguous periods of 5 or more hours.
+This is a utility function to select runs of consecutive values that
+meet a criterion, such as being above a certain threshold. For example,
+for a data frame of hourly NOx values we may want to select all those
+hours where the concentration is above 500 for contiguous periods of 5
+or more hours.
 
 ## Usage
 
@@ -26,60 +27,69 @@ selectRunning(
 
 - mydata:
 
-  A data frame with a `date` field and at least one numeric `pollutant`
-  field to analyse.
+  A data frame containing a `date` field and at least one numeric column
+  to analyse.
 
 - pollutant:
 
-  Name of variable to process.
+  The name of the numeric column to analyse, e.g., `"nox"`.
 
 - criterion:
 
-  Condition to select run lengths e.g. `">"` with select data more than
-  `threshold`.
+  The comparison to make between `pollutant` and `threshold`. One of:
+  `">"` (the default), `">="`, `"<"`, `"<="`, `"=="` or `"!="`.
 
 - run.len:
 
-  Run length for extracting contiguous values of `pollutant` meeting the
-  `criterion` in relation to the `threshold`.
+  The minimum number of consecutive values of `pollutant` which must
+  meet the `criterion` to be selected.
 
 - threshold:
 
-  The threshold value for `pollutant` above which data should be
-  extracted.
+  The number to compare `pollutant` with, using `criterion`.
 
 - type:
 
-  Used for splitting the data further. Passed to
-  [`cutData()`](https://openair-project.github.io/openair/reference/cutData.md).
+  The way to split the data into groups, which are processed separately.
+  Can be anything accepted by
+  [`cutData()`](https://openair-project.github.io/openair/reference/cutData.md),
+  such as the name of a column (e.g., `"site"`) or a built-in type
+  (e.g., `"season"`). Note that a run ends when the group changes so,
+  for example, runs can't continue past midnight when
+  `type = "weekday"`. When `type = "hour"`, a run is the same hour on
+  consecutive days.
 
 - name:
 
   The name of the column to be appended to the data frame when
-  `mode = "flag"`.
+  `mode = "flag"`. If `mydata` already has a column with this name, it
+  is replaced.
 
 - result:
 
-  A vector of length 2, defining how to label the run lengths when
-  `mode = "flag"`. The first object should be the label for the `TRUE`
-  label, and the second the `FALSE` label - e.g., `c("yes", "no")`.
+  A vector of length 2, defining how to label the rows when
+  `mode = "flag"`. The first is the label for rows in a selected run,
+  and the second the label for all other rows - e.g., `c("yes", "no")`.
 
 - mode:
 
-  Changes how the function behaves. When `mode = "flag"`, the default,
-  the function appends a column flagging where the criteria was met.
-  Alternatively, `"filter"` will filter `mydata` to only return rows
-  where the criteria was met.
+  The type of output to return. One of:
+
+  - `"flag"` (the default), which appends a column flagging the rows in
+    a selected run.
+
+  - `"filter"`, which only returns the rows in a selected run.
 
 - ...:
 
-  Passed to
+  Additional arguments passed to
   [`cutData()`](https://openair-project.github.io/openair/reference/cutData.md)
   for use with `type`.
 
 ## Value
 
-A data frame
+A data frame, ordered by `date` (within each site, for example, if used
+as a `type`).
 
 ## Details
 
@@ -90,6 +100,10 @@ pollution and atmospheric composition data. For example,
 `selectRunning()` could be used to extract continuous periods of
 rainfall — which could be important for particle concentrations.
 
+Missing values end a run, as do gaps in the dates. Any gaps are filled
+with rows of missing data, so with `mode = "flag"` more rows can be
+returned than were supplied.
+
 ## Author
 
 David Carslaw
@@ -97,14 +111,14 @@ David Carslaw
 ## Examples
 
 ``` r
-# extract those hours where there are at least 5 consecutive NOx
+# flag those hours where there are at least 5 consecutive NOx
 # concentrations above 500 units
-mydata <- selectRunning(mydata, run.len = 5, threshold = 500)
+episodes <- selectRunning(mydata, run.len = 5, threshold = 500)
 
 # make a polar plot of those conditions, which shows that those
 # conditions are dominated by low wind speeds, not
 # in-canyon recirculation
 if (FALSE) { # \dontrun{
-polarPlot(mydata, pollutant = "nox", type = "criterion")
+polarPlot(episodes, pollutant = "nox", type = "criterion")
 } # }
 ```

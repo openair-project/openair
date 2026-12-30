@@ -230,6 +230,13 @@
 <li>Invalid <code>month</code>, <code>hour</code> or <code>day</code>, <code>hour</code> with <code>Date</code> data, and multiple <code>start</code>/<code>end</code> values error.</li>
 </ul></li>
 <li>
+<p><code><a href="../reference/selectRunning.html">selectRunning()</a></code>:</p>
+<ul><li>Date-based <code>type</code>s (e.g., <code>"weekday"</code>) no longer add many rows with the wrong labels and no data.</li>
+<li>An existing column called <code>name</code> is replaced; previously, using the function twice corrupted both columns.</li>
+<li>
+<code>threshold</code> is compared exactly rather than being rounded, any column name can be used for <code>pollutant</code>, and invalid arguments error clearly.</li>
+</ul></li>
+<li>
 <p><code><a href="../reference/smoothTrend.html">smoothTrend()</a></code>:</p>
 <ul><li>With <code>simulate = TRUE</code>, bootstrap refits use <code>k</code>, so intervals match the trend line.</li>
 <li>Falling back from a GAM to loess now warns, and <code>fit</code> gains a <code>method</code> column.</li>

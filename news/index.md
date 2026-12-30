@@ -419,6 +419,16 @@
   - Invalid `month`, `hour` or `day`, `hour` with `Date` data, and
     multiple `start`/`end` values error.
 
+- [`selectRunning()`](https://openair-project.github.io/openair/reference/selectRunning.md):
+
+  - Date-based `type`s (e.g., `"weekday"`) no longer add many rows with
+    the wrong labels and no data.
+  - An existing column called `name` is replaced; previously, using the
+    function twice corrupted both columns.
+  - `threshold` is compared exactly rather than being rounded, any
+    column name can be used for `pollutant`, and invalid arguments error
+    clearly.
+
 - [`smoothTrend()`](https://openair-project.github.io/openair/reference/smoothTrend.md):
 
   - With `simulate = TRUE`, bootstrap refits use `k`, so intervals match

@@ -164,7 +164,7 @@ steps, and split data into groups for use with `type`.
 - [`selectByDate()`](https://openair-project.github.io/openair/reference/selectByDate.md)
   : Subset a data frame based on date
 - [`selectRunning()`](https://openair-project.github.io/openair/reference/selectRunning.md)
-  : Function to extract run lengths greater than a threshold
+  : Function to select runs of values meeting a criterion
 - [`splitByDate()`](https://openair-project.github.io/openair/reference/splitByDate.md)
   : Divide up a data frame by time
 - [`datePad()`](https://openair-project.github.io/openair/reference/datePad.md)
