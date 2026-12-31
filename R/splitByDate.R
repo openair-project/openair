@@ -99,6 +99,7 @@ splitByDate <- function(
   )
 ) {
   # check data
+  check_data_frame(mydata)
   if (!"date" %in% names(mydata)) {
     cli::cli_abort("{.arg mydata} must contain a {.field date} column.")
   }

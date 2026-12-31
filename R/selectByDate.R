@@ -98,6 +98,8 @@ selectByDate <- function(
     "%d/%m/%Y"
   )
 ) {
+  check_data_frame(mydata)
+
   # 1. Basic Checks
   if (!"date" %in% names(mydata)) {
     cli::cli_abort("{.arg mydata} must contain a {.field date} column.")

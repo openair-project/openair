@@ -53,10 +53,15 @@ polarDiff <- function(
   plot = TRUE,
   ...
 ) {
+  check_data_frame(before)
+  check_data_frame(after)
+
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
   check_flags(auto.text, plot)
+  check_string(x)
+  check_string(wd)
 
   # only one `type` is supported, as each level is plotted as a facet
   check_type(type, max = 1)

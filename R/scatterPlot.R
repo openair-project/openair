@@ -255,6 +255,8 @@ scatterPlot <- function(
   key = NULL,
   ...
 ) {
+  check_data_frame(mydata)
+
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
   # no group is NULL (NA and "default" are accepted for compatibility)
@@ -274,6 +276,12 @@ scatterPlot <- function(
     auto.text,
     plot
   )
+  check_string(x)
+  check_string(y)
+  # `z = NA` is no z-variable
+  if (!rlang::is_na(z)) {
+    check_string(z)
+  }
 
   # check key.position
   key.position <- check_key_position(key.position, key)

@@ -169,6 +169,8 @@ polarAnnulus <-
     key = NULL,
     ...
   ) {
+    check_data_frame(mydata)
+
     # no conditioning is NULL ("default" is accepted for compatibility)
     type <- normalise_type(type)
 
@@ -180,6 +182,7 @@ polarAnnulus <-
       auto.text,
       plot
     )
+    check_string(wd)
 
     # check key.position
     key.position <- check_key_position(key.position, key)

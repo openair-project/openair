@@ -79,12 +79,15 @@ timeProp <- function(
   key = NULL,
   ...
 ) {
+  check_data_frame(mydata)
+
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
   check_flags(normalise, auto.text, plot)
   check_string(pollutant)
   proportion <- normalise_type(proportion)
+  check_string(proportion, null = TRUE)
 
   # default colour based on theme
   if (missing(cols)) {

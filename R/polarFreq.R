@@ -132,10 +132,14 @@ polarFreq <- function(
   key = NULL,
   ...
 ) {
+  check_data_frame(mydata)
+
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
   check_flags(auto.text, plot)
+  check_string(ws)
+  check_string(wd)
   check_string(pollutant, null = TRUE)
   check_number(ws.int, above = 0)
   check_number(min.bin, min = 0)

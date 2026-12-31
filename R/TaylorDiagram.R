@@ -228,12 +228,20 @@ TaylorDiagram <- function(
   key = NULL,
   ...
 ) {
+  check_data_frame(mydata)
+
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
   group <- normalise_type(group)
 
   check_flags(normalise, auto.text, plot)
   check_flags(pos.cor, null = TRUE)
+  check_string(obs)
+  if (!is.character(mod) || !length(mod) %in% 1:2 || anyNA(mod)) {
+    cli::cli_abort(
+      "{.arg mod} must be one or two column names, not {.obj_type_friendly {mod}}."
+    )
+  }
 
   # check key.position
   key.position <- check_key_position(key.position, key)

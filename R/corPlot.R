@@ -131,6 +131,8 @@ corPlot <- function(
   key = NULL,
   ...
 ) {
+  check_data_frame(mydata)
+
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 

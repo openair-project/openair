@@ -332,6 +332,22 @@ check_data_present <- function(mydata, vars, call = rlang::caller_env()) {
   invisible(mydata)
 }
 
+#' Check an input is a data frame
+#' @noRd
+check_data_frame <- function(
+  x,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  if (!is.data.frame(x)) {
+    cli::cli_abort(
+      "{.arg {arg}} must be a data frame, not {.obj_type_friendly {x}}.",
+      call = call
+    )
+  }
+  invisible(x)
+}
+
 #' Check for duplicate dates in `mydata`, within each `type`
 #'
 #' @param mydata Data input
@@ -368,6 +384,42 @@ check_percentage <- function(
     )
   }
   invisible(x)
+}
+
+#' Check an argument is a fraction, e.g., `conf.int`
+#'
+#' Must be greater than 0 and at most 1. Suggests a fix if given a percentage.
+#' @param single Must `x` be a single value?
+#' @noRd
+check_fraction <- function(
+  x,
+  single = FALSE,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  is_num <- is.numeric(x) && length(x) > 0L && !anyNA(x)
+  if (is_num && all(x > 0 & x <= 1) && (!single || length(x) == 1L)) {
+    return(invisible(x))
+  }
+
+  what <- if (single) "a single number" else "one or more numbers"
+  supplied <- if (is_num) "{.val {x}}" else "{.obj_type_friendly {x}}"
+  # e.g., 95 rather than 0.95
+  is_percent <- is_num && all(x > 1 & x <= 100)
+
+  cli::cli_abort(
+    c(
+      "x" = paste0(
+        "{.arg {arg}} must be ",
+        what,
+        " greater than 0 and at most 1, not ",
+        supplied,
+        "."
+      ),
+      "i" = if (is_percent) "Did you mean {.val {x / 100}}?"
+    ),
+    call = call
+  )
 }
 
 #' Check an argument is a single number

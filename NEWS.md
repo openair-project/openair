@@ -85,6 +85,8 @@
 
 - All plotting functions give a clear error when there is nothing to plot.
 
+- Clearer errors when `mydata` is not a data frame, when several columns are given to an argument which takes one (e.g., `x` or `y` in `scatterPlot()`), and when `conf.int` or `alpha` (`TheilSen()`) is a percentage rather than a fraction.
+
 - Arguments which take `TRUE` or `FALSE` are checked, with clear errors (e.g., for `smooth = "yes"` or `plot = NA`). `1` and `0` are no longer accepted.
 
 - Arguments which take a single number or string are checked more consistently, with clear errors:

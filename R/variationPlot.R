@@ -121,11 +121,17 @@ variationPlot <- function(
   plot = TRUE,
   ...
 ) {
+  check_data_frame(mydata)
+
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
   group <- normalise_type(group)
 
   check_flags(normalise, difference, ci, auto.text, plot)
+  check_string(x)
+  if (!is.null(conf.int)) {
+    check_fraction(conf.int)
+  }
   check_number(B, min = 1, whole = TRUE)
   check_timezone(local.tz)
 

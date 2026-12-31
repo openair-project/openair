@@ -228,6 +228,8 @@ kz_decompose <- function(
   ...,
   call = rlang::caller_env()
 ) {
+  check_data_frame(mydata, call = call)
+
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 

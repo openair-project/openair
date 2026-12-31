@@ -406,6 +406,8 @@ polarPlot <-
     key = NULL,
     ...
   ) {
+    check_data_frame(mydata)
+
     # no conditioning is NULL ("default" is accepted for compatibility)
     type <- normalise_type(type)
 
@@ -418,6 +420,8 @@ polarPlot <-
       formula.label,
       plot
     )
+    check_string(x)
+    check_string(wd)
     check_string(statistic)
 
     if (statistic == "percentile" && is.na(percentile[1])) {

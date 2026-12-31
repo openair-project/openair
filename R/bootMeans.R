@@ -67,9 +67,14 @@ binData <- function(
   B = 250,
   ...
 ) {
+  check_data_frame(mydata)
+
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  check_string(bin)
+  check_string(uncer)
+  check_fraction(conf.int, single = TRUE)
   check_number(B, min = 1, whole = TRUE)
 
   # bin and uncer must be present and numeric
@@ -139,6 +144,7 @@ bootMeanDF <- function(x, conf.int = 0.95, B = 1000) {
     ))
   }
 
+  check_fraction(conf.int, single = TRUE)
   check_number(B, min = 1, whole = TRUE)
 
   # x must be numeric; check_data_numeric() works on data frames

@@ -217,6 +217,7 @@ calendarPlot <-
     key = NULL,
     ...
   ) {
+    check_data_frame(mydata)
     check_flags(remove.empty, show.year, auto.text, plot)
 
     # record before `annotate` is reassigned, which makes missing() FALSE

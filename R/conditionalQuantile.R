@@ -122,10 +122,14 @@ conditionalQuantile <- function(
   key = NULL,
   ...
 ) {
+  check_data_frame(mydata)
+
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
   check_flags(auto.text, plot)
+  check_string(obs)
+  check_string(mod)
 
   # check key.position
   key.position <- check_key_position(key.position, key)

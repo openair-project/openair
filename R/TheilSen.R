@@ -206,11 +206,14 @@ TheilSen <- function(
   progress = TRUE,
   ...
 ) {
+  check_data_frame(mydata)
+
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
   check_flags(deseason, auto.text, autocor, slope.percent, plot, progress)
   check_string(pollutant)
+  check_fraction(alpha, single = TRUE)
 
   # 1. Input Checking & Argument Setup
   rlang::arg_match(avg.time, c("year", "month", "season"))

@@ -156,11 +156,14 @@ trajPlot <- function(
   key = NULL,
   ...
 ) {
+  check_data_frame(mydata)
+
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
   group <- normalise_type(group)
 
   check_flags(map, map.fill, origin, auto.text, plot)
+  check_string(pollutant, null = TRUE)
 
   rlang::check_installed(c("sf", "rnaturalearth"))
   if (!map.res %in% c(10, 50, 110, "small", "medium", "large")) {

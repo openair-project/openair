@@ -192,6 +192,7 @@ cutData <- function(
   drop = c("default", "empty", "outside", "none"),
   ...
 ) {
+  check_data_frame(x)
   drop <- rlang::arg_match(drop, c("default", "empty", "outside", "none"))
   check_flags(is.axis)
   check_number(n.levels, min = 1, whole = TRUE)

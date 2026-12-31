@@ -167,8 +167,13 @@ modStats <- function(
   rank.name = NULL,
   ...
 ) {
+  check_data_frame(mydata)
+
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
+
+  check_string(mod)
+  check_string(obs)
 
   # the available statistics, in the order they are returned
   stat_funs <- list(
