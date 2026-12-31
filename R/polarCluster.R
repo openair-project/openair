@@ -130,7 +130,7 @@ polarCluster <-
     x = "ws",
     wd = "wd",
     n.clusters = 6,
-    after = NA,
+    after = NULL,
     cols = "Paired",
     theme = "default",
     angle.scale = 315,
@@ -145,8 +145,9 @@ polarCluster <-
     u <- v <- z <- strip <- strip.left <- NULL
 
     check_data_frame(mydata)
-    # `after = NA` (or `NULL`) is no "after" data
-    if (!is.null(after) && !rlang::is_na(after)) {
+    # NA is deprecated in favour of NULL
+    after <- na_to_null(after)
+    if (!is.null(after)) {
       check_data_frame(after)
     }
     check_flags(auto.text, plot, plot.data)
@@ -162,7 +163,7 @@ polarCluster <-
     # add id for later merging
     mydata <- dplyr::mutate(mydata, .id = seq_len(nrow(mydata)))
 
-    if (is.data.frame(after)) {
+    if (!is.null(after)) {
       after <- dplyr::mutate(after, .id = seq_len(nrow(after)))
       data.orig.after <- after
     }
@@ -181,7 +182,7 @@ polarCluster <-
     ) |>
       check_data_numeric(vars = c("wd", x, pollutant))
 
-    if (is.data.frame(after)) {
+    if (!is.null(after)) {
       after <- check_prep(
         after,
         vars,
@@ -206,7 +207,7 @@ polarCluster <-
     )
 
     # if considering differences
-    if (is.data.frame(after)) {
+    if (!is.null(after)) {
       results.grid <- polarDiff(
         before = mydata,
         after = after,
@@ -311,7 +312,7 @@ polarCluster <-
       )
       myform <- stats::formula("cluster ~ u * v")
 
-      if (is.data.frame(after)) {
+      if (!is.null(after)) {
         after <- dplyr::left_join(
           data.orig.after,
           map_to_clusters(after),
@@ -385,7 +386,7 @@ polarCluster <-
       out_data$cluster[out_data$cluster == "CNA"] <- NA_character_
     }
 
-    if (is.data.frame(after) && "cluster" %in% names(after)) {
+    if (!is.null(after) && "cluster" %in% names(after)) {
       after$cluster <- paste0("C", after$cluster)
       after$cluster[after$cluster == "CNA"] <- NA_character_
     }
@@ -426,7 +427,7 @@ polarCluster <-
     new_openair(
       plot = thePlot,
       data = out_data,
-      after = if (is.data.frame(after)) after,
+      after = after,
       clust_stats = clust_stats,
       draw = plot
     )

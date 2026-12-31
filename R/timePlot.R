@@ -189,7 +189,7 @@ timePlot <- function(
   avg.time = "default",
   data.thresh = 0,
   statistic = "mean",
-  percentile = NA,
+  percentile = NULL,
   date.pad = FALSE,
   type = NULL,
   cols = "brewer1",
@@ -218,6 +218,9 @@ timePlot <- function(
 
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
+
+  # NA is deprecated in favour of NULL
+  percentile <- na_to_null(percentile)
 
   check_flags(stack, date.pad, log, smooth, ci, auto.text, plot)
 

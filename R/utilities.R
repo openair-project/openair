@@ -625,6 +625,48 @@ normalise_type <- function(type) {
   if (length(type) == 0L) NULL else type
 }
 
+#' Convert `NA` to `NULL`, for optional arguments which used to default to `NA`
+#'
+#' `NA` is deprecated, so gives a warning naming the function the user called.
+#' Data frames, and vectors with any values which aren't `NA`, are unchanged.
+#' To drop support for `NA`, remove this function and all calls to it.
+#' @param env,user_env See `deprecate_arg()`.
+#' @noRd
+na_to_null <- function(
+  x,
+  arg = rlang::caller_arg(x),
+  env = rlang::caller_env(),
+  user_env = rlang::caller_env(2)
+) {
+  if (!is.atomic(x) || length(x) == 0L || !all(is.na(x))) {
+    return(x)
+  }
+
+  fn <- calling_function(env)
+  lifecycle::deprecate_warn(
+    when = "3.3.0",
+    what = I(paste0(
+      "Using `",
+      arg,
+      " = NA`",
+      if (!is.null(fn)) paste0(" in `", fn, "()`")
+    )),
+    with = I(paste0("`", arg, " = NULL`")),
+    env = rlang::ns_env("openair"),
+    user_env = user_env
+  )
+
+  NULL
+}
+
+#' The name of the function with environment `env`, or `NULL` if it isn't known
+#' (e.g., if called with `do.call()`)
+#' @noRd
+calling_function <- function(env) {
+  call <- rlang::frame_call(env)
+  if (rlang::is_call(call)) rlang::call_name(call)
+}
+
 #' Check no more than `max` conditioning variables are passed to `type`
 #'
 #' Most plotting functions can facet by up to two types.
@@ -668,8 +710,7 @@ deprecate_arg <- function(
   env = rlang::caller_env(),
   user_env = rlang::caller_env(2)
 ) {
-  call <- rlang::frame_call(env)
-  fn <- if (rlang::is_call(call)) rlang::call_name(call)
+  fn <- calling_function(env)
 
   # e.g., if called with `do.call()`, the function's name isn't known
   if (is.null(fn)) {

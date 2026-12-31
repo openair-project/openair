@@ -29,13 +29,13 @@ test_that("wd values are multiples of angle (default 10)", {
   expect_true(all(non_na %% (10 / 2) == 0))
 })
 
-# --- percentile = NA (mean only) ---------------------------------------------
+# --- percentile = NULL (mean only) -------------------------------------------
 
-test_that("percentile = NA returns a result without error", {
+test_that("percentile = NULL returns a result without error", {
   expect_no_error(percentileRose(
     dat,
     pollutant = "nox",
-    percentile = NA,
+    percentile = NULL,
     plot = FALSE
   ))
 })

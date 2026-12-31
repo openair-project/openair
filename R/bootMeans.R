@@ -20,8 +20,10 @@
 #'   that intervals are calculated on the whole dataset before the data is
 #'   categorised, meaning intervals will be the same for the different groups.
 #' @param n The number of intervals to split `bin` into.
-#' @param interval The interval to be used for binning the data.
-#' @param breaks User specified breaks to use for binning.
+#' @param interval The interval to be used for binning the data. If `NULL` (the
+#'   default), `breaks` or `n` is used.
+#' @param breaks User specified breaks to use for binning. If `NULL` (the
+#'   default), `n` is used.
 #' @param conf.int The confidence interval, defaulting to `0.95` (i.e., the 95%
 #'   Confidence Interval).
 #' @param B The number of bootstrap simulations.
@@ -61,8 +63,8 @@ binData <- function(
   uncer = "no2",
   type = NULL,
   n = 40,
-  interval = NA,
-  breaks = NA,
+  interval = NULL,
+  breaks = NULL,
   conf.int = 0.95,
   B = 250,
   ...
@@ -72,6 +74,10 @@ binData <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  # NA is deprecated in favour of NULL
+  interval <- na_to_null(interval)
+  breaks <- na_to_null(breaks)
+
   check_string(bin)
   check_string(uncer)
   check_fraction(conf.int, single = TRUE)
@@ -80,7 +86,7 @@ binData <- function(
   # bin and uncer must be present and numeric
   mydata <- check_data_numeric(mydata, vars = c(bin, uncer))
 
-  if (!is.na(interval)) {
+  if (!is.null(interval)) {
     mydata$interval <- cut(
       mydata[[bin]],
       sort(unique(round_any(
@@ -89,7 +95,7 @@ binData <- function(
       ))),
       include.lowest = TRUE
     )
-  } else if (!anyNA(breaks)) {
+  } else if (!is.null(breaks)) {
     mydata$interval <- cut(
       mydata[[bin]],
       breaks = breaks,

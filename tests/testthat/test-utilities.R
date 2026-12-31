@@ -156,6 +156,7 @@ test_that("group and proportion accept NULL, and old 'no group' values", {
     distPlot(dat, "nox", group = "default", plot = FALSE)$data,
     distPlot(dat, "nox", group = NULL, plot = FALSE)$data
   )
+  rlang::local_options(lifecycle_verbosity = "quiet")
   expect_equal(
     scatterPlot(dat, "nox", "no2", group = NA, plot = FALSE)$data,
     scatterPlot(dat, "nox", "no2", group = NULL, plot = FALSE)$data

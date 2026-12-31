@@ -144,7 +144,7 @@ polarAnnulus <-
     period = "hour",
     type = NULL,
     statistic = "mean",
-    percentile = NA,
+    percentile = NULL,
     limits = NULL,
     breaks = NULL,
     trans = FALSE,
@@ -173,6 +173,9 @@ polarAnnulus <-
 
     # no conditioning is NULL ("default" is accepted for compatibility)
     type <- normalise_type(type)
+
+    # NA is deprecated in favour of NULL
+    percentile <- na_to_null(percentile)
 
     check_flags(
       exclude.missing,
@@ -216,13 +219,13 @@ polarAnnulus <-
     period <- rlang::arg_match(period, c("hour", "weekday", "season", "trend"))
 
     # check other inputs
-    if (statistic == "percentile" && is.na(percentile)) {
+    if (statistic == "percentile" && is.null(percentile)) {
       cli::cli_warn("{.arg percentile} value missing, using 50")
       percentile <- 50
     }
 
     # as in polarPlot(); otherwise CPF is silently zero everywhere
-    if (statistic == "cpf" && is.na(percentile)) {
+    if (statistic == "cpf" && is.null(percentile)) {
       cli::cli_warn("{.arg percentile} value missing, using 75.")
       percentile <- 75
     }

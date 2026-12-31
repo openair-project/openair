@@ -8,13 +8,13 @@ scatterPlot(
   mydata,
   x = "nox",
   y = "no2",
-  z = NA,
+  z = NULL,
   method = "scatter",
   group = NULL,
   avg.time = "default",
   data.thresh = 0,
   statistic = "mean",
-  percentile = NA,
+  percentile = NULL,
   type = NULL,
   smooth = FALSE,
   spline = FALSE,
@@ -38,7 +38,7 @@ scatterPlot(
   windflow = NULL,
   ref.x = NULL,
   ref.y = NULL,
-  k = NA,
+  k = NULL,
   dist = 0.02,
   auto.text = TRUE,
   plot = TRUE,
@@ -134,7 +134,7 @@ for a circular variable. For other statistics \code{wd} is treated like any
 other variable.}
 
 \item{percentile}{The percentile level used when \code{statistic = "percentile"}.
-The default is 95\%.}
+Must be given for this \code{statistic}, and is otherwise ignored.}
 
 \item{type}{Character string(s) defining how data should be split/conditioned
 before plotting. \code{NULL} (the default) produces a single panel using the
@@ -382,8 +382,8 @@ scatterPlot(mydata, x = "nox", y = "no2", type = "year")
 
 # scatterPlot by day of the week, removing key at bottom
 scatterPlot(dat2004,
-  x = "nox", y = "no2", type = "weekday", key =
-    FALSE
+  x = "nox", y = "no2", type = "weekday",
+  key.position = "none"
 )
 
 # example of the use of continuous where colour is used to show
@@ -415,7 +415,7 @@ scatterPlot(mydata,
 # also works with the x-axis in date format (alternative to timePlot)
 scatterPlot(mydata,
   x = "date", y = "no2", avg.time = "month",
-  key = FALSE
+  key.position = "none"
 )
 
 ## multiple types and grouping variable and continuous colour scale

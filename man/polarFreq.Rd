@@ -20,7 +20,7 @@ polarFreq(
   theme = "default",
   type = NULL,
   min.bin = 1,
-  ws.upper = NA,
+  ws.upper = NULL,
   angle.scale = 45,
   compass.points = 4,
   offset = 10,
@@ -169,7 +169,8 @@ care. Also, the \code{polarFreq} function can be of use in such circumstances.}
 
 \item{ws.upper}{The upper wind speed to show. This is useful for ensuring a
 consistent scale between different plots. For example, to always show wind
-speeds between 0 and 10, set \code{ws.upper = 10}.}
+speeds between 0 and 10, set \code{ws.upper = 10}. If \code{NULL} (the default), all
+the data are shown.}
 
 \item{angle.scale}{In radial plots (e.g., \code{\link[=polarPlot]{polarPlot()}}), the radial scale is
 drawn directly on the plot itself. While suitable defaults have been

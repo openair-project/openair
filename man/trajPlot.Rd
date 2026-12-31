@@ -158,7 +158,7 @@ entirely. The number of ticks is approximate as this value is passed to
 For hourly back trajectories points are plotted every \code{npoint} hours. This
 helps to understand where the air masses were at particular times and get a
 feel for the speed of the air (points closer together correspond to slower
-moving air masses). If \code{npoints = NA} then no points are added.}
+moving air masses). If \code{npoints = NULL} then no points are added.}
 
 \item{origin}{If true a filled circle dot is shown to mark the receptor
 point.}

@@ -10,7 +10,7 @@ smoothTrend(
   avg.time = "month",
   data.thresh = 0,
   statistic = "mean",
-  percentile = NA,
+  percentile = NULL,
   k = NULL,
   deseason = FALSE,
   simulate = FALSE,

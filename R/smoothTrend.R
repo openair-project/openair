@@ -123,7 +123,7 @@ smoothTrend <- function(
   avg.time = "month",
   data.thresh = 0,
   statistic = "mean",
-  percentile = NA,
+  percentile = NULL,
   k = NULL,
   deseason = FALSE,
   simulate = FALSE,
@@ -153,6 +153,9 @@ smoothTrend <- function(
 
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
+
+  # NA is deprecated in favour of NULL
+  percentile <- na_to_null(percentile)
 
   check_flags(deseason, simulate, autocor, auto.text, ci, progress, plot)
   check_number(k, min = 3, whole = TRUE, null = TRUE)
@@ -232,7 +235,7 @@ smoothTrend <- function(
   }
 
   # set stat to percentile if user provides some
-  if (!missing(percentile) && statistic != "percentile") {
+  if (!is.null(percentile) && statistic != "percentile") {
     cli::cli_inform(
       "{.arg percentile} provided ({.val {percentile}}); setting {.arg statistic} to {.val percentile}."
     )

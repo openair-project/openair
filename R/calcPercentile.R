@@ -49,14 +49,18 @@ calcPercentile <- function(
   percentile = 50,
   type = NULL,
   data.thresh = 0,
-  start.date = NA,
-  end.date = NA,
+  start.date = NULL,
+  end.date = NULL,
   prefix = "percentile."
 ) {
   check_data_frame(mydata)
 
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
+
+  # NA is deprecated in favour of NULL
+  start.date <- na_to_null(start.date)
+  end.date <- na_to_null(end.date)
 
   check_string(pollutant)
   # `timeAverage()` gives `NA` percentiles for wind direction

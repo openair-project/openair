@@ -113,7 +113,7 @@
 #'   but the grouping variables (character or factor) will be dropped.
 #'
 #' @param percentile The percentile level used when `statistic = "percentile"`.
-#'   The default is 95%.
+#'   Must be given for this `statistic`, and is otherwise ignored.
 #'
 #' @param start.date A start date to use. This is sometimes useful if a time
 #'   series starts between obvious intervals. Can be a `Date`, a `POSIXct`, or a
@@ -211,10 +211,10 @@ timeAverage <- function(
   data.thresh = 0,
   statistic = "mean",
   type = NULL,
-  percentile = NA,
-  start.date = NA,
-  end.date = NA,
-  interval = NA,
+  percentile = NULL,
+  start.date = NULL,
+  end.date = NULL,
+  interval = NULL,
   vector.ws = FALSE,
   fill = FALSE,
   progress = TRUE,
@@ -224,6 +224,12 @@ timeAverage <- function(
 
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
+
+  # NA is deprecated in favour of NULL
+  percentile <- na_to_null(percentile)
+  start.date <- na_to_null(start.date)
+  end.date <- na_to_null(end.date)
+  interval <- na_to_null(interval)
 
   check_flags(vector.ws, fill, progress)
 
@@ -236,7 +242,7 @@ timeAverage <- function(
   data.thresh <- inputs$data.thresh
   percentile <- inputs$percentile
 
-  if (statistic == "percentile" && is.na(percentile)) {
+  if (statistic == "percentile" && is.null(percentile)) {
     cli::cli_abort(
       "No {.arg percentile} value supplied."
     )
@@ -254,14 +260,14 @@ timeAverage <- function(
   TZ <- attr(mydata$date, "tzone") %||% "GMT"
 
   # read start/end dates strictly, in the time zone of the data
-  if (!is.null(start.date) && !all(is.na(start.date))) {
+  if (!is.null(start.date)) {
     start.date <- as_strict_datetime(
       start.date,
       formats = date_formats,
       tz = TZ
     )
   }
-  if (!is.null(end.date) && !all(is.na(end.date))) {
+  if (!is.null(end.date)) {
     end.date <- as_strict_datetime(end.date, formats = date_formats, tz = TZ)
   }
 
@@ -318,8 +324,8 @@ validate_timeaverage_inputs <- function(
   call = rlang::caller_env()
 ) {
   # Percentile
-  if (!is.na(percentile)) {
-    check_percentage(percentile, call = call)
+  if (!is.null(percentile)) {
+    check_number(percentile, min = 0, max = 100, call = call)
     percentile <- percentile / 100
   }
 
@@ -432,11 +438,11 @@ time_average_group <- function(
 
   # pad to a regular series so data capture is calculated correctly, using
   # `interval` if given, otherwise the detected interval of the data
-  if (!is.na(interval)) {
+  if (!is.null(interval)) {
     mydata <- pad_dates_timeavg(mydata, type = type, interval = interval)
   }
   mydata <- calculate_wind_components(mydata, vector.ws)
-  if (is.na(interval) && data.thresh != 0) {
+  if (is.null(interval) && data.thresh != 0) {
     mydata <- datePad(mydata, type = type)
   }
 
@@ -446,7 +452,8 @@ time_average_group <- function(
     mydata,
     statistic = statistic,
     threshold = data.thresh,
-    probs = percentile,
+    # C++ can't take NULL
+    probs = percentile %||% NA_real_,
     tz = tz
   )
 
@@ -475,7 +482,7 @@ time_average_group <- function(
 #' @noRd
 bind_start_and_end_dates <- function(mydata, type, start.date, end.date, tz) {
   add_row <- function(df, date, at_start) {
-    if (is.null(date) || is.na(date) || any(df$date == date)) {
+    if (is.null(date) || any(df$date == date)) {
       return(df)
     }
     newline <- data.frame(date = lubridate::with_tz(date, tz))

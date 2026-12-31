@@ -106,7 +106,8 @@
 #' not stored on the WSP web server. These files would have been
 #' generated from the Hysplit trajectory code shown in the appendix
 #' of the openair manual. An example would be `local =
-#' 'C:/Users/David/TrajFiles/'`.
+#' 'C:/Users/David/TrajFiles/'`. If `NULL` (the default), trajectories are
+#' imported from the web server.
 #' @export
 #' @return Returns a data frame with pre-calculated back trajectories.
 #' @author David Carslaw
@@ -129,8 +130,12 @@
 #' mytraj <- merge(mytraj, theData, by = "date")
 #' }
 importTraj <-
-  function(site = "london", year = 2009, local = NA, progress = TRUE) {
+  function(site = "london", year = 2009, local = NULL, progress = TRUE) {
     check_flags(progress)
+
+    # NA is deprecated in favour of NULL
+    local <- na_to_null(local)
+    check_string(local, null = TRUE)
 
     ## get rid of R check annoyances
     traj <- NULL
@@ -146,7 +151,7 @@ importTraj <-
     loadData <- function(x) {
       tryCatch(
         {
-          if (is.na(local)) {
+          if (is.null(local)) {
             fileName <- paste(
               "https://aq-data.ricardo-aea.com/trajectories/",
               x,
@@ -170,7 +175,7 @@ importTraj <-
           NULL
         },
         finally = {
-          if (is.na(local)) close(con)
+          if (is.null(local)) close(con)
         }
       )
     }

@@ -11,7 +11,7 @@ TheilSen(
   type = NULL,
   avg.time = "month",
   statistic = "mean",
-  percentile = NA,
+  percentile = NULL,
   data.thresh = 0,
   alpha = 0.05,
   dec.place = 2,

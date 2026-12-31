@@ -53,7 +53,8 @@
 #'
 #' @param ws.upper The upper wind speed to show. This is useful for ensuring a
 #'   consistent scale between different plots. For example, to always show wind
-#'   speeds between 0 and 10, set `ws.upper = 10`.
+#'   speeds between 0 and 10, set `ws.upper = 10`. If `NULL` (the default), all
+#'   the data are shown.
 #'
 #' @param border.col The colour of the boundary of each wind speed/direction
 #'   bin. The default is transparent. Another useful choice sometimes is
@@ -118,7 +119,7 @@ polarFreq <- function(
   theme = "default",
   type = NULL,
   min.bin = 1,
-  ws.upper = NA,
+  ws.upper = NULL,
   angle.scale = 45,
   compass.points = 4,
   offset = 10,
@@ -137,12 +138,16 @@ polarFreq <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  # NA is deprecated in favour of NULL
+  ws.upper <- na_to_null(ws.upper)
+
   check_flags(auto.text, plot)
   check_string(ws)
   check_string(wd)
   check_string(pollutant, null = TRUE)
   check_number(ws.int, above = 0)
   check_number(min.bin, min = 0)
+  check_number(ws.upper, above = 0, null = TRUE)
 
   # check key.position
   key.position <- check_key_position(key.position, key)
@@ -260,7 +265,7 @@ polarFreq <- function(
   )
 
   # set the upper wind speed
-  if (is.na(ws.upper)) {
+  if (is.null(ws.upper)) {
     max.ws <- max(results.grid$ws, na.rm = TRUE)
   } else {
     max.ws <- ws.upper

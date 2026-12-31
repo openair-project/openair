@@ -82,7 +82,7 @@
 #'   For hourly back trajectories points are plotted every `npoint` hours. This
 #'   helps to understand where the air masses were at particular times and get a
 #'   feel for the speed of the air (points closer together correspond to slower
-#'   moving air masses). If `npoints = NA` then no points are added.
+#'   moving air masses). If `npoints = NULL` then no points are added.
 #'
 #' @param origin If true a filled circle dot is shown to mark the receptor
 #'   point.
@@ -300,7 +300,8 @@ trajPlot <- function(
     dplyr::ungroup() |>
     sf::st_cast("LINESTRING")
 
-  # get points every npoints hours
+  # get points every npoints hours; filtering by NA gives no points
+  npoints <- na_to_null(npoints) %||% NA
   sf_points <- dplyr::filter(
     sf_points,
     .data$hour.inc %% npoints == 0

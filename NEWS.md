@@ -4,7 +4,7 @@
 
 - "Don't split the data" is now `NULL` rather than `"default"`:
   - `type` defaults to `NULL`, as does `group` in `distPlot()`, `variationPlot()` (and so `timeVariation()`) and `scatterPlot()`. `timeProp()` accepts `proportion = NULL` for unsplit bars.
-  - `"default"` (and `NA` for `scatterPlot()`'s `group`) still works, but `NULL` is preferred, as is conventional in R (e.g., `ggplot2::facet_wrap(NULL)`, `dplyr`'s `.by = NULL`).
+  - `"default"` still works (as does `NA` for `scatterPlot()`'s `group`, which is deprecated), but `NULL` is preferred, as is conventional in R (e.g., `ggplot2::facet_wrap(NULL)`, `dplyr`'s `.by = NULL`).
   - Unsplit outputs no longer include a placeholder `default` (or `type`) column, e.g., in `aqStats()`, `modStats()` and plot `data`. `cutData()` with no `type` returns the data unchanged.
 
 - `selectByDate()` no longer guesses the format of character dates. It accepts yyyy-mm-dd and dd/mm/yyyy, optionally with a time; use the new `format` argument for anything else.
@@ -84,6 +84,8 @@
 - Refined the built-in `theme`s: clearer title, subtitle and caption hierarchy and spacing; fixed `fontsize` turning text black in `"dark"` and missing graticules in `"print"` maps.
 
 - All plotting functions give a clear error when there is nothing to plot.
+
+- Optional arguments which defaulted to `NA` now default to `NULL`, as is conventional in R and already used elsewhere in `{openair}` (e.g., `percentile`, `start.date` and `interval` in `timeAverage()`, `z` in `scatterPlot()`, and `upper` in `polarPlot()`). `NA` still works, but is deprecated and gives a warning. `percentile = NA` no longer switches `statistic` to `"percentile"` in `TheilSen()` and `smoothTrend()`.
 
 - Clearer errors when `mydata` is not a data frame, when several columns are given to an argument which takes one (e.g., `x` or `y` in `scatterPlot()`), and when `conf.int` or `alpha` (`TheilSen()`) is a percentage rather than a fraction.
 

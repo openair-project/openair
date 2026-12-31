@@ -74,7 +74,7 @@ Most \code{openair} plotting functions can take two \code{type} arguments. If tw
 given, the first is used for the columns and the second for the rows.}
 
 \item{percentile}{The percentile value(s) to plot. Must be between 0--100. If
-\code{percentile = NA} then only a mean line will be shown.}
+\code{percentile = NULL} then only a mean line will be shown.}
 
 \item{smooth}{Should the wind direction data be smoothed using a cyclic
 spline?}

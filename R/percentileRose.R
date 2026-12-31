@@ -38,7 +38,7 @@
 #'   is only one `type`.
 #'
 #' @param percentile The percentile value(s) to plot. Must be between 0--100. If
-#'   `percentile = NA` then only a mean line will be shown.
+#'   `percentile = NULL` then only a mean line will be shown.
 #'
 #' @param smooth Should the wind direction data be smoothed using a cyclic
 #'   spline?
@@ -152,7 +152,9 @@ percentileRose <- function(
   }
 
   # calculate percentiles or just show mean?
-  if (is.na(percentile[1])) {
+  # NA is deprecated in favour of NULL
+  percentile <- na_to_null(percentile)
+  if (is.null(percentile)) {
     mean.only <- TRUE
     percentile <- 0
   } else {

@@ -10,10 +10,10 @@ timeAverage(
   data.thresh = 0,
   statistic = "mean",
   type = NULL,
-  percentile = NA,
-  start.date = NA,
-  end.date = NA,
-  interval = NA,
+  percentile = NULL,
+  start.date = NULL,
+  end.date = NULL,
+  interval = NULL,
   vector.ws = FALSE,
   fill = FALSE,
   progress = TRUE,
@@ -93,7 +93,7 @@ variable. However, if type is not supplied the data will still be averaged
 but the grouping variables (character or factor) will be dropped.}
 
 \item{percentile}{The percentile level used when \code{statistic = "percentile"}.
-The default is 95\%.}
+Must be given for this \code{statistic}, and is otherwise ignored.}
 
 \item{start.date}{A start date to use. This is sometimes useful if a time
 series starts between obvious intervals. Can be a \code{Date}, a \code{POSIXct}, or a

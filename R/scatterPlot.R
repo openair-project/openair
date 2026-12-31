@@ -157,8 +157,8 @@
 #'
 #' # scatterPlot by day of the week, removing key at bottom
 #' scatterPlot(dat2004,
-#'   x = "nox", y = "no2", type = "weekday", key =
-#'     FALSE
+#'   x = "nox", y = "no2", type = "weekday",
+#'   key.position = "none"
 #' )
 #'
 #' # example of the use of continuous where colour is used to show
@@ -190,7 +190,7 @@
 #' # also works with the x-axis in date format (alternative to timePlot)
 #' scatterPlot(mydata,
 #'   x = "date", y = "no2", avg.time = "month",
-#'   key = FALSE
+#'   key.position = "none"
 #' )
 #'
 #' ## multiple types and grouping variable and continuous colour scale
@@ -218,13 +218,13 @@ scatterPlot <- function(
   mydata,
   x = "nox",
   y = "no2",
-  z = NA,
+  z = NULL,
   method = "scatter",
   group = NULL,
   avg.time = "default",
   data.thresh = 0,
   statistic = "mean",
-  percentile = NA,
+  percentile = NULL,
   type = NULL,
   smooth = FALSE,
   spline = FALSE,
@@ -248,7 +248,7 @@ scatterPlot <- function(
   windflow = NULL,
   ref.x = NULL,
   ref.y = NULL,
-  k = NA,
+  k = NULL,
   dist = 0.02,
   auto.text = TRUE,
   plot = TRUE,
@@ -259,11 +259,11 @@ scatterPlot <- function(
 
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
-  # no group is NULL (NA and "default" are accepted for compatibility)
-  if (length(group) == 1L && is.na(group)) {
-    group <- NULL
-  }
-  group <- normalise_type(group)
+  # NA is deprecated in favour of NULL
+  group <- normalise_type(na_to_null(group))
+  z <- na_to_null(z)
+  percentile <- na_to_null(percentile)
+  k <- na_to_null(k)
 
   check_flags(
     smooth,
@@ -278,10 +278,7 @@ scatterPlot <- function(
   )
   check_string(x)
   check_string(y)
-  # `z = NA` is no z-variable
-  if (!rlang::is_na(z)) {
-    check_string(z)
-  }
+  check_string(z, null = TRUE)
 
   # check key.position
   key.position <- check_key_position(key.position, key)
@@ -307,7 +304,7 @@ scatterPlot <- function(
   extra.args$border <- extra.args$border %||% NA
 
   ## validate
-  if (is.na(z) && method == "level") {
+  if (is.null(z) && method == "level") {
     cli::cli_abort(
       "Need to specify {.arg z} when using {.code method = \"level\"}."
     )
@@ -346,7 +343,7 @@ scatterPlot <- function(
   if (missing(key.title)) {
     key.title <- switch(
       method,
-      scatter = if (!is.na(z)) z else group,
+      scatter = z %||% group,
       hexbin = "count",
       level = z,
       density = "intensity"
@@ -355,7 +352,7 @@ scatterPlot <- function(
 
   ## continuous colour scales (`z`, and the hexbin, level and density methods)
   ## can't use the qualitative "hue" palette
-  if (identical(cols, "hue") && (method != "scatter" || !is.na(z))) {
+  if (identical(cols, "hue") && (method != "scatter" || !is.null(z))) {
     cols <- "default"
   }
 
@@ -532,15 +529,13 @@ prepare_scatter_data <- function(
   if (windflow$windflow) {
     vars <- unique(c(vars, "wd", "ws"))
   }
-  if (!is.na(z)) {
-    vars <- c(vars, z)
-  }
+  vars <- c(vars, z)
 
   # x, y and z must be numeric, although x and y can also be dates
   numeric_vars <- c(
     x,
     y,
-    if (!is.na(z)) z,
+    z,
     if (windflow$windflow) c("wd", "ws")
   )
   numeric_vars <- purrr::discard(
@@ -613,7 +608,7 @@ scatter_scatter <- function(
   auto.text,
   extra.args
 ) {
-  has_z <- !is.na(z)
+  has_z <- !is.null(z)
   # a continuous `z` takes precedence over `group` for colour
   has_group <- !has_z && !is.null(group)
 
@@ -710,7 +705,7 @@ scatter_scatter <- function(
 
   ## smooth fit
   if (smooth) {
-    gam_formula <- if (is.na(k)) {
+    gam_formula <- if (is.null(k)) {
       y ~ s(x, bs = "cs")
     } else {
       stats::as.formula(paste0("y ~ s(x, k=", k, ", bs='cs')"))
@@ -905,7 +900,7 @@ scatter_level <- function(
 
   ## smooth surface via GAM
   if (smooth) {
-    k_val <- if (is.na(k)) 10L else k
+    k_val <- k %||% 10L
     mydata <- map_type(
       mydata,
       type = type,

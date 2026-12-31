@@ -176,8 +176,8 @@ windRose <- function(
   mydata,
   ws = "ws",
   wd = "wd",
-  ws2 = NA,
-  wd2 = NA,
+  ws2 = NULL,
+  wd2 = NULL,
   ws.int = 2,
   angle = 30,
   type = NULL,
@@ -215,6 +215,10 @@ windRose <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  # NA is deprecated in favour of NULL
+  ws2 <- na_to_null(ws2)
+  wd2 <- na_to_null(wd2)
+
   check_flags(
     bias.corr,
     auto.text,
@@ -226,6 +230,8 @@ windRose <- function(
   )
   check_string(ws)
   check_string(wd)
+  check_string(ws2, null = TRUE)
+  check_string(wd2, null = TRUE)
   check_string(pollutant, null = TRUE)
   check_number(ws.int, above = 0)
   check_number(angle, above = 0)
@@ -254,7 +260,7 @@ windRose <- function(
   mydata <- check_data_numeric(mydata, vars = c(ws, wd, pollutant))
   check_data_present(mydata, c(ws, wd, pollutant))
 
-  if (!is.na(ws2) && !is.na(wd2) && missing(angle)) {
+  if (!is.null(ws2) && !is.null(wd2) && missing(angle)) {
     angle <- 10
   }
 
@@ -335,7 +341,7 @@ windRose <- function(
   rm.neg <- TRUE # will remove negative ws in check.prep
 
   # case where two met data sets are to be compared
-  if (!is.na(ws2) && !is.na(wd2)) {
+  if (!is.null(ws2) && !is.null(wd2)) {
     vars <- c(vars, ws2, wd2)
     diff <- TRUE
     rm.neg <- FALSE
@@ -1097,7 +1103,8 @@ pollutionRose <- function(
 
   # check to see if two met data sets are being compared.
   # if so, set pollutant to one of the names
-  if ("ws2" %in% names(extra.args)) {
+  # (`ws2 = NA` is dealt with by `windRose()`)
+  if (!is.null(extra.args$ws2) && !anyNA(extra.args$ws2)) {
     pollutant <- extra.args$ws
     if (missing(breaks)) breaks <- NA
   }

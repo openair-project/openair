@@ -183,7 +183,7 @@ TheilSen <- function(
   type = NULL,
   avg.time = "month",
   statistic = "mean",
-  percentile = NA,
+  percentile = NULL,
   data.thresh = 0,
   alpha = 0.05,
   dec.place = 2,
@@ -211,6 +211,9 @@ TheilSen <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  # NA is deprecated in favour of NULL
+  percentile <- na_to_null(percentile)
+
   check_flags(deseason, auto.text, autocor, slope.percent, plot, progress)
   check_string(pollutant)
   check_fraction(alpha, single = TRUE)
@@ -230,7 +233,7 @@ TheilSen <- function(
   }
 
   # supplying a percentile sets the statistic
-  if (!missing(percentile) && statistic != "percentile") {
+  if (!is.null(percentile) && statistic != "percentile") {
     cli::cli_inform(
       "{.arg percentile} provided ({.val {percentile}}); setting {.arg statistic} to {.val percentile}."
     )

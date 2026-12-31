@@ -4,7 +4,7 @@
 \alias{importTraj}
 \title{Import pre-calculated HYSPLIT 96-hour back trajectories}
 \usage{
-importTraj(site = "london", year = 2009, local = NA, progress = TRUE)
+importTraj(site = "london", year = 2009, local = NULL, progress = TRUE)
 }
 \arguments{
 \item{site}{Site code of the network site to import e.g. \code{"london"}. Only
@@ -55,7 +55,8 @@ use \code{year = c(1990, 1995, 2000)} for example.}
 \item{local}{File path to .RData trajectory files run by user and
 not stored on the WSP web server. These files would have been
 generated from the Hysplit trajectory code shown in the appendix
-of the openair manual. An example would be \code{local = 'C:/Users/David/TrajFiles/'}.}
+of the openair manual. An example would be \code{local = 'C:/Users/David/TrajFiles/'}. If \code{NULL} (the default), trajectories are
+imported from the web server.}
 
 \item{progress}{Show a progress bar when many receptors/years are being
 imported? Defaults to \code{TRUE}.}

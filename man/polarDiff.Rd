@@ -195,7 +195,8 @@ removed on the plots. This is done by shading the missing data in \code{col.na}.
 To not highlight missing data when \code{min.bin} > 1 choose \code{col.na = "transparent"}.}
     \item{\code{upper}}{This sets the upper limit wind speed to be used. Often there are
 only a relatively few data points at very high wind speeds and plotting all
-of them can reduce the useful information in the plot.}
+of them can reduce the useful information in the plot. If \code{NULL} (the
+default), all the data are shown.}
     \item{\code{units}}{The units shown on the polar axis scale.}
     \item{\code{force.positive}}{The default is \code{TRUE}. Sometimes if smoothing data with
 steep gradients it is possible for predicted values to be negative.

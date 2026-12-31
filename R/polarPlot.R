@@ -212,7 +212,8 @@
 #'
 #' @param upper This sets the upper limit wind speed to be used. Often there are
 #'   only a relatively few data points at very high wind speeds and plotting all
-#'   of them can reduce the useful information in the plot.
+#'   of them can reduce the useful information in the plot. If `NULL` (the
+#'   default), all the data are shown.
 #'
 #' @param units The units shown on the polar axis scale.
 #'
@@ -377,13 +378,13 @@ polarPlot <-
     trans = FALSE,
     exclude.missing = TRUE,
     uncertainty = FALSE,
-    percentile = NA,
+    percentile = NULL,
     cols = "default",
     theme = "default",
     weights = c(0.25, 0.5, 0.75),
     min.bin = 1,
     col.na = "grey",
-    upper = NA,
+    upper = NULL,
     angle.scale = 315,
     compass.points = 4,
     units = x,
@@ -397,8 +398,8 @@ polarPlot <-
     auto.text = TRUE,
     ws_spread = 1.5,
     wd_spread = 5,
-    x_error = NA,
-    y_error = NA,
+    x_error = NULL,
+    y_error = NULL,
     kernel = "gaussian",
     formula.label = TRUE,
     tau = 0.5,
@@ -410,6 +411,12 @@ polarPlot <-
 
     # no conditioning is NULL ("default" is accepted for compatibility)
     type <- normalise_type(type)
+
+    # NA is deprecated in favour of NULL
+    percentile <- na_to_null(percentile)
+    upper <- na_to_null(upper)
+    x_error <- na_to_null(x_error)
+    y_error <- na_to_null(y_error)
 
     check_flags(
       exclude.missing,
@@ -424,12 +431,12 @@ polarPlot <-
     check_string(wd)
     check_string(statistic)
 
-    if (statistic == "percentile" && is.na(percentile[1])) {
+    if (statistic == "percentile" && is.null(percentile)) {
       cli::cli_warn("{.arg percentile} value missing, using 50.")
       percentile <- 50
     }
 
-    if (statistic == "cpf" && is.na(percentile[1])) {
+    if (statistic == "cpf" && is.null(percentile)) {
       cli::cli_warn("{.arg percentile} value missing, using 75.")
       percentile <- 75
     }
@@ -480,10 +487,7 @@ polarPlot <-
 
     if (
       statistic == "york_slope" &&
-        (length(x_error) != 1L ||
-          length(y_error) != 1L ||
-          is.na(x_error) ||
-          is.na(y_error))
+        (length(x_error) != 1L || length(y_error) != 1L)
     ) {
       cli::cli_abort(c(
         "{.code statistic = \"york_slope\"} needs {.arg x_error} and \\
@@ -520,16 +524,7 @@ polarPlot <-
       )
     }
 
-    if (
-      length(upper) != 1L ||
-        !(is.na(upper) || (is.numeric(upper) && upper > 0))
-    ) {
-      cli::cli_abort(
-        "{.arg upper} must be {.code NA} or a single positive number, not \\
-        {.obj_type_friendly {upper}}."
-      )
-    }
-
+    check_number(upper, above = 0, null = TRUE)
     check_number(min.bin, min = 0)
     check_number(k, min = 1)
 
@@ -652,7 +647,7 @@ polarPlot <-
     max.ws <- max(mydata[[x]], na.rm = TRUE)
     min.ws <- min(mydata[[x]], na.rm = TRUE)
 
-    if (is.na(upper)) {
+    if (is.null(upper)) {
       upper <- max.ws
       rlim <- c(NA, NA)
       clip <- FALSE
@@ -1109,7 +1104,7 @@ polar_prepare_grid <- function(
   statistic,
   correlation_stats,
   Pval = NULL,
-  percentile = NA,
+  percentile = NULL,
   ws.wd,
   u,
   v,
@@ -1545,9 +1540,7 @@ calculate_weighted_statistics <- function(
 
   # Select columns and filter low-weight rows
   vars <- c(pol_1, pol_2, "weight")
-  if (!all(is.na(c(x_error, y_error)))) {
-    vars <- c(vars, x_error, y_error)
-  }
+  vars <- c(vars, x_error, y_error)
   thedata <- mydata[vars]
   thedata <- thedata[which(thedata$weight > 0.001), ]
 

@@ -11,8 +11,8 @@ binData(
   uncer = "no2",
   type = NULL,
   n = 40,
-  interval = NA,
-  breaks = NA,
+  interval = NULL,
+  breaks = NULL,
   conf.int = 0.95,
   B = 250,
   ...
@@ -34,9 +34,11 @@ categorised, meaning intervals will be the same for the different groups.}
 
 \item{n}{The number of intervals to split \code{bin} into.}
 
-\item{interval}{The interval to be used for binning the data.}
+\item{interval}{The interval to be used for binning the data. If \code{NULL} (the
+default), \code{breaks} or \code{n} is used.}
 
-\item{breaks}{User specified breaks to use for binning.}
+\item{breaks}{User specified breaks to use for binning. If \code{NULL} (the
+default), \code{n} is used.}
 
 \item{conf.int}{The confidence interval, defaulting to \code{0.95} (i.e., the 95\%
 Confidence Interval).}
