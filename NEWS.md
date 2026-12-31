@@ -13,6 +13,8 @@
 
 - `rollingQuantile()` names its count column `n_<pollutant>` (e.g., `n_o3`) rather than `counts`, like `rollingMean()`.
 
+- `smoothTrend()` and `TheilSen()` now share one argument order: data and grouping first (`pollutant`, `type`, `group`), then averaging (`avg.time`, `statistic`, `percentile`, `data.thresh`, `deseason`), then the model, then plot styling. Arguments passed by position after `pollutant` (e.g., `TheilSen(mydata, "nox", TRUE)` for `deseason`) need naming. `TheilSen()`'s default plot also looks different; see New Features.
+
 - `TheilSen()` gives an error when there are too few data, rather than returning `NULL`.
 
 ## New Features
@@ -68,6 +70,14 @@
   - The returned data name the pollutant in a `variable` column.
   - No x-axis label by default, and empty panels are dropped with two `type`s.
 
+- `TheilSen()` refinements, bringing it in line with `smoothTrend()`:
+  - Gains `group`, to fit a trend for each group in the same panel, with each group's estimate labelled at the top. Also gains `key.title`, `key.columns`, `key.rows` and `key.position`.
+  - Accepts several `pollutant`s or `percentile`s, e.g., `pollutant = c("nox", "no2")` or `percentile = c(5, 50, 95)`, each given its own trend and estimate in the same panel. As in `smoothTrend()`, `name.pol` renames them, and the returned data name each trend's series (pollutant, percentile or group) in `variable`.
+  - Colours are set with `cols` (default `"brewer1"`) and follow `theme`. `data.col` and `text.col` are deprecated.
+  - The data are drawn as in `smoothTrend()`, as open points and thin lines styled with `size`, `shape`, `linewidth` and `linetype` (one value per `group`, if wanted), under a bolder trend line. The trend and confidence lines span the period of the data, and `ci = FALSE` hides the confidence lines.
+  - `trend` takes `{ggplot2}` names, e.g., `list(linetype = c(1, 5), linewidth = c(1.25, 0.75))`, for the trend and confidence lines respectively. `lty` and `lwd` still work; `col` is ignored.
+  - Gains the deprecated `key` argument.
+
 ## Bug Fixes
 
 ### Across functions
@@ -92,7 +102,7 @@
 - Arguments which take `TRUE` or `FALSE` are checked, with clear errors (e.g., for `smooth = "yes"` or `plot = NA`). `1` and `0` are no longer accepted.
 
 - Arguments which take a single number or string are checked more consistently, with clear errors:
-  - Several `pollutant`s given to a function which only takes one (e.g., `calendarPlot()`, `TheilSen()` and `rollingMean()`).
+  - Several `pollutant`s given to a function which only takes one (e.g., `calendarPlot()` and `rollingMean()`).
   - Invalid numbers or time zones, several of which gave meaningless results without a warning: `ws.int`, `angle`, `seg` or `width` (`windRose()`), `ws.int` or `min.bin` (`polarFreq()`), `width` (`rollingMean()` and `rollingQuantile()`), `r.thresh` (`corPlot()`), `n.clusters` (`polarCluster()`), `k` or `n` (`smoothTrend()`), `n.levels`, `latitude` or `longitude` (`cutData()`), `B` (`bootMeanDF()`, `binData()`, `timeVariation()` and `variationPlot()`), and `local.tz`.
   - Invalid `sigma` (`GaussianSmooth()`), `lambda` or `d` (`WhittakerSmooth()`), and `m`, `k`, `sensitivity` or `data.thresh` (`kzFilter()` and `kzaFilter()`). Some of these could crash R.
 
