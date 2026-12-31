@@ -240,7 +240,8 @@ of each trajectory, if no \code{pollutant} is supplied.
 data, the trajectories are colour-coded by the concentration of \code{pollutant}.
 With a long time series there can be lots of overplotting making it difficult
 to gauge the overall concentration pattern. In these cases setting \code{alpha} to
-a low value e.g. 0.1 can help.
+a low value e.g. 0.1 can help. If \code{pollutant} varies along each trajectory
+(e.g., \code{"height"}), so does the colour of the line.
 }
 
 The user can also show points instead of lines by \code{plot.type = "p"}.

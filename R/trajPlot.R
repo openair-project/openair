@@ -12,7 +12,8 @@
 #' data, the trajectories are colour-coded by the concentration of `pollutant`.
 #' With a long time series there can be lots of overplotting making it difficult
 #' to gauge the overall concentration pattern. In these cases setting `alpha` to
-#' a low value e.g. 0.1 can help.
+#' a low value e.g. 0.1 can help. If `pollutant` varies along each trajectory
+#' (e.g., `"height"`), so does the colour of the line.
 #'
 #' The user can also show points instead of lines by `plot.type = "p"`.
 #'
@@ -304,16 +305,8 @@ trajPlot <- function(
   extra.args$xlim <- extra.args$xlim %||% unname(bbox[c(1, 3)])
   extra.args$ylim <- extra.args$ylim %||% unname(bbox[c(2, 4)])
 
-  # create lines from points, grouped by date and type (and group if present)
-  sf_lines <- sf_points |>
-    dplyr::group_by(dplyr::across(dplyr::all_of(unique(c(
-      traj_id,
-      type,
-      group
-    ))))) |>
-    dplyr::summarise(do_union = FALSE) |>
-    dplyr::ungroup() |>
-    sf::st_cast("LINESTRING")
+  # create lines from points, split where type or group vary along a trajectory
+  sf_lines <- make_traj_lines(sf_points, id = traj_id, cols = c(type, group))
 
   # get points every npoints hours; filtering by NA gives no points
   npoints <- na_to_null(npoints) %||% NA
@@ -322,15 +315,10 @@ trajPlot <- function(
     .data$hour.inc %% npoints == 0
   )
 
-  # if plot.type is points, remove lines
-  if (extra.args$plot.type == "p") {
-    sf_lines <- utils::head(sf_lines, n = 0)
-  }
-
   # to allow for basemaps to be multicoloured, we need to work out the number of
   # panels in the plot
   # (one panel if there is no `type`)
-  n_types <- prod(vapply(type, function(i) nlevels(sf_lines[[i]]), integer(1)))
+  n_types <- prod(purrr::map_int(type, \(i) nlevels(mydata[[i]])))
 
   # base plot & themes
   thePlot <- ggplot2::ggplot() +
@@ -371,18 +359,21 @@ trajPlot <- function(
       )
   }
 
-  for (i in unique(sf_lines$date)) {
-    # add lines/points - needs to be done before setting coordinates
+  # add lines/points - needs to be done before setting coordinates
+  if (extra.args$plot.type != "p" && nrow(sf_lines) > 0) {
     thePlot <- thePlot +
       ggplot2::geom_sf(
-        data = sf_lines[sf_lines$date == i, ],
+        data = sf_lines,
         ggplot2::aes(color = .data[[group]]),
         linetype = extra.args$linetype,
         linewidth = extra.args$linewidth / 1.5,
         alpha = extra.args$alpha
-      ) +
+      )
+  }
+  if (nrow(sf_points) > 0) {
+    thePlot <- thePlot +
       ggplot2::geom_sf(
-        data = sf_points[sf_points$date == i, ],
+        data = sf_points,
         ggplot2::aes(color = .data[[group]]),
         size = extra.args$size,
         alpha = extra.args$alpha
@@ -556,6 +547,43 @@ find_traj_id <- function(mydata, cols = NULL, base_id = "date") {
   }
 
   NULL
+}
+
+# Join an sf object of trajectory points into lines. There is one line per
+# trajectory (identified by the `id` columns), unless any of `cols` vary along
+# it. These are split where `cols` change, with each piece running to the first
+# point of the next so that there are no gaps.
+make_traj_lines <- function(points, id, cols) {
+  points <- dplyr::arrange(
+    points,
+    dplyr::pick(dplyr::all_of(id)),
+    .data$hour.inc
+  )
+  values <- sf::st_drop_geometry(points)
+  run_id <- function(vars) {
+    do.call(dplyr::consecutive_id, unname(as.list(values[vars])))
+  }
+  traj <- run_id(id)
+  piece <- run_id(unique(c(id, cols)))
+
+  first <- which(!duplicated(piece))
+  last <- which(!duplicated(piece, fromLast = TRUE))
+  # NB: the last point has no next point, giving NA
+  continues <- dplyr::coalesce(traj[last] == traj[last + 1L], FALSE)
+  last <- last + continues
+
+  # a line needs at least two points
+  is_line <- last > first
+  first <- first[is_line]
+  last <- last[is_line]
+
+  coords <- sf::st_coordinates(points)[, c("X", "Y"), drop = FALSE]
+  lines <- purrr::map2(first, last, \(i, j) sf::st_linestring(coords[i:j, ]))
+
+  sf::st_set_geometry(
+    points[first, ],
+    sf::st_sfc(lines, crs = sf::st_crs(points))
+  )
 }
 
 # If any trajectory crosses the 180th meridian (i.e., jumps by more than 180
