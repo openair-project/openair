@@ -19,6 +19,11 @@
 #' Note that [trajPlot()] will plot only the full length trajectories. This
 #' should be remembered when selecting only part of a year to plot.
 #'
+#' Individual trajectories are identified by their `date` and, if present,
+#' `receptor` columns. If `mydata` contains trajectories from several origins
+#' which share both, use `type` or `group` to tell them apart (e.g., `type =
+#' "site"`).
+#'
 #' @inheritParams shared_openair_params
 #' @inheritParams scatterPlot
 #'
@@ -188,7 +193,7 @@ trajPlot <- function(
   group <- group %||% pollutant
 
   # variables needed in trajectory plots
-  vars <- c("date", "date2", "lat", "lon", "hour.inc", pollutant)
+  vars <- c("date", "date2", "lat", "lon", "hour.inc", ".receptor", pollutant)
 
   # if group is present, need to add that list of variables unless it is a
   # pre-defined date-based one
@@ -207,6 +212,9 @@ trajPlot <- function(
 
   # use the chosen coordinate columns
   mydata <- set_traj_coords(mydata, lon, lat)
+
+  # several receptors can have trajectories for the same date
+  mydata <- add_receptor_id(mydata)
 
   # text can't be shown on a continuous scale (dates and factors are fine)
   if (group_is_pollutant && is.character(mydata[[pollutant]])) {
@@ -239,37 +247,34 @@ trajPlot <- function(
   }
 
   # remove any rows with missing lat/lon
-  mydata <- dplyr::filter(mydata, !is.na(lat), !is.na(lon))
+  mydata <- dplyr::filter(mydata, !is.na(.data$lat), !is.na(.data$lon))
 
-  # make trajectories crossing the 180th meridian continuous
-  unwrapped <- unwrap_traj_lon(mydata, by = c("date", type))
-  mydata <- unwrapped$data
-
-  # slect only full length trajectories
-  mydata <- mydata[order(mydata$date, mydata$hour.inc), ]
-
-  # length of back mydataectories
-  mydata$len <- stats::ave(mydata$lat, mydata$date, FUN = length)
-
-  # find length of back trajectories, choose most frequent
-  # so that partial trajectories are not plotted
-  n <- as.numeric(names(which.max(table(abs(mydata$len)))))
-  mydata <- dplyr::filter(mydata, .data$len == n)
-
-  # ensure there are no duplicate trajectories in dataframe
-  count_check <-
-    dplyr::count(
-      mydata,
-      dplyr::across(dplyr::all_of(c("date", "date2", group, type)))
-    )
-  if (any(count_check$n > 1)) {
+  # find the columns that identify each trajectory
+  traj_id <- find_traj_id(
+    mydata,
+    cols = c(type, group),
+    base_id = c("date", ".receptor")
+  )
+  if (is.null(traj_id)) {
     cli::cli_abort(
       c(
-        "x" = "Duplicates in {.field date2} detected. Does {.arg mydata} contain multiple trajectories from different origins?",
-        "i" = "Try setting {.arg type} or {.arg group} to silence this error."
+        "x" = "Duplicates in {.field date} detected. Does {.arg mydata} contain multiple trajectories from different origins?",
+        "i" = "Try setting {.arg type} or {.arg group}, or adding a {.field receptor} column, to tell them apart."
       )
     )
   }
+
+  # make trajectories crossing the 180th meridian continuous
+  unwrapped <- unwrap_traj_lon(mydata, by = traj_id)
+  mydata <- unwrapped$data
+
+  # select only full length trajectories: find the most frequent length, so that
+  # partial trajectories are not plotted
+  mydata <- mydata |>
+    dplyr::arrange(.data$date, .data$hour.inc) |>
+    dplyr::mutate(len = dplyr::n(), .by = dplyr::all_of(traj_id))
+  n <- as.numeric(names(which.max(table(mydata$len))))
+  mydata <- dplyr::filter(mydata, .data$len == n)
 
   # extra.args
   extra.args <- capture_dots(...)
@@ -301,11 +306,11 @@ trajPlot <- function(
 
   # create lines from points, grouped by date and type (and group if present)
   sf_lines <- sf_points |>
-    dplyr::group_by(dplyr::across(dplyr::all_of(c(
-      "date",
+    dplyr::group_by(dplyr::across(dplyr::all_of(unique(c(
+      traj_id,
       type,
       group
-    )))) |>
+    ))))) |>
     dplyr::summarise(do_union = FALSE) |>
     dplyr::ungroup() |>
     sf::st_cast("LINESTRING")
@@ -446,7 +451,7 @@ trajPlot <- function(
 
   new_openair(
     plot = thePlot,
-    data = dplyr::tibble(mydata),
+    data = dplyr::tibble(dplyr::select(mydata, -".receptor")),
     draw = plot
   )
 }
@@ -507,6 +512,50 @@ set_traj_coords <- function(mydata, lon, lat, call = rlang::caller_env()) {
   mydata$lon <- coords$lon
   mydata$lat <- coords$lat
   mydata
+}
+
+# Number the receptors in a `.receptor` column, which is always present and never
+# missing. This is separate from `receptor` as cutData() may bin that.
+add_receptor_id <- function(mydata) {
+  receptor <- mydata[["receptor"]] %||% rep(1L, nrow(mydata))
+  mydata$.receptor <- match(receptor, unique(receptor))
+  mydata
+}
+
+# Find the columns which identify individual trajectories: `base_id`, plus as few
+# of `cols` as are needed (e.g., "site") to separate trajectories which share
+# these. Columns which vary along trajectories (e.g., "height") would break them
+# into pieces, so are never chosen. Returns `NULL` if trajectories can't be told
+# apart.
+find_traj_id <- function(mydata, cols = NULL, base_id = "date") {
+  # the number of trajectories for each `base_id` is the most times any
+  # `hour.inc` is repeated
+  n_traj <- mydata |>
+    dplyr::count(dplyr::pick(dplyr::all_of(c(base_id, "hour.inc")))) |>
+    dplyr::summarise(n = max(.data$n), .by = dplyr::all_of(base_id)) |>
+    dplyr::pull("n") |>
+    sum()
+
+  cols <- unique(cols)
+  candidates <- purrr::map(
+    seq_along(cols),
+    \(m) utils::combn(cols, m, simplify = FALSE)
+  ) |>
+    purrr::list_flatten()
+  candidates <- c(list(NULL), candidates)
+
+  for (candidate in candidates) {
+    id <- c(base_id, candidate)
+    n_ids <- nrow(dplyr::distinct(mydata, dplyr::pick(dplyr::all_of(id))))
+    n_rows <- nrow(
+      dplyr::distinct(mydata, dplyr::pick(dplyr::all_of(c(id, "hour.inc"))))
+    )
+    if (n_ids == n_traj && n_rows == nrow(mydata)) {
+      return(id)
+    }
+  }
+
+  NULL
 }
 
 # If any trajectory crosses the 180th meridian (i.e., jumps by more than 180

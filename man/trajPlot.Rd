@@ -247,6 +247,10 @@ The user can also show points instead of lines by \code{plot.type = "p"}.
 
 Note that \code{\link[=trajPlot]{trajPlot()}} will plot only the full length trajectories. This
 should be remembered when selecting only part of a year to plot.
+
+Individual trajectories are identified by their \code{date} and, if present,
+\code{receptor} columns. If \code{mydata} contains trajectories from several origins
+which share both, use \code{type} or \code{group} to tell them apart (e.g., \code{type = "site"}).
 }
 \examples{
 \dontrun{

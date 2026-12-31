@@ -212,6 +212,8 @@
 - `trajLevel()` with `statistic = "cwt"` or `"pscf"` and `smooth = TRUE` returns the `statistic` and `percentile` columns.
 
 - `trajPlot()`:
+  - Trajectories are no longer dropped when, e.g., sites cover different dates.
+  - Trajectories are identified by `receptor` (if present) as well as `date`, so several receptors can be plotted together.
   - The `lon` and `lat` arguments are no longer ignored.
   - `...` is passed to `cutData()` for `group` (e.g., `hemisphere`), as it is for `type`.
 
