@@ -63,7 +63,7 @@ up to 100.}
 \code{4326}, which is the WGS84 geographic coordinate system, the standard,
 unprojected latitude/longitude system used in GPS, Google Earth, and GIS
 mapping. Other \code{crs} values are available - for example, \code{27700} will use
-the the OSGB36/British National Grid.}
+the OSGB36/British National Grid.}
 
 \item{cols}{Colours to use for plotting. Can be a pre-set palette (e.g.,
 \code{"turbo"}, \code{"viridis"}, \code{"tol"}, \code{"Dark2"}, etc.) or a user-defined vector

@@ -193,10 +193,10 @@ openair theme will not be fully applied; instead, only minimal adjustments
 \code{4326}, which is the WGS84 geographic coordinate system, the standard,
 unprojected latitude/longitude system used in GPS, Google Earth, and GIS
 mapping. Other \code{crs} values are available - for example, \code{27700} will use
-the the OSGB36/British National Grid.}
+the OSGB36/British National Grid.}
 
 \item{map}{Should a base map be drawn? If \code{TRUE} the world base map provided
-by \code{\link[ggplot2:map_data]{ggplot2::map_data()}} will be used.}
+by \code{\link[rnaturalearth:ne_countries]{rnaturalearth::ne_countries()}} will be used.}
 
 \item{map.res}{The scale of the map to use. One of \code{110}, \code{50}, \code{10} or
 \code{small}, \code{medium}, \code{large}. Passed to \code{\link[rnaturalearth:ne_countries]{rnaturalearth::ne_countries()}}.}
@@ -205,7 +205,7 @@ by \code{\link[ggplot2:map_data]{ggplot2::map_data()}} will be used.}
 countries.}
 
 \item{map.cols}{If \code{map.fill = TRUE} \code{map.cols} controls the fill colour.
-Examples include \code{map.fill = "grey40"} and \code{map.fill = openColours("default", 10)}. The latter colours the countries and can help
+Examples include \code{map.cols = "grey40"} and \code{map.cols = openColours("default", 10)}. The latter colours the countries and can help
 differentiate them.}
 
 \item{map.border}{The colour to use for the map outlines/borders. Defaults to

@@ -34,10 +34,10 @@
 #'   `4326`, which is the WGS84 geographic coordinate system, the standard,
 #'   unprojected latitude/longitude system used in GPS, Google Earth, and GIS
 #'   mapping. Other `crs` values are available - for example, `27700` will use
-#'   the the OSGB36/British National Grid.
+#'   the OSGB36/British National Grid.
 #'
 #' @param map Should a base map be drawn? If `TRUE` the world base map provided
-#'   by [ggplot2::map_data()] will be used.
+#'   by [rnaturalearth::ne_countries()] will be used.
 #'
 #' @param group A condition to colour the plot by, passed to [cutData()]. An
 #'   alternative to `pollutant`, and used preferentially to `pollutant` if both
@@ -50,7 +50,7 @@
 #'   countries.
 #'
 #' @param map.cols If `map.fill = TRUE` `map.cols` controls the fill colour.
-#'   Examples include `map.fill = "grey40"` and `map.fill =
+#'   Examples include `map.cols = "grey40"` and `map.cols =
 #'   openColours("default", 10)`. The latter colours the countries and can help
 #'   differentiate them.
 #'
