@@ -193,6 +193,7 @@ cutData <- function(
   ...
 ) {
   drop <- rlang::arg_match(drop, c("default", "empty", "outside", "none"))
+  check_flags(is.axis)
   check_number(n.levels, min = 1, whole = TRUE)
   check_number(latitude, min = -90, max = 90)
   check_number(longitude, min = -180, max = 180)

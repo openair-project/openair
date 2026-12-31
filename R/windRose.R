@@ -213,6 +213,15 @@ windRose <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  check_flags(
+    bias.corr,
+    auto.text,
+    normalise,
+    paddle,
+    include.lowest,
+    annotate,
+    plot
+  )
   check_string(pollutant, null = TRUE)
   check_number(ws.int, above = 0)
   check_number(angle, above = 0)
@@ -1072,6 +1081,7 @@ pollutionRose <- function(
   key = NULL,
   ...
 ) {
+  check_flags(paddle, normalise, plot)
   check_string(pollutant)
 
   # extra.args args setup

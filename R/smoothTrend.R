@@ -152,6 +152,7 @@ smoothTrend <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  check_flags(deseason, simulate, autocor, auto.text, ci, progress, plot)
   check_number(k, min = 3, whole = TRUE, null = TRUE)
   check_number(n, min = 1, whole = TRUE)
 

@@ -117,11 +117,7 @@ splitByDate <- function(
     )
   }
 
-  if (!rlang::is_bool(right)) {
-    cli::cli_abort(
-      "{.arg right} must be {.code TRUE} or {.code FALSE}, not {.obj_type_friendly {right}}."
-    )
-  }
+  check_flags(right)
 
   if (length(dates) == 0L) {
     cli::cli_abort("{.arg dates} must contain at least one date.")

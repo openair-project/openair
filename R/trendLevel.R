@@ -166,6 +166,7 @@ trendLevel <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  check_flags(auto.text, stat.safe.mode, drop.unused.types, plot)
   check_string(pollutant)
 
   # check key.position

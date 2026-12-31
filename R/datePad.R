@@ -59,6 +59,8 @@ datePad <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  check_flags(fill, print.int)
+
   # Basic validation
   if (nrow(mydata) < 2) {
     return(mydata)

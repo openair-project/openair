@@ -227,6 +227,8 @@ importMeta <-
     all = FALSE,
     duplicate = FALSE
   ) {
+    check_flags(all, duplicate)
+
     # ensure lower case and resolve aliases
     source <- normalise_source(source)
 

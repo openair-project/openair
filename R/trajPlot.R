@@ -160,6 +160,8 @@ trajPlot <- function(
   type <- normalise_type(type)
   group <- normalise_type(group)
 
+  check_flags(map, map.fill, origin, auto.text, plot)
+
   rlang::check_installed(c("sf", "rnaturalearth"))
   if (!map.res %in% c(10, 50, 110, "small", "medium", "large")) {
     cli::cli_abort(

@@ -24,7 +24,7 @@ skip_if(is.null(traj))
 traj$nox <- sample(randu$x, replace = TRUE, size = nrow(traj))
 
 tl <- trajLevel(traj, map = FALSE, plot = FALSE)
-tl_s <- trajLevel(traj, map = FALSE, plot = FALSE, smooth = 2)
+tl_s <- trajLevel(traj, map = FALSE, plot = FALSE, smooth = TRUE)
 
 tl_cwt <- trajLevel(
   traj,

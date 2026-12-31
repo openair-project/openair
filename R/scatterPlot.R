@@ -263,6 +263,18 @@ scatterPlot <- function(
   }
   group <- normalise_type(group)
 
+  check_flags(
+    smooth,
+    spline,
+    linear,
+    ci,
+    mod.line,
+    log.x,
+    log.y,
+    auto.text,
+    plot
+  )
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 

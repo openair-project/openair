@@ -150,6 +150,7 @@ importImperial <-
   ) {
     rlang::check_required(site)
     rlang::check_required(year)
+    check_flags(meta, meteo, extra, to_narrow, progress)
 
     ## get rid of R check annoyances
     sites <- NULL
@@ -421,6 +422,9 @@ importKCL <-
     progress = TRUE
   ) {
     lifecycle::deprecate_warn("2.19.0", "importKCL()", "importImperial()")
+
+    # named `meteo` in importImperial()
+    check_flags(met)
 
     importImperial(
       site = site,

@@ -144,6 +144,7 @@ polarCluster <-
     # avoid R check annoyances
     u <- v <- z <- strip <- strip.left <- NULL
 
+    check_flags(auto.text, plot, plot.data)
     check_whole_numbers(n.clusters, min = 1)
 
     # default colour based on theme

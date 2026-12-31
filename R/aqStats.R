@@ -93,6 +93,8 @@ aqStats <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  check_flags(transpose, progress)
+
   # variables we need
   vars <- c("date", pollutant, type)
 

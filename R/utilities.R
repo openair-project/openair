@@ -431,6 +431,38 @@ check_number <- function(
   )
 }
 
+#' Check one or more arguments are `TRUE` or `FALSE`
+#'
+#' @param ... The arguments to check, e.g., `check_flags(smooth, plot)`.
+#' @param null Can the arguments be `NULL`?
+#' @noRd
+check_flags <- function(..., null = FALSE, call = rlang::caller_env()) {
+  args <- as.character(rlang::ensyms(...))
+  values <- list(...)
+
+  for (i in seq_along(args)) {
+    arg <- args[i]
+    x <- values[[i]]
+    if (!rlang::is_bool(x) && !(null && is.null(x))) {
+      options <- if (null) {
+        "{.code TRUE}, {.code FALSE} or {.code NULL}"
+      } else {
+        "{.code TRUE} or {.code FALSE}"
+      }
+      cli::cli_abort(
+        paste0(
+          "{.arg {arg}} must be ",
+          options,
+          ", not {.obj_type_friendly {x}}."
+        ),
+        call = call
+      )
+    }
+  }
+
+  invisible()
+}
+
 #' Are all values whole numbers which can be stored as an integer?
 #'
 #' Larger numbers become `NA` when passed to C++ code, which can crash R.

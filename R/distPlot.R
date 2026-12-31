@@ -96,6 +96,8 @@ distPlot <- function(
   type <- normalise_type(type)
   group <- normalise_type(group)
 
+  check_flags(log, auto.text, plot)
+
   # check key.position
   key.position <- check_key_position(key.position, key = NULL)
 

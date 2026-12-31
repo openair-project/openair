@@ -61,6 +61,7 @@ rollingQuantile <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  check_flags(date.pad)
   check_string(pollutant)
   # setting width < 1 crashes R
   check_number(width, min = 1, whole = TRUE)

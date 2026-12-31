@@ -79,6 +79,8 @@ trajCluster <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  check_flags(split.after, by.type, plot)
+
   rlang::check_installed("sf")
 
   # default colour based on theme

@@ -56,6 +56,8 @@ polarDiff <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  check_flags(auto.text, plot)
+
   # only one `type` is supported, as each level is plotted as a facet
   check_type(type, max = 1)
 

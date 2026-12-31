@@ -223,6 +223,8 @@ timeAverage <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  check_flags(vector.ws, fill, progress)
+
   # validate function inputs
   inputs <- validate_timeaverage_inputs(
     data.thresh = data.thresh,

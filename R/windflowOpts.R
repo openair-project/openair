@@ -240,18 +240,7 @@ check_windflow_opts <- function(
       call = call
     )
   }
-  if (!rlang::is_bool(legend)) {
-    cli::cli_abort(
-      "{.arg legend} must be {.code TRUE} or {.code FALSE}.",
-      call = call
-    )
-  }
-  if (!rlang::is_bool(windflow)) {
-    cli::cli_abort(
-      "{.arg windflow} must be {.code TRUE} or {.code FALSE}.",
-      call = call
-    )
-  }
+  check_flags(legend, windflow, call = call)
   invisible()
 }
 

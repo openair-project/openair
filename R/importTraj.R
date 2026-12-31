@@ -130,6 +130,8 @@
 #' }
 importTraj <-
   function(site = "london", year = 2009, local = NA, progress = TRUE) {
+    check_flags(progress)
+
     ## get rid of R check annoyances
     traj <- NULL
 

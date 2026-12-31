@@ -232,6 +232,9 @@ TaylorDiagram <- function(
   type <- normalise_type(type)
   group <- normalise_type(group)
 
+  check_flags(normalise, auto.text, plot)
+  check_flags(pos.cor, null = TRUE)
+
   # check key.position
   key.position <- check_key_position(key.position, key)
 

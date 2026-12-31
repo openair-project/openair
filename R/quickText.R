@@ -52,6 +52,8 @@
 #' # label over two lines
 #' quickText(c("nox", "pm2.5", "o3\nugm-3"))
 quickText <- function(text, auto.text = TRUE, ...) {
+  check_flags(auto.text)
+
   if (!auto.text || is.expression(text)) {
     return(text)
   }

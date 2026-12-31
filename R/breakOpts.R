@@ -212,18 +212,7 @@ check_break_opts <- function(
 
   check_number(max.bins, min = 1, whole = TRUE, null = TRUE, call = call)
   check_number(dig.lab, min = 0, whole = TRUE, null = TRUE, call = call)
-  if (!is.null(include.lowest) && !rlang::is_bool(include.lowest)) {
-    cli::cli_abort(
-      "{.arg include.lowest} must be {.code TRUE} or {.code FALSE}.",
-      call = call
-    )
-  }
-  if (!is.null(right) && !rlang::is_bool(right)) {
-    cli::cli_abort(
-      "{.arg right} must be {.code TRUE} or {.code FALSE}.",
-      call = call
-    )
-  }
+  check_flags(include.lowest, right, null = TRUE, call = call)
 
   invisible()
 }

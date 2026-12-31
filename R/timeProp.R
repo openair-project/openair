@@ -82,6 +82,7 @@ timeProp <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  check_flags(normalise, auto.text, plot)
   check_string(pollutant)
   proportion <- normalise_type(proportion)
 

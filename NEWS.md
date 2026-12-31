@@ -85,6 +85,8 @@
 
 - All plotting functions give a clear error when there is nothing to plot.
 
+- Arguments which take `TRUE` or `FALSE` are checked, with clear errors (e.g., for `smooth = "yes"` or `plot = NA`). `1` and `0` are no longer accepted.
+
 - Arguments which take a single number or string are checked more consistently, with clear errors:
   - Several `pollutant`s given to a function which only takes one (e.g., `calendarPlot()`, `TheilSen()` and `rollingMean()`).
   - Invalid numbers or time zones, several of which gave meaningless results without a warning: `ws.int`, `angle`, `seg` or `width` (`windRose()`), `ws.int` or `min.bin` (`polarFreq()`), `width` (`rollingMean()` and `rollingQuantile()`), `r.thresh` (`corPlot()`), `n.clusters` (`polarCluster()`), `k` or `n` (`smoothTrend()`), `n.levels`, `latitude` or `longitude` (`cutData()`), `B` (`bootMeanDF()`, `binData()`, `timeVariation()` and `variationPlot()`), and `local.tz`.

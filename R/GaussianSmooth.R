@@ -47,6 +47,8 @@ GaussianSmooth <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  check_flags(date.pad)
+
   # check inputs
 
   # data.thresh must be between 0 & 100

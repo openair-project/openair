@@ -71,6 +71,8 @@ runRegression <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  check_flags(date.pad)
+
   # a regression needs at least 3 points to be meaningful, and the window must
   # be a whole number of rows
   check_number(run.len, min = 3, whole = TRUE)

@@ -42,6 +42,7 @@ importEurope <- function(
 ) {
   rlang::check_required(site)
   rlang::check_required(year)
+  check_flags(meta, to_narrow, progress)
   rlang::check_installed("readr")
 
   # warn/error w/ deprecation

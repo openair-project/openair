@@ -125,6 +125,7 @@ variationPlot <- function(
   type <- normalise_type(type)
   group <- normalise_type(group)
 
+  check_flags(normalise, difference, ci, auto.text, plot)
   check_number(B, min = 1, whole = TRUE)
   check_timezone(local.tz)
 

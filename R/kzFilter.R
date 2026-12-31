@@ -231,6 +231,8 @@ kz_decompose <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  check_flags(components, to_narrow, call = call)
+
   # missing or very large values of m crash R
   check_whole_numbers(m, min = 3, call = call)
   check_whole_numbers(k, min = 1, call = call)

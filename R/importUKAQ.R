@@ -221,6 +221,8 @@ importUKAQ <-
     verbose = FALSE,
     progress = TRUE
   ) {
+    check_flags(hc, meta, meteo, ratified, to_narrow, verbose, progress)
+
     # pollutant names are matched in lower case
     pollutant <- tolower(pollutant)
 

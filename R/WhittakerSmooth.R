@@ -68,6 +68,8 @@ WhittakerSmooth <- function(
   # no conditioning is NULL ("default" is accepted for compatibility)
   type <- normalise_type(type)
 
+  check_flags(date.pad)
+
   # `lambda = NA` selects a value automatically
   if (!rlang::is_na(lambda)) {
     check_number(lambda, min = 0)

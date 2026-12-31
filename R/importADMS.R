@@ -139,6 +139,17 @@ importADMS <- function(
     return(simplify_names_adms(names))
   }
 
+  # `add.prefixes` can also be the prefixes to use
+  check_flags(
+    drop.case,
+    drop.input.dates,
+    keep.units,
+    simplify.names,
+    test.file.structure,
+    drop.delim,
+    all
+  )
+
   if (file.type == "unknown") {
     file.type <- tolower(substr(file, nchar(file) - 3, nchar(file)))
     if (startsWith(file.type, ".")) {

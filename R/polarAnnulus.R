@@ -172,6 +172,15 @@ polarAnnulus <-
     # no conditioning is NULL ("default" is accepted for compatibility)
     type <- normalise_type(type)
 
+    check_flags(
+      exclude.missing,
+      date.pad,
+      force.positive,
+      normalise,
+      auto.text,
+      plot
+    )
+
     # check key.position
     key.position <- check_key_position(key.position, key)
 
