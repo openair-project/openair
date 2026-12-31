@@ -248,6 +248,17 @@
 - All plotting functions give a clear error when there is nothing to
   plot.
 
+- Clearer errors when `mydata` is not a data frame, when several columns
+  are given to an argument which takes one (e.g., `x` or `y` in
+  [`scatterPlot()`](https://openair-project.github.io/openair/reference/scatterPlot.md)),
+  and when `conf.int` or `alpha`
+  ([`TheilSen()`](https://openair-project.github.io/openair/reference/TheilSen.md))
+  is a percentage rather than a fraction.
+
+- Arguments which take `TRUE` or `FALSE` are checked, with clear errors
+  (e.g., for `smooth = "yes"` or `plot = NA`). `1` and `0` are no longer
+  accepted.
+
 - Arguments which take a single number or string are checked more
   consistently, with clear errors:
 
@@ -256,7 +267,8 @@
     [`TheilSen()`](https://openair-project.github.io/openair/reference/TheilSen.md)
     and
     [`rollingMean()`](https://openair-project.github.io/openair/reference/rollingMean.md)).
-  - Invalid `ws.int` or `angle`
+  - Invalid numbers or time zones, several of which gave meaningless
+    results without a warning: `ws.int`, `angle`, `seg` or `width`
     ([`windRose()`](https://openair-project.github.io/openair/reference/windRose.md)),
     `ws.int` or `min.bin`
     ([`polarFreq()`](https://openair-project.github.io/openair/reference/polarFreq.md)),
@@ -264,14 +276,30 @@
     ([`rollingMean()`](https://openair-project.github.io/openair/reference/rollingMean.md)
     and
     [`rollingQuantile()`](https://openair-project.github.io/openair/reference/rollingQuantile.md)),
-    `lambda`
-    ([`WhittakerSmooth()`](https://openair-project.github.io/openair/reference/WhittakerSmooth.md))
-    and `data.thresh`
+    `r.thresh`
+    ([`corPlot()`](https://openair-project.github.io/openair/reference/corPlot.md)),
+    `n.clusters`
+    ([`polarCluster()`](https://openair-project.github.io/openair/reference/polarCluster.md)),
+    `k` or `n`
+    ([`smoothTrend()`](https://openair-project.github.io/openair/reference/smoothTrend.md)),
+    `n.levels`, `latitude` or `longitude`
+    ([`cutData()`](https://openair-project.github.io/openair/reference/cutData.md)),
+    `B`
+    ([`bootMeanDF()`](https://openair-project.github.io/openair/reference/bootMeans.md),
+    [`binData()`](https://openair-project.github.io/openair/reference/bootMeans.md),
+    [`timeVariation()`](https://openair-project.github.io/openair/reference/timeVariation.md)
+    and
+    [`variationPlot()`](https://openair-project.github.io/openair/reference/variationPlot.md)),
+    and `local.tz`.
+  - Invalid `sigma`
+    ([`GaussianSmooth()`](https://openair-project.github.io/openair/reference/GaussianSmooth.md)),
+    `lambda` or `d`
+    ([`WhittakerSmooth()`](https://openair-project.github.io/openair/reference/WhittakerSmooth.md)),
+    and `m`, `k`, `sensitivity` or `data.thresh`
     ([`kzFilter()`](https://openair-project.github.io/openair/reference/kzFilter.md)
     and
     [`kzaFilter()`](https://openair-project.github.io/openair/reference/kzFilter.md)).
-    Several of these previously gave meaningless results without a
-    warning.
+    Some of these could crash R.
 
 - `breaks`/[`breakOpts()`](https://openair-project.github.io/openair/reference/breakOpts.md):
 
