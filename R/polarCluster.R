@@ -145,6 +145,10 @@ polarCluster <-
     u <- v <- z <- strip <- strip.left <- NULL
 
     check_data_frame(mydata)
+    # `after = NA` (or `NULL`) is no "after" data
+    if (!is.null(after) && !rlang::is_na(after)) {
+      check_data_frame(after)
+    }
     check_flags(auto.text, plot, plot.data)
     check_string(x)
     check_string(wd)

@@ -30,4 +30,9 @@ test_that("every function which takes data checks it is a data frame", {
 
   expect_error(polarDiff("a", mydata), "`before` must be a data frame")
   expect_error(polarDiff(mydata, "a"), "`after` must be a data frame")
+
+  # `after` is optional in polarCluster()
+  for (x in list("a", TRUE, as.list(mydata[1:5, ]))) {
+    expect_error(polarCluster(mydata, after = x), "`after` must be a data frame")
+  }
 })
