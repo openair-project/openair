@@ -15,8 +15,8 @@ binData(
   uncer = "no2",
   type = NULL,
   n = 40,
-  interval = NA,
-  breaks = NA,
+  interval = NULL,
+  breaks = NULL,
   conf.int = 0.95,
   B = 250,
   ...
@@ -54,11 +54,13 @@ bootMeanDF(x, conf.int = 0.95, B = 1000)
 
 - interval:
 
-  The interval to be used for binning the data.
+  The interval to be used for binning the data. If `NULL` (the default),
+  `breaks` or `n` is used.
 
 - breaks:
 
-  User specified breaks to use for binning.
+  User specified breaks to use for binning. If `NULL` (the default), `n`
+  is used.
 
 - conf.int:
 

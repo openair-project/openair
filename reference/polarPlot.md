@@ -21,13 +21,13 @@ polarPlot(
   trans = FALSE,
   exclude.missing = TRUE,
   uncertainty = FALSE,
-  percentile = NA,
+  percentile = NULL,
   cols = "default",
   theme = "default",
   weights = c(0.25, 0.5, 0.75),
   min.bin = 1,
   col.na = "grey",
-  upper = NA,
+  upper = NULL,
   angle.scale = 315,
   compass.points = 4,
   units = x,
@@ -41,8 +41,8 @@ polarPlot(
   auto.text = TRUE,
   ws_spread = 1.5,
   wd_spread = 5,
-  x_error = NA,
-  y_error = NA,
+  x_error = NULL,
+  y_error = NULL,
   kernel = "gaussian",
   formula.label = TRUE,
   tau = 0.5,
@@ -364,7 +364,8 @@ polarPlot(
 
   This sets the upper limit wind speed to be used. Often there are only
   a relatively few data points at very high wind speeds and plotting all
-  of them can reduce the useful information in the plot.
+  of them can reduce the useful information in the plot. If `NULL` (the
+  default), all the data are shown.
 
 - angle.scale:
 

@@ -15,10 +15,11 @@
     [`scatterPlot()`](https://openair-project.github.io/openair/reference/scatterPlot.md).
     [`timeProp()`](https://openair-project.github.io/openair/reference/timeProp.md)
     accepts `proportion = NULL` for unsplit bars.
-  - `"default"` (and `NA` for
+  - `"default"` still works (as does `NA` for
     [`scatterPlot()`](https://openair-project.github.io/openair/reference/scatterPlot.md)’s
-    `group`) still works, but `NULL` is preferred, as is conventional in
-    R (e.g., `ggplot2::facet_wrap(NULL)`, `dplyr`’s `.by = NULL`).
+    `group`, which is deprecated), but `NULL` is preferred, as is
+    conventional in R (e.g., `ggplot2::facet_wrap(NULL)`, `dplyr`’s
+    `.by = NULL`).
   - Unsplit outputs no longer include a placeholder `default` (or
     `type`) column, e.g., in
     [`aqStats()`](https://openair-project.github.io/openair/reference/aqStats.md),
@@ -247,6 +248,21 @@
 
 - All plotting functions give a clear error when there is nothing to
   plot.
+
+- Optional arguments which defaulted to `NA` now default to `NULL`, as
+  is conventional in R and already used elsewhere in
+  [openair](https://openair-project.github.io/openair/) (e.g.,
+  `percentile`, `start.date` and `interval` in
+  [`timeAverage()`](https://openair-project.github.io/openair/reference/timeAverage.md),
+  `z` in
+  [`scatterPlot()`](https://openair-project.github.io/openair/reference/scatterPlot.md),
+  and `upper` in
+  [`polarPlot()`](https://openair-project.github.io/openair/reference/polarPlot.md)).
+  `NA` still works, but is deprecated and gives a warning.
+  `percentile = NA` no longer switches `statistic` to `"percentile"` in
+  [`TheilSen()`](https://openair-project.github.io/openair/reference/TheilSen.md)
+  and
+  [`smoothTrend()`](https://openair-project.github.io/openair/reference/smoothTrend.md).
 
 - Clearer errors when `mydata` is not a data frame, when several columns
   are given to an argument which takes one (e.g., `x` or `y` in

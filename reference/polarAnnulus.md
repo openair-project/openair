@@ -17,7 +17,7 @@ polarAnnulus(
   period = "hour",
   type = NULL,
   statistic = "mean",
-  percentile = NA,
+  percentile = NULL,
   limits = NULL,
   breaks = NULL,
   trans = FALSE,

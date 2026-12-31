@@ -13,10 +13,10 @@ timeAverage(
   data.thresh = 0,
   statistic = "mean",
   type = NULL,
-  percentile = NA,
-  start.date = NA,
-  end.date = NA,
-  interval = NA,
+  percentile = NULL,
+  start.date = NULL,
+  end.date = NULL,
+  interval = NULL,
   vector.ws = FALSE,
   fill = FALSE,
   progress = TRUE,
@@ -114,8 +114,8 @@ timeAverage(
 
 - percentile:
 
-  The percentile level used when `statistic = "percentile"`. The default
-  is 95%.
+  The percentile level used when `statistic = "percentile"`. Must be
+  given for this `statistic`, and is otherwise ignored.
 
 - start.date:
 

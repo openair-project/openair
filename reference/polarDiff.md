@@ -273,7 +273,7 @@ polarDiff(
   :   This sets the upper limit wind speed to be used. Often there are
       only a relatively few data points at very high wind speeds and
       plotting all of them can reduce the useful information in the
-      plot.
+      plot. If `NULL` (the default), all the data are shown.
 
   `units`
 

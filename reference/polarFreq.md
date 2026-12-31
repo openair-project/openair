@@ -23,7 +23,7 @@ polarFreq(
   theme = "default",
   type = NULL,
   min.bin = 1,
-  ws.upper = NA,
+  ws.upper = NULL,
   angle.scale = 45,
   compass.points = 4,
   offset = 10,
@@ -236,7 +236,8 @@ polarFreq(
 
   The upper wind speed to show. This is useful for ensuring a consistent
   scale between different plots. For example, to always show wind speeds
-  between 0 and 10, set `ws.upper = 10`.
+  between 0 and 10, set `ws.upper = 10`. If `NULL` (the default), all
+  the data are shown.
 
 - angle.scale:
 

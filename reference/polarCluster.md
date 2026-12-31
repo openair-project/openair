@@ -13,7 +13,7 @@ polarCluster(
   x = "ws",
   wd = "wd",
   n.clusters = 6,
-  after = NA,
+  after = NULL,
   cols = "Paired",
   theme = "default",
   angle.scale = 315,

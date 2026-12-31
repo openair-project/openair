@@ -98,7 +98,7 @@ percentileRose(
 - percentile:
 
   The percentile value(s) to plot. Must be between 0–100. If
-  `percentile = NA` then only a mean line will be shown.
+  `percentile = NULL` then only a mean line will be shown.
 
 - smooth:
 

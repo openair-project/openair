@@ -78,8 +78,8 @@ uncertainty intervals in the mean of a vector.</p>
 <span>  uncer <span class="op">=</span> <span class="st">"no2"</span>,</span>
 <span>  type <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n <span class="op">=</span> <span class="fl">40</span>,</span>
-<span>  interval <span class="op">=</span> <span class="cn">NA</span>,</span>
-<span>  breaks <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  interval <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  breaks <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  conf.int <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  B <span class="op">=</span> <span class="fl">250</span>,</span>
 <span>  <span class="va">...</span></span>
@@ -116,11 +116,13 @@ categorised, meaning intervals will be the same for the different groups.</p></d
 
 
 <dt id="arg-interval">interval<a class="anchor" aria-label="anchor" href="#arg-interval"></a></dt>
-<dd><p>The interval to be used for binning the data.</p></dd>
+<dd><p>The interval to be used for binning the data. If <code>NULL</code> (the
+default), <code>breaks</code> or <code>n</code> is used.</p></dd>
 
 
 <dt id="arg-breaks">breaks<a class="anchor" aria-label="anchor" href="#arg-breaks"></a></dt>
-<dd><p>User specified breaks to use for binning.</p></dd>
+<dd><p>User specified breaks to use for binning. If <code>NULL</code> (the
+default), <code>n</code> is used.</p></dd>
 
 
 <dt id="arg-conf-int">conf.int<a class="anchor" aria-label="anchor" href="#arg-conf-int"></a></dt>

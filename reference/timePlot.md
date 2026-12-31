@@ -17,7 +17,7 @@ timePlot(
   avg.time = "default",
   data.thresh = 0,
   statistic = "mean",
-  percentile = NA,
+  percentile = NULL,
   date.pad = FALSE,
   type = NULL,
   cols = "brewer1",

@@ -84,13 +84,13 @@ concentrations are calculated for wind speed-direction "bins" (e.g.
 <span>  trans <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  exclude.missing <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  uncertainty <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  percentile <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  percentile <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  cols <span class="op">=</span> <span class="st">"default"</span>,</span>
 <span>  theme <span class="op">=</span> <span class="st">"default"</span>,</span>
 <span>  weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">0.75</span><span class="op">)</span>,</span>
 <span>  min.bin <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  col.na <span class="op">=</span> <span class="st">"grey"</span>,</span>
-<span>  upper <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  upper <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  angle.scale <span class="op">=</span> <span class="fl">315</span>,</span>
 <span>  compass.points <span class="op">=</span> <span class="fl">4</span>,</span>
 <span>  units <span class="op">=</span> <span class="va">x</span>,</span>
@@ -104,8 +104,8 @@ concentrations are calculated for wind speed-direction "bins" (e.g.
 <span>  auto.text <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  ws_spread <span class="op">=</span> <span class="fl">1.5</span>,</span>
 <span>  wd_spread <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>  x_error <span class="op">=</span> <span class="cn">NA</span>,</span>
-<span>  y_error <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  x_error <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  y_error <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  kernel <span class="op">=</span> <span class="st">"gaussian"</span>,</span>
 <span>  formula.label <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  tau <span class="op">=</span> <span class="fl">0.5</span>,</span>
@@ -372,7 +372,8 @@ To not highlight missing data when <code>min.bin</code> &gt; 1 choose <code>col.
 <dt id="arg-upper">upper<a class="anchor" aria-label="anchor" href="#arg-upper"></a></dt>
 <dd><p>This sets the upper limit wind speed to be used. Often there are
 only a relatively few data points at very high wind speeds and plotting all
-of them can reduce the useful information in the plot.</p></dd>
+of them can reduce the useful information in the plot. If <code>NULL</code> (the
+default), all the data are shown.</p></dd>
 
 
 <dt id="arg-angle-scale">angle.scale<a class="anchor" aria-label="anchor" href="#arg-angle-scale"></a></dt>

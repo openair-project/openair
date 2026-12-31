@@ -229,7 +229,8 @@ trajPlot(
   back trajectories points are plotted every `npoint` hours. This helps
   to understand where the air masses were at particular times and get a
   feel for the speed of the air (points closer together correspond to
-  slower moving air masses). If `npoints = NA` then no points are added.
+  slower moving air masses). If `npoints = NULL` then no points are
+  added.
 
 - origin:
 

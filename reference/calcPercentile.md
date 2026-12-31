@@ -17,8 +17,8 @@ calcPercentile(
   percentile = 50,
   type = NULL,
   data.thresh = 0,
-  start.date = NA,
-  end.date = NA,
+  start.date = NULL,
+  end.date = NULL,
   prefix = "percentile."
 )
 ```

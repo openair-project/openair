@@ -8,7 +8,7 @@ so and can be used together with other `openair` functions.
 ## Usage
 
 ``` r
-importTraj(site = "london", year = 2009, local = NA, progress = TRUE)
+importTraj(site = "london", year = 2009, local = NULL, progress = TRUE)
 ```
 
 ## Arguments
@@ -69,7 +69,8 @@ importTraj(site = "london", year = 2009, local = NA, progress = TRUE)
   File path to .RData trajectory files run by user and not stored on the
   WSP web server. These files would have been generated from the Hysplit
   trajectory code shown in the appendix of the openair manual. An
-  example would be `local = 'C:/Users/David/TrajFiles/'`.
+  example would be `local = 'C:/Users/David/TrajFiles/'`. If `NULL` (the
+  default), trajectories are imported from the web server.
 
 - progress:
 
