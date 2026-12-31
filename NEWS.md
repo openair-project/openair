@@ -211,6 +211,10 @@
 
 - `trajLevel()` with `statistic = "cwt"` or `"pscf"` and `smooth = TRUE` returns the `statistic` and `percentile` columns.
 
+- `trajPlot()`:
+  - The `lon` and `lat` arguments are no longer ignored.
+  - `...` is passed to `cutData()` for `group` (e.g., `hemisphere`), as it is for `type`.
+
 - `windRose()` and `polarFreq()` clean wind data consistently with non-default `ws`/`wd` names; `rm.neg` previously had no effect. This may change outputs.
 
 - `windRose()` with `ws2`/`wd2` accepts `colourOpts()` for `cols`; previously it errored.

@@ -164,6 +164,8 @@ trajPlot <- function(
 
   check_flags(map, map.fill, origin, auto.text, plot)
   check_string(pollutant, null = TRUE)
+  check_string(lon)
+  check_string(lat)
 
   rlang::check_installed(c("sf", "rnaturalearth"))
   if (!map.res %in% c(10, 50, 110, "small", "medium", "large")) {
@@ -203,6 +205,14 @@ trajPlot <- function(
     }
   }
 
+  # use the chosen coordinate columns
+  mydata <- set_traj_coords(mydata, lon, lat)
+
+  # text can't be shown on a continuous scale (dates and factors are fine)
+  if (group_is_pollutant && is.character(mydata[[pollutant]])) {
+    mydata <- check_data_numeric(mydata, pollutant)
+  }
+
   # check data and prepare for plotting
   check_type(type, max = 2)
   mydata <- check_prep(
@@ -219,7 +229,7 @@ trajPlot <- function(
     !is.null(group) &&
     is.numeric(mydata[[group]])
   if (!group_is_pollutant) {
-    mydata <- cutData(mydata, type = group, is.axis = TRUE)
+    mydata <- cutData(mydata, type = group, is.axis = TRUE, ...)
   }
 
   # if no group at all, need a dummy group
@@ -487,6 +497,16 @@ layer_worldmap <- function(
     linewidth = map.lwd / 10,
     linetype = map.lty
   )
+}
+
+# Copy the coordinate columns chosen by the user to `lon` and `lat`, which are
+# used from then on
+set_traj_coords <- function(mydata, lon, lat, call = rlang::caller_env()) {
+  mydata <- check_data_numeric(mydata, c(lon, lat), call = call)
+  coords <- list(lon = mydata[[lon]], lat = mydata[[lat]])
+  mydata$lon <- coords$lon
+  mydata$lat <- coords$lat
+  mydata
 }
 
 # If any trajectory crosses the 180th meridian (i.e., jumps by more than 180
