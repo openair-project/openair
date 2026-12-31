@@ -211,6 +211,8 @@
 
 - `trajLevel()` with `statistic = "cwt"` or `"pscf"` and `smooth = TRUE` returns the `statistic` and `percentile` columns.
 
+- `trajCluster()` gives a clear error if there are trajectories from several receptors, unless `type` separates them. With `type`, trajectories are no longer dropped when receptors cover different dates.
+
 - `trajPlot()`:
   - `plot.type = "p"` shows the points; previously only the map was drawn.
   - A `pollutant` which varies along trajectories (e.g., `"height"`) colours each line along its length, rather than giving broken and spurious lines.

@@ -19,7 +19,9 @@
 #'
 #' @inheritParams trajPlot
 #' @param traj An openair trajectory data frame resulting from the use of
-#'   [importTraj()].
+#'   [importTraj()]. Trajectories should be for a single receptor. To cluster
+#'   several receptors separately, use `type` (e.g., `type = "site"`) with
+#'   `split.after = FALSE`.
 #' @param method Method used to calculate the distance matrix for the back
 #'   trajectories. There are two methods available: `"Euclid"` and
 #'   `"Angle"`.
@@ -99,8 +101,27 @@ trajCluster <- function(
   # remove any missing lat/lon
   traj <- dplyr::filter(traj, !is.na(.data$lat), !is.na(.data$lon))
 
+  # clustering needs a single receptor, i.e., one trajectory per date, unless
+  # `type` is used to cluster each receptor separately
+  traj_id <- find_traj_id(
+    traj,
+    cols = if (!split.after) intersect(type, names(traj))
+  )
+  if (is.null(traj_id)) {
+    cli::cli_abort(
+      c(
+        "x" = "Duplicates in {.field date} detected. {.fun openair::trajCluster} needs trajectories from a single receptor.",
+        "i" = "Filter {.arg traj} for one receptor, or cluster each separately using {.arg type} (e.g., {.code type = \"site\"}) with {.code split.after = FALSE}."
+      )
+    )
+  }
+
   # check to see if all back trajectories are the same length
-  traj <- dplyr::mutate(traj, traj_len = length(.data$date), .by = "date")
+  traj <- dplyr::mutate(
+    traj,
+    traj_len = length(.data$date),
+    .by = dplyr::all_of(traj_id)
+  )
 
   if (length(unique(traj$traj_len)) > 1) {
     ux <- unique(traj$traj_len)

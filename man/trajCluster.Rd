@@ -20,7 +20,9 @@ trajCluster(
 }
 \arguments{
 \item{traj}{An openair trajectory data frame resulting from the use of
-\code{\link[=importTraj]{importTraj()}}.}
+\code{\link[=importTraj]{importTraj()}}. Trajectories should be for a single receptor. To cluster
+several receptors separately, use \code{type} (e.g., \code{type = "site"}) with
+\code{split.after = FALSE}.}
 
 \item{method}{Method used to calculate the distance matrix for the back
 trajectories. There are two methods available: \code{"Euclid"} and
