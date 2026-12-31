@@ -213,6 +213,8 @@
 
 - `trajCluster()` gives a clear error if there are trajectories from several receptors, unless `type` separates them. With `type`, trajectories are no longer dropped when receptors cover different dates.
 
+- `trajLevel()` no longer ignores, or gives errors with, the `lon` and `lat` arguments. Several receptors far apart are no longer mistaken for trajectories crossing the 180th meridian.
+
 - `trajPlot()`:
   - `plot.type = "p"` shows the points; previously only the map was drawn.
   - A `pollutant` which varies along trajectories (e.g., `"height"`) colours each line along its length, rather than giving broken and spurious lines.

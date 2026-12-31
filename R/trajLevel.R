@@ -246,12 +246,16 @@ trajLevel <- function(
   }
 
   # variables needed in trajectory plots
-  vars <- c("date", "lat", "lon", "hour.inc", pollutant)
+  vars <- c("date", "lat", "lon", "hour.inc", ".receptor", pollutant)
 
   # to combine the effects of several receptors
   if (!is.null(.combine)) {
     vars <- c(vars, .combine)
   }
+
+  # use the chosen coordinate columns
+  mydata <- set_traj_coords(mydata, lon, lat) |>
+    add_receptor_id()
 
   # check data and set up
   check_type(type, max = 2)
@@ -261,10 +265,18 @@ trajLevel <- function(
     type,
     require_data = TRUE
   ) |>
-    check_data_numeric(vars = c("lat", "lon", pollutant))
+    check_data_numeric(vars = pollutant)
 
-  # make trajectories crossing the 180th meridian continuous, before gridding
-  unwrapped <- unwrap_traj_lon(mydata, by = c("date", type, .combine))
+  # make trajectories crossing the 180th meridian continuous, before gridding.
+  # Trajectories needn't be identifiable here, so any which share all of `traj_id`
+  # are numbered in the order they appear
+  traj_id <- unique(c("date", ".receptor", type, .combine))
+  mydata <- dplyr::mutate(
+    mydata,
+    .traj = dplyr::row_number(),
+    .by = dplyr::any_of(c(traj_id, "hour.inc"))
+  )
+  unwrapped <- unwrap_traj_lon(mydata, by = c(traj_id, ".traj"))
   mydata <- unwrapped$data
 
   # extra.args
@@ -336,8 +348,8 @@ trajLevel <- function(
       ))
     )
   } else {
-    mydata$ygrid <- round_any(mydata[[lat]], lat.inc)
-    mydata$xgrid <- round_any(mydata[[lon]], lon.inc)
+    mydata$ygrid <- round_any(mydata$lat, lat.inc)
+    mydata$xgrid <- round_any(mydata$lon, lon.inc)
     mydata <- mydata[, c("date", "xgrid", "ygrid", "hour.inc", type, pollutant)]
   }
 
