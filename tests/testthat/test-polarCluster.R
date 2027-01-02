@@ -94,3 +94,57 @@ test_that("an invalid key.position errors before clustering", {
     "key.position"
   )
 })
+
+# --- Column names ------------------------------------------------------------
+
+test_that("wd can have any name", {
+  renamed <- dplyr::rename(dat, dir = "wd")
+  res <- polarCluster(renamed, wd = "dir", n.clusters = 2, plot = FALSE)
+  expect_equal(res$data$cluster, pc$data$cluster)
+})
+
+test_that("x and wd are used when clustering differences", {
+  before <- dplyr::rename(dat, speed = "ws", dir = "wd")
+  after <- dplyr::mutate(before, nox = .data$nox * (1 + .data$speed / 10))
+  res <- polarCluster(
+    before,
+    after = after,
+    x = "speed",
+    wd = "dir",
+    n.clusters = 2,
+    plot = FALSE
+  )
+  expect_setequal(stats::na.omit(res$data$cluster), c("C1", "C2"))
+  expect_equal(res$after$cluster, res$data$cluster)
+})
+
+test_that("cluster assignment doesn't depend on the minimum of x", {
+  # the surface is the same if `x` is shifted, so the clusters should be too
+  shifted <- dplyr::mutate(dat, ws = .data$ws + 20)
+  res <- polarCluster(shifted, n.clusters = 2, plot = FALSE)
+  expect_equal(res$data$cluster, pc$data$cluster)
+})
+
+# --- type and key options ----------------------------------------------------
+
+test_that("type is not supported, but no conditioning is accepted", {
+  expect_error(
+    polarCluster(dat, type = "weekend", plot = FALSE),
+    "does not support `type`"
+  )
+  res <- polarCluster(dat, n.clusters = 2, type = "default", plot = FALSE)
+  expect_equal(res$data$cluster, pc$data$cluster)
+})
+
+test_that("key options are used", {
+  res <- polarCluster(
+    dat,
+    n.clusters = 2,
+    key.title = "my title",
+    key.columns = 2,
+    auto.text = FALSE,
+    plot = FALSE
+  )
+  expect_equal(ggplot2::get_labs(res$plot)$colour, "my title")
+  expect_equal(res$plot$guides$guides$colour$params$ncol, 2)
+})

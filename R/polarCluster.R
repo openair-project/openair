@@ -51,7 +51,7 @@
 #' paper discusses these issues in more detail.
 #'
 #' Note that, unlike most other `openair` functions, `polarCluster()` does
-#' not support `type`.
+#' not support `type`, and will error if it is given.
 #'
 #' @inheritParams polarPlot
 #' @param pollutant Mandatory. A pollutant name corresponding to a variable in a
@@ -136,9 +136,14 @@ polarCluster <-
     angle.scale = 315,
     compass.points = 4,
     units = x,
+    key.title = "Cluster",
+    key.columns = NULL,
+    key.rows = NULL,
+    key.position = "right",
     auto.text = TRUE,
     plot = TRUE,
     plot.data = FALSE,
+    key = NULL,
     ...
   ) {
     # avoid R check annoyances
@@ -154,6 +159,20 @@ polarCluster <-
     check_string(x)
     check_string(wd)
     check_whole_numbers(n.clusters, min = 1)
+
+    # check these early, before any clustering is done
+    key.position <- check_key_position(key.position, key)
+    extra.args <- capture_dots(...)
+    key.title <- check_key_header(key.title, extra.args)
+
+    # `type` would otherwise reach polarPlot(), and the surfaces for each level
+    # would be clustered together
+    if (!is.null(normalise_type(extra.args$type))) {
+      cli::cli_abort(c(
+        "x" = "{.fun openair::polarCluster} does not support {.arg type}.",
+        "i" = "Filter {.arg mydata} and cluster each subset separately instead."
+      ))
+    }
 
     # default colour based on theme
     if (missing(cols)) {
@@ -171,40 +190,34 @@ polarCluster <-
     data.orig <-
       mydata # keep original data so cluster can be merged with it
     type <- NULL
-    vars <- c("wd", x, pollutant)
-    vars <- c(vars, "date", ".id")
+    vars <- c(wd, x, pollutant, "date", ".id")
 
     mydata <- check_prep(
       mydata,
       vars,
       type,
+      wd = wd,
       require_data = TRUE
     ) |>
-      check_data_numeric(vars = c("wd", x, pollutant))
+      check_data_numeric(vars = c(wd, x, pollutant))
 
     if (!is.null(after)) {
       after <- check_prep(
         after,
         vars,
         type,
+        wd = wd,
         require_data = TRUE
       ) |>
-        check_data_numeric(vars = c("wd", x, pollutant))
+        check_data_numeric(vars = c(wd, x, pollutant))
     }
 
-    max.x <- ceiling(max(mydata[, x], na.rm = TRUE))
-    min.ws <- floor(min(mydata[[x]], na.rm = TRUE))
-    upper <- max.x
-
-    min.scale <- floor(min(mydata[[x]], na.rm = TRUE))
-
-    extra.args <- capture_dots(...)
-
-    # validate legend position early, before any clustering is done
-    key.position <- check_key_position(
-      extra.args$key.position %||% "right",
-      extra.args[["key"]]
-    )
+    # polarPlot() shifts `x` to start from zero, so the same shift is needed to
+    # match observations to its surface (shared by both periods if differencing)
+    x_min <- dplyr::bind_rows(mydata, after) |>
+      stats::na.omit() |>
+      dplyr::pull(dplyr::all_of(x)) |>
+      min()
 
     # if considering differences
     if (!is.null(after)) {
@@ -213,18 +226,21 @@ polarCluster <-
         after = after,
         plot = FALSE,
         pollutant = pollutant,
+        x = x,
+        wd = wd,
         cluster = TRUE,
         ...
       )$data
 
       results.grid$z <- results.grid[[pollutant]]
-      results.grid$x <- sqrt(results.grid$u^2 + results.grid$v^2)
+      results.grid$x <- sqrt(results.grid$u^2 + results.grid$v^2) + x_min
     } else {
       results.grid <- polarPlot(
         mydata,
         plot = FALSE,
         pollutant = pollutant,
         x = x,
+        wd = wd,
         cluster = TRUE,
         ...
       )$data
@@ -233,7 +249,8 @@ polarCluster <-
     # remove missing because we don't want to find clusters for those points
     # saves a lot on computation
     results.grid <- stats::na.omit(results.grid)
-    cols_to_keep <- c("u", "v", "z", "x", wd)
+    # NB: the surface's wind direction is always called "wd"
+    cols_to_keep <- c("u", "v", "z", "x", "wd")
     results.grid <- dplyr::select(
       results.grid,
       dplyr::all_of(cols_to_keep)
@@ -293,13 +310,10 @@ polarCluster <-
       # map a data frame's observations to clusters via u-v grid lookup
       map_to_clusters <- function(df) {
         df <- stats::na.omit(df)
-        df <- transform(
-          df,
-          u = get(x) * sin(wd * pi / 180),
-          v = get(x) * cos(wd * pi / 180)
-        )
-        df$u.id <- findInterval(df$u, uv.id, all.inside = TRUE)
-        df$v.id <- findInterval(df$v, uv.id, all.inside = TRUE)
+        radius <- df[[x]] - x_min
+        theta <- df[[wd]] * pi / 180
+        df$u.id <- findInterval(radius * sin(theta), uv.id, all.inside = TRUE)
+        df$v.id <- findInterval(radius * cos(theta), uv.id, all.inside = TRUE)
         df$cluster <- as.factor(clust_mat[cbind(df$u.id, df$v.id)])
         dplyr::select(df, "date", "cluster", ".id")
       }
@@ -359,7 +373,7 @@ polarCluster <-
       labs_openair(
         extra.args,
         auto.text,
-        colour = "Cluster"
+        colour = key.title
       ) +
       get_facet(
         if (dplyr::n_distinct(results.grid$nclust) > 1) "nclust",
@@ -370,6 +384,8 @@ polarCluster <-
         colour = guide_openair(
           key.position,
           var_text_position = FALSE,
+          ncol = key.columns,
+          nrow = key.rows,
           override.aes = list(size = 5)
         )
       )

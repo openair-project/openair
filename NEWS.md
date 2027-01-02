@@ -41,6 +41,8 @@
 
 - `scatterPlot()` gains `breaks` to bin continuous colour scales (e.g., into air quality bands), for `z` and for `method = "level"`, `"hexbin"` and `"density"`. Its colour keys now span the full plot, as do the `windRose()` bias key when using `ws2`/`wd2`.
 
+- `polarCluster()` gains `key.title`, `key.columns` and `key.rows`.
+
 - `trajPlot()` gains `breaks` to bin a continuous `pollutant` into discrete colours.
 
 - `openColours()` uses version 9 of the Scientific Colour Maps: many palettes are updated, and `"batlowO"`, `"bukavu"`, `"delphi"`, `"fes"`, `"oleron"` and `"ston"` are new. `openSchemes()` gains `"multiseq"` and `"cyclic"` palette types.
@@ -162,7 +164,13 @@
   - `statistic = "cpf"` without `percentile` uses the 75th, as in `polarPlot()`, rather than giving zero everywhere.
   - A `type` with several pollutants is no longer silently ignored, and an invalid `resolution` errors.
 
-- `polarDiff()` errors on more than one `type`, passes all label and display options (e.g., `theme`, `key.columns`, `col.na`) to the difference plot, and works with `breaks` (previously an obscure error). `polarCluster()` checks `key.position` before clustering.
+- `polarCluster()`:
+  - Data are assigned to the right clusters when the smallest `x` isn't zero (e.g., `x = "air_temp"`); previously these could be wrong.
+  - `wd` can be any column name, and `x` is used with `after` (previously always `"ws"`).
+  - Using `type`, which isn't supported, errors rather than clustering all levels together.
+  - `key.position` is checked before clustering.
+
+- `polarDiff()` errors on more than one `type`, passes all label and display options (e.g., `theme`, `key.columns`, `col.na`) to the difference plot, and works with `breaks` (previously an obscure error).
 
 - `polarFreq()`:
   - Wind speed bins are drawn in the right place; previously half a `ws.int` too far out.

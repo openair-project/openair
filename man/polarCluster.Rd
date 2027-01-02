@@ -16,9 +16,14 @@ polarCluster(
   angle.scale = 315,
   compass.points = 4,
   units = x,
+  key.title = "Cluster",
+  key.columns = NULL,
+  key.rows = NULL,
+  key.position = "right",
   auto.text = TRUE,
   plot = TRUE,
   plot.data = FALSE,
+  key = NULL,
   ...
 )
 }
@@ -102,6 +107,18 @@ displays no gridlines.}
 
 \item{units}{The units shown on the polar axis scale.}
 
+\item{key.title}{Used to set the title of the legend. The legend title is
+passed to \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.}
+
+\item{key.columns, key.rows}{Number of columns or rows to be used in a
+categorical legend. With many categories a single column or row can make
+the key fit poorly in the plot. The user can thus choose to use several
+columns by setting \code{key.columns} to be less than the number of categories.}
+
+\item{key.position}{Location where the legend is to be placed. Allowed
+arguments include \code{"top"}, \code{"right"}, \code{"bottom"}, \code{"left"} and \code{"none"},
+the last of which removes the legend entirely.}
+
 \item{auto.text}{Either \code{TRUE} (default) or \code{FALSE}. If \code{TRUE} titles and
 axis labels will automatically try and format pollutant names and units
 properly, e.g., by subscripting the "2" in "NO2". Passed to \code{\link[=quickText]{quickText()}}.}
@@ -118,6 +135,9 @@ contains the original data frame appended with a new "cluster" column. When
 the clustered polar plot itself (similar to \code{data} returned by
 \code{\link[=polarPlot]{polarPlot()}}). This may be useful for re-plotting the \code{polarCluster()}
 plot in other ways.}
+
+\item{key}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Please use \code{key.position}. If
+\code{FALSE}, sets \code{key.position} to \code{"none"}.}
 
 \item{...}{Other arguments passed on to \code{\link[=polarPlot]{polarPlot()}}.}
 }
@@ -188,7 +208,7 @@ best determined by post-processing the data. The Carslaw and Beevers (2012)
 paper discusses these issues in more detail.
 
 Note that, unlike most other \code{openair} functions, \code{polarCluster()} does
-not support \code{type}.
+not support \code{type}, and will error if it is given.
 }
 \examples{
 \dontrun{
