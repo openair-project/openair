@@ -246,7 +246,7 @@ trajLevel <- function(
   }
 
   # variables needed in trajectory plots
-  vars <- c("date", "lat", "lon", "hour.inc", pollutant)
+  vars <- c("date", lat, lon, "hour.inc", pollutant)
 
   # to combine the effects of several receptors
   if (!is.null(.combine)) {
@@ -261,10 +261,14 @@ trajLevel <- function(
     type,
     require_data = TRUE
   ) |>
-    check_data_numeric(vars = c("lat", "lon", pollutant))
+    check_data_numeric(vars = c(lat, lon, pollutant))
 
   # make trajectories crossing the 180th meridian continuous, before gridding
-  unwrapped <- unwrap_traj_lon(mydata, by = c("date", type, .combine))
+  unwrapped <- unwrap_traj_lon(
+    mydata,
+    lon = lon,
+    by = c("date", type, .combine)
+  )
   mydata <- unwrapped$data
 
   # extra.args
@@ -318,8 +322,8 @@ trajLevel <- function(
   # location of receptor for map projection, used to show location on maps
   sf_origins <- mydata |>
     dplyr::filter(.data$hour.inc == 0) |>
-    dplyr::slice_head(n = 1, by = dplyr::all_of(c("lat", "lon", type))) |>
-    sf::st_as_sf(coords = c("lon", "lat"), crs = 4326)
+    dplyr::slice_head(n = 1, by = dplyr::all_of(c(lat, lon, type))) |>
+    sf::st_as_sf(coords = c(lon, lat), crs = 4326)
 
   # bin data (SQTBA works on the raw points)
   if (statistic == "sqtba") {
@@ -327,8 +331,8 @@ trajLevel <- function(
       mydata,
       dplyr::any_of(c(
         "date",
-        "lon",
-        "lat",
+        lon,
+        lat,
         "hour.inc",
         type,
         pollutant,
@@ -359,6 +363,8 @@ trajLevel <- function(
     ),
     sqtba = traj_grid_sqtba(
       mydata,
+      lon,
+      lat,
       pollutant,
       .combine,
       sigma,
@@ -747,6 +753,8 @@ traj_grid_difference <- function(mydata, pollutant, by, percentile, min.bin) {
 # normalised before averaging.
 traj_grid_sqtba <- function(
   mydata,
+  lon,
+  lat,
   pollutant,
   .combine,
   sigma,
@@ -767,18 +775,20 @@ traj_grid_sqtba <- function(
     )
   }
   r_grid <- tidyr::expand_grid(
-    lat = grid_seq(mydata$lat, lat.inc),
-    lon = grid_seq(mydata$lon, lon.inc)
+    lat = grid_seq(mydata[[lat]], lat.inc),
+    lon = grid_seq(mydata[[lon]], lon.inc)
   ) |>
     as.matrix()
 
   out <- if (is.null(.combine)) {
-    calc_sqtba(mydata, r_grid, pollutant, min.bin) |>
+    calc_sqtba(mydata, lon, lat, r_grid, pollutant, min.bin) |>
       dplyr::rename(!!pollutant := "SQTBA")
   } else {
     mydata |>
       dplyr::group_by(dplyr::across(.combine)) |>
-      dplyr::group_modify(~ calc_sqtba(.x, r_grid, pollutant, min.bin)) |>
+      dplyr::group_modify(
+        ~ calc_sqtba(.x, lon, lat, r_grid, pollutant, min.bin)
+      ) |>
       dplyr::mutate(SQTBA_norm = .data$SQTBA / mean(.data$SQTBA)) |>
       dplyr::group_by(.data$ygrid, .data$xgrid) |>
       dplyr::summarise(
@@ -808,7 +818,7 @@ traj_grid_sqtba <- function(
 # mydata must already have:
 #   - sigma column = sigma_base * |hour.inc|  (set in trajLevel before calling)
 #   - no NAs in pollutant                     (drop_na applied in trajLevel)
-calc_sqtba <- function(mydata, r_grid, pollutant, min.bin) {
+calc_sqtba <- function(mydata, lon, lat, r_grid, pollutant, min.bin) {
   # Prepare trajectory data: filter hour.inc, compute per-date weights
   traj_df <- mydata |>
     dplyr::filter(abs(.data$hour.inc) > 1) |>
@@ -821,8 +831,8 @@ calc_sqtba <- function(mydata, r_grid, pollutant, min.bin) {
   # C++ kernel: for every (trajectory point, grid cell) pair within the
   # per-point 5-sigma bounding box, accumulate Gaussian-weighted Q and Q_c
   res <- calc_sqtba_cpp(
-    traj_lat = traj_df$lat,
-    traj_lon = traj_df$lon,
+    traj_lat = traj_df[[lat]],
+    traj_lon = traj_df[[lon]],
     traj_sigma = traj_df$sigma,
     traj_pollutant = traj_df[[pollutant]],
     traj_weight = traj_df$weight,
@@ -843,7 +853,10 @@ calc_sqtba <- function(mydata, r_grid, pollutant, min.bin) {
   # min.bin filter: drop grid cells with fewer than min.bin trajectory points
   # in the same integer-degree bucket
   grid_counts <- mydata |>
-    dplyr::mutate(lat_rnd = round(.data$lat), lon_rnd = round(.data$lon)) |>
+    dplyr::mutate(
+      lat_rnd = round(.data[[lat]]),
+      lon_rnd = round(.data[[lon]])
+    ) |>
     dplyr::count(.data$lat_rnd, .data$lon_rnd) |>
     dplyr::filter(.data$n >= min.bin)
 

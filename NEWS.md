@@ -72,6 +72,8 @@
 
 ### Across functions
 
+- `trajPlot()` and `trajLevel()` no longer ignore `lon` and `lat`, so coordinate columns can have any name.
+
 - `trajPlot()` and `trajLevel()` now handle trajectories crossing the 180th meridian (e.g., New Zealand and the Pacific). With lat/lon `crs`, these were drawn across the whole world; with local projections (e.g., `crs = 2193`), distant countries could be smeared across the map.
 
 - `timeAverage()`:

@@ -163,6 +163,8 @@ trajPlot <- function(
   group <- normalise_type(group)
 
   check_flags(map, map.fill, origin, auto.text, plot)
+  check_string(lon)
+  check_string(lat)
   check_string(pollutant, null = TRUE)
 
   rlang::check_installed(c("sf", "rnaturalearth"))
@@ -186,7 +188,7 @@ trajPlot <- function(
   group <- group %||% pollutant
 
   # variables needed in trajectory plots
-  vars <- c("date", "date2", "lat", "lon", "hour.inc", pollutant)
+  vars <- c("date", "date2", lat, lon, "hour.inc", pollutant)
 
   # if group is present, need to add that list of variables unless it is a
   # pre-defined date-based one
@@ -229,17 +231,17 @@ trajPlot <- function(
   }
 
   # remove any rows with missing lat/lon
-  mydata <- dplyr::filter(mydata, !is.na(lat), !is.na(lon))
+  mydata <- tidyr::drop_na(mydata, dplyr::all_of(c(lat, lon)))
 
   # make trajectories crossing the 180th meridian continuous
-  unwrapped <- unwrap_traj_lon(mydata, by = c("date", type))
+  unwrapped <- unwrap_traj_lon(mydata, lon = lon, by = c("date", type))
   mydata <- unwrapped$data
 
   # slect only full length trajectories
   mydata <- mydata[order(mydata$date, mydata$hour.inc), ]
 
   # length of back mydataectories
-  mydata$len <- stats::ave(mydata$lat, mydata$date, FUN = length)
+  mydata$len <- stats::ave(mydata[[lat]], mydata$date, FUN = length)
 
   # find length of back trajectories, choose most frequent
   # so that partial trajectories are not plotted
@@ -277,7 +279,7 @@ trajPlot <- function(
   extra.args$alpha <- extra.args$alpha %||% 1
 
   # convert traj data to simple features
-  sf_points <- sf::st_as_sf(mydata, coords = c("lon", "lat"), crs = 4326) |>
+  sf_points <- sf::st_as_sf(mydata, coords = c(lon, lat), crs = 4326) |>
     sf::st_transform(crs = crs)
 
   # get origin
@@ -492,21 +494,22 @@ layer_worldmap <- function(
 # If any trajectory crosses the 180th meridian (i.e., jumps by more than 180
 # degrees longitude between consecutive points), move all longitudes to 0-360
 # so trajectories are continuous, e.g., 179, 181, 183 rather than 179, -179,
-# -177. Otherwise they are drawn (and gridded) across the whole world. `by`
-# identifies individual trajectories. Returns the data and whether it changed.
-unwrap_traj_lon <- function(mydata, by = "date") {
+# -177. Otherwise they are drawn (and gridded) across the whole world. `lon` is
+# the name of the longitude column and `by` identifies individual trajectories.
+# Returns the data and whether it changed.
+unwrap_traj_lon <- function(mydata, lon = "lon", by = "date") {
   crosses_180 <- mydata |>
-    dplyr::filter(!is.na(.data$lon)) |>
+    dplyr::filter(!is.na(.data[[lon]])) |>
     dplyr::arrange(.data$hour.inc) |>
     dplyr::summarise(
-      jump = any(abs(diff(.data$lon)) > 180),
+      jump = any(abs(diff(.data[[lon]])) > 180),
       .by = dplyr::any_of(by)
     ) |>
     dplyr::pull("jump") |>
     any()
 
   if (crosses_180) {
-    mydata$lon <- mydata$lon %% 360
+    mydata[[lon]] <- mydata[[lon]] %% 360
   }
 
   list(data = mydata, shifted = crosses_180)

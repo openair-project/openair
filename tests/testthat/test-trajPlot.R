@@ -103,3 +103,21 @@ test_that("duplicate trajectories raise an informative error", {
     regexp = "Duplicates"
   )
 })
+
+# =============================================================================
+# lon / lat
+# =============================================================================
+
+test_that("lon and lat can be any columns", {
+  renamed <- dplyr::rename(traj, x = "lon", y = "lat")
+  out <- trajPlot(renamed, lon = "x", lat = "y", map = FALSE, plot = FALSE)
+  expect_equal(out$data$x, tp$data$lon)
+  expect_equal(out$data$y, tp$data$lat)
+
+  # "lon" and "lat" columns are not used in preference to those asked for
+  renamed$lon <- 0
+  renamed$lat <- NA_real_
+  out <- trajPlot(renamed, lon = "x", lat = "y", map = FALSE, plot = FALSE)
+  expect_equal(out$data$x, tp$data$lon)
+  expect_equal(out$plot$coordinates$limits, tp$plot$coordinates$limits)
+})

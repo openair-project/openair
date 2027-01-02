@@ -221,3 +221,29 @@ test_that("theme gives differences a diverging palette, other statistics a seque
   freq_cols <- fill_levels("frequency")
   expect_false(any(freq_cols %in% diff_cols))
 })
+
+# --- lon / lat ---------------------------------------------------------------
+
+test_that("lon and lat can be any columns", {
+  renamed <- dplyr::rename(traj, x = "lon", y = "lat")
+  # not used in preference to the columns asked for
+  decoy <- dplyr::mutate(renamed, lon = 0, lat = NA_real_)
+
+  level <- function(data, statistic) {
+    trajLevel(
+      data,
+      lon = "x",
+      lat = "y",
+      pollutant = "nox",
+      statistic = statistic,
+      map = FALSE,
+      plot = FALSE
+    )$data
+  }
+
+  expect_equal(level(renamed, "cwt"), tl_cwt$data)
+  expect_equal(level(decoy, "cwt"), tl_cwt$data)
+  expect_equal(level(renamed, "hexbin"), tl_hexbin$data)
+  expect_equal(level(renamed, "sqtba"), tl_sqtba$data)
+  expect_equal(level(decoy, "sqtba"), tl_sqtba$data)
+})
