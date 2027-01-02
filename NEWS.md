@@ -41,6 +41,8 @@
 
 - `scatterPlot()` gains `breaks` to bin continuous colour scales (e.g., into air quality bands), for `z` and for `method = "level"`, `"hexbin"` and `"density"`. Its colour keys now span the full plot, as do the `windRose()` bias key when using `ws2`/`wd2`.
 
+- `trajPlot()` gains `breaks` to bin a continuous `pollutant` into discrete colours.
+
 - `openColours()` uses version 9 of the Scientific Colour Maps: many palettes are updated, and `"batlowO"`, `"bukavu"`, `"delphi"`, `"fes"`, `"oleron"` and `"ston"` are new. `openSchemes()` gains `"multiseq"` and `"cyclic"` palette types.
 
 - `runRegression()` gains `type`, e.g., `type = "site"` to run separate rolling regressions per site. Previously, data from several sites gave an error.

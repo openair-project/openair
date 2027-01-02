@@ -197,3 +197,51 @@ test_that("plot.type = \"p\" shows points without lines", {
   expect_true(all(sf::st_is(points, "POINT")))
   expect_equal(nrow(points), sum(out$data$hour.inc %% 12 == 0))
 })
+
+# =============================================================================
+# breaks
+# =============================================================================
+
+test_that("breaks bin a pollutant that changes along trajectories", {
+  brks <- c(0, 100, 1000, 20000)
+  labs <- c("low", "mid", "high")
+  out <- trajPlot(
+    traj,
+    pollutant = "height",
+    breaks = breakOpts(brks, labels = labs),
+    map = FALSE,
+    plot = FALSE
+  )
+  raw <- trajPlot(traj, pollutant = "height", map = FALSE, plot = FALSE)
+  bin <- \(x) cut(x, brks, labels = labs, include.lowest = TRUE)
+
+  expect_equal(out$data$height, bin(raw$data$height))
+  expect_equal(line_data(out)$height, bin(line_data(raw)$height))
+
+  scale <- ggplot2::ggplot_build(out$plot)$plot$scales$get_scales("colour")
+  expect_equal(unname(scale$get_breaks()), labs, ignore_attr = TRUE)
+})
+
+test_that("breaks don't join trajectories with the same date", {
+  two <- dplyr::bind_rows(
+    dplyr::mutate(traj, nox = 1),
+    dplyr::mutate(traj, nox = 2, lat = lat + 1)
+  )
+  out <- trajPlot(
+    two,
+    pollutant = "nox",
+    breaks = c(0, 5, 10),
+    map = FALSE,
+    plot = FALSE
+  )
+  expect_equal(nrow(line_data(out)), 2 * dplyr::n_distinct(out$data$date))
+  expect_equal(levels(out$data$nox), c("0 to 5", "5 to 10"))
+})
+
+test_that("breaks are ignored when colouring by group", {
+  args <- list(traj, group = "height", map = FALSE, plot = FALSE)
+  expect_equal(
+    do.call(trajPlot, c(args, list(breaks = 3)))$data,
+    do.call(trajPlot, args)$data
+  )
+})

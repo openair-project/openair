@@ -84,6 +84,12 @@
 #'   feel for the speed of the air (points closer together correspond to slower
 #'   moving air masses). If `npoints = NULL` then no points are added.
 #'
+#' @param breaks `breaks` bins a continuous `pollutant` into discrete colours. It
+#'   can either take a single number (e.g., `breaks = 5`) to split the scale into
+#'   quantiles, a vector of numbers (e.g., `breaks = c(0, 50, 100, 200, 500)`) to
+#'   define specific break-points, or a named list. See [breakOpts()] for more
+#'   details. `breaks` aren't used when colouring by `group`.
+#'
 #' @param origin If true a filled circle dot is shown to mark the receptor
 #'   point.
 #'
@@ -146,6 +152,7 @@ trajPlot <- function(
   grid.nx = 9,
   grid.ny = grid.nx,
   npoints = 12,
+  breaks = NULL,
   origin = TRUE,
   key.title = group,
   key.position = "right",
@@ -213,6 +220,9 @@ trajPlot <- function(
     type,
     require_data = TRUE
   )
+  if (group_is_pollutant && !is.null(breaks)) {
+    mydata <- check_data_numeric(mydata, vars = pollutant)
+  }
   mydata <- cutData(mydata, type = type, ...)
 
   # prepare group, unless `pollutant` is being used; numeric groups are binned
@@ -271,6 +281,10 @@ trajPlot <- function(
   # extra.args
   extra.args <- capture_dots(...)
 
+  # only a continuous `pollutant` is binned by `breaks`
+  break_opts <- resolve_break_opts(breaks, extra.args)
+  use_breaks <- group_is_pollutant && !is.null(break_opts$breaks)
+
   # check if deprecated key.header / key.footer are being used
   if (uses_key_header(extra.args)) {
     key.title <- check_key_header(key.title, extra.args)
@@ -306,6 +320,16 @@ trajPlot <- function(
       dplyr::summarise(do_union = FALSE) |>
       dplyr::ungroup() |>
       sf::st_cast("LINESTRING")
+  }
+
+  # bin the pollutant if `breaks` are given. NB: needs to be after creating the
+  # lines, as its exact values can tell apart trajectories with the same date
+  if (use_breaks) {
+    values <- mydata[[group]]
+    bins <- cut_plot_breaks(values, break_opts)
+    sf_lines[[group]] <- bins[match(sf_lines[[group]], values)]
+    sf_points[[group]] <- bins[match(sf_points[[group]], values)]
+    mydata[[group]] <- bins
   }
 
   # get points every npoints hours; filtering by NA gives no points
@@ -368,6 +392,9 @@ trajPlot <- function(
   # transparent
   lineend <- if (group_varies && extra.args$alpha == 1) "round" else "butt"
 
+  # show bins without any data in the key
+  show_legend <- if (use_breaks) TRUE else NA
+
   # add lines/points - needs to be done before setting coordinates. NB: one layer
   # of each, as a layer per trajectory is very slow
   if (nrow(sf_lines) > 0) {
@@ -378,7 +405,8 @@ trajPlot <- function(
         linetype = extra.args$linetype,
         linewidth = extra.args$linewidth / 1.5,
         lineend = lineend,
-        alpha = extra.args$alpha
+        alpha = extra.args$alpha,
+        show.legend = show_legend
       )
   }
   if (nrow(sf_points) > 0) {
@@ -387,7 +415,8 @@ trajPlot <- function(
         data = sf_points,
         ggplot2::aes(color = .data[[group]]),
         size = extra.args$size,
-        alpha = extra.args$alpha
+        alpha = extra.args$alpha,
+        show.legend = show_legend
       )
   }
 
@@ -416,12 +445,18 @@ trajPlot <- function(
       thePlot +
       scale_discrete_openair(
         cols,
+        # keep missing values out of the key if binned
+        breaks = if (use_breaks) {
+          levels(mydata[[group]])
+        } else {
+          ggplot2::waiver()
+        },
         labels = label_openair(auto.text)
       ) +
       ggplot2::guides(
         colour = guide_openair(
           key.position,
-          reverse = group_is_binned,
+          reverse = group_is_binned || use_breaks,
           ncol = key.columns,
           nrow = key.rows
         )

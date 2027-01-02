@@ -26,6 +26,7 @@ trajPlot(
   grid.nx = 9,
   grid.ny = grid.nx,
   npoints = 12,
+  breaks = NULL,
   origin = TRUE,
   key.title = group,
   key.position = "right",
@@ -159,6 +160,12 @@ For hourly back trajectories points are plotted every \code{npoint} hours. This
 helps to understand where the air masses were at particular times and get a
 feel for the speed of the air (points closer together correspond to slower
 moving air masses). If \code{npoints = NULL} then no points are added.}
+
+\item{breaks}{\code{breaks} bins a continuous \code{pollutant} into discrete colours. It
+can either take a single number (e.g., \code{breaks = 5}) to split the scale into
+quantiles, a vector of numbers (e.g., \code{breaks = c(0, 50, 100, 200, 500)}) to
+define specific break-points, or a named list. See \code{\link[=breakOpts]{breakOpts()}} for more
+details. \code{breaks} aren't used when colouring by \code{group}.}
 
 \item{origin}{If true a filled circle dot is shown to mark the receptor
 point.}
