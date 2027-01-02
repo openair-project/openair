@@ -115,6 +115,7 @@ variationPlot <- function(
   key.position = "top",
   key.columns = NULL,
   key.rows = NULL,
+  key.title = NULL,
   name.pol = NULL,
   auto.text = TRUE,
   windflow = NULL,
@@ -167,6 +168,9 @@ variationPlot <- function(
 
   # extra.args setup
   extra.args <- capture_dots(...)
+
+  # check if key.header / key.footer are being used
+  key.title <- check_key_header(key.title, extra.args)
 
   # default labels
   default_ylab <- ifelse(normalise, "normalised level", toString(pollutant))
@@ -597,6 +601,23 @@ variationPlot <- function(
     mydata <- tidyr::drop_na(mydata, "mid")
   }
 
+  # is the x-axis continuous?
+  numeric_x <- is.numeric(mydata$x) &&
+    !(x == "hour" && identical(group, "daylight"))
+
+  # use points for non-ordered factors, but lines for numbers and ordered
+  # factors (e.g. month) - unless there's an unusual combination of x and group
+  # that'd split lines
+  use_point <- !numeric_x &&
+    (!is.ordered(mydata$x) ||
+      (x == "month" && identical(group, "season")) ||
+      (x == "weekday" && identical(group, "weekend")) ||
+      ((mydata |>
+        tidyr::drop_na() |>
+        dplyr::pull("x") |>
+        dplyr::n_distinct()) ==
+        1L))
+
   # construct plot
   thePlot <-
     ggplot2::ggplot(mydata, ggplot2::aes(x = .data$x)) +
@@ -619,11 +640,12 @@ variationPlot <- function(
       x = default_xlab,
       y = default_ylab,
       caption = default_caption,
-      colour = NULL,
-      fill = NULL,
-      linetype = NULL,
-      linewidth = NULL,
-      shape = NULL
+      # the same title for each aesthetic drawn, so they share one legend
+      colour = key.title,
+      fill = if (ci) key.title,
+      linetype = if (!use_point) key.title,
+      linewidth = if (!use_point) key.title,
+      shape = if (use_point) key.title
     ) +
     ggplot2::coord_cartesian(
       ylim = extra.args$ylim
@@ -684,7 +706,7 @@ variationPlot <- function(
   }
 
   # add geometries
-  if (is.numeric(mydata$x) && !(x == "hour" && identical(group, "daylight"))) {
+  if (numeric_x) {
     if (x == "hour") {
       xbreaks <- c(seq(0, 20, 4), 23)
     } else if (x == "week") {
@@ -760,18 +782,6 @@ variationPlot <- function(
           )
       }
     }
-
-    # use points for non-ordered factors, but lines for ordered factors (e.g.
-    # month) - unless there's an unusual combination of x and group that'd split
-    # lines
-    use_point <- !is.ordered(mydata$x) ||
-      (x == "month" && identical(group, "season")) ||
-      (x == "weekday" && identical(group, "weekend")) ||
-      ((mydata |>
-        tidyr::drop_na() |>
-        dplyr::pull("x") |>
-        dplyr::n_distinct()) ==
-        1L)
 
     if (!use_point) {
       thePlot <-

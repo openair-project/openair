@@ -148,3 +148,11 @@ test_that("key options are used", {
   expect_equal(ggplot2::get_labs(res$plot)$colour, "my title")
   expect_equal(res$plot$guides$guides$colour$params$ncol, 2)
 })
+
+test_that("k is passed to polarPlot()", {
+  # `k` isn't partially matched to `key`, `key.title`, etc.
+  surface <- function(...) {
+    polarCluster(dat, n.clusters = 2, plot.data = TRUE, plot = FALSE, ...)$data
+  }
+  expect_false(isTRUE(all.equal(surface(k = 20)$z, surface()$z)))
+})

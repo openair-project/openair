@@ -194,6 +194,7 @@ timeVariation <- function(
   key.columns = NULL,
   key.rows = NULL,
   key.position = "top",
+  key.title = NULL,
   panel.gap = 1.5,
   auto.text = TRUE,
   alpha = 0.4,
@@ -247,6 +248,11 @@ timeVariation <- function(
   }
 
   extra.args <- capture_dots(...)
+
+  # check if key.header / key.footer are being used (here, rather than once per
+  # panel in variationPlot())
+  key.title <- check_key_header(key.title, extra.args)
+  extra.args[c("key.header", "key.footer")] <- NULL
 
   # check pollutants once here, rather than once per panel in variationPlot()
   mydata <- check_data_numeric(mydata, vars = pollutant)
@@ -356,6 +362,7 @@ timeVariation <- function(
           key.position = key.position,
           key.columns = key.columns,
           key.rows = key.rows,
+          key.title = key.title,
           name.pol = name.pol,
           auto.text = auto.text,
           ylim = ylim_list[[i]],

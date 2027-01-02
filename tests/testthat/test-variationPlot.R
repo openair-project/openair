@@ -405,3 +405,41 @@ test_that("difference with wd gives a clear error", {
     "difference"
   )
 })
+
+test_that("key.title sets the title of a single shared legend", {
+  n_legends <- function(p) {
+    gt <- ggplot2::ggplotGrob(p)
+    box <- gt$grobs[[which(gt$layout$name == "guide-box-top")]]
+    sum(grepl("guides", box$layout$name))
+  }
+  args <- list(dat, pollutant = c("nox", "no2"), B = 20, plot = FALSE)
+  args$key.title <- "NO2 or NOx"
+  vp <- do.call(variationPlot, args)
+  labs <- ggplot2::get_labs(vp$plot)
+  expect_false(is.null(labs$colour))
+  expect_equal(labs$linetype, labs$colour)
+  expect_equal(n_legends(vp$plot), 1)
+
+  tv_key <- do.call(timeVariation, args)
+  expect_equal(ggplot2::get_labs(tv_key$plot$hour)$colour, labs$colour)
+
+  # no title by default
+  expect_null(vp_mean$plot$labels$colour)
+})
+
+test_that("key.title only labels the aesthetics drawn", {
+  # ggplot2 gives a message about labels for unused aesthetics
+  for (x in c("hour", "weekday", "wd")) {
+    for (ci in c(TRUE, FALSE)) {
+      vp <- variationPlot(
+        tidyr::drop_na(dat1, "wd"),
+        x = x,
+        ci = ci,
+        B = 20,
+        key.title = "title",
+        plot = FALSE
+      )
+      expect_no_message(ggplot2::ggplotGrob(vp$plot))
+    }
+  }
+})

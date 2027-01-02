@@ -136,6 +136,7 @@ polarCluster <-
     angle.scale = 315,
     compass.points = 4,
     units = x,
+    k = 100,
     key.title = "Cluster",
     key.columns = NULL,
     key.rows = NULL,
@@ -228,6 +229,7 @@ polarCluster <-
         pollutant = pollutant,
         x = x,
         wd = wd,
+        k = k,
         cluster = TRUE,
         ...
       )$data
@@ -241,6 +243,7 @@ polarCluster <-
         pollutant = pollutant,
         x = x,
         wd = wd,
+        k = k,
         cluster = TRUE,
         ...
       )$data

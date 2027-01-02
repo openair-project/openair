@@ -26,6 +26,7 @@ timeVariation(
   key.columns = NULL,
   key.rows = NULL,
   key.position = "top",
+  key.title = NULL,
   panel.gap = 1.5,
   auto.text = TRUE,
   alpha = 0.4,
@@ -177,6 +178,9 @@ columns by setting \code{key.columns} to be less than the number of categories.}
 \item{key.position}{Location where the legend is to be placed. Allowed
 arguments include \code{"top"}, \code{"right"}, \code{"bottom"}, \code{"left"} and \code{"none"},
 the last of which removes the legend entirely.}
+
+\item{key.title}{Used to set the title of the legend. The legend title is
+passed to \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.}
 
 \item{panel.gap}{The gap between panels in any split panel (e.g., the default
 \code{"hour.weekday"} panel).}

@@ -117,3 +117,23 @@ test_that("breaks bins the difference, not the before/after surfaces", {
   expect_true(is.numeric(pd_breaks$data$nox))
   expect_true(is.factor(ggplot2::ggplot_build(pd_breaks$plot)$plot$data$z))
 })
+
+test_that("key options are used", {
+  p <- polarDiff(
+    before,
+    after,
+    key.title = "my title",
+    key.position = "bottom",
+    auto.text = FALSE,
+    plot = FALSE
+  )
+  expect_equal(ggplot2::get_labs(p$plot)$fill, "my title")
+  expect_equal(p$plot$theme$legend.position, "bottom")
+  expect_error(polarDiff(before, after, key.position = "rigth"), "key.position")
+})
+
+test_that("k is used for the before/after surfaces", {
+  # `k` isn't partially matched to `key`, `key.title`, etc.
+  p <- polarDiff(before, after, k = 20, plot = FALSE)
+  expect_false(isTRUE(all.equal(p$data$before, pd$data$before)))
+})

@@ -24,6 +24,7 @@ variationPlot(
   key.position = "top",
   key.columns = NULL,
   key.rows = NULL,
+  key.title = NULL,
   name.pol = NULL,
   auto.text = TRUE,
   windflow = NULL,
@@ -163,6 +164,9 @@ the last of which removes the legend entirely.}
 categorical legend. With many categories a single column or row can make
 the key fit poorly in the plot. The user can thus choose to use several
 columns by setting \code{key.columns} to be less than the number of categories.}
+
+\item{key.title}{Used to set the title of the legend. The legend title is
+passed to \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.}
 
 \item{name.pol}{This option can be used to give alternative names for the
 variables plotted. Instead of taking the column headings as names, the user

@@ -41,7 +41,7 @@
 
 - `scatterPlot()` gains `breaks` to bin continuous colour scales (e.g., into air quality bands), for `z` and for `method = "level"`, `"hexbin"` and `"density"`. Its colour keys now span the full plot, as do the `windRose()` bias key when using `ws2`/`wd2`.
 
-- `polarCluster()` gains `key.title`, `key.columns` and `key.rows`.
+- `polarCluster()` gains `key.title`, `key.columns` and `key.rows`, and `variationPlot()` and `timeVariation()` gain `key.title`.
 
 - `trajPlot()` gains `breaks` to bin a continuous `pollutant` into discrete colours.
 

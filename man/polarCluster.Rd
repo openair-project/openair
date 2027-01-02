@@ -16,6 +16,7 @@ polarCluster(
   angle.scale = 315,
   compass.points = 4,
   units = x,
+  k = 100,
   key.title = "Cluster",
   key.columns = NULL,
   key.rows = NULL,
@@ -106,6 +107,17 @@ further adds the secondary intercardinal directions (NNE/ENE/ESE/etc.). \code{0}
 displays no gridlines.}
 
 \item{units}{The units shown on the polar axis scale.}
+
+\item{k}{This is the smoothing parameter used by the \code{gam} function in
+package \code{mgcv}. Typically, value of around 100 (the default) seems to be
+suitable and will resolve important features in the plot. The most
+appropriate choice of \code{k} is problem-dependent; but extensive testing of
+polar plots for many different problems suggests a value of \code{k} of about
+100 is suitable. Setting \code{k} to higher values will not tend to affect the
+surface predictions by much but will add to the computation time. Lower
+values of \code{k} will increase smoothing. Sometimes with few data to plot
+\code{polarPlot} will fail. Under these circumstances it can be worth lowering
+the value of \code{k}.}
 
 \item{key.title}{Used to set the title of the legend. The legend title is
 passed to \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.}

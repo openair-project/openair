@@ -20,7 +20,7 @@
 #' @inheritParams polarPlot
 #' @param before,after Data frames representing the "before" and "after" cases.
 #'   See [polarPlot()] for details of different input requirements.
-#' @inheritDotParams polarPlot -mydata -pollutant -x -limits -plot -type
+#' @inheritDotParams polarPlot -mydata -pollutant -x -wd -limits -plot -type -cols -theme -k -key.title -key.columns -key.rows -key.position -key -auto.text
 #' @family polar directional analysis functions
 #' @return an [openair][openair-package] plot.
 #' @export
@@ -49,8 +49,16 @@ polarDiff <- function(
   wd = "wd",
   type = NULL,
   limits = NULL,
+  cols = openColours("vik", n = 9),
+  theme = "default",
+  k = 100,
+  key.title = paste("Difference", paste(pollutant, collapse = "_")),
+  key.columns = NULL,
+  key.rows = NULL,
+  key.position = "right",
   auto.text = TRUE,
   plot = TRUE,
+  key = NULL,
   ...
 ) {
   check_data_frame(before)
@@ -62,6 +70,14 @@ polarDiff <- function(
   check_flags(auto.text, plot)
   check_string(x)
   check_string(wd)
+
+  # check key.position early, before the surfaces are fitted
+  key.position <- check_key_position(key.position, key)
+
+  # default colour based on theme
+  if (missing(cols)) {
+    cols <- get_theme_cols(cols, theme, "div")
+  }
 
   # only one `type` is supported, as each level is plotted as a facet
   check_type(type, max = 1)
@@ -119,6 +135,7 @@ polarDiff <- function(
               x = x,
               wd = wd,
               type = "period",
+              k = k,
               plot = FALSE
             ),
             surface_args
@@ -155,7 +172,7 @@ polarDiff <- function(
   }
 
   # arguments that only control how the before/after surfaces are calculated;
-  # everything else (e.g., `theme`, `key.columns`, labels) sets how the
+  # everything else (e.g., `breaks`, `compass.points`, labels) sets how the
   # difference is drawn. `trans` is excluded as a square-root scale can't show
   # negative differences.
   surface_only <- c(
@@ -165,7 +182,6 @@ polarDiff <- function(
     "percentile",
     "weights",
     "min.bin",
-    "k",
     "normalise",
     "ws_spread",
     "wd_spread",
@@ -178,14 +194,8 @@ polarDiff <- function(
     "force.positive"
   )
 
-  # final polarPlot args: user options, with defaults suited to a difference.
-  # NB: `[<-` rather than modifyList(), which would drop NULLs (e.g., `caption
-  # = NULL`)
+  # other options for the final polarPlot
   plot_args <- extra.args[setdiff(names(extra.args), surface_only)]
-  plot_args$cols <- plot_args$cols %||%
-    get_theme_cols(openColours("vik", n = 9), plot_args$theme, "div")
-  plot_args$key.title <- plot_args$key.title %||%
-    paste("Difference", pollutant_name, sep = " ")
 
   # for non-default types, rename type column to avoid polarPlot date coercion
   if (!is.null(type)) {
@@ -202,6 +212,12 @@ polarDiff <- function(
         x = x,
         wd = "wd",
         limits = resolved_limits,
+        cols = cols,
+        theme = theme,
+        key.title = key.title,
+        key.columns = key.columns,
+        key.rows = key.rows,
+        key.position = key.position,
         force.positive = FALSE,
         plot = FALSE,
         auto.text = auto.text

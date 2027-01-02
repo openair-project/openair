@@ -12,8 +12,16 @@ polarDiff(
   wd = "wd",
   type = NULL,
   limits = NULL,
+  cols = openColours("vik", n = 9),
+  theme = "default",
+  k = 100,
+  key.title = paste("Difference", paste(pollutant, collapse = "_")),
+  key.columns = NULL,
+  key.rows = NULL,
+  key.position = "right",
   auto.text = TRUE,
   plot = TRUE,
+  key = NULL,
   ...
 )
 }
@@ -70,6 +78,68 @@ For example, \code{limits = c(0, 100)} will set the colour scale to be between
 \code{limits} can be wider than the range of the data, which can be useful for
 ensuring multiple plots share the same colour scale.}
 
+\item{cols}{Colours to use for plotting. Can be a pre-set palette (e.g.,
+\code{"turbo"}, \code{"viridis"}, \code{"tol"}, \code{"Dark2"}, etc.) or a user-defined vector
+of R colours (e.g., \code{c("yellow", "green", "blue", "black")} - see
+\code{\link[=colours]{colours()}} for a full list) or hex-codes (e.g., \code{c("#30123B", "#9CF649", "#7A0403")}). Alternatively, can be a list of arguments to control the
+colour palette more closely (e.g., \code{palette}, \code{direction}, \code{alpha}, etc.).
+See \code{\link[=openColours]{openColours()}} and \code{\link[=colourOpts]{colourOpts()}} for more details.}
+
+\item{theme}{A string representing an overall plot theme, defaulting to
+\code{"default"}. This option makes sweeping changes to non-data plot features
+such as fonts, colours, line widths, and so on, and may also change default
+arguments like \code{cols} if not set by the user. Can also take a
+\code{\link[ggplot2:theme]{ggplot2::theme()}} object, which will be used to modify the \code{"default"}
+theme. Pre-set options include:
+\itemize{
+\item \code{"default"}, a lattice-inspired theme resembling the traditional
+\code{openair} look, with structured panels and visible gridlines.
+\item \code{"dark"}, a dark-background variant of the default theme, designed for
+presentations and low-light viewing, using high-contrast text and colour
+palettes optimised for visibility against dark panels.
+\item \code{"modern"}, a minimalist, contemporary theme inspired by tools such as
+Plotly and Observable Plot, with reduced visual clutter, horizontal
+emphasis in gridlines, a clean legend style, and typography suited to
+dashboards and reports.
+\item \code{"soft"}, a low-contrast, 'editorial' theme with warm
+background tones, subtle gridlines, and gently desaturated colours,
+designed for reports and publication-style figures, particularly where a
+calmer appearance improves readability.
+\item \code{"print"}, a greyscale theme optimised for black-and-white reproduction,
+with stronger structural elements such as clearer gridlines and axis
+definitions to ensure good contrast and readability in printed or
+photocopied outputs. Diverging scales (e.g., in \code{\link[=polarDiff]{polarDiff()}}) are the one
+exception, using red for positive values so the sign stays readable.
+}
+
+Please note that if a global theme is set with \code{\link[ggplot2:theme_set]{ggplot2::theme_set()}} to
+anything other than the default \code{\link[ggplot2:theme_grey]{ggplot2::theme_grey()}}, the selected
+openair theme will not be fully applied; instead, only minimal adjustments
+(such as legend positioning) will be made.}
+
+\item{k}{This is the smoothing parameter used by the \code{gam} function in
+package \code{mgcv}. Typically, value of around 100 (the default) seems to be
+suitable and will resolve important features in the plot. The most
+appropriate choice of \code{k} is problem-dependent; but extensive testing of
+polar plots for many different problems suggests a value of \code{k} of about
+100 is suitable. Setting \code{k} to higher values will not tend to affect the
+surface predictions by much but will add to the computation time. Lower
+values of \code{k} will increase smoothing. Sometimes with few data to plot
+\code{polarPlot} will fail. Under these circumstances it can be worth lowering
+the value of \code{k}.}
+
+\item{key.title}{Used to set the title of the legend. The legend title is
+passed to \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.}
+
+\item{key.columns, key.rows}{Number of columns or rows to be used in a
+categorical legend. With many categories a single column or row can make
+the key fit poorly in the plot. The user can thus choose to use several
+columns by setting \code{key.columns} to be less than the number of categories.}
+
+\item{key.position}{Location where the legend is to be placed. Allowed
+arguments include \code{"top"}, \code{"right"}, \code{"bottom"}, \code{"left"} and \code{"none"},
+the last of which removes the legend entirely.}
+
 \item{auto.text}{Either \code{TRUE} (default) or \code{FALSE}. If \code{TRUE} titles and
 axis labels will automatically try and format pollutant names and units
 properly, e.g., by subscripting the "2" in "NO2". Passed to \code{\link[=quickText]{quickText()}}.}
@@ -79,6 +149,9 @@ to the active graphics device. \code{plot = FALSE} deactivates this behaviour.
 This may be useful when the plot \emph{data} is of more interest, or the plot is
 required to appear later (e.g., later in a Quarto document, or to be saved
 to a file).}
+
+\item{key}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Please use \code{key.position}. If
+\code{FALSE}, sets \code{key.position} to \code{"none"}.}
 
 \item{...}{
   Arguments passed on to \code{\link{polarPlot}}
@@ -210,16 +283,6 @@ assumption through to the prediction. The only likely time where setting
 subtracted resulting in data that is legitimately negative. For the vast
 majority of situations it is expected that the user will not need to alter
 the default option.}
-    \item{\code{k}}{This is the smoothing parameter used by the \code{gam} function in
-package \code{mgcv}. Typically, value of around 100 (the default) seems to be
-suitable and will resolve important features in the plot. The most
-appropriate choice of \code{k} is problem-dependent; but extensive testing of
-polar plots for many different problems suggests a value of \code{k} of about
-100 is suitable. Setting \code{k} to higher values will not tend to affect the
-surface predictions by much but will add to the computation time. Lower
-values of \code{k} will increase smoothing. Sometimes with few data to plot
-\code{polarPlot} will fail. Under these circumstances it can be worth lowering
-the value of \code{k}.}
     \item{\code{normalise}}{If \code{TRUE} concentrations are normalised by dividing by their
 mean value. This is done \emph{after} fitting the smooth surface. This option is
 particularly useful if one is interested in the patterns of concentrations
@@ -243,43 +306,6 @@ printed when \code{statistic = "cpf"}.}
     \item{\code{tau}}{The quantile to be estimated when \code{statistic} is set to
 \code{"quantile.slope"}. Default is \code{0.5} which is equal to the median and will
 be ignored if \code{"quantile.slope"} is not used.}
-    \item{\code{cols}}{Colours to use for plotting. Can be a pre-set palette (e.g.,
-\code{"turbo"}, \code{"viridis"}, \code{"tol"}, \code{"Dark2"}, etc.) or a user-defined vector
-of R colours (e.g., \code{c("yellow", "green", "blue", "black")} - see
-\code{\link[=colours]{colours()}} for a full list) or hex-codes (e.g., \code{c("#30123B", "#9CF649", "#7A0403")}). Alternatively, can be a list of arguments to control the
-colour palette more closely (e.g., \code{palette}, \code{direction}, \code{alpha}, etc.).
-See \code{\link[=openColours]{openColours()}} and \code{\link[=colourOpts]{colourOpts()}} for more details.}
-    \item{\code{theme}}{A string representing an overall plot theme, defaulting to
-\code{"default"}. This option makes sweeping changes to non-data plot features
-such as fonts, colours, line widths, and so on, and may also change default
-arguments like \code{cols} if not set by the user. Can also take a
-\code{\link[ggplot2:theme]{ggplot2::theme()}} object, which will be used to modify the \code{"default"}
-theme. Pre-set options include:
-\itemize{
-\item \code{"default"}, a lattice-inspired theme resembling the traditional
-\code{openair} look, with structured panels and visible gridlines.
-\item \code{"dark"}, a dark-background variant of the default theme, designed for
-presentations and low-light viewing, using high-contrast text and colour
-palettes optimised for visibility against dark panels.
-\item \code{"modern"}, a minimalist, contemporary theme inspired by tools such as
-Plotly and Observable Plot, with reduced visual clutter, horizontal
-emphasis in gridlines, a clean legend style, and typography suited to
-dashboards and reports.
-\item \code{"soft"}, a low-contrast, 'editorial' theme with warm
-background tones, subtle gridlines, and gently desaturated colours,
-designed for reports and publication-style figures, particularly where a
-calmer appearance improves readability.
-\item \code{"print"}, a greyscale theme optimised for black-and-white reproduction,
-with stronger structural elements such as clearer gridlines and axis
-definitions to ensure good contrast and readability in printed or
-photocopied outputs. Diverging scales (e.g., in \code{\link[=polarDiff]{polarDiff()}}) are the one
-exception, using red for positive values so the sign stays readable.
-}
-
-Please note that if a global theme is set with \code{\link[ggplot2:theme_set]{ggplot2::theme_set()}} to
-anything other than the default \code{\link[ggplot2:theme_grey]{ggplot2::theme_grey()}}, the selected
-openair theme will not be fully applied; instead, only minimal adjustments
-(such as legend positioning) will be made.}
     \item{\code{breaks}}{\code{breaks} bins a continuous axis into discrete bins. It can
 either take a single number (e.g., \code{breaks = 5}) to split the scale into
 quantiles, a vector of numbers (e.g., \verb{breaks = c(0, 50, 100, 200, 500}) to
@@ -309,17 +335,6 @@ scale is better presented on the plot. Can be:
 options include \code{"sqrt"}, \code{"log10"}, \code{"log2"}, \code{"log1p"}, \code{"pseudo_log"}
 and \code{"reverse"}.
 }}
-    \item{\code{key.position}}{Location where the legend is to be placed. Allowed
-arguments include \code{"top"}, \code{"right"}, \code{"bottom"}, \code{"left"} and \code{"none"},
-the last of which removes the legend entirely.}
-    \item{\code{key.title}}{Used to set the title of the legend. The legend title is
-passed to \code{\link[=quickText]{quickText()}} if \code{auto.text = TRUE}.}
-    \item{\code{key.columns,key.rows}}{Number of columns or rows to be used in a
-categorical legend. With many categories a single column or row can make
-the key fit poorly in the plot. The user can thus choose to use several
-columns by setting \code{key.columns} to be less than the number of categories.}
-    \item{\code{key}}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Please use \code{key.position}. If
-\code{FALSE}, sets \code{key.position} to \code{"none"}.}
   }}
 }
 \value{
