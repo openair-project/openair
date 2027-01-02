@@ -257,3 +257,9 @@ test_that("unusable data give informative errors and warnings", {
     "normalise = TRUE"
   )
 })
+
+test_that("statistic = 'sd' is the same as 'stdev'", {
+  one <- selectByDate(mydata, year = 2003, month = 1)
+  pp_sd <- function(x) polarPlot(one, "nox", statistic = x, plot = FALSE)$data
+  expect_equal(pp_sd("sd"), pp_sd("stdev"))
+})

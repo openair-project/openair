@@ -222,3 +222,9 @@ test_that("period = 'hour' labels each hour at its own position", {
     as.character(scale$get_breaks())
   )
 })
+
+test_that("statistic = 'sd' is the same as 'stdev'", {
+  one <- selectByDate(mydata, year = 2003, month = 1)
+  pa <- function(x) polarAnnulus(one, "nox", statistic = x, plot = FALSE)$data
+  expect_equal(pa("sd"), pa("stdev"))
+})

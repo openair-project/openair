@@ -43,6 +43,10 @@
 
 - `polarCluster()` gains `key.title`, `key.columns` and `key.rows`, and `variationPlot()` and `timeVariation()` gain `key.title`.
 
+- `polarFreq()` gains `statistic = "percentile"` and `percentile`.
+
+- `polarPlot()`, `polarAnnulus()` and `polarFreq()` accept `statistic = "sd"` as well as `"stdev"`, like other functions.
+
 - `trajPlot()` gains `breaks` to bin a continuous `pollutant` into discrete colours.
 
 - `openColours()` uses version 9 of the Scientific Colour Maps: many palettes are updated, and `"batlowO"`, `"bukavu"`, `"delphi"`, `"fes"`, `"oleron"` and `"ston"` are new. `openSchemes()` gains `"multiseq"` and `"cyclic"` palette types.
@@ -224,6 +228,8 @@
 - `timeVariation()` and `variationPlot()`:
   - `"wd"` as a `pollutant` is vector-averaged, and `difference = TRUE` with it errors.
   - `xlab` is respected, captions show the confidence interval correctly, and single panels keep their titles.
+
+- `timeProp()` bars have the right height when `pollutant` has missing values; these were counted when weighting each `proportion`.
 
 - `trajLevel()` with `statistic = "cwt"` or `"pscf"` and `smooth = TRUE` returns the `statistic` and `percentile` columns.
 

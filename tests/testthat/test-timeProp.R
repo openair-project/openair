@@ -127,3 +127,21 @@ test_that("type = 'weekend' adds a weekend column to $data", {
   )
   expect_true("weekend" %in% names(tp_type$data))
 })
+
+# =============================================================================
+# missing data
+# =============================================================================
+
+# no missing wd, as those rows are dropped
+gappy <- selectByDate(mydata, year = 2003, month = 1)
+gappy$wd[is.na(gappy$wd)] <- 360
+gappy$so2[is.na(gappy$so2)] <- 1
+gappy$so2[25:40] <- NA # 2nd: 8 of 24 hours
+gappy <- gappy[-(49:60), ] # 3rd: 12 of 24 hours, as missing rows
+
+test_that("bar heights are the mean when some data are missing", {
+  res <- timeProp(gappy, "so2", plot = FALSE)$data
+  res <- dplyr::summarise(res, total = sum(Var1), .by = "date")
+  means <- timeAverage(gappy, "day", progress = FALSE)
+  expect_equal(res$total, means$so2)
+})

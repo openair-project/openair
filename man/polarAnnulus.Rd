@@ -106,7 +106,7 @@ given, the first is used for the columns and the second for the rows.}
 \item{statistic}{The statistic that should be applied to each wind
 speed/direction bin. Can be \code{"mean"} (default), \code{"median"},
 \code{"max"} (maximum), \code{"frequency"}. \code{"stdev"} (standard
-deviation), \code{"weighted.mean"} or \code{"cpf"} (Conditional Probability
+deviation; \code{"sd"} also works), \code{"weighted.mean"} or \code{"cpf"} (Conditional Probability
 Function). Because of the smoothing involved, the colour scale for some of
 these statistics is only to provide an indication of overall pattern and
 should not be interpreted in concentration units e.g. for \code{statistic = "weighted.mean"} where the bin mean is multiplied by the bin frequency and

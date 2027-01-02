@@ -94,8 +94,8 @@
 #'   dominate the overall mean. Can be:
 #'
 #'   - `"mean"` (default), `"median"`, `"max"`
-#'     (maximum), `"frequency"`. `"stdev"` (standard deviation),
-#'     `"weighted.mean"`.
+#'     (maximum), `"frequency"`. `"stdev"` (standard deviation;
+#'     `"sd"` also works), `"weighted.mean"`.
 #'
 #'   - `"percentile"` calculates a percentile of `pollutant` in each bin; see
 #'     `percentile`.
@@ -443,6 +443,11 @@ polarPlot <-
 
     # Allow for period notation
     statistic <- gsub("\\.| ", "_", statistic)
+
+    # "sd" is accepted too, as in other functions (e.g., `timeAverage()`)
+    if (statistic == "sd") {
+      statistic <- "stdev"
+    }
 
     # Build vector for many checks
     correlation_stats <- c(

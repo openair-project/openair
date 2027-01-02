@@ -160,3 +160,23 @@ test_that("custom ws/wd column names give the same bins", {
     polarFreq(dat, wd.nint = 8, plot = FALSE)$data
   )
 })
+
+# --- percentile and sd -------------------------------------------------------
+
+test_that("statistic = 'percentile' gives the percentile of each bin", {
+  pf <- function(...) polarFreq(dat, pollutant = "nox", plot = FALSE, ...)
+  p50 <- pf(statistic = "percentile", percentile = 50)
+  expect_equal(p50$data, pf(statistic = "median")$data)
+
+  p95 <- pf(statistic = "percentile", percentile = 95, auto.text = FALSE)
+  expect_true(all(p95$data$weights >= p50$data$weights))
+  expect_equal(ggplot2::get_labs(p95$plot)$fill, "95th percentile nox")
+
+  expect_warning(pf(statistic = "percentile"), "using 50")
+  expect_error(pf(statistic = "percentile", percentile = 101), "percentile")
+})
+
+test_that("statistic = 'sd' is the same as 'stdev'", {
+  pf <- function(x) polarFreq(dat, "nox", statistic = x, plot = FALSE)$data
+  expect_equal(pf("sd"), pf("stdev"))
+})

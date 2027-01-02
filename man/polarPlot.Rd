@@ -106,8 +106,8 @@ of occurrence and will highlight the wind speed/direction conditions that
 dominate the overall mean. Can be:
 \itemize{
 \item \code{"mean"} (default), \code{"median"}, \code{"max"}
-(maximum), \code{"frequency"}. \code{"stdev"} (standard deviation),
-\code{"weighted.mean"}.
+(maximum), \code{"frequency"}. \code{"stdev"} (standard deviation;
+\code{"sd"} also works), \code{"weighted.mean"}.
 \item \code{"percentile"} calculates a percentile of \code{pollutant} in each bin; see
 \code{percentile}.
 \item \code{statistic = "nwr"} Implements the Non-parametric Wind

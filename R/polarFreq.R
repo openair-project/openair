@@ -34,7 +34,10 @@
 #'   - `"frequency"` (the default): the number of measurements in each bin.
 #'
 #'   - `"mean"`, `"median"`, `"max"` (maximum) or `"stdev"` (standard
-#'   deviation): the statistic of `pollutant` in each bin.
+#'   deviation; `"sd"` also works): the statistic of `pollutant` in each bin.
+#'
+#'   - `"percentile"`: a percentile of `pollutant` in each bin; see
+#'   `percentile`.
 #'
 #'   - `"weighted.mean"`: each bin's contribution to the total concentration of
 #'   `pollutant`, as a percentage. This is its mean concentration weighted by
@@ -42,6 +45,11 @@
 #'
 #'   If a `pollutant` is given with `statistic = "frequency"`, `"mean"` is used
 #'   with a warning.
+#'
+#' @param percentile The percentile level (0 to 100) used when `statistic =
+#'   "percentile"`. If not given, `50` is used with a warning. Bins with few
+#'   measurements won't give reliable high or low percentiles, so consider also
+#'   setting `min.bin`.
 #'
 #' @param ws.int The wind speed interval of each bin. In some cases, e.g., a low
 #'   met mast, an interval of 0.5 may be more appropriate.
@@ -119,6 +127,7 @@ polarFreq <- function(
   theme = "default",
   type = NULL,
   min.bin = 1,
+  percentile = NULL,
   ws.upper = NULL,
   angle.scale = 45,
   compass.points = 4,
@@ -148,6 +157,7 @@ polarFreq <- function(
   check_number(ws.int, above = 0)
   check_number(min.bin, min = 0)
   check_number(ws.upper, above = 0, null = TRUE)
+  check_number(percentile, min = 0, max = 100, null = TRUE)
 
   # check key.position
   key.position <- check_key_position(key.position, key)
@@ -168,10 +178,27 @@ polarFreq <- function(
 
   check_type(type, max = 2)
 
+  # "sd" is accepted too, as in other functions (e.g., `timeAverage()`)
+  if (identical(statistic, "sd")) {
+    statistic <- "stdev"
+  }
   statistic <- rlang::arg_match(
     statistic,
-    c("frequency", "mean", "median", "max", "stdev", "weighted.mean")
+    c(
+      "frequency",
+      "mean",
+      "median",
+      "max",
+      "stdev",
+      "weighted.mean",
+      "percentile"
+    )
   )
+
+  if (statistic == "percentile" && is.null(percentile)) {
+    cli::cli_warn("{.arg percentile} value missing, using 50.")
+    percentile <- 50
+  }
 
   # extra.args setup
   extra.args <- capture_dots(...)
@@ -215,6 +242,10 @@ polarFreq <- function(
     ))
   }
 
+  if (missing(key.title) && statistic == "percentile") {
+    key.title <- paste(ordinal(percentile), "percentile", pollutant)
+  }
+
   # replace weighted.mean with a nicer label
   key.title <- check_key_header(key.title, extra.args)
   key.title <- gsub("weighted.mean", "contribution (%)", key.title)
@@ -226,6 +257,9 @@ polarFreq <- function(
     median = stats::median,
     max = max,
     stdev = stats::sd,
+    percentile = \(x) {
+      stats::quantile(x, probs = percentile / 100, names = FALSE)
+    },
     # made a percentage of the total below
     weighted.mean = sum
   )

@@ -75,7 +75,7 @@
 #' @param statistic The statistic that should be applied to each wind
 #'   speed/direction bin. Can be `"mean"` (default), `"median"`,
 #'   `"max"` (maximum), `"frequency"`. `"stdev"` (standard
-#'   deviation), `"weighted.mean"` or `"cpf"` (Conditional Probability
+#'   deviation; `"sd"` also works), `"weighted.mean"` or `"cpf"` (Conditional Probability
 #'   Function). Because of the smoothing involved, the colour scale for some of
 #'   these statistics is only to provide an indication of overall pattern and
 #'   should not be interpreted in concentration units e.g. for `statistic =
@@ -200,6 +200,10 @@ polarAnnulus <-
 
     # check statistic value is valid
     statistic <- tolower(statistic)
+    # "sd" is accepted too, as in other functions (e.g., `timeAverage()`)
+    if (identical(statistic, "sd")) {
+      statistic <- "stdev"
+    }
     statistic <- rlang::arg_match(
       statistic,
       c(

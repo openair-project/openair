@@ -20,6 +20,7 @@ polarFreq(
   theme = "default",
   type = NULL,
   min.bin = 1,
+  percentile = NULL,
   ws.upper = NULL,
   angle.scale = 45,
   compass.points = 4,
@@ -55,7 +56,9 @@ bin. One of:
 \itemize{
 \item \code{"frequency"} (the default): the number of measurements in each bin.
 \item \code{"mean"}, \code{"median"}, \code{"max"} (maximum) or \code{"stdev"} (standard
-deviation): the statistic of \code{pollutant} in each bin.
+deviation; \code{"sd"} also works): the statistic of \code{pollutant} in each bin.
+\item \code{"percentile"}: a percentile of \code{pollutant} in each bin; see
+\code{percentile}.
 \item \code{"weighted.mean"}: each bin's contribution to the total concentration of
 \code{pollutant}, as a percentage. This is its mean concentration weighted by
 how often it occurs.
@@ -166,6 +169,10 @@ records in each bin an so on; bins with less than 2 valid records are set
 to NA. Care should be taken when using a value > 1 because of the risk of
 removing real data points. It is recommended to consider your data with
 care. Also, the \code{polarFreq} function can be of use in such circumstances.}
+
+\item{percentile}{The percentile level (0 to 100) used when \code{statistic = "percentile"}. If not given, \code{50} is used with a warning. Bins with few
+measurements won't give reliable high or low percentiles, so consider also
+setting \code{min.bin}.}
 
 \item{ws.upper}{The upper wind speed to show. This is useful for ensuring a
 consistent scale between different plots. For example, to always show wind
