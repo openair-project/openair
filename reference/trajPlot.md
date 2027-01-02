@@ -30,6 +30,7 @@ trajPlot(
   grid.nx = 9,
   grid.ny = grid.nx,
   npoints = 12,
+  breaks = NULL,
   origin = TRUE,
   key.title = group,
   key.position = "right",
@@ -231,6 +232,16 @@ trajPlot(
   feel for the speed of the air (points closer together correspond to
   slower moving air masses). If `npoints = NULL` then no points are
   added.
+
+- breaks:
+
+  `breaks` bins a continuous `pollutant` into discrete colours. It can
+  either take a single number (e.g., `breaks = 5`) to split the scale
+  into quantiles, a vector of numbers (e.g.,
+  `breaks = c(0, 50, 100, 200, 500)`) to define specific break-points,
+  or a named list. See
+  [`breakOpts()`](https://openair-project.github.io/openair/reference/breakOpts.md)
+  for more details. `breaks` aren't used when colouring by `group`.
 
 - origin:
 

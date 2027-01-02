@@ -120,15 +120,15 @@ splitByDate(
   name = "data_type"
 )
 #>          date nox data_type
-#> 1  2026-12-26  50  measured
-#> 2  2026-12-27  60  measured
-#> 3  2026-12-28  70  measured
-#> 4  2026-12-29  80  measured
-#> 5  2026-12-30  90  measured
-#> 6  2026-12-31 100  measured
-#> 7  2027-01-01 110  modelled
-#> 8  2027-01-02 120  modelled
-#> 9  2027-01-03 130  modelled
-#> 10 2027-01-04 140  modelled
-#> 11 2027-01-05 150  modelled
+#> 1  2026-12-28  50  measured
+#> 2  2026-12-29  60  measured
+#> 3  2026-12-30  70  measured
+#> 4  2026-12-31  80  measured
+#> 5  2027-01-01  90  measured
+#> 6  2027-01-02 100  measured
+#> 7  2027-01-03 110  modelled
+#> 8  2027-01-04 120  modelled
+#> 9  2027-01-05 130  modelled
+#> 10 2027-01-06 140  modelled
+#> 11 2027-01-07 150  modelled
 ```

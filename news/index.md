@@ -138,6 +138,9 @@
   [`windRose()`](https://openair-project.github.io/openair/reference/windRose.md)
   bias key when using `ws2`/`wd2`.
 
+- [`trajPlot()`](https://openair-project.github.io/openair/reference/trajPlot.md)
+  gains `breaks` to bin a continuous `pollutant` into discrete colours.
+
 - [`openColours()`](https://openair-project.github.io/openair/reference/openColours.md)
   uses version 9 of the Scientific Colour Maps: many palettes are
   updated, and `"batlowO"`, `"bukavu"`, `"delphi"`, `"fes"`, `"oleron"`
@@ -210,6 +213,21 @@
 ### Bug Fixes
 
 #### Across functions
+
+- [`trajPlot()`](https://openair-project.github.io/openair/reference/trajPlot.md)
+  is much faster with many trajectories, and `plot.type = "p"` shows
+  points rather than an empty plot.
+
+- [`trajPlot()`](https://openair-project.github.io/openair/reference/trajPlot.md)
+  colours lines correctly when `pollutant` or `group` changes along a
+  trajectory, e.g., `pollutant = "height"`. Previously, points with the
+  same value were joined together.
+
+- [`trajPlot()`](https://openair-project.github.io/openair/reference/trajPlot.md)
+  and
+  [`trajLevel()`](https://openair-project.github.io/openair/reference/trajLevel.md)
+  no longer ignore `lon` and `lat`, so coordinate columns can have any
+  name.
 
 - [`trajPlot()`](https://openair-project.github.io/openair/reference/trajPlot.md)
   and

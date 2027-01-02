@@ -85,6 +85,7 @@ imported using the <code><a href="importTraj.html">importTraj()</a></code> funct
 <span>  grid.nx <span class="op">=</span> <span class="fl">9</span>,</span>
 <span>  grid.ny <span class="op">=</span> <span class="va">grid.nx</span>,</span>
 <span>  npoints <span class="op">=</span> <span class="fl">12</span>,</span>
+<span>  breaks <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  origin <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  key.title <span class="op">=</span> <span class="va">group</span>,</span>
 <span>  key.position <span class="op">=</span> <span class="st">"right"</span>,</span>
@@ -251,6 +252,14 @@ For hourly back trajectories points are plotted every <code>npoint</code> hours.
 helps to understand where the air masses were at particular times and get a
 feel for the speed of the air (points closer together correspond to slower
 moving air masses). If <code>npoints = NULL</code> then no points are added.</p></dd>
+
+
+<dt id="arg-breaks">breaks<a class="anchor" aria-label="anchor" href="#arg-breaks"></a></dt>
+<dd><p><code>breaks</code> bins a continuous <code>pollutant</code> into discrete colours. It
+can either take a single number (e.g., <code>breaks = 5</code>) to split the scale into
+quantiles, a vector of numbers (e.g., <code>breaks = c(0, 50, 100, 200, 500)</code>) to
+define specific break-points, or a named list. See <code><a href="breakOpts.html">breakOpts()</a></code> for more
+details. <code>breaks</code> aren't used when colouring by <code>group</code>.</p></dd>
 
 
 <dt id="arg-origin">origin<a class="anchor" aria-label="anchor" href="#arg-origin"></a></dt>
