@@ -93,6 +93,9 @@
 <li>Missing <code><a href="../reference/trajLevel.html">trajLevel()</a></code> cells are transparent when <code>breaks</code> are used.</li>
 </ul></li>
 <li><p><code><a href="../reference/scatterPlot.html">scatterPlot()</a></code> gains <code>breaks</code> to bin continuous colour scales (e.g., into air quality bands), for <code>z</code> and for <code>method = "level"</code>, <code>"hexbin"</code> and <code>"density"</code>. Its colour keys now span the full plot, as do the <code><a href="../reference/windRose.html">windRose()</a></code> bias key when using <code>ws2</code>/<code>wd2</code>.</p></li>
+<li><p><code><a href="../reference/polarCluster.html">polarCluster()</a></code> gains <code>key.title</code>, <code>key.columns</code> and <code>key.rows</code>, and <code><a href="../reference/variationPlot.html">variationPlot()</a></code> and <code><a href="../reference/timeVariation.html">timeVariation()</a></code> gain <code>key.title</code>.</p></li>
+<li><p><code><a href="../reference/polarFreq.html">polarFreq()</a></code> gains <code>statistic = "percentile"</code> and <code>percentile</code>.</p></li>
+<li><p><code><a href="../reference/polarPlot.html">polarPlot()</a></code>, <code><a href="../reference/polarAnnulus.html">polarAnnulus()</a></code> and <code><a href="../reference/polarFreq.html">polarFreq()</a></code> accept <code>statistic = "sd"</code> as well as <code>"stdev"</code>, like other functions.</p></li>
 <li><p><code><a href="../reference/trajPlot.html">trajPlot()</a></code> gains <code>breaks</code> to bin a continuous <code>pollutant</code> into discrete colours.</p></li>
 <li><p><code><a href="../reference/openColours.html">openColours()</a></code> uses version 9 of the Scientific Colour Maps: many palettes are updated, and <code>"batlowO"</code>, <code>"bukavu"</code>, <code>"delphi"</code>, <code>"fes"</code>, <code>"oleron"</code> and <code>"ston"</code> are new. <code><a href="../reference/openSchemes.html">openSchemes()</a></code> gains <code>"multiseq"</code> and <code>"cyclic"</code> palette types.</p></li>
 <li><p><code><a href="../reference/runRegression.html">runRegression()</a></code> gains <code>type</code>, e.g., <code>type = "site"</code> to run separate rolling regressions per site. Previously, data from several sites gave an error.</p></li>
@@ -205,7 +208,16 @@
 <code>statistic = "cpf"</code> without <code>percentile</code> uses the 75th, as in <code><a href="../reference/polarPlot.html">polarPlot()</a></code>, rather than giving zero everywhere.</li>
 <li>A <code>type</code> with several pollutants is no longer silently ignored, and an invalid <code>resolution</code> errors.</li>
 </ul></li>
-<li><p><code><a href="../reference/polarDiff.html">polarDiff()</a></code> errors on more than one <code>type</code>, passes all label and display options (e.g., <code>theme</code>, <code>key.columns</code>, <code>col.na</code>) to the difference plot, and works with <code>breaks</code> (previously an obscure error). <code><a href="../reference/polarCluster.html">polarCluster()</a></code> checks <code>key.position</code> before clustering.</p></li>
+<li>
+<p><code><a href="../reference/polarCluster.html">polarCluster()</a></code>:</p>
+<ul><li>Data are assigned to the right clusters when the smallest <code>x</code> isn’t zero (e.g., <code>x = "air_temp"</code>); previously these could be wrong.</li>
+<li>
+<code>wd</code> can be any column name, and <code>x</code> is used with <code>after</code> (previously always <code>"ws"</code>).</li>
+<li>Using <code>type</code>, which isn’t supported, errors rather than clustering all levels together.</li>
+<li>
+<code>key.position</code> is checked before clustering.</li>
+</ul></li>
+<li><p><code><a href="../reference/polarDiff.html">polarDiff()</a></code> errors on more than one <code>type</code>, passes all label and display options (e.g., <code>theme</code>, <code>key.columns</code>, <code>col.na</code>) to the difference plot, and works with <code>breaks</code> (previously an obscure error).</p></li>
 <li>
 <p><code><a href="../reference/polarFreq.html">polarFreq()</a></code>:</p>
 <ul><li>Wind speed bins are drawn in the right place; previously half a <code>ws.int</code> too far out.</li>
@@ -282,6 +294,7 @@
 <li>
 <code>xlab</code> is respected, captions show the confidence interval correctly, and single panels keep their titles.</li>
 </ul></li>
+<li><p><code><a href="../reference/timeProp.html">timeProp()</a></code> bars have the right height when <code>pollutant</code> has missing values; these were counted when weighting each <code>proportion</code>.</p></li>
 <li><p><code><a href="../reference/trajLevel.html">trajLevel()</a></code> with <code>statistic = "cwt"</code> or <code>"pscf"</code> and <code>smooth = TRUE</code> returns the <code>statistic</code> and <code>percentile</code> columns.</p></li>
 <li><p><code><a href="../reference/windRose.html">windRose()</a></code> and <code><a href="../reference/polarFreq.html">polarFreq()</a></code> clean wind data consistently with non-default <code>ws</code>/<code>wd</code> names; <code>rm.neg</code> previously had no effect. This may change outputs.</p></li>
 <li><p><code><a href="../reference/windRose.html">windRose()</a></code> with <code>ws2</code>/<code>wd2</code> accepts <code><a href="../reference/colourOpts.html">colourOpts()</a></code> for <code>cols</code>; previously it errored.</p></li>

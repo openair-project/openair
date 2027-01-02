@@ -136,17 +136,17 @@ polarAnnulus(
 
   The statistic that should be applied to each wind speed/direction bin.
   Can be `"mean"` (default), `"median"`, `"max"` (maximum),
-  `"frequency"`. `"stdev"` (standard deviation), `"weighted.mean"` or
-  `"cpf"` (Conditional Probability Function). Because of the smoothing
-  involved, the colour scale for some of these statistics is only to
-  provide an indication of overall pattern and should not be interpreted
-  in concentration units e.g. for `statistic = "weighted.mean"` where
-  the bin mean is multiplied by the bin frequency and divided by the
-  total frequency. In many cases using `polarFreq` will be better.
-  Setting `statistic = "weighted.mean"` can be useful because it
-  provides an indication of the concentration \* frequency of occurrence
-  and will highlight the wind speed/direction conditions that dominate
-  the overall mean.
+  `"frequency"`. `"stdev"` (standard deviation; `"sd"` also works),
+  `"weighted.mean"` or `"cpf"` (Conditional Probability Function).
+  Because of the smoothing involved, the colour scale for some of these
+  statistics is only to provide an indication of overall pattern and
+  should not be interpreted in concentration units e.g. for
+  `statistic = "weighted.mean"` where the bin mean is multiplied by the
+  bin frequency and divided by the total frequency. In many cases using
+  `polarFreq` will be better. Setting `statistic = "weighted.mean"` can
+  be useful because it provides an indication of the concentration \*
+  frequency of occurrence and will highlight the wind speed/direction
+  conditions that dominate the overall mean.
 
 - percentile:
 

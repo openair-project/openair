@@ -23,6 +23,7 @@ polarFreq(
   theme = "default",
   type = NULL,
   min.bin = 1,
+  percentile = NULL,
   ws.upper = NULL,
   angle.scale = 45,
   compass.points = 4,
@@ -71,7 +72,11 @@ polarFreq(
   - `"frequency"` (the default): the number of measurements in each bin.
 
   - `"mean"`, `"median"`, `"max"` (maximum) or `"stdev"` (standard
-    deviation): the statistic of `pollutant` in each bin.
+    deviation; `"sd"` also works): the statistic of `pollutant` in each
+    bin.
+
+  - `"percentile"`: a percentile of `pollutant` in each bin; see
+    `percentile`.
 
   - `"weighted.mean"`: each bin's contribution to the total
     concentration of `pollutant`, as a percentage. This is its mean
@@ -231,6 +236,13 @@ polarFreq(
   risk of removing real data points. It is recommended to consider your
   data with care. Also, the `polarFreq` function can be of use in such
   circumstances.
+
+- percentile:
+
+  The percentile level (0 to 100) used when `statistic = "percentile"`.
+  If not given, `50` is used with a warning. Bins with few measurements
+  won't give reliable high or low percentiles, so consider also setting
+  `min.bin`.
 
 - ws.upper:
 

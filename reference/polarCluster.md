@@ -19,9 +19,15 @@ polarCluster(
   angle.scale = 315,
   compass.points = 4,
   units = x,
+  k = 100,
+  key.title = "Cluster",
+  key.columns = NULL,
+  key.rows = NULL,
+  key.position = "right",
   auto.text = TRUE,
   plot = TRUE,
   plot.data = FALSE,
+  key = NULL,
   ...
 )
 ```
@@ -150,6 +156,38 @@ polarCluster(
 
   The units shown on the polar axis scale.
 
+- k:
+
+  This is the smoothing parameter used by the `gam` function in package
+  `mgcv`. Typically, value of around 100 (the default) seems to be
+  suitable and will resolve important features in the plot. The most
+  appropriate choice of `k` is problem-dependent; but extensive testing
+  of polar plots for many different problems suggests a value of `k` of
+  about 100 is suitable. Setting `k` to higher values will not tend to
+  affect the surface predictions by much but will add to the computation
+  time. Lower values of `k` will increase smoothing. Sometimes with few
+  data to plot `polarPlot` will fail. Under these circumstances it can
+  be worth lowering the value of `k`.
+
+- key.title:
+
+  Used to set the title of the legend. The legend title is passed to
+  [`quickText()`](https://openair-project.github.io/openair/reference/quickText.md)
+  if `auto.text = TRUE`.
+
+- key.columns, key.rows:
+
+  Number of columns or rows to be used in a categorical legend. With
+  many categories a single column or row can make the key fit poorly in
+  the plot. The user can thus choose to use several columns by setting
+  `key.columns` to be less than the number of categories.
+
+- key.position:
+
+  Location where the legend is to be placed. Allowed arguments include
+  `"top"`, `"right"`, `"bottom"`, `"left"` and `"none"`, the last of
+  which removes the legend entirely.
+
 - auto.text:
 
   Either `TRUE` (default) or `FALSE`. If `TRUE` titles and axis labels
@@ -175,6 +213,11 @@ polarCluster(
   [`polarPlot()`](https://openair-project.github.io/openair/reference/polarPlot.md)).
   This may be useful for re-plotting the `polarCluster()` plot in other
   ways.
+
+- key:
+
+  **\[deprecated\]** Please use `key.position`. If `FALSE`, sets
+  `key.position` to `"none"`.
 
 - ...:
 
@@ -252,7 +295,7 @@ clusters is best determined by post-processing the data. The Carslaw and
 Beevers (2012) paper discusses these issues in more detail.
 
 Note that, unlike most other `openair` functions, `polarCluster()` does
-not support `type`.
+not support `type`, and will error if it is given.
 
 ## References
 

@@ -132,7 +132,8 @@ polarPlot(
   conditions that dominate the overall mean. Can be:
 
   - `"mean"` (default), `"median"`, `"max"` (maximum), `"frequency"`.
-    `"stdev"` (standard deviation), `"weighted.mean"`.
+    `"stdev"` (standard deviation; `"sd"` also works),
+    `"weighted.mean"`.
 
   - `"percentile"` calculates a percentile of `pollutant` in each bin;
     see `percentile`.

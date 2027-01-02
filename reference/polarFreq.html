@@ -82,6 +82,7 @@ concentrations.</p>
 <span>  theme <span class="op">=</span> <span class="st">"default"</span>,</span>
 <span>  type <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  min.bin <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  percentile <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ws.upper <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  angle.scale <span class="op">=</span> <span class="fl">45</span>,</span>
 <span>  compass.points <span class="op">=</span> <span class="fl">4</span>,</span>
@@ -128,7 +129,9 @@ direction, 0 to 360 where 0/360 are North and 180 is South. Defaults to
 <dd><p>The statistic to calculate for each wind speed/direction
 bin. One of:</p><ul><li><p><code>"frequency"</code> (the default): the number of measurements in each bin.</p></li>
 <li><p><code>"mean"</code>, <code>"median"</code>, <code>"max"</code> (maximum) or <code>"stdev"</code> (standard
-deviation): the statistic of <code>pollutant</code> in each bin.</p></li>
+deviation; <code>"sd"</code> also works): the statistic of <code>pollutant</code> in each bin.</p></li>
+<li><p><code>"percentile"</code>: a percentile of <code>pollutant</code> in each bin; see
+<code>percentile</code>.</p></li>
 <li><p><code>"weighted.mean"</code>: each bin's contribution to the total concentration of
 <code>pollutant</code>, as a percentage. This is its mean concentration weighted by
 how often it occurs.</p></li>
@@ -247,6 +250,12 @@ records in each bin an so on; bins with less than 2 valid records are set
 to NA. Care should be taken when using a value &gt; 1 because of the risk of
 removing real data points. It is recommended to consider your data with
 care. Also, the <code>polarFreq</code> function can be of use in such circumstances.</p></dd>
+
+
+<dt id="arg-percentile">percentile<a class="anchor" aria-label="anchor" href="#arg-percentile"></a></dt>
+<dd><p>The percentile level (0 to 100) used when <code>statistic = "percentile"</code>. If not given, <code>50</code> is used with a warning. Bins with few
+measurements won't give reliable high or low percentiles, so consider also
+setting <code>min.bin</code>.</p></dd>
 
 
 <dt id="arg-ws-upper">ws.upper<a class="anchor" aria-label="anchor" href="#arg-ws-upper"></a></dt>

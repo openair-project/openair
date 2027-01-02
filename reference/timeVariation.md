@@ -36,6 +36,7 @@ timeVariation(
   key.columns = NULL,
   key.rows = NULL,
   key.position = "top",
+  key.title = NULL,
   panel.gap = 1.5,
   auto.text = TRUE,
   alpha = 0.4,
@@ -257,6 +258,12 @@ timeVariation(
   Location where the legend is to be placed. Allowed arguments include
   `"top"`, `"right"`, `"bottom"`, `"left"` and `"none"`, the last of
   which removes the legend entirely.
+
+- key.title:
+
+  Used to set the title of the legend. The legend title is passed to
+  [`quickText()`](https://openair-project.github.io/openair/reference/quickText.md)
+  if `auto.text = TRUE`.
 
 - panel.gap:
 

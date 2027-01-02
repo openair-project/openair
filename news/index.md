@@ -138,6 +138,22 @@
   [`windRose()`](https://openair-project.github.io/openair/reference/windRose.md)
   bias key when using `ws2`/`wd2`.
 
+- [`polarCluster()`](https://openair-project.github.io/openair/reference/polarCluster.md)
+  gains `key.title`, `key.columns` and `key.rows`, and
+  [`variationPlot()`](https://openair-project.github.io/openair/reference/variationPlot.md)
+  and
+  [`timeVariation()`](https://openair-project.github.io/openair/reference/timeVariation.md)
+  gain `key.title`.
+
+- [`polarFreq()`](https://openair-project.github.io/openair/reference/polarFreq.md)
+  gains `statistic = "percentile"` and `percentile`.
+
+- [`polarPlot()`](https://openair-project.github.io/openair/reference/polarPlot.md),
+  [`polarAnnulus()`](https://openair-project.github.io/openair/reference/polarAnnulus.md)
+  and
+  [`polarFreq()`](https://openair-project.github.io/openair/reference/polarFreq.md)
+  accept `statistic = "sd"` as well as `"stdev"`, like other functions.
+
 - [`trajPlot()`](https://openair-project.github.io/openair/reference/trajPlot.md)
   gains `breaks` to bin a continuous `pollutant` into discrete colours.
 
@@ -449,12 +465,20 @@
   - A `type` with several pollutants is no longer silently ignored, and
     an invalid `resolution` errors.
 
+- [`polarCluster()`](https://openair-project.github.io/openair/reference/polarCluster.md):
+
+  - Data are assigned to the right clusters when the smallest `x` isn’t
+    zero (e.g., `x = "air_temp"`); previously these could be wrong.
+  - `wd` can be any column name, and `x` is used with `after`
+    (previously always `"ws"`).
+  - Using `type`, which isn’t supported, errors rather than clustering
+    all levels together.
+  - `key.position` is checked before clustering.
+
 - [`polarDiff()`](https://openair-project.github.io/openair/reference/polarDiff.md)
   errors on more than one `type`, passes all label and display options
   (e.g., `theme`, `key.columns`, `col.na`) to the difference plot, and
   works with `breaks` (previously an obscure error).
-  [`polarCluster()`](https://openair-project.github.io/openair/reference/polarCluster.md)
-  checks `key.position` before clustering.
 
 - [`polarFreq()`](https://openair-project.github.io/openair/reference/polarFreq.md):
 
@@ -560,6 +584,10 @@
     with it errors.
   - `xlab` is respected, captions show the confidence interval
     correctly, and single panels keep their titles.
+
+- [`timeProp()`](https://openair-project.github.io/openair/reference/timeProp.md)
+  bars have the right height when `pollutant` has missing values; these
+  were counted when weighting each `proportion`.
 
 - [`trajLevel()`](https://openair-project.github.io/openair/reference/trajLevel.md)
   with `statistic = "cwt"` or `"pscf"` and `smooth = TRUE` returns the

@@ -33,6 +33,7 @@ variationPlot(
   key.position = "top",
   key.columns = NULL,
   key.rows = NULL,
+  key.title = NULL,
   name.pol = NULL,
   auto.text = TRUE,
   windflow = NULL,
@@ -241,6 +242,12 @@ variationPlot(
   many categories a single column or row can make the key fit poorly in
   the plot. The user can thus choose to use several columns by setting
   `key.columns` to be less than the number of categories.
+
+- key.title:
+
+  Used to set the title of the legend. The legend title is passed to
+  [`quickText()`](https://openair-project.github.io/openair/reference/quickText.md)
+  if `auto.text = TRUE`.
 
 - name.pol:
 
