@@ -248,12 +248,17 @@ trajPlot <- function(
   n <- as.numeric(names(which.max(table(abs(mydata$len)))))
   mydata <- dplyr::filter(mydata, .data$len == n)
 
-  # ensure there are no duplicate trajectories in dataframe
-  count_check <-
-    dplyr::count(
-      mydata,
-      dplyr::across(dplyr::all_of(c("date", "date2", group, type)))
-    )
+  # does the colour change along trajectories (e.g., `pollutant = "height"`)?
+  path_vars <- c("date", type)
+  group_varies <- varies_along_traj(mydata, group, by = path_vars)
+
+  # ensure there are no duplicate trajectories in dataframe; a pollutant that
+  # changes along a trajectory can't tell different trajectories apart
+  id_vars <- c("date", "date2", type)
+  if (!(group_is_pollutant && group_varies)) {
+    id_vars <- c(id_vars, group)
+  }
+  count_check <- dplyr::count(mydata, dplyr::across(dplyr::all_of(id_vars)))
   if (any(count_check$n > 1)) {
     cli::cli_abort(
       c(
@@ -291,16 +296,17 @@ trajPlot <- function(
   extra.args$xlim <- extra.args$xlim %||% unname(bbox[c(1, 3)])
   extra.args$ylim <- extra.args$ylim %||% unname(bbox[c(2, 4)])
 
-  # create lines from points, grouped by date and type (and group if present)
-  sf_lines <- sf_points |>
-    dplyr::group_by(dplyr::across(dplyr::all_of(c(
-      "date",
-      type,
-      group
-    )))) |>
-    dplyr::summarise(do_union = FALSE) |>
-    dplyr::ungroup() |>
-    sf::st_cast("LINESTRING")
+  # create lines from points, grouped by date and type (and group if present);
+  # if the colour changes along them, each needs to be split into segments
+  if (group_varies) {
+    sf_lines <- traj_segments(sf_points, by = path_vars)
+  } else {
+    sf_lines <- sf_points |>
+      dplyr::group_by(dplyr::across(dplyr::all_of(c(path_vars, group)))) |>
+      dplyr::summarise(do_union = FALSE) |>
+      dplyr::ungroup() |>
+      sf::st_cast("LINESTRING")
+  }
 
   # get points every npoints hours; filtering by NA gives no points
   npoints <- na_to_null(npoints) %||% NA
@@ -358,18 +364,27 @@ trajPlot <- function(
       )
   }
 
-  for (i in unique(sf_lines$date)) {
-    # add lines/points - needs to be done before setting coordinates
+  # round ends hide the joins between segments, but would overlap visibly if
+  # transparent
+  lineend <- if (group_varies && extra.args$alpha == 1) "round" else "butt"
+
+  # add lines/points - needs to be done before setting coordinates. NB: one layer
+  # of each, as a layer per trajectory is very slow
+  if (nrow(sf_lines) > 0) {
     thePlot <- thePlot +
       ggplot2::geom_sf(
-        data = sf_lines[sf_lines$date == i, ],
+        data = sf_lines,
         ggplot2::aes(color = .data[[group]]),
         linetype = extra.args$linetype,
         linewidth = extra.args$linewidth / 1.5,
+        lineend = lineend,
         alpha = extra.args$alpha
-      ) +
+      )
+  }
+  if (nrow(sf_points) > 0) {
+    thePlot <- thePlot +
       ggplot2::geom_sf(
-        data = sf_points[sf_points$date == i, ],
+        data = sf_points,
         ggplot2::aes(color = .data[[group]]),
         size = extra.args$size,
         alpha = extra.args$alpha
@@ -440,6 +455,47 @@ trajPlot <- function(
     plot = thePlot,
     data = dplyr::tibble(mydata),
     draw = plot
+  )
+}
+
+# Does `group` change along any individual trajectory? `by` identifies
+# trajectories. If `group` is constant along them (even if it separates several
+# with the same `by`, e.g., different sites), each of its values has every hour.
+varies_along_traj <- function(mydata, group, by) {
+  hours <- dplyr::distinct(
+    mydata,
+    dplyr::across(dplyr::all_of(c(by, group, "hour.inc")))
+  )
+  n_group <- dplyr::count(hours, dplyr::across(dplyr::all_of(c(by, group))))
+  n_all <- dplyr::summarise(
+    hours,
+    n_all = dplyr::n_distinct(.data$hour.inc),
+    .by = dplyr::all_of(by)
+  )
+  n_group <- dplyr::left_join(n_group, n_all, by = by)
+  any(n_group$n < n_group$n_all)
+}
+
+# Split trajectories (`by`) into a line between each pair of consecutive points,
+# each with the data of its earlier point, so colour can change along them
+traj_segments <- function(sf_points, by) {
+  sf_points <- dplyr::arrange(
+    sf_points,
+    dplyr::across(dplyr::all_of(c(by, "hour.inc")))
+  )
+  id <- sf_points |>
+    sf::st_drop_geometry() |>
+    dplyr::mutate(.id = dplyr::cur_group_id(), .by = dplyr::all_of(by)) |>
+    dplyr::pull(".id")
+  xy <- sf::st_coordinates(sf_points)
+
+  # points followed by another from the same trajectory
+  starts <- which(diff(id) == 0)
+  lines <- purrr::map(starts, \(i) sf::st_linestring(xy[c(i, i + 1), ]))
+
+  sf::st_set_geometry(
+    sf_points[starts, ],
+    sf::st_sfc(lines, crs = sf::st_crs(sf_points))
   )
 }
 

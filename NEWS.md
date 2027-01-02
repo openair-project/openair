@@ -72,6 +72,10 @@
 
 ### Across functions
 
+- `trajPlot()` is much faster with many trajectories, and `plot.type = "p"` shows points rather than an empty plot.
+
+- `trajPlot()` colours lines correctly when `pollutant` or `group` changes along a trajectory, e.g., `pollutant = "height"`. Previously, points with the same value were joined together.
+
 - `trajPlot()` and `trajLevel()` no longer ignore `lon` and `lat`, so coordinate columns can have any name.
 
 - `trajPlot()` and `trajLevel()` now handle trajectories crossing the 180th meridian (e.g., New Zealand and the Pacific). With lat/lon `crs`, these were drawn across the whole world; with local projections (e.g., `crs = 2193`), distant countries could be smeared across the map.

@@ -121,3 +121,79 @@ test_that("lon and lat can be any columns", {
   expect_equal(out$data$x, tp$data$lon)
   expect_equal(out$plot$coordinates$limits, tp$plot$coordinates$limits)
 })
+
+# =============================================================================
+# Variables that change along a trajectory
+# =============================================================================
+
+# the data of the line layers
+line_data <- function(x) {
+  lines <- purrr::keep(x$plot$layers, \(l) {
+    inherits(l$data, "sf") &&
+      nrow(l$data) > 0 &&
+      all(sf::st_is(l$data, "LINESTRING"))
+  })
+  purrr::map(lines, "data") |> dplyr::bind_rows()
+}
+
+test_that("lines join consecutive points if the pollutant changes along them", {
+  out <- trajPlot(traj, pollutant = "height", map = FALSE, plot = FALSE)
+  lines <- line_data(out)
+
+  # one segment between each pair of points
+  n_traj <- dplyr::n_distinct(out$data$date)
+  expect_equal(nrow(lines), nrow(out$data) - n_traj)
+
+  # with the height and location of the earlier point
+  first <- out$data[out$data$date == min(out$data$date), ]
+  segs <- lines[lines$date == min(out$data$date), ]
+  xy <- sf::st_coordinates(segs)
+  expect_equal(segs$height, utils::head(first$height, -1))
+  expect_equal(unname(xy[c(TRUE, FALSE), "X"]), utils::head(first$lon, -1))
+  expect_equal(unname(xy[c(FALSE, TRUE), "X"]), utils::tail(first$lon, -1))
+})
+
+test_that("trajectories are a single line if the pollutant is constant", {
+  constant <- dplyr::mutate(traj, nox = as.numeric(date) %% 7)
+  out <- trajPlot(constant, pollutant = "nox", map = FALSE, plot = FALSE)
+  expect_equal(nrow(line_data(out)), dplyr::n_distinct(out$data$date))
+})
+
+test_that("several origins are an error if the pollutant changes along them", {
+  two <- dplyr::bind_rows(
+    a = traj,
+    b = dplyr::mutate(traj, lat = lat + 1, height = height + 0.123),
+    .id = "site"
+  )
+  expect_error(
+    trajPlot(two, pollutant = "height", map = FALSE, plot = FALSE),
+    regexp = "Duplicates"
+  )
+
+  # `type` tells them apart; `group` does too, with a line each
+  out <- trajPlot(
+    two,
+    pollutant = "height",
+    type = "site",
+    map = FALSE,
+    plot = FALSE
+  )
+  n_traj <- nrow(dplyr::distinct(out$data, date, site))
+  expect_equal(nrow(line_data(out)), nrow(out$data) - n_traj)
+  out <- trajPlot(two, group = "site", map = FALSE, plot = FALSE)
+  expect_equal(nrow(line_data(out)), n_traj)
+})
+
+test_that("plot.type = \"p\" shows points without lines", {
+  out <- trajPlot(
+    traj,
+    plot.type = "p",
+    origin = FALSE,
+    map = FALSE,
+    plot = FALSE
+  )
+  expect_length(out$plot$layers, 1)
+  points <- out$plot$layers[[1]]$data
+  expect_true(all(sf::st_is(points, "POINT")))
+  expect_equal(nrow(points), sum(out$data$hour.inc %% 12 == 0))
+})
